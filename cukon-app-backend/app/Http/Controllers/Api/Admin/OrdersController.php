@@ -1,0 +1,197 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\OrderResource;
+use App\Models\Order;
+use App\Models\PlatformFee;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+class OrdersController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $query = Order::with(['customer', 'barber', 'items.service', 'products.product']);
+
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Search by customer or barber name
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('customer', function ($sq) use ($search) {
+                    $sq->where('name', 'like', "%{$search}%");
+                })->orWhereHas('barber', function ($sq) use ($search) {
+                    $sq->where('name', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        // Filter by date range
+        if ($request->filled('from')) {
+            $query->whereDate('created_at', '>=', $request->from);
+        }
+        if ($request->filled('to')) {
+            $query->whereDate('created_at', '<=', $request->to);
+        }
+
+        $orders = $query->orderBy('created_at', 'desc')->paginate($request->per_page ?? 20);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'orders' => OrderResource::collection($orders),
+                'pagination' => [
+                    'current_page' => $orders->currentPage(),
+                    'last_page' => $orders->lastPage(),
+                    'per_page' => $orders->perPage(),
+                    'total' => $orders->total(),
+                ],
+            ],
+            'message' => 'Daftar pesanan berhasil dimuat.',
+        ]);
+    }
+
+    public function show(int $id): JsonResponse
+    {
+        $order = Order::with([
+            'customer.barberProfile',
+            'barber.barberProfile',
+            'items.service',
+            'products.product',
+            'statusLogs',
+        ])->findOrFail($id);
+
+        return response()->json([
+            'success' => true,
+            'data' => new OrderResource($order),
+            'message' => 'Detail pesanan.',
+        ]);
+    }
+
+    public function dashboard(): JsonResponse
+    {
+        $today = now()->startOfDay();
+
+        // KPI: Pendapatan hari ini (completed orders total)
+        $todayRevenue = Order::where('status', 'completed')
+            ->whereDate('completed_at', $today)
+            ->sum('total_price');
+
+        // KPI: Jumlah pesanan hari ini
+        $todayOrders = Order::whereDate('created_at', $today)->count();
+
+        // KPI: Pesanan aktif (tidak completed/canceled/expired)
+        $activeOrders = Order::whereNotIn('status', ['completed', 'canceled', 'expired'])->count();
+
+        // KPI: Fee belum disetor
+        $unsettledFee = PlatformFee::where('status', 'unsettled')->sum('fee_amount');
+
+        // Status summary
+        $statusCounts = Order::selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status');
+
+        // Barber online count
+        $barbersOnline = User::where('role', 'barber')
+            ->whereHas('barberProfile', function ($q) {
+                $q->where('availability_status', 'online');
+            })
+            ->count();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'kpi' => [
+                    'today_revenue' => (float) $todayRevenue,
+                    'today_orders' => $todayOrders,
+                    'active_orders' => $activeOrders,
+                    'unsettled_fee' => (float) $unsettledFee,
+                ],
+                'status_summary' => [
+                    'searching' => (int) ($statusCounts['searching'] ?? 0),
+                    'accepted' => (int) ($statusCounts['accepted'] ?? 0),
+                    'on_the_way' => (int) ($statusCounts['on_the_way'] ?? 0),
+                    'in_progress' => (int) ($statusCounts['in_progress'] ?? 0),
+                    'completed' => (int) ($statusCounts['completed'] ?? 0),
+                    'canceled' => (int) ($statusCounts['canceled'] ?? 0),
+                    'expired' => (int) ($statusCounts['expired'] ?? 0),
+                ],
+                'barbers_online' => $barbersOnline,
+                'recent_orders' => OrderResource::collection(
+                    Order::with(['customer', 'barber', 'items.service'])
+                        ->orderBy('created_at', 'desc')
+                        ->take(10)
+                        ->get()
+                ),
+            ],
+            'message' => 'Data dashboard berhasil dimuat.',
+        ]);
+    }
+
+    public function cancelOrder(int $id, Request $request): JsonResponse
+    {
+        $order = Order::findOrFail($id);
+
+        if (in_array($order->status, ['completed', 'canceled', 'expired'])) {
+            return response()->json([
+                'success' => false,
+                'message' => "Tidak bisa membatalkan order dengan status '{$order->status}'.",
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $order->update([
+            'status' => 'canceled',
+            'canceled_by' => 'admin',
+            'cancel_reason' => $request->reason ?? 'Dibatalkan oleh admin',
+            'canceled_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'data' => new OrderResource($order->fresh()),
+            'message' => 'Pesanan berhasil dibatalkan oleh admin.',
+        ]);
+    }
+
+    public function reassign(int $id, Request $request): JsonResponse
+    {
+        $request->validate([
+            'barber_id' => 'required|exists:users,id',
+        ]);
+
+        $order = Order::findOrFail($id);
+
+        if (in_array($order->status, ['completed', 'canceled', 'expired'])) {
+            return response()->json([
+                'success' => false,
+                'message' => "Tidak bisa reassign order dengan status '{$order->status}'.",
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $barber = User::where('role', 'barber')->findOrFail($request->barber_id);
+
+        $order->update([
+            'barber_id' => $barber->id,
+            'status' => 'accepted',
+        ]);
+
+        $order->statusLogs()->create([
+            'status' => 'accepted',
+            'notes' => 'Di-reassign oleh Admin ke '.$barber->name,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'data' => new OrderResource($order->fresh()),
+            'message' => 'Pesanan berhasil di-reassign.',
+        ]);
+    }
+}

@@ -1,0 +1,95 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/theme/app_theme.dart';
+import 'features/auth/domain/auth_state.dart';
+import 'features/auth/presentation/auth_provider.dart';
+import 'features/auth/presentation/screens/enforce_password_change_screen.dart';
+import 'features/auth/presentation/screens/forgot_password_screen.dart';
+import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/register_screen.dart';
+import 'features/auth/presentation/screens/reset_password_screen.dart';
+import 'features/auth/presentation/screens/reset_password_phone_screen.dart';
+import 'features/auth/presentation/screens/splash_screen.dart';
+import 'features/auth/presentation/screens/otp_screen.dart';
+import 'features/customer/presentation/screens/booking_location_screen.dart';
+import 'features/customer/presentation/screens/booking_summary_screen.dart';
+import 'features/customer/presentation/screens/customer_main_shell.dart';
+import 'features/customer/presentation/screens/order_tracking_screen.dart';
+import 'features/customer/presentation/screens/customer_loyalty_screen.dart';
+import 'features/customer/presentation/screens/barber_detail_screen.dart';
+import 'features/customer/presentation/screens/service_selection_screen.dart';
+import 'features/membership/presentation/screens/cukon_club_screen.dart';
+
+class CukonApp extends ConsumerWidget {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
+  final GlobalKey<NavigatorState>? customNavigatorKey;
+
+  const CukonApp({super.key, this.customNavigatorKey});
+
+  GlobalKey<NavigatorState> get _navKey => customNavigatorKey ?? navigatorKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authProvider);
+
+    ref.listen<AuthState>(authProvider, (previous, next) {
+      final enteredAuthenticatedState =
+          next is AuthSuccess && previous is! AuthSuccess;
+      final enteredPasswordChangeState =
+          next is AuthRequiresPasswordChange &&
+          previous is! AuthRequiresPasswordChange;
+
+      if (enteredAuthenticatedState || enteredPasswordChangeState) {
+        _navKey.currentState?.popUntil((route) => route.isFirst);
+      } else if (previous is AuthSuccess && next is! AuthSuccess) {
+        _navKey.currentState?.popUntil((route) => route.isFirst);
+      }
+    });
+
+    return MaterialApp(
+      navigatorKey: _navKey,
+      title: 'CUKON',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      home: _buildHome(authState, ref),
+      routes: {
+        '/login': (_) => const LoginScreen(),
+        '/register': (_) => const RegisterScreen(),
+        '/otp': (context) => OtpScreen(
+          phone: (ModalRoute.of(context)?.settings.arguments as String?) ?? '',
+        ),
+        '/forgot-password': (_) => const ForgotPasswordScreen(),
+        '/reset-password': (context) => ResetPasswordScreen(
+          email: (ModalRoute.of(context)?.settings.arguments as String?) ?? '',
+        ),
+        '/reset-password-phone-otp': (context) => ResetPasswordPhoneScreen(
+          phone: (ModalRoute.of(context)?.settings.arguments as String?) ?? '',
+        ),
+        '/enforce-password': (_) => const EnforcePasswordChangeScreen(),
+        '/select-services': (context) {
+          final cat = ModalRoute.of(context)?.settings.arguments as String?;
+          return ServiceSelectionScreen(initialCategory: cat);
+        },
+        '/booking-location': (_) => const BookingLocationScreen(),
+        '/booking-summary': (_) => const BookingSummaryScreen(),
+        '/order-tracking': (_) => const OrderTrackingScreen(),
+        '/loyalty': (_) => const CustomerLoyaltyScreen(),
+        '/barber-detail': (_) => const BarberDetailScreen(),
+        '/cukon-club': (_) => const CukonClubScreen(),
+      },
+    );
+  }
+
+  Widget _buildHome(AuthState state, WidgetRef ref) {
+    return switch (state) {
+      AuthLoading(isInitializing: true) => const SplashScreen(),
+      AuthRequiresPasswordChange(email: final email) =>
+        EnforcePasswordChangeScreen(email: email),
+      AuthSuccess() => const CustomerMainShell(),
+      _ => const LoginScreen(),
+    };
+  }
+}

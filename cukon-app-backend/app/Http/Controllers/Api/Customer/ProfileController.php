@@ -1,0 +1,443 @@
+<?php
+
+namespace App\Http\Controllers\Api\Customer;
+
+use App\Http\Controllers\Controller;
+use App\Models\LoyaltyTransaction;
+use App\Models\User;
+use App\Services\HubAuthService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\Response;
+
+class ProfileController extends Controller
+{
+    public function __construct(
+        private readonly HubAuthService $hubAuthService,
+    ) {}
+
+    public function show(Request $request): JsonResponse
+    {
+        $user = $request->user()->load('customerProfile');
+
+        $loyaltyTransactions = LoyaltyTransaction::where('customer_id', $user->id)
+            ->orderByDesc('created_at')
+            ->paginate(10);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'date_of_birth' => $user->date_of_birth?->toDateString(),
+                'gender' => $user->gender,
+                'marital_status' => $user->marital_status,
+                'role' => $user->role,
+                'status' => $user->status,
+                'photo_url' => $user->photo_url,
+                'loyalty_points' => $user->customerProfile?->loyalty_points ?? 0,
+                'loyalty_transactions' => $loyaltyTransactions,
+            ],
+        ]);
+    }
+
+    public function updateFromHubAuth(Request $request): JsonResponse
+    {
+        $token = $request->bearerToken();
+        if ($token === null || $token === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Token Hub Auth tidak ditemukan.',
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+
+        $hubProfile = $this->hubAuthService->getProfile($token);
+        if (! $hubProfile['success']) {
+            $status = $hubProfile['status'] === Response::HTTP_UNAUTHORIZED
+                || $hubProfile['status'] === Response::HTTP_FORBIDDEN
+                ? Response::HTTP_UNAUTHORIZED
+                : Response::HTTP_BAD_GATEWAY;
+
+            return response()->json([
+                'success' => false,
+                'message' => $status === Response::HTTP_UNAUTHORIZED
+                    ? 'Sesi Hub Auth tidak valid atau telah berakhir.'
+                    : 'Layanan autentikasi terpusat sedang tidak tersedia.',
+            ], $status);
+        }
+
+        $profile = $hubProfile['data'];
+        if (! is_array($profile)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Format profil Hub Auth tidak valid.',
+            ], Response::HTTP_BAD_GATEWAY);
+        }
+
+        $userUuid = null;
+        foreach ([
+            $profile,
+            $profile['user'] ?? null,
+            $profile['profile'] ?? null,
+            $profile['customer'] ?? null,
+            $profile['customer_profile'] ?? null,
+        ] as $identity) {
+            if (! is_array($identity)) {
+                continue;
+            }
+
+            $candidate = $identity['uuid'] ?? $identity['user_uuid'] ?? null;
+            if (is_string($candidate) && trim($candidate) !== '') {
+                $userUuid = $candidate;
+                break;
+            }
+        }
+
+        if (! is_string($userUuid) || trim($userUuid) === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'UUID pengguna tidak ditemukan di profil Hub Auth.',
+            ], Response::HTTP_BAD_GATEWAY);
+        }
+
+        $request->merge($this->hubAuthService->normalizeProfileFields(
+            $request->only(['date_of_birth', 'gender', 'marital_status']),
+        ));
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'date_of_birth' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'gender' => ['sometimes', 'nullable', 'in:male,female'],
+            'marital_status' => ['sometimes', 'nullable', 'in:single,married,divorced,widowed'],
+        ]);
+        $profileFields = array_intersect_key($validated, array_flip([
+            'name',
+            'date_of_birth',
+            'gender',
+            'marital_status',
+        ]));
+
+        $result = $this->hubAuthService->updateProfile(
+            $userUuid,
+            $profileFields,
+            $token,
+        );
+        if (! $result['success']) {
+            $body = [
+                'success' => false,
+                'message' => $result['message'],
+            ];
+            if (isset($result['errors'])) {
+                $body['errors'] = $result['errors'];
+            }
+
+            return response()->json($body, $result['status'] ?? Response::HTTP_BAD_GATEWAY);
+        }
+
+        $localUser = User::where('uuid', $userUuid)->first();
+        if ($localUser !== null) {
+            $localUser->fill($profileFields);
+            if (array_key_exists('name', $profileFields)) {
+                $localUser->name = $result['data']['name'] ?? $profileFields['name'];
+            }
+            $localUser->save();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profil berhasil diperbarui.',
+            'data' => $result['data'] ?? $profileFields,
+        ]);
+    }
+
+    public function update(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'date_of_birth' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'gender' => ['sometimes', 'nullable', 'in:male,female'],
+            'marital_status' => ['sometimes', 'nullable', 'in:single,married,divorced,widowed'],
+            'photo' => ['sometimes', 'nullable', 'image', 'max:5120'],
+        ]);
+
+        $user = $request->user();
+        $profileFields = array_intersect_key($validated, array_flip([
+            'name',
+            'date_of_birth',
+            'gender',
+            'marital_status',
+        ]));
+
+        if (! empty($user->uuid)) {
+            if ($profileFields !== []) {
+                $result = $this->hubAuthService->updateProfile($user->uuid, $profileFields);
+
+                if (! $result['success']) {
+                    $body = [
+                        'success' => false,
+                        'message' => $result['message'],
+                    ];
+                    if (isset($result['errors'])) {
+                        $body['errors'] = $result['errors'];
+                    }
+
+                    return response()->json(
+                        $body,
+                        $result['status'] ?? Response::HTTP_BAD_GATEWAY,
+                    );
+                }
+
+                $user->fill($profileFields);
+                if (array_key_exists('name', $profileFields)) {
+                    $user->name = $result['data']['name'] ?? $profileFields['name'];
+                }
+                $user->save();
+            }
+
+            if ($request->hasFile('photo')) {
+                $result = $this->hubAuthService->updateAvatar(
+                    $user->uuid,
+                    $request->file('photo'),
+                );
+
+                if (! $result['success']) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $result['message'],
+                    ], Response::HTTP_UNPROCESSABLE_ENTITY);
+                }
+
+                $user->photo_url = $result['data']['avatar'];
+                $user->save();
+            }
+        } else {
+            $user->fill($profileFields);
+            if ($request->hasFile('photo')) {
+                try {
+                    $storedPhotoPath = $request->file('photo')->store(
+                        'profile-photos',
+                        'public',
+                    );
+                    Log::info('Profile photo store result.', [
+                        'result' => $storedPhotoPath,
+                        'result_type' => get_debug_type($storedPhotoPath),
+                    ]);
+                    $validated['photo_url'] = $storedPhotoPath;
+                    $user->photo_url = $storedPhotoPath;
+                } catch (\Throwable $exception) {
+                    Log::error('Profile photo store threw an exception.', [
+                        'exception_class' => get_class($exception),
+                        'exception_message' => $exception->getMessage(),
+                    ]);
+                    throw $exception;
+                }
+                unset($validated['photo']);
+            }
+
+            Log::info('Profile update validated input after photo storage.', [
+                'validated' => $this->profileUpdateLogValues($validated),
+            ]);
+
+            $user->save();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profil berhasil diperbarui.',
+            'data' => $this->profileData($user->fresh()),
+        ]);
+    }
+
+    private function profileUpdateLogValues(array $validated): array
+    {
+        if (isset($validated['photo']) && $validated['photo'] instanceof \Illuminate\Http\UploadedFile) {
+            $photo = $validated['photo'];
+            $validated['photo'] = [
+                'original_name' => $photo->getClientOriginalName(),
+                'client_mime_type' => $photo->getClientMimeType(),
+                'size' => $photo->getSize(),
+            ];
+        }
+
+        return $validated;
+    }
+
+    public function requestEmailChange(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'unique:users,email,'.$user->id],
+            'password' => ['required', 'string'],
+        ]);
+
+        if (! empty($user->uuid)) {
+            $result = $this->hubAuthService->requestEmailChange(
+                $user->email,
+                $validated['password'],
+                $validated['email'],
+            );
+
+            if (! $result['success']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message'],
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Kode OTP telah dikirim ke email baru',
+            ]);
+        }
+
+        if (! Hash::check($validated['password'], $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Password saat ini salah.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $user->update(['email' => $validated['email']]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email berhasil diperbarui.',
+            'data' => $this->profileData($user->fresh()),
+        ]);
+    }
+
+    public function confirmEmailChange(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if (empty($user->uuid)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada proses ganti email yang perlu dikonfirmasi',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+            'otp' => ['required', 'string', 'size:6'],
+        ]);
+        $result = $this->hubAuthService->confirmEmailChange(
+            $user->email,
+            $validated['email'],
+            $validated['otp'],
+        );
+
+        if (! $result['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => $result['message'],
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $user->update(['email' => $validated['email']]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email berhasil diperbarui.',
+            'data' => $this->profileData($user->fresh()),
+        ]);
+    }
+
+    public function requestPhoneChange(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $validated = $request->validate([
+            'phone' => ['required', 'string', 'max:50', 'unique:users,phone,'.$user->id],
+            'password' => ['required', 'string'],
+        ]);
+
+        if (! empty($user->uuid)) {
+            $result = $this->hubAuthService->requestPhoneChange(
+                $user->email,
+                $validated['password'],
+                $validated['phone'],
+            );
+
+            if (! $result['success']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message'],
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Kode OTP telah dikirim ke nomor HP baru',
+            ]);
+        }
+
+        if (! Hash::check($validated['password'], $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Password saat ini salah.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $user->update(['phone' => $validated['phone']]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Nomor HP berhasil diperbarui.',
+            'data' => $this->profileData($user->fresh()),
+        ]);
+    }
+
+    public function confirmPhoneChange(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if (empty($user->uuid)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada proses ganti nomor HP yang perlu dikonfirmasi',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $validated = $request->validate([
+            'phone' => ['required', 'string', 'max:50'],
+            'otp' => ['required', 'string', 'size:6'],
+        ]);
+        $result = $this->hubAuthService->confirmPhoneChange(
+            $user->email,
+            $validated['phone'],
+            $validated['otp'],
+        );
+
+        if (! $result['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => $result['message'],
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $user->update(['phone' => $validated['phone']]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Nomor HP berhasil diperbarui.',
+            'data' => $this->profileData($user->fresh()),
+        ]);
+    }
+
+    private function profileData(User $user): array
+    {
+        return $user->only([
+            'id',
+            'name',
+            'email',
+            'phone',
+            'date_of_birth',
+            'gender',
+            'marital_status',
+            'role',
+            'status',
+            'photo_url',
+        ]);
+    }
+}

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $cms['meta_title'] ?? 'CUKON - Executive Barbershop on Demand' }}</title>
+    <link rel="icon" href="/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        gold: { 500: '#C8A65A', 600: '#A68948' },
+                        dark: '#0B0B0B',
+                        darker: '#050505',
+                        panel: '#111111',
+                        border: '#2F2F2F',
+                        light: '#F9FAFB',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0B0B0B; color: #ffffff; }
+        .wave-top, .wave-bottom {
+            position: absolute; left: 0; width: 100%; overflow: hidden; line-height: 0; z-index: 10; pointer-events: none;
+        }
+        .wave-top { top: -1px; transform: rotate(180deg); }
+        .wave-bottom { bottom: -1px; }
+        .wave-top svg, .wave-bottom svg { display: block; width: calc(100% + 1.3px); height: 60px; }
+        .wave-top .shape-fill, .wave-bottom .shape-fill { fill: #0B0B0B; }
+        
+        .spline-wrapper {
+            position: relative; width: 100%; padding-bottom: 75%; background-color: transparent;
+        }
+        @media (min-width: 1024px) {
+            .spline-wrapper { padding-bottom: 0; height: 500px; }
+        }
+        .spline-wrapper spline-viewer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-dark text-white antialiased selection:bg-gold-500 selection:text-white" 
+      x-data="{ popupOpen: {{ isset($cms['popup_active']) && $cms['popup_active'] == '1' ? 'true' : 'false' }}, mobileMenu: false, scrolled: false }"
+      @scroll.window="scrolled = (window.pageYOffset > 50)">
+
+    <!-- Pop Up Poster (NO Shadow, NO Borders, NO Dark Filters on the image) -->
+    @if(isset($cms['popup_active']) && $cms['popup_active'] == '1')
+    <div x-show="popupOpen" 
+         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-90"
+         class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+        
+        <!-- Clean Container: Only rounded corners, zero shadow, zero border -->
+        <div class="relative w-full max-w-xl rounded-3xl overflow-hidden shadow-none border-none bg-transparent" @click.away="popupOpen = false">
+            
+            <button @click="popupOpen = false" 
+                    class="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/80 text-white rounded-full p-2.5 transition-all duration-300 hover:scale-110 hover:rotate-90 group shadow-none border-none backdrop-blur-sm">
+                <iconify-icon icon="solar:close-circle-linear" class="text-2xl group-hover:text-red-500 transition-colors"></iconify-icon>
+            </button>
+            
+            <a href="{{ $cms['popup_url'] ?? '#' }}" class="block overflow-hidden">
+                <img src="{{ $cms['popup_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" class="w-full h-auto object-cover hover:scale-[1.03] transition-transform duration-700 ease-out" alt="Promo">
+            </a>
+            
+        </div>
+    </div>
+    @endif
+
+    <!-- Dynamic Navbar -->
+    <div class="fixed top-0 left-0 w-full z-50 flex flex-col items-center justify-center transition-all duration-500 ease-in-out pointer-events-none"
+         @click.away="mobileMenu = false"
+         :class="scrolled ? 'pt-6' : 'pt-0'">
+        <nav class="relative pointer-events-auto flex items-center justify-between transition-all duration-500 ease-in-out"
+             :class="scrolled 
+                ? 'w-[95%] max-w-[1180px] bg-[#111111]/80 backdrop-blur-xl border border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.5)] rounded-full px-6 h-[72px]' 
+                : 'w-full max-w-[1400px] bg-transparent border-transparent shadow-none px-6 lg:px-10 h-[90px]'">
+            
+            <!-- Left: Logo -->
+            <a href="#" class="flex items-center shrink-0 z-10">
+                @if(!empty($cms['logo']))
+                    <img src="{{ $cms['logo'] }}" alt="CUKON" class="w-auto object-contain transition-all duration-500 brightness-0 invert" :class="scrolled ? 'h-9' : 'h-11'">
+                @else
+                    <img src="/assets/logo_cukon.png" alt="CUKON" class="w-auto object-contain transition-all duration-500 brightness-0 invert" :class="scrolled ? 'h-9' : 'h-11'">
+                @endif
+            </a>
+            
+            <!-- Center: Links -->
+            <div class="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-10 font-medium transition-colors duration-300 z-10"
+                 :class="scrolled ? 'text-[14px] text-white/70' : 'text-[15px] text-white/90'">
+                <a href="#layanan" class="hover:text-gold-500 transition-colors">Layanan</a>
+                <a href="#keunggulan" class="hover:text-gold-500 transition-colors">Keunggulan</a>
+                <a href="#galeri" class="hover:text-gold-500 transition-colors">Galeri</a>
+                <a href="#faq" class="hover:text-gold-500 transition-colors">FAQ</a>
+            </div>
+            
+            <!-- Right: Actions -->
+            <div class="hidden md:flex items-center shrink-0 transition-all duration-500 z-10" :class="scrolled ? 'gap-5' : 'gap-6'">
+                <button class="flex items-center gap-1 font-semibold hover:text-gold-500 transition-colors"
+                        :class="scrolled ? 'text-[13px] text-white/60' : 'text-[14px] text-white/80'">
+                    <iconify-icon icon="solar:global-bold" class="text-lg"></iconify-icon> ID
+                </button>
+                <div class="w-[1px] bg-white/20 transition-all duration-500" :class="scrolled ? 'h-4' : 'h-5'"></div>
+                <a href="{{ route('admin.login') }}" class="font-medium hover:text-gold-500 transition-colors"
+                   :class="scrolled ? 'text-[14px] text-white/70' : 'text-[15px] text-white/90'">
+                    Admin
+                </a>
+                <a href="#download" class="bg-white text-black font-bold flex items-center justify-center transition-all hover:bg-gray-200 shadow-sm hover:shadow-md"
+                   :class="scrolled ? 'px-6 py-2.5 text-[14px] rounded-full' : 'px-7 py-3 text-[15px] rounded-2xl'">
+                    Unduh Aplikasi
+                </a>
+            </div>
+
+            <!-- Mobile Toggle -->
+            <button @click="mobileMenu = !mobileMenu" class="md:hidden text-white p-2">
+                <iconify-icon icon="solar:hamburger-menu-linear" class="text-3xl"></iconify-icon>
+            </button>
+        </nav>
+
+        <!-- Mobile Menu Panel -->
+        <div x-show="mobileMenu"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-2"
+             class="lg:hidden pointer-events-auto w-full max-w-[1180px] mx-auto px-6 lg:px-10 mt-2">
+            <div class="bg-panel/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
+                <div class="flex flex-col py-2 font-medium text-white/80">
+                    <a href="#layanan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors">Layanan</a>
+                    <a href="#keunggulan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors">Keunggulan</a>
+                    <a href="#galeri" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors">Galeri</a>
+                    <a href="#faq" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors">FAQ</a>
+                </div>
+                <div class="flex flex-col gap-3 px-6 py-5 border-t border-border/60">
+                    <button class="flex items-center gap-1 font-semibold text-white/70 text-[14px]">
+                        <iconify-icon icon="solar:global-bold" class="text-lg"></iconify-icon> ID
+                    </button>
+                    <a href="{{ route('admin.login') }}" @click="mobileMenu = false" class="text-white/80 text-[15px] font-medium hover:text-gold-500 transition-colors">
+                        Admin
+                    </a>
+                    <a href="#download" @click="mobileMenu = false" class="bg-white text-black font-bold text-[15px] px-7 py-3 rounded-2xl text-center hover:bg-gray-200 transition-all">
+                        Unduh Aplikasi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Backdrop -->
+    <div x-show="mobileMenu" @click="mobileMenu = false"
+         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+         class="lg:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"></div>
+
+    <!-- Hero Section (Very tight padding to touch the navbar) -->
+    <section class="relative pt-[100px] lg:pt-[100px] pb-16 bg-dark overflow-hidden border-b border-border">
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10 w-full relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-16 w-full">
+                
+                <!-- KIRI: Teks -->
+                <div class="w-full lg:w-1/2 text-center lg:text-left order-2 lg:order-1 pt-0">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-panel border border-border text-[12px] font-bold text-white/70 mb-6 uppercase tracking-[0.15em] mx-auto lg:mx-0 mt-4 lg:mt-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gold-500 shadow-[0_0_8px_rgba(200,166,90,0.8)]"></span> Executive Barber
+                    </div>
+                    <h1 class="font-serif text-5xl sm:text-6xl lg:text-[72px] font-bold tracking-tight text-white leading-[1.05] mb-6">
+                        Potong Rambut<br>
+                        Kelas Eksekutif,<br>
+                        <span class="text-gold-500 italic">Di Manapun.</span>
+                    </h1>
+                    <p class="text-[16px] lg:text-[18px] text-white/60 font-light max-w-[500px] leading-[1.7] mb-10 mx-auto lg:mx-0">
+                        {{ $cms['hero_description'] ?? 'CUKON membawa pengalaman barbershop premium langsung ke rumah, kantor, atau apartemen Anda. Pesan barber profesional kami hanya dengan beberapa ketukan.' }}
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start">
+                        <a href="#layanan" class="w-full sm:w-auto px-8 py-[18px] bg-[#C8A65A] text-black text-[15px] font-bold rounded-2xl hover:bg-white transition-all flex items-center justify-center gap-2 shadow-lg shadow-gold-500/10 hover:-translate-y-0.5">
+                            Pesan Sekarang <iconify-icon icon="solar:arrow-right-linear" class="text-xl"></iconify-icon>
+                        </a>
+                        <a href="#gabung" class="w-full sm:w-auto px-8 py-[18px] bg-transparent border border-border text-white text-[15px] font-medium rounded-2xl hover:border-gold-500 transition-all text-center">
+                            Gabung Mitra
+                        </a>
+                    </div>
+                </div>
+
+                <!-- KANAN: 3D Kotak Premium -->
+                <div class="w-full lg:w-1/2 order-1 lg:order-2 flex justify-center lg:justify-end mt-0">
+                    <div class="w-full max-w-[540px] aspect-square lg:aspect-auto lg:h-[540px] bg-panel rounded-[2.5rem] relative overflow-hidden border border-border shadow-2xl group hover:border-gold-500/50 transition-all duration-700">
+                        <script type="module" src="https://cdn.spline.design/@splinetool/viewer@2.0.13/build/spline-viewer.js"></script>
+                        <spline-viewer id="cukon-spline" url="https://prod.spline.design/XLPDX4dSB1W2onCF/scene.splinecode" style="background: transparent; width:100%; height:100%;"></spline-viewer>
+                        <script>
+                            (function() {
+                                const viewer = document.getElementById("cukon-spline");
+                                const injectStyle = () => {
+                                    if (viewer && viewer.shadowRoot) {
+                                        const style = document.createElement('style');
+                                        style.textContent = '#logo { display: none !important; opacity: 0 !important; pointer-events: none !important; }';
+                                        viewer.shadowRoot.appendChild(style);
+                                        return true;
+                                    }
+                                    return false;
+                                };
+                                if (!injectStyle()) {
+                                    const fastInterval = setInterval(() => {
+                                        if (injectStyle()) clearInterval(fastInterval);
+                                    }, 10);
+                                    setTimeout(() => clearInterval(fastInterval), 5000);
+                                }
+                            })();
+                        </script>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- Slider Section with Actual Waves (Not Curves) -->
+    <section class="w-full bg-panel relative py-20">
+        
+        <!-- Classic Wave Top -->
+        <div class="wave-top">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,119.92,200,111.4,242.47,106.18,283.47,82.88,321.39,56.44Z" class="shape-fill"></path>
+            </svg>
+        </div>
+
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10 py-4">
+            <div class="swiper mySwiper w-full h-[50vh] md:h-[60vh] lg:h-[70vh] rounded-[2.5rem] overflow-hidden shadow-2xl border border-border">
+                <div class="swiper-wrapper">
+                    @for($i=1; $i<=3; $i++)
+                        @if(!empty($cms["slider_image_$i"]))
+                        <div class="swiper-slide bg-dark">
+                            <img src="{{ $cms["slider_image_$i"] }}" class="w-full h-full object-cover opacity-90" alt="Poster {{ $i }}">
+                        </div>
+                        @endif
+                    @endfor
+                </div>
+                <div class="swiper-pagination"></div>
+                <div class="swiper-button-next hidden md:flex" style="color: #C8A65A; background: rgba(17,17,17,0.9); border: 1px solid #2F2F2F; width: 48px; height: 48px; border-radius: 50%; backdrop-filter: blur(8px);"></div>
+                <div class="swiper-button-prev hidden md:flex" style="color: #C8A65A; background: rgba(17,17,17,0.9); border: 1px solid #2F2F2F; width: 48px; height: 48px; border-radius: 50%; backdrop-filter: blur(8px);"></div>
+            </div>
+        </div>
+        
+        <style>
+            .swiper-button-next:after, .swiper-button-prev:after { font-size: 16px !important; font-weight: bold; }
+        </style>
+
+        <!-- Classic Wave Bottom -->
+        <div class="wave-bottom">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,119.92,200,111.4,242.47,106.18,283.47,82.88,321.39,56.44Z" class="shape-fill"></path>
+            </svg>
+        </div>
+    </section>
+
+    <script>
+      var swiper = new Swiper(".mySwiper", {
+        loop: true, autoplay: { delay: 5000, disableOnInteraction: false },
+        pagination: { el: ".swiper-pagination", clickable: true },
+        navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+      });
+    </script>
+
+    <!-- Services Section -->
+    <section id="layanan" class="py-24 bg-dark relative border-t border-border">
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
+            <div class="text-center mb-16">
+                <span class="text-gold-500 text-[12px] font-medium tracking-[0.2em] uppercase mb-4 block">Pilihan Layanan</span>
+                <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-white">
+                    Pilih Pengalaman Terbaik Anda
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service 1 -->
+                <div class="border border-border bg-panel p-10 flex flex-col rounded-sm hover:border-white/40 transition-colors duration-300 group">
+                    <h3 class="font-serif text-2xl font-medium text-white mb-3">Signature Haircut</h3>
+                    <p class="text-[14px] text-white/60 font-light mb-8">Standar keunggulan untuk perawatan dan penataan rambut pria terbaik.</p>
+                    <ul class="text-[14px] text-white/80 font-light space-y-4 mb-10 flex-grow">
+                        <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Konsultasi gaya & bentuk wajah</li>
+                        <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Cuci rambut & pijat relaksasi kepala</li>
+                        <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Potong rambut presisi (gunting & mesin)</li>
+                    </ul>
+                    <a href="#download" class="w-full py-4 border border-border text-white text-center text-[14px] font-medium hover:bg-white hover:text-black transition-colors rounded-sm">Pesan Sekarang</a>
+                </div>
+
+                <!-- Service 2 - Highlighted -->
+                <div class="border border-gold-500 bg-[#151310] p-10 flex flex-col rounded-sm relative transform lg:-translate-y-6 shadow-[0_0_30px_rgba(200,166,90,0.05)]">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gold-500 text-black text-[11px] font-medium px-5 py-1.5 tracking-[0.1em] uppercase rounded-sm shadow-sm">Paling Populer</div>
+                    <h3 class="font-serif text-2xl font-medium text-gold-500 mb-3">Haircut + Beard Grooming</h3>
+                    <p class="text-[14px] text-white/60 font-light mb-8">Ritual perawatan lengkap untuk penampilan berkelas dan rapi maksimal.</p>
+                    <ul class="text-[14px] text-white/80 font-light space-y-4 mb-10 flex-grow">
+                        <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Semua fasilitas Signature Haircut</li>
+                        <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Desain & perapian jenggot/kumis</li>
+                        <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Relaksasi handuk hangat (hot towel)</li>
+                    </ul>
+                    <a href="#download" class="w-full py-4 bg-gold-500 text-black text-center text-[14px] font-medium hover:bg-white transition-colors rounded-sm shadow-md">Pesan Sekarang</a>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="border border-border bg-panel p-10 flex flex-col rounded-sm hover:border-white/40 transition-colors duration-300 group">
+                    <h3 class="font-serif text-2xl font-medium text-white mb-3">Executive Luxury Experience</h3>
+                    <p class="text-[14px] text-white/60 font-light mb-8">Pengalaman perawatan eksklusif terbaik yang dirancang untuk kesegaran dan relaksasi total.</p>
+                    <ul class="text-[14px] text-white/80 font-light space-y-4 mb-10 flex-grow">
+                        <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Semua fasilitas Haircut + Beard Grooming</li>
+                        <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Perawatan rambut & tonik revitalisasi</li>
+                        <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Pijat relaksasi kepala & wajah (15 menit)</li>
+                    </ul>
+                    <a href="#download" class="w-full py-4 border border-border text-white text-center text-[14px] font-medium hover:bg-white hover:text-black transition-colors rounded-sm">Pesan Sekarang</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Keunggulan Section -->
+    <section id="keunggulan" class="py-24 bg-panel relative border-y border-border">
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20 items-center">
+                <div class="order-2 lg:order-1 relative group">
+                    <div class="absolute inset-0 bg-gold-500/20 translate-x-4 translate-y-4 rounded-sm transition-transform duration-500 group-hover:translate-x-2 group-hover:translate-y-2"></div>
+                    <img src="{{ $cms['about_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" alt="Pengalaman CUKON" class="relative z-10 w-full aspect-[4/3] lg:aspect-auto lg:h-[520px] object-cover rounded-sm shadow-2xl border border-border group-hover:border-gold-500/50 transition-colors">
+                </div>
+                <div class="order-1 lg:order-2">
+                    <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-6 text-white leading-[1.15]">
+                        {{ $cms['about_title'] ?? 'Penampilan Terbaik Membuka Banyak Peluang.' }}
+                    </h2>
+                    <div class="w-16 h-[1px] bg-gold-500 mb-8"></div>
+                    <p class="text-[15px] text-white/60 font-light mb-6 leading-[1.8] whitespace-pre-line">
+                        {{ $cms['about_text'] ?? 'Di CUKON kami mengerti bahwa waktu Anda sangat berharga. Kami menghadirkan standar barbershop eksekutif ke tempat Anda, memadukan keahlian klasik dengan kenyamanan modern.' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="galeri" class="py-24 bg-dark border-b border-border">
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
+            <div class="text-center mb-16">
+                <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-white mb-6">Galeri Kami</h2>
+                <div class="w-12 h-[1px] bg-gold-500 mx-auto"></div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
+                @for($i=1; $i<=4; $i++)
+                    @if(!empty($cms["gallery_image_$i"]))
+                    <div class="overflow-hidden rounded-sm aspect-square bg-panel group border border-border">
+                        <img src="{{ $cms["gallery_image_$i"] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out opacity-80 group-hover:opacity-100" alt="Galeri CUKON">
+                    </div>
+                    @endif
+                @endfor
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-24 bg-panel border-b border-border">
+        <div class="max-w-4xl mx-auto px-6 lg:px-10">
+            <div class="text-center mb-16">
+                <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-white mb-6">Pertanyaan yang Sering Diajukan</h2>
+                <div class="w-12 h-[1px] bg-gold-500 mx-auto"></div>
+            </div>
+            <div class="space-y-4">
+                @for($i=1; $i<=3; $i++)
+                    @if(isset($cms["faq_${i}_q"]) && !empty($cms["faq_${i}_q"]))
+                    <div x-data="{ expanded: false }" class="bg-dark border border-border rounded-sm overflow-hidden hover:border-gold-500/50 transition-all duration-300">
+                        <button @click="expanded = !expanded" class="w-full px-6 lg:px-8 py-6 flex items-center justify-between focus:outline-none">
+                            <span class="font-medium text-white text-left text-[15px] lg:text-[16px] pr-4">{{ $cms["faq_${i}_q"] }}</span>
+                            <iconify-icon :icon="expanded ? 'solar:alt-arrow-up-linear' : 'solar:alt-arrow-down-linear'" class="text-gold-500 text-2xl shrink-0 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></iconify-icon>
+                        </button>
+                        <div x-show="expanded" x-collapse>
+                            <div class="px-6 lg:px-8 pb-6 text-[14px] text-white/60 font-light leading-[1.7]">
+                                {{ $cms["faq_${i}_a"] ?? '' }}
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                @endfor
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark pt-24 pb-10">
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 mb-20">
+                <div class="md:col-span-12 lg:col-span-4">
+                    <a href="#" class="mb-8 block">
+                        @if(!empty($cms['logo']))
+                            <img src="{{ $cms['logo'] }}" alt="CUKON" class="h-10 w-auto object-contain brightness-0 invert">
+                        @else
+                            <img src="/assets/logo_cukon.png" alt="CUKON" class="h-10 w-auto object-contain brightness-0 invert">
+                        @endif
+                    </a>
+                    <p class="text-[14px] text-white/60 font-light leading-[1.8] mb-8 lg:pr-10">
+                        {{ $cms['footer_about'] ?? 'Platform Executive Barbershop on-demand pertama untuk kenyamanan potong rambut eksklusif di lokasi Anda.' }}
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="{{ $cms['social_facebook'] ?? '#' }}" class="w-10 h-10 rounded-sm bg-panel border border-border flex items-center justify-center text-white/60 hover:text-white hover:border-gold-500 transition-all hover:-translate-y-1"><iconify-icon icon="bxl:facebook" class="text-xl"></iconify-icon></a>
+                        <a href="{{ $cms['social_instagram'] ?? '#' }}" class="w-10 h-10 rounded-sm bg-panel border border-border flex items-center justify-center text-white/60 hover:text-white hover:border-gold-500 transition-all hover:-translate-y-1"><iconify-icon icon="bxl:instagram" class="text-xl"></iconify-icon></a>
+                    </div>
+                </div>
+                
+                <div class="md:col-span-5 lg:col-span-3">
+                    <h4 class="text-[13px] font-medium text-white mb-6 uppercase tracking-[0.2em]">Kontak</h4>
+                    <ul class="space-y-5 text-[14px] text-white/60 font-light">
+                        <li class="flex items-start gap-4">
+                            <iconify-icon icon="solar:map-point-linear" class="text-gold-500 text-[24px] mt-0.5 shrink-0"></iconify-icon> 
+                            <span class="leading-[1.6]">{{ $cms['contact_address'] ?? 'DUSUN SIMPAR, RT.064/RW.028, Panjalu, Kec. Panjalu, Kabupaten Ciamis, Jawa Barat 46264' }}</span>
+                        </li>
+                        <li class="flex items-center gap-4">
+                            <iconify-icon icon="solar:phone-linear" class="text-gold-500 text-[24px] shrink-0"></iconify-icon> 
+                            <span>{{ $cms['contact_phone'] ?? '+62 812 3456 7890' }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="md:col-span-7 lg:col-span-5 rounded-sm overflow-hidden border border-border relative group h-[260px]">
+                    <a href="https://www.google.com/maps/place/GUSTI+BUSINESS+DISTRICT/@-7.1183948,108.2657503,759m/data=!3m2!1e3!4b1!4m6!3m5!1s0x2e6f47ebd90881f3:0xc1c94a4cfe7571a!8m2!3d-7.1183948!4d108.2657503!16s%2Fg%2F11y3rmfr6s?entry=ttu" target="_blank" class="block w-full h-full opacity-80 group-hover:opacity-100 transition-opacity">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors z-10"></div>
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1136.9389279761376!2d108.2657503!3d-7.1183948!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6f47ebd90881f3%3A0xc1c94a4cfe7571a!2sGUSTI%20BUSINESS%20DISTRICT!5e0!3m2!1sen!2sid!4v1714567890123!5m2!1sen!2sid" width="100%" height="100%" style="border:0; pointer-events:none; filter: grayscale(1) invert(1) contrast(1.2);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <div class="absolute bottom-4 right-4 z-20 bg-panel border border-border text-white px-5 py-2.5 rounded-sm text-[13px] font-medium flex items-center gap-2 hover:border-gold-500 transition-colors">
+                            <iconify-icon icon="solar:routing-2-bold" class="text-lg text-gold-500"></iconify-icon> Buka GMaps
+                        </div>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center text-[13px] text-white/40 font-light">
+                <p>Copyright © {{ date('Y') }} PT Cukon Barber Indonesia.</p>
+                <a href="{{ route('admin.login') }}" class="hover:text-white transition-colors mt-4 md:mt-0 font-medium">Masuk Admin</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\FeeSettlement;
+use App\Models\Order;
+use App\Models\PlatformFee;
+use Carbon\Carbon;
+
+class ReportService
+{
+    public function transactionReport(?string $startDate = null, ?string $endDate = null): array
+    {
+        $start = $startDate ? Carbon::parse($startDate)->startOfDay() : Carbon::now()->startOfMonth();
+        $end = $endDate ? Carbon::parse($endDate)->endOfDay() : Carbon::now()->endOfDay();
+
+        $orders = Order::whereBetween('created_at', [$start, $end]);
+
+        $totalOrders = (clone $orders)->count();
+        $totalRevenue = (clone $orders)->sum('total_price');
+        $totalServiceRevenue = (clone $orders)->sum('service_price_subtotal');
+        $totalTravelFee = (clone $orders)->sum('travel_fee');
+
+        $ordersByStatus = (clone $orders)
+            ->selectRaw('status, count(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->toArray();
+
+        $platformFees = PlatformFee::whereBetween('created_at', [$start, $end]);
+        $totalPlatformFees = (clone $platformFees)->sum('fee_amount');
+        $totalSettled = (clone $platformFees)->where('status', 'settled')->sum('fee_amount');
+        $totalOutstanding = (clone $platformFees)->where('status', 'unsettled')->sum('fee_amount');
+
+        $totalSettlementAmount = FeeSettlement::whereBetween('settled_at', [$start, $end])->sum('amount');
+
+        return [
+            'period' => [
+                'start' => $start->toDateString(),
+                'end' => $end->toDateString(),
+            ],
+            'total_orders' => $totalOrders,
+            'total_revenue' => (float) $totalRevenue,
+            'total_service_revenue' => (float) $totalServiceRevenue,
+            'total_travel_fee' => (float) $totalTravelFee,
+            'total_platform_fees' => (float) $totalPlatformFees,
+            'total_settled' => (float) $totalSettled,
+            'total_outstanding' => (float) $totalOutstanding,
+            'total_settlement_amount' => (float) $totalSettlementAmount,
+            'orders_by_status' => $ordersByStatus,
+        ];
+    }
+}

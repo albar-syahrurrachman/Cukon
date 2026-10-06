@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+
+/// Helper responsif untuk memastikan UI CUKON konsisten di berbagai
+/// ukuran layar, device iOS/Android, dan jenis navigasi (gesture vs tombol).
+///
+/// Menyediakan utilitas untuk:
+/// - Dimensi layar & persentase (screenWidth, screenHeight, wp, hp)
+/// - Font scaling responsif (sp)
+/// - Safe area & keyboard awareness
+/// - Breakpoint device (phone kecil/medium/besar, tablet)
+/// - Layout profesional (max-width konten, grid adaptif, safe padding gabungan)
+class ResponsiveHelper {
+  // ── Layout dimensions ──────────────────────────────────────
+  static double screenWidth(BuildContext context) {
+    return MediaQuery.sizeOf(context).width;
+  }
+
+  static double screenHeight(BuildContext context) {
+    return MediaQuery.sizeOf(context).height;
+  }
+
+  static double wp(BuildContext context, double percent) {
+    return screenWidth(context) * (percent / 100);
+  }
+
+  static double hp(BuildContext context, double percent) {
+    return screenHeight(context) * (percent / 100);
+  }
+
+  // ── Font scaling ────────────────────────────────────────────
+  static double sp(BuildContext context, double size) {
+    final widthScale = screenWidth(context) / 375;
+    final systemTextScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final clampedSystemScale = systemTextScale.clamp(0.9, 1.3);
+
+    final scaled = size * widthScale * clampedSystemScale;
+    return scaled.clamp(size * 0.8, size * 1.3);
+  }
+
+  static double dpiScale(BuildContext context, double baseValue) {
+    return baseValue * MediaQuery.devicePixelRatioOf(context);
+  }
+
+  // ── Safe area & device awareness ───────────────────────────
+  static double statusBarHeight(BuildContext context) {
+    return MediaQuery.paddingOf(context).top;
+  }
+
+  static double navigationBarHeight(BuildContext context) {
+    return MediaQuery.paddingOf(context).bottom;
+  }
+
+  static double keyboardHeight(BuildContext context) {
+    return MediaQuery.viewInsetsOf(context).bottom;
+  }
+
+  static double topSafeAreaPadding(BuildContext context) {
+    return statusBarHeight(context);
+  }
+
+  static double bottomSafeAreaPadding(BuildContext context) {
+    return navigationBarHeight(context);
+  }
+
+  static bool isPortrait(BuildContext context) {
+    return MediaQuery.orientationOf(context) == Orientation.portrait;
+  }
+
+  static bool isLandscape(BuildContext context) => !isPortrait(context);
+
+  // ── Breakpoints ─────────────────────────────────────────────
+  static bool isSmallPhone(BuildContext context) => screenWidth(context) < 360;
+
+  static bool isMediumPhone(BuildContext context) {
+    final width = screenWidth(context);
+    return width >= 360 && width < 414;
+  }
+
+  static bool isLargePhone(BuildContext context) {
+    final width = screenWidth(context);
+    return width >= 414 && width < 600;
+  }
+
+  static bool isTablet(BuildContext context) => screenWidth(context) >= 600;
+
+  static bool isSmallScreen(BuildContext context) {
+    return isSmallPhone(context) || isMediumPhone(context);
+  }
+
+  // ── Content width constraint ───────────────────────────────
+  /// Batas lebar maksimum untuk konten utama (form, artikel, card detail),
+  /// supaya di tablet/layar besar teks tidak melebar penuh dan susah dibaca.
+  static double maxContentWidth(BuildContext context) {
+    final width = screenWidth(context);
+    if (width < 600) return width; // HP: full width, tidak dibatasi
+    return 640; // tablet/desktop: cap supaya tetap enak dibaca
+  }
+
+  // ── Grid columns adaptif ─────────────────────────────────────
+  /// Jumlah kolom untuk grid/list kartu (produk, jasa, dsb), menyesuaikan
+  /// lebar layar dan orientasi.
+  static int gridColumns(BuildContext context) {
+    final width = screenWidth(context);
+    if (width >= 900) return isLandscape(context) ? 4 : 3;
+    if (width >= 600) return isLandscape(context) ? 3 : 2;
+    if (width >= 414) return 2;
+    return 1;
+  }
+
+  // ── Combined safe padding ───────────────────────────────────
+  /// EdgeInsets gabungan (top + bottom + keyboard) untuk widget custom
+  /// yang diletakkan DI LUAR SafeArea normal (overlay/bottom sheet manual).
+  /// Jangan pakai ini kalau body sudah dibungkus SafeArea (akan dobel padding).
+  static EdgeInsets safeAreaPadding(BuildContext context) {
+    return EdgeInsets.only(
+      top: statusBarHeight(context),
+      bottom: navigationBarHeight(context) + keyboardHeight(context),
+    );
+  }
+
+  // ── Margin horizontal untuk card/form floating ───────────────
+  /// Dipakai sebagai nilai `left`/`right` pada `Positioned` untuk card
+  /// putih (login, register, forgot password, dsb) di atas `Stack`.
+  static double cardHorizontalMargin(
+    BuildContext context, {
+    double phoneMarginPercent = 4.3,
+  }) {
+    final width = screenWidth(context);
+    final phoneMargin = wp(context, phoneMarginPercent);
+    if (width < 600) return phoneMargin;
+    final cappedMargin = (width - maxContentWidth(context)) / 2;
+    return cappedMargin > phoneMargin ? cappedMargin : phoneMargin;
+  }
+}

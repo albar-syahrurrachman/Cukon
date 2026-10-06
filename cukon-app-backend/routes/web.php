@@ -1,0 +1,163 @@
+<?php
+
+use App\Http\Controllers\Admin\WalletController as AdminWalletController;
+use App\Http\Controllers\Barber\OrderController as BarberOrderController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\WalletController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome', ['cms' => \App\Models\CmsSetting::pluck('value', 'key')]);
+});
+
+Route::get('/login', function () {
+    return redirect()->route('admin.login');
+})->name('login');
+
+// Customer & Barber Authenticated Routes
+Route::middleware(['auth'])->group(function () {
+    // Customer Wallet & Orders
+    Route::get('/customer/wallet/topup', [WalletController::class, 'showTopUp'])->name('customer.wallet.topup');
+    Route::post('/customer/wallet/topup', [WalletController::class, 'storeTopUp'])->name('customer.wallet.topup.store');
+
+    Route::get('/customer/order/create', [OrderController::class, 'create'])->name('customer.order.create');
+    Route::get('/customer/orders/create', [OrderController::class, 'create'])->name('customer.orders.create');
+    Route::post('/customer/order', [OrderController::class, 'store'])->name('customer.order.store');
+    Route::post('/customer/orders', [OrderController::class, 'store'])->name('customer.orders.store');
+
+    // Barber Orders & Pre-Trip Checklist
+    Route::get('/barber/order/{order}', [BarberOrderController::class, 'show'])->name('barber.order.show');
+    Route::get('/barber/orders/{order}', [BarberOrderController::class, 'show'])->name('barber.orders.show');
+    Route::post('/barber/order/{order}/start-trip', [BarberOrderController::class, 'startTrip'])->name('barber.order.start-trip');
+    Route::post('/barber/orders/{order}/start-trip', [BarberOrderController::class, 'startTrip'])->name('barber.orders.start-trip');
+    Route::post('/barber/order/{order}/status', [BarberOrderController::class, 'updateStatus'])->name('barber.order.status');
+    Route::post('/barber/orders/{order}/status', [BarberOrderController::class, 'updateStatus'])->name('barber.orders.status');
+    Route::patch('/barber/order/{order}/status', [BarberOrderController::class, 'updateStatus']);
+    Route::patch('/barber/orders/{order}/status', [BarberOrderController::class, 'updateStatus']);
+});
+
+// Admin Login
+Route::get('/admin/login', function () {
+    return view('admin.login', ['cms' => \App\Models\CmsSetting::pluck('value', 'key')]);
+})->name('admin.login');
+
+Route::post('/admin/login', function (Request $request) {
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
+    if (Auth::attempt($credentials)) {
+        if (auth()->user()->role !== 'admin') {
+            auth()->logout();
+
+            return back()->withErrors(['email' => 'Akses ditolak. Hanya admin yang bisa masuk.']);
+        }
+        $token = auth()->user()->createToken('admin')->plainTextToken;
+
+        return redirect()->route('admin.dashboard')->with('admin_token', $token)->with('admin_user', auth()->user());
+    }
+
+    return back()->withErrors(['email' => 'Login gagal. Periksa email dan password.']);
+});
+
+// Admin Panel (Blade) — server-side cookie check + JS localStorage token check
+Route::prefix('admin')->name('admin.')->middleware('admin.token')->group(function () {
+    Route::get('/', function () {
+        return view('admin.dashboard');
+    })->name('dashboard');
+
+    Route::get('/services', function () {
+        return view('admin.services');
+    })->name('services');
+
+    Route::get('/products', function () {
+        return view('admin.products');
+    })->name('products');
+
+    Route::get('/barbers', function () {
+        return view('admin.barbers');
+    })->name('barbers');
+
+    Route::get('/customers', function () {
+        return view('admin.customers');
+    })->name('customers');
+
+    Route::get('/memberships', function () {
+        return view('admin.memberships');
+    })->name('memberships');
+
+    Route::get('/orders', function () {
+        return view('admin.orders');
+    })->name('orders');
+
+    Route::get('/fees', function () {
+        return view('admin.fees');
+    })->name('fees');
+
+    Route::get('/settings', function () {
+        return view('admin.settings');
+    })->name('settings');
+
+    Route::get('/cms', [\App\Http\Controllers\Admin\CmsController::class, 'index'])->name('cms');
+    Route::post('/cms', [\App\Http\Controllers\Admin\CmsController::class, 'update'])->name('cms.update');
+
+    Route::get('/loyalty', function () {
+        return view('admin.loyalty');
+    })->name('loyalty');
+
+    Route::get('/disputes', function () {
+        return view('admin.disputes');
+    })->name('disputes');
+
+    Route::get('/reports', function () {
+        return view('admin.reports');
+    })->name('reports');
+
+    // Wallet Verification
+    Route::get('/wallet', [AdminWalletController::class, 'index'])->name('wallet.index');
+    Route::post('/wallet/topup/{transaction}/approve', [AdminWalletController::class, 'approve'])->name('wallet.topup.approve');
+    Route::post('/wallet/topup/{transaction}/reject', [AdminWalletController::class, 'reject'])->name('wallet.topup.reject');
+
+    Route::post('/profile/update', function (Request $request) {
+        $user = auth()->user();
+        if (! $user || $user->role !== 'admin') {
+            return back()->withErrors(['error' => 'Akses ditolak.']);
+        }
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,'.$user->id,
+            'phone' => 'required|string|max:20|unique:users,phone,'.$user->id,
+            'password' => 'nullable|string|min:6|confirmed',
+        ], [
+            'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
+            'phone.unique' => 'Nomor HP ini sudah digunakan oleh akun lain.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Password minimal 6 karakter.',
+        ]);
+
+        $data = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+        ];
+        if (! empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
+        }
+        $user->update($data);
+
+        return back()->with('success', 'Profil admin (email, nomor HP, dan password) berhasil diperbarui!');
+    })->name('profile.update');
+
+    Route::post('/logout', function () {
+        if (auth()->check()) {
+            auth()->user()->tokens()->delete();
+        }
+        auth()->logout();
+        session()->flush();
+
+        return redirect()->route('admin.login');
+    })->name('logout');
+});

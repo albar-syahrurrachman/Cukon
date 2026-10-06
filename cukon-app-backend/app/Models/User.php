@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Models;
+
+use App\Notifications\ResetPassword as ResetPasswordNotification;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+#[Fillable(['uuid', 'name', 'email', 'phone', 'date_of_birth', 'gender', 'marital_status', 'password', 'role', 'status', 'photo_url', 'fcm_token', 'must_change_password'])]
+#[Hidden(['password', 'remember_token', 'fcm_token'])]
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasApiTokens, HasFactory, Notifiable;
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'otp_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'must_change_password' => 'boolean',
+            'date_of_birth' => 'date',
+        ];
+    }
+
+    protected function photoUrl(): Attribute
+    {
+        return Attribute::make(
+            get: function ($value) {
+                if (empty($value)) return null;
+                if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+                    return $value;
+                }
+
+                return asset('storage/' . ltrim($value, '/'));
+            },
+        );
+    }
+
+    public function customerProfile(): HasOne
+    {
+        return $this->hasOne(CustomerProfile::class);
+    }
+
+    public function barberProfile(): HasOne
+    {
+        return $this->hasOne(BarberProfile::class);
+    }
+
+    public function wallet(): HasOne
+    {
+        return $this->hasOne(Wallet::class);
+    }
+
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(Address::class, 'customer_id');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'customer_id');
+    }
+
+    public function loyaltyTransactions(): HasMany
+    {
+        return $this->hasMany(LoyaltyTransaction::class, 'customer_id');
+    }
+
+    public function feeSettlements(): HasMany
+    {
+        return $this->hasMany(FeeSettlement::class, 'barber_id');
+    }
+
+    public function disputesRaised(): HasMany
+    {
+        return $this->hasMany(Dispute::class, 'raised_by');
+    }
+
+    public function disputesResolved(): HasMany
+    {
+        return $this->hasMany(Dispute::class, 'resolved_by');
+    }
+
+    public function barberReviews(): HasMany
+    {
+        return $this->hasMany(BarberReview::class, 'barber_id');
+    }
+
+    public function activeMembership(): HasOne
+    {
+        return $this->hasOne(UserMembership::class)->where('status', 'active')->where('expires_at', '>', now())->latest();
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(UserMembership::class);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
+}

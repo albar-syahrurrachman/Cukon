@@ -1,0 +1,357 @@
+@extends('admin.layout')
+
+@section('title', 'Dashboard — CUKON Admin')
+@section('page-title', 'Dashboard')
+
+@section('content')
+<style>
+    .dash-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
+    @media (min-width: 1024px) {
+        .dash-grid { grid-template-columns: 1fr 1fr !important; }
+    }
+    .dash-grid .grid-inner { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 1024px) {
+        .dash-grid .grid-inner { grid-template-columns: 1fr 1fr !important; }
+    }
+</style>
+<div x-data="dashboardManager()" x-init="init()">
+    <!-- KPI Grid -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-value" x-text="formatMoney(kpi.today_revenue)">Rp 0</div>
+                <div class="kpi-label">Pendapatan Hari Ini</div>
+            </div>
+            <div class="kpi-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-value" x-text="kpi.today_orders">0</div>
+                <div class="kpi-label">Pesanan Hari Ini</div>
+            </div>
+            <div class="kpi-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-value" x-text="kpi.active_orders">0</div>
+                <div class="kpi-label">Pesanan Aktif</div>
+            </div>
+            <div class="kpi-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-value" style="color:#D64545;" x-text="formatMoney(kpi.unsettled_fee)">Rp 0</div>
+                <div class="kpi-label">Fee Belum Disetor</div>
+            </div>
+            <div class="kpi-icon" style="background: rgba(214,69,69,0.12);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D64545" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="dash-grid">
+        <!-- Peta Live Barber -->
+        <div class="card">
+            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <h3>Pegawai Online (Live Maps)</h3>
+                    <span class="badge badge-success" x-text="barbersOnline + ' Online'">0 Online</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" @click="toggleFullscreen()" style="display:flex;align-items:center;gap:6px;padding:10px 14px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                    Full Screen
+                </button>
+            </div>
+            <div class="card-body" style="padding:12px;">
+                <div id="mapWrapper" style="position:relative; width:100%; height:320px; border-radius:10px; overflow:hidden; border:1px solid #E5E5E7; background:#E5E5E7;">
+                    <div id="barberMap" style="height:100%; width:100%; z-index:1;"></div>
+                    <!-- Tombol Exit Fullscreen -->
+                    <button id="exitFullscreenBtn" type="button" class="btn btn-secondary btn-sm" 
+                            style="display:none; position:absolute; top:12px; right:12px; z-index:9999; background:#FFF; color:#1A1A1D; box-shadow:0 2px 8px rgba(0,0,0,0.15); align-items:center; gap:6px;" 
+                            @click="toggleFullscreen()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                        Tutup Fullscreen
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Ringkasan -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Ringkasan Status</h3>
+            </div>
+            <div class="card-body">
+                <div class="grid-inner">
+                    <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
+                        <div style="font-size:24px;font-weight:700;color:#E08A2E;" x-text="statusSummary.searching">0</div>
+                        <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Mencari</div>
+                    </div>
+                    <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
+                        <div style="font-size:24px;font-weight:700;color:#3B7DDB;" x-text="statusSummary.in_progress + statusSummary.on_the_way">0</div>
+                        <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Berjalan</div>
+                    </div>
+                    <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
+                        <div style="font-size:24px;font-weight:700;color:#2E9E5B;" x-text="statusSummary.completed">0</div>
+                        <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Selesai</div>
+                    </div>
+                    <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
+                        <div style="font-size:24px;font-weight:700;color:#D64545;" x-text="statusSummary.canceled">0</div>
+                        <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Dibatalkan</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Pesanan Terbaru -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Pesanan Terbaru</h3>
+            <a href="{{ route('admin.orders') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
+        </div>
+        <div class="card-body" style="padding:0;">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Pelanggan</th>
+                            <th>Layanan</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template x-for="o in recentOrders.slice(0, 5)" :key="o.id">
+                            <tr>
+                                <td style="font-weight:600;" x-text="'#' + o.id"></td>
+                                <td x-text="o.customer?.name || '-'"></td>
+                                <td x-text="(o.items || []).map(i => i.service_name).join(', ').slice(0, 30)"></td>
+                                <td style="font-weight:600;" x-text="formatMoney(o.total_price)"></td>
+                                <td x-html="getStatusBadge(o.status)"></td>
+                                <td style="font-size:13px;color:#6B6E76;" x-text="formatDate(o.created_at)"></td>
+                            </tr>
+                        </template>
+                        <tr x-show="recentOrders.length === 0">
+                            <td colspan="6" style="text-align:center;color:#9A9CA3;padding:32px;">
+                                <div class="empty-state">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    <h4>Belum ada pesanan</h4>
+                                    <p>Data pesanan akan muncul setelah ada transaksi.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('dashboardManager', () => ({
+        kpi: { today_revenue: 0, today_orders: 0, active_orders: 0, unsettled_fee: 0 },
+        statusSummary: { searching: 0, accepted: 0, on_the_way: 0, in_progress: 0, completed: 0, canceled: 0 },
+        barbersOnline: 0,
+        recentOrders: [],
+        map: null,
+        markersGroup: null,
+
+        async init() {
+            await this.fetchDashboard();
+            this.initMap();
+            this.listenEcho();
+
+            // Listen for fullscreen change to toggle button and invalidate map size
+            document.addEventListener('fullscreenchange', () => {
+                const btn = document.getElementById('exitFullscreenBtn');
+                if (document.fullscreenElement) {
+                    if (btn) btn.style.display = 'flex';
+                } else {
+                    if (btn) btn.style.display = 'none';
+                }
+                // Paksa Leaflet merender ulang ukuran agar peta mengisi seluruh layar
+                if (this.map) {
+                    setTimeout(() => {
+                        this.map.invalidateSize();
+                    }, 200);
+                }
+            });
+        },
+
+        initMap() {
+            if (!window.L || document.getElementById('barberMap')._leaflet_id) return;
+
+            // Default center on Jakarta (-6.2088, 106.8456)
+            this.map = L.map('barberMap', {
+                center: [-6.2088, 106.8456],
+                zoom: 12,
+                zoomControl: true
+            });
+
+            // Google Maps Tile Layer
+            L.tileLayer('http://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+                maxZoom: 20,
+                subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+                attribution: '&copy; <a href="https://maps.google.com/">Google</a>'
+            }).addTo(this.map);
+
+            this.markersGroup = L.layerGroup().addTo(this.map);
+            this.renderMapMarkers();
+        },
+
+        renderMapMarkers() {
+            if (!this.map || !this.markersGroup) return;
+            this.markersGroup.clearLayers();
+
+            // Mock/sample barber locations around Jakarta for live dispatch demonstration
+            const sampleBarbers = [
+                { name: 'Budi Santoso', status: 'online', lat: -6.2088, lng: 106.8456, phone: '08123456789', orderId: '#102' },
+                { name: 'Ahmad Syarif', status: 'in_progress', lat: -6.2250, lng: 106.8000, phone: '08234567890', orderId: '#105' },
+                { name: 'Charlie Putra', status: 'online', lat: -6.1850, lng: 106.8300, phone: '08345678901', orderId: null }
+            ];
+
+            // Custom Gold Barber Marker Icon
+            const barberIcon = L.divIcon({
+                className: 'custom-barber-marker',
+                html: `<div style="background:#B8862E;color:#FFF;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.3);border:2px solid #FFF;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                       </div>`,
+                iconSize: [34, 34],
+                iconAnchor: [17, 17]
+            });
+
+            // Customer Active Order Pin Icon
+            const customerIcon = L.divIcon({
+                className: 'custom-customer-marker',
+                html: `<div style="background:#3B7DDB;color:#FFF;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.3);border:2px solid #FFF;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                       </div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15]
+            });
+
+            const bounds = L.latLngBounds();
+
+            sampleBarbers.forEach(b => {
+                const marker = L.marker([b.lat, b.lng], { icon: barberIcon });
+                const popupContent = `
+                    <div style="font-family:'Manrope',sans-serif;padding:4px;">
+                        <strong style="font-size:14px;color:#1A1A1D;">${b.name}</strong>
+                        <div style="font-size:12px;color:#6B6E76;margin-top:2px;">📱 ${b.phone}</div>
+                        <div style="margin-top:6px;display:flex;align-items:center;gap:6px;">
+                            <span class="badge ${b.status === 'in_progress' ? 'badge-progress' : 'badge-success'}">
+                                ${b.status === 'in_progress' ? 'Sedang Melayani (' + b.orderId + ')' : 'Online & Siap'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+                marker.bindPopup(popupContent);
+                this.markersGroup.addLayer(marker);
+                bounds.extend([b.lat, b.lng]);
+            });
+
+            // Plot recent order customer locations if available
+            this.recentOrders.forEach((ord, i) => {
+                // Generate slight offsets around Jakarta center for visual representation if lat/lng null
+                const lat = ord.lat || (-6.2000 - (i * 0.015));
+                const lng = ord.lng || (106.8200 + (i * 0.018));
+                const m = L.marker([lat, lng], { icon: customerIcon });
+                m.bindPopup(`
+                    <div style="font-family:'Manrope',sans-serif;padding:4px;">
+                        <strong style="font-size:13px;color:#1A1A1D;">Pesanan #${ord.id}</strong>
+                        <div style="font-size:12px;color:#6B6E76;">👤 ${ord.customer?.name || 'Pelanggan'}</div>
+                        <div style="font-size:12px;font-weight:600;color:#B8862E;margin-top:4px;">Rp ${Number(ord.total_price || 0).toLocaleString('id-ID')}</div>
+                    </div>
+                `);
+                this.markersGroup.addLayer(m);
+                bounds.extend([lat, lng]);
+            });
+
+            if (bounds.isValid()) {
+                this.map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+            }
+        },
+
+        async fetchDashboard() {
+            const token = localStorage.getItem('admin_token');
+            if (!token) { window.location.href = '/admin/login'; return; }
+            try {
+                const res = await fetch('/api/v1/admin/orders/dashboard', {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                });
+                if (res.status === 401) { window.location.href = '/admin/login'; return; }
+                const data = await res.json();
+                if (data.success) {
+                    this.kpi = data.data.kpi;
+                    this.statusSummary = data.data.status_summary;
+                    this.barbersOnline = data.data.barbers_online;
+                    this.recentOrders = data.data.recent_orders || [];
+                    this.renderMapMarkers();
+                }
+            } catch (e) {
+                console.error('Dashboard API error:', e);
+            }
+        },
+
+        listenEcho() {
+            if (window.Echo) {
+                window.Echo.private('admin.dashboard')
+                    .listen('OrderCreated', () => {
+                        this.fetchDashboard();
+                    })
+                    .listen('OrderStatusUpdated', () => {
+                        this.fetchDashboard();
+                    });
+            }
+        },
+
+        toggleFullscreen() {
+            const elem = document.getElementById('mapWrapper');
+            if (!document.fullscreenElement) {
+                elem.requestFullscreen().catch(err => {
+                    console.error(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        },
+
+        formatMoney(amount) {
+            return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+        },
+
+        formatDate(dateStr) {
+            if (!dateStr) return '-';
+            return new Date(dateStr).toLocaleString('id-ID');
+        },
+
+        getStatusBadge(status) {
+            const map = {
+                'searching': '<span class="badge badge-warning">Mencari</span>',
+                'accepted': '<span class="badge badge-progress">Diterima</span>',
+                'on_the_way': '<span class="badge badge-progress">Menuju</span>',
+                'in_progress': '<span class="badge badge-progress">Cukur</span>',
+                'completed': '<span class="badge badge-success">Selesai</span>',
+                'canceled': '<span class="badge badge-danger">Batal</span>',
+            };
+            return map[status] || status;
+        }
+    }));
+});
+</script>
+@endpush

@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import 'barber_dispatch_screen.dart';
+import 'barber_order_history_screen.dart';
+import 'barber_wallet_screen.dart';
+import 'barber_profile_screen.dart';
+
+class BarberMainShell extends StatefulWidget {
+  const BarberMainShell({super.key});
+
+  @override
+  State<BarberMainShell> createState() => _BarberMainShellState();
+}
+
+class _BarberMainShellState extends State<BarberMainShell> {
+  int _currentIndex = 0;
+
+  final List<Widget> _pages = const [
+    BarberDispatchScreen(),
+    BarberOrderHistoryScreen(),
+    BarberWalletScreen(),
+    BarberProfileScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: IndexedStack(index: _currentIndex, children: _pages),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+        selectedItemColor: AppColors.gold500,
+        unselectedItemColor: AppColors.gray400,
+        backgroundColor: AppColors.white,
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(LucideIcons.home),
+            label: 'Beranda',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(LucideIcons.history),
+            label: 'Riwayat',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(LucideIcons.wallet),
+            label: 'Dompet',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(LucideIcons.user),
+            label: 'Profil',
+          ),
+        ],
+      ),
+    );
+  }
+}

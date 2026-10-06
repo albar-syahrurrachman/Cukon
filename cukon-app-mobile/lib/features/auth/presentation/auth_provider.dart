@@ -1,0 +1,566 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/errors/password_change_required_exception.dart';
+import '../../../core/network/dio_client.dart';
+import '../data/auth_repository_impl.dart';
+import '../domain/auth_repository.dart';
+import '../domain/auth_state.dart';
+import '../../../services/profile_service.dart';
+
+final dioClientProvider = Provider<DioClient>(
+  (ref) => DioClient(
+    onUnauthorized: () => ref.read(authProvider.notifier).handleUnauthorized(),
+  ),
+);
+
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return AuthRepositoryImpl(ref.watch(dioClientProvider));
+});
+
+class AuthNotifier extends Notifier<AuthState> {
+  AuthRepository get _repository => ref.read(authRepositoryProvider);
+  DioClient get _dioClient => ref.read(dioClientProvider);
+
+  bool _isAuthenticating = false;
+
+  @override
+  AuthState build() {
+    Future.microtask(() => checkAuthStatus());
+    return const AuthLoading(
+      isInitializing: true,
+    ); // Tampilkan SplashScreen sambil cek token
+  }
+
+  Future<void> checkAuthStatus() async {
+    // Prevent initial microtask from clobbering explicit auth flow (login/register/verifyOtp/etc.)
+    if (state is AuthSuccess ||
+        state is AuthRequiresPasswordChange ||
+        state is AuthOtpRequired ||
+        _isAuthenticating) {
+      return;
+    }
+
+    try {
+      final token = await _dioClient.getToken();
+      final user = await _dioClient.getUserData();
+
+      // Re-check: login may have completed while we awaited storage reads
+      if (state is AuthSuccess ||
+          state is AuthRequiresPasswordChange ||
+          state is AuthOtpRequired) {
+        return;
+      }
+
+      if (token != null && user != null) {
+        state = AuthSuccess(token: token, user: user);
+        unawaited(refreshProfile());
+      } else {
+        // Tidak ada sesi aktif — pergi ke login
+        state = const AuthInitial();
+      }
+    } catch (e) {
+      // Defensive fallback: prevent getting permanently stuck in AuthLoading
+      state = const AuthInitial();
+    }
+  }
+
+  Future<bool> refreshProfile() async {
+    final masterRefreshed = await fetchProfile();
+    final currentState = state;
+    if (currentState is! AuthSuccess) return false;
+
+    try {
+      final profileService = ProfileService(_dioClient);
+      final updatedUser = Map<String, dynamic>.from(currentState.user);
+
+      final cukonResponse = await profileService.getCukonProfile();
+      if (state is! AuthSuccess) return false;
+      final cukonData = cukonResponse['data'];
+      if (cukonResponse['success'] == true && cukonData is Map) {
+        final customerProfile = updatedUser['customer_profile'] is Map
+            ? Map<String, dynamic>.from(updatedUser['customer_profile'] as Map)
+            : <String, dynamic>{};
+        if (cukonData['loyalty_points'] != null) {
+          customerProfile['loyalty_points'] = cukonData['loyalty_points'];
+        }
+        if (customerProfile.isNotEmpty) {
+          updatedUser['customer_profile'] = customerProfile;
+        }
+      }
+
+      await _dioClient.saveUserData(updatedUser);
+      final latestState = state;
+      if (latestState is! AuthSuccess) return false;
+      state = AuthSuccess(token: latestState.token, user: updatedUser);
+      return masterRefreshed || cukonResponse['success'] == true;
+    } catch (error, stackTrace) {
+      debugPrint('Optional profile refresh failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      return masterRefreshed;
+    }
+  }
+
+  Future<bool> fetchProfile() async {
+    final currentState = state;
+    if (currentState is! AuthSuccess) return false;
+
+    try {
+      final response = await ProfileService(_dioClient).getProfile();
+      final latestState = state;
+      if (latestState is! AuthSuccess ||
+          latestState.token != currentState.token ||
+          response['success'] != true) {
+        return false;
+      }
+
+      final data = response['data'];
+      if (data is! Map) return false;
+
+      final profile = _flattenProfileData(Map<String, dynamic>.from(data));
+      final updatedUser = Map<String, dynamic>.from(currentState.user)
+        ..addAll(profile)
+        ..addAll(_canonicalMasterFields(profile));
+
+      await _dioClient.saveUserData(updatedUser);
+      final stateAfterSave = state;
+      if (stateAfterSave is! AuthSuccess ||
+          stateAfterSave.token != currentState.token) {
+        return false;
+      }
+      state = AuthSuccess(token: latestState.token, user: updatedUser);
+      return true;
+    } catch (error, stackTrace) {
+      debugPrint('Hub Auth profile fetch failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  Map<String, dynamic> _flattenProfileData(Map<String, dynamic> profile) {
+    final flattened = <String, dynamic>{};
+    const nestedKeys = [
+      'data',
+      'user_data',
+      'customer_profile',
+      'customerProfile',
+      'profile',
+      'customer',
+      'user',
+    ];
+    for (final key in nestedKeys) {
+      final nested = profile[key];
+      if (nested is Map) {
+        flattened.addAll(
+          _flattenProfileData(Map<String, dynamic>.from(nested)),
+        );
+      }
+    }
+    for (final entry in profile.entries) {
+      if (!nestedKeys.contains(entry.key)) flattened[entry.key] = entry.value;
+    }
+    return flattened;
+  }
+
+  Map<String, dynamic> _canonicalMasterFields(Map<String, dynamic> profile) {
+    final fields = <String, dynamic>{};
+    _addCanonicalField(fields, profile, 'date_of_birth', const [
+      'date_of_birth',
+      'dateOfBirth',
+      'birth_date',
+      'dob',
+      'tanggal_lahir',
+    ], _normalizeBirthDate);
+    _addCanonicalField(fields, profile, 'gender', const [
+      'gender',
+      'jenis_kelamin',
+    ], _normalizeGender);
+    _addCanonicalField(fields, profile, 'marital_status', const [
+      'marital_status',
+      'maritalStatus',
+      'status_pernikahan',
+    ], _normalizeMaritalStatus);
+    return fields;
+  }
+
+  void _addCanonicalField(
+    Map<String, dynamic> output,
+    Map<String, dynamic> profile,
+    String canonicalKey,
+    List<String> aliases,
+    dynamic Function(dynamic) normalize,
+  ) {
+    for (final alias in aliases) {
+      if (profile.containsKey(alias)) {
+        output[canonicalKey] = normalize(profile[alias]);
+        return;
+      }
+    }
+  }
+
+  String? _normalizeBirthDate(dynamic value) {
+    if (value is DateTime) {
+      return '${value.year.toString().padLeft(4, '0')}-'
+          '${value.month.toString().padLeft(2, '0')}-'
+          '${value.day.toString().padLeft(2, '0')}';
+    }
+    final text = value?.toString().trim();
+    if (text == null || text.isEmpty || text == 'null') return null;
+    final date = DateTime.tryParse(text);
+    if (date != null) {
+      return '${date.year.toString().padLeft(4, '0')}-'
+          '${date.month.toString().padLeft(2, '0')}-'
+          '${date.day.toString().padLeft(2, '0')}';
+    }
+    return text;
+  }
+
+  String? _normalizeGender(dynamic value) {
+    final normalized = _normalizeProfileOption(value);
+    return switch (normalized) {
+      'female' || 'perempuan' || 'wanita' => 'female',
+      'male' || 'lakilaki' || 'laki' || 'pria' => 'male',
+      _ => value?.toString(),
+    };
+  }
+
+  String? _normalizeMaritalStatus(dynamic value) {
+    final normalized = _normalizeProfileOption(value);
+    return switch (normalized) {
+      'single' || 'belummenikah' => 'single',
+      'married' || 'menikah' || 'kawin' => 'married',
+      'divorced' || 'cerai' || 'bercerai' => 'divorced',
+      'widowed' || 'ceraimati' || 'janda' || 'duda' => 'widowed',
+      _ => value?.toString(),
+    };
+  }
+
+  String _normalizeProfileOption(dynamic value) =>
+      value?.toString().trim().toLowerCase().replaceAll(
+        RegExp(r'[\s_-]+'),
+        '',
+      ) ??
+      '';
+
+  Future<void> updateUser(Map<String, dynamic> user) async {
+    final currentState = state;
+    if (currentState is! AuthSuccess) return;
+
+    state = AuthSuccess(token: currentState.token, user: user);
+    await _dioClient.saveUserData(user);
+  }
+
+  Future<void> handleUnauthorized() async {
+    state = const AuthInitial();
+  }
+
+  Future<void> login(String identifier, String password) async {
+    _isAuthenticating = true;
+    state = const AuthLoading();
+    try {
+      final result = await _repository.login(identifier, password);
+      if (result.mustChangePassword) {
+        state = AuthRequiresPasswordChange(identifier);
+      } else {
+        state = AuthSuccess(token: result.token, user: result.user);
+      }
+    } on PasswordChangeRequiredException catch (e) {
+      state = AuthRequiresPasswordChange(e.email); // backward compat
+    } on DioException catch (e) {
+      final message = _extractErrorMessage(e);
+      state = AuthError(message);
+    } catch (e) {
+      final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      state = AuthError(msg);
+    } finally {
+      _isAuthenticating = false;
+    }
+  }
+
+  Future<void> register(
+    String name,
+    String phone,
+    String email,
+    String password,
+  ) async {
+    _isAuthenticating = true;
+    state = const AuthLoading();
+    try {
+      final result = await _repository.register(name, phone, email, password);
+      state = AuthOtpRequired(phone: phone, otpSentTo: result.otpSentTo);
+    } on DioException catch (e) {
+      final message = _extractErrorMessage(e);
+      state = AuthError(message);
+    } catch (e) {
+      final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      state = AuthError(msg);
+    } finally {
+      _isAuthenticating = false;
+    }
+  }
+
+  Future<void> verifyOtp(String phone, String otpCode) async {
+    _isAuthenticating = true;
+    state = const AuthLoading();
+    try {
+      final result = await _repository.verifyOtp(phone, otpCode);
+      state = AuthSuccess(token: result.token, user: result.user);
+    } on DioException catch (e) {
+      final message = _extractErrorMessage(e);
+      state = AuthError(message);
+    } catch (e) {
+      final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      state = AuthError(msg);
+    } finally {
+      _isAuthenticating = false;
+    }
+  }
+
+  Future<void> forgotPassword(String email) async {
+    state = const AuthLoading();
+    try {
+      await _repository.forgotPassword(email);
+      state = const PasswordResetSent();
+    } on DioException catch (e) {
+      final message = _extractErrorMessage(e);
+      state = AuthError(message);
+    } catch (e) {
+      final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      state = AuthError(msg);
+    }
+  }
+
+  Future<void> requestPasswordResetOtp(String phone) async {
+    state = const AuthLoading();
+    try {
+      await _repository.requestPasswordResetOtp(phone);
+      state = PasswordResetOtpSent(phone);
+    } on DioException catch (e) {
+      final message = _extractErrorMessage(e);
+      state = AuthError(message);
+    } catch (e) {
+      final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      state = AuthError(msg);
+    }
+  }
+
+  Future<void> resetPasswordViaPhone(
+    String phone,
+    String otpCode,
+    String newPassword,
+  ) async {
+    state = const AuthLoading();
+    try {
+      await _repository.resetPasswordViaPhone(phone, otpCode, newPassword);
+      state = const PasswordResetSuccess();
+    } on DioException catch (e) {
+      final message = _extractErrorMessage(e);
+      state = AuthError(message);
+    } catch (e) {
+      final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      state = AuthError(msg);
+    }
+  }
+
+  Future<void> resetPassword(
+    String email,
+    String otp,
+    String password,
+    String passwordConfirmation,
+  ) async {
+    state = const AuthLoading();
+    try {
+      await _repository.resetPassword(
+        email,
+        otp,
+        password,
+        passwordConfirmation,
+      );
+      state = const AuthIdle();
+    } on DioException catch (e) {
+      final message = _extractErrorMessage(e);
+      state = AuthError(message);
+    } catch (e) {
+      final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      state = AuthError(msg);
+    }
+  }
+
+  Future<void> enforceChangePassword(
+    String email,
+    String currentPassword,
+    String newPassword,
+    String confirmPassword,
+  ) async {
+    _isAuthenticating = true;
+    state = const AuthLoading();
+    try {
+      final result = await _repository.enforceChangePassword(
+        email,
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      );
+      state = AuthSuccess(token: result.token, user: result.user);
+    } on DioException catch (e) {
+      final message = _extractErrorMessage(e);
+      state = AuthError(message);
+    } catch (e) {
+      final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      state = AuthError(msg);
+    } finally {
+      _isAuthenticating = false;
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await _repository.logout();
+    } catch (_) {
+      // ignore logout errors
+    }
+    state = const AuthInitial();
+  }
+
+  void reset() {
+    state = const AuthInitial();
+  }
+
+  static String extractErrorMessage(DioException e) {
+    // 1. If response is present, try to extract error details from body
+    if (e.response != null) {
+      dynamic responseData = e.response!.data;
+
+      // Handle JSON string if not already decoded by Dio
+      if (responseData is String) {
+        final trimmed = responseData.trim();
+        if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+          try {
+            responseData = jsonDecode(trimmed);
+          } catch (_) {}
+        }
+      }
+
+      if (responseData is Map) {
+        // A. Check Laravel 11 validation errors: "errors": { "field": ["Error 1", "Error 2"] }
+        if (responseData.containsKey('errors') &&
+            responseData['errors'] != null) {
+          final errors = responseData['errors'];
+          final messages = <String>[];
+
+          if (errors is Map) {
+            for (final value in errors.values) {
+              if (value is List) {
+                for (final item in value) {
+                  if (item != null && item.toString().trim().isNotEmpty) {
+                    messages.add(item.toString().trim());
+                  }
+                }
+              } else if (value != null && value.toString().trim().isNotEmpty) {
+                messages.add(value.toString().trim());
+              }
+            }
+          } else if (errors is List) {
+            for (final item in errors) {
+              if (item != null && item.toString().trim().isNotEmpty) {
+                messages.add(item.toString().trim());
+              }
+            }
+          } else if (errors is String && errors.trim().isNotEmpty) {
+            messages.add(errors.trim());
+          }
+
+          if (messages.isNotEmpty) {
+            return messages.join('\n');
+          }
+        }
+
+        // B. Check standard "message" field
+        if (responseData.containsKey('message') &&
+            responseData['message'] != null &&
+            responseData['message'].toString().trim().isNotEmpty) {
+          return responseData['message'].toString().trim();
+        }
+
+        // C. Check "error" field (can be string or map with message)
+        if (responseData.containsKey('error') &&
+            responseData['error'] != null) {
+          final errorObj = responseData['error'];
+          if (errorObj is String && errorObj.trim().isNotEmpty) {
+            return errorObj.trim();
+          } else if (errorObj is Map &&
+              errorObj['message'] != null &&
+              errorObj['message'].toString().trim().isNotEmpty) {
+            return errorObj['message'].toString().trim();
+          }
+        }
+      } else if (responseData is String && responseData.trim().isNotEmpty) {
+        final trimmed = responseData.trim();
+        // Do not display HTML error pages (e.g. from 500 or 404 Nginx/Apache)
+        if (!trimmed.toLowerCase().startsWith('<!doctype') &&
+            !trimmed.toLowerCase().startsWith('<html')) {
+          return trimmed;
+        }
+      }
+
+      // Fallback based on HTTP status codes
+      switch (e.response?.statusCode) {
+        case 400:
+          return 'Permintaan tidak valid (400).';
+        case 401:
+          return 'Email, nomor telepon, atau password salah.';
+        case 403:
+          return 'Akses ditolak. Anda tidak memiliki izin untuk tindakan ini.';
+        case 404:
+          return 'Layanan atau data tidak ditemukan (404).';
+        case 422:
+          return 'Data yang dikirimkan tidak valid.';
+        case 429:
+          return 'Terlalu banyak percobaan. Silakan tunggu beberapa saat lagi.';
+        case 500:
+          return 'Terjadi kesalahan pada server (500). Silakan coba lagi nanti.';
+        case 502:
+        case 503:
+        case 504:
+          return 'Server sedang dalam pemeliharaan atau tidak dapat dijangkau.';
+      }
+    }
+
+    // 2. Handle network/timeout DioException types
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+        return 'Koneksi ke server timeout. Silakan periksa jaringan internet Anda.';
+      case DioExceptionType.receiveTimeout:
+        return 'Server tidak merespons. Silakan periksa jaringan internet Anda.';
+      case DioExceptionType.connectionError:
+        return 'Tidak dapat terhubung ke server. Pastikan koneksi internet aktif.';
+      case DioExceptionType.badCertificate:
+        return 'Sertifikat keamanan server tidak valid.';
+      case DioExceptionType.cancel:
+        return 'Permintaan dibatalkan.';
+      default:
+        break;
+    }
+
+    // 3. Last fallback
+    if (e.message != null &&
+        e.message!.trim().isNotEmpty &&
+        !e.message!.contains('status code of') &&
+        !e.message!.contains('DioException')) {
+      return e.message!.trim();
+    }
+
+    return 'Terjadi kesalahan. Silakan coba lagi.';
+  }
+
+  String _extractErrorMessage(DioException e) => extractErrorMessage(e);
+}
+
+final authProvider = NotifierProvider<AuthNotifier, AuthState>(() {
+  return AuthNotifier();
+});
