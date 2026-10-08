@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../core/constants/api_endpoints.dart';
 import '../core/network/dio_client.dart';
@@ -49,15 +50,59 @@ class ProfileService {
     return _send(() async {
       final filename = photoPath.split(RegExp(r'[/\\]')).last;
       final formData = FormData.fromMap({
-        '_method': 'PUT',
         'photo': await MultipartFile.fromFile(photoPath, filename: filename),
       });
 
       return _client.dio.post(
-        ApiEndpoints.customerProfile,
+        ApiEndpoints.customerHubAuthProfileUpdate,
         data: formData,
         options: Options(contentType: Headers.multipartFormDataContentType),
       );
+    });
+  }
+
+  Future<Map<String, dynamic>> changePassword({
+    String? email,
+    required String oldPassword,
+    required String newPassword,
+    required String newPasswordConfirmation,
+  }) {
+    final payload = <String, dynamic>{
+      'old_password': oldPassword,
+      'new_password': newPassword,
+      'new_password_confirmation': newPasswordConfirmation,
+    };
+    if (email != null && email.trim().isNotEmpty) {
+      payload['email'] = email.trim();
+    }
+
+    return _send(() async {
+      final requestUrl = Uri.parse(_client.dio.options.baseUrl)
+          .replace(
+            path: ApiEndpoints.customerChangePassword,
+            query: null,
+            fragment: null,
+          )
+          .toString();
+      debugPrint('Password change request: POST $requestUrl');
+      try {
+        final response = await _client.dio.post(
+          requestUrl,
+          data: payload,
+          options: Options(extra: {'invalidateSessionOn401': true}),
+        );
+        debugPrint(
+          'Password change response: ${response.requestOptions.uri} '
+          '[${response.statusCode}]',
+        );
+        return response;
+      } on DioException catch (error) {
+        debugPrint(
+          'Password change response: ${error.requestOptions.uri} '
+          '[${error.response?.statusCode ?? 'no response'}]',
+        );
+        rethrow;
+      }
     });
   }
 

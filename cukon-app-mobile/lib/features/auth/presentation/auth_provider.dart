@@ -184,6 +184,17 @@ class AuthNotifier extends Notifier<AuthState> {
       'maritalStatus',
       'status_pernikahan',
     ], _normalizeMaritalStatus);
+    final photoKeys = const [
+      'profile_photo_url',
+      'avatar',
+      'avatar_url',
+      'photo_url',
+    ];
+    for (final key in photoKeys) {
+      if (!profile.containsKey(key)) continue;
+      fields['photo_url'] = _normalizePhotoUrl(profile[key]);
+      if (fields['photo_url'] != null) break;
+    }
     return fields;
   }
 
@@ -237,6 +248,14 @@ class AuthNotifier extends Notifier<AuthState> {
       'widowed' || 'ceraimati' || 'janda' || 'duda' => 'widowed',
       _ => value?.toString(),
     };
+  }
+
+  String? _normalizePhotoUrl(dynamic value) {
+    final photoUrl = value?.toString().trim();
+    if (photoUrl == null || photoUrl.isEmpty || photoUrl == 'null') {
+      return null;
+    }
+    return photoUrl;
   }
 
   String _normalizeProfileOption(dynamic value) =>
@@ -424,6 +443,14 @@ class AuthNotifier extends Notifier<AuthState> {
       // ignore logout errors
     }
     state = const AuthInitial();
+  }
+
+  Future<void> updateSessionToken(String token) async {
+    await _dioClient.saveToken(token);
+    final currentState = state;
+    if (currentState is AuthSuccess) {
+      state = AuthSuccess(token: token, user: currentState.user);
+    }
   }
 
   void reset() {

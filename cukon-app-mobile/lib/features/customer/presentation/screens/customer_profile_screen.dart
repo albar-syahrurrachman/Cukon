@@ -13,6 +13,7 @@ import '../../../../services/profile_service.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
+import 'change_password_screen.dart';
 import 'edit_profile_screen.dart';
 
 class CustomerProfileScreen extends ConsumerStatefulWidget {
@@ -731,7 +732,11 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                         icon: LucideIcons.lock,
                         iconColor: AppColors.gray600,
                         label: 'Keamanan & Kata Sandi',
-                        onTap: () {},
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => const ChangePasswordScreen(),
+                          ),
+                        ),
                       ),
                       _ProfileMenuItem(
                         icon: LucideIcons.helpCircle,

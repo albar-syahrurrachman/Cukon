@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class HubAuthService
@@ -16,9 +17,17 @@ class HubAuthService
                 ->get($this->endpoint('/api/v1/customer/profile'));
 
             if ($response->successful()) {
+                $profile = $response->json('data');
+                if (is_array($profile)) {
+                    $photoUrl = $this->extractProfilePhotoUrl($profile);
+                    if ($photoUrl !== null) {
+                        $profile['photo_url'] = $photoUrl;
+                    }
+                }
+
                 return [
                     'success' => true,
-                    'data' => $response->json('data'),
+                    'data' => $profile,
                 ];
             }
 
@@ -41,6 +50,203 @@ class HubAuthService
                 'message' => 'Layanan autentikasi terpusat sedang tidak tersedia',
             ];
         }
+    }
+
+    public function changePassword(
+        ?string $emailOrPhone,
+        array $payload,
+        ?string $bearerToken = null,
+    ): array {
+        $identifier = $payload['identifier'] ?? null;
+        if (! is_string($identifier) || trim($identifier) === '') {
+            $identifier = $emailOrPhone;
+        }
+        if (! is_string($identifier) || trim($identifier) === '') {
+            return [
+                'success' => false,
+                'status' => Response::HTTP_UNPROCESSABLE_ENTITY,
+                'message' => 'Identifier wajib diisi untuk mengubah kata sandi di Hub Auth.',
+            ];
+        }
+        $payload['identifier'] = trim($identifier);
+
+        $temporaryToken = null;
+        try {
+            if (is_string($bearerToken) && $bearerToken !== '') {
+                $directResult = $this->sendPasswordChange($bearerToken, $payload);
+                if (($directResult['success'] ?? false)
+                    || ($directResult['status'] ?? null) !== Response::HTTP_UNAUTHORIZED) {
+                    return $directResult;
+                }
+            }
+
+            $loginResult = $this->login($payload['identifier'], $payload['old_password']);
+            $temporaryToken = is_array($loginResult['data'] ?? null)
+                ? ($loginResult['data']['token'] ?? null)
+                : null;
+            if (! ($loginResult['success'] ?? false)
+                || ! is_string($temporaryToken)
+                || $temporaryToken === '') {
+                if (($loginResult['reason'] ?? null) === 'invalid_credentials') {
+                    return [
+                        'success' => false,
+                        'status' => Response::HTTP_UNPROCESSABLE_ENTITY,
+                        'message' => $loginResult['message'] ?? 'Kata sandi lama tidak sesuai.',
+                    ];
+                }
+
+                $loginStatus = $loginResult['status'] ?? null;
+                $status = in_array($loginStatus, [400, 422], true)
+                    ? $loginStatus
+                    : Response::HTTP_BAD_GATEWAY;
+                Log::error('Hub Auth login failed before password update.', [
+                    'url' => $this->endpoint('/api/v1/login'),
+                    'upstream_status' => $loginStatus,
+                    'upstream_message' => $loginResult['message'] ?? null,
+                ]);
+
+                return [
+                    'success' => false,
+                    'status' => $status,
+                    'message' => $loginResult['message'] ?? 'Gagal mengautentikasi ke layanan Hub Auth.',
+                ];
+            }
+
+            $result = $this->sendPasswordChange($temporaryToken, $payload);
+            if (($result['status'] ?? null) === Response::HTTP_UNAUTHORIZED) {
+                return [
+                    'success' => false,
+                    'status' => Response::HTTP_UNPROCESSABLE_ENTITY,
+                    'message' => $result['message'] ?? 'Hub Auth menolak autentikasi untuk perubahan kata sandi.',
+                ];
+            }
+
+            return $result;
+        } catch (Throwable $exception) {
+            Log::error('Hub Auth password update exception.', [
+                'url' => $this->endpoint('/api/v1/change-password'),
+                'exception' => $exception,
+            ]);
+
+            return [
+                'success' => false,
+                'status' => 502,
+                'message' => 'Gagal menghubungi layanan Hub Auth saat mengubah kata sandi.',
+            ];
+        } finally {
+            if (is_string($temporaryToken) && $temporaryToken !== '') {
+                $this->revokeHubAuthToken($temporaryToken);
+            }
+        }
+    }
+
+    private function sendPasswordChange(string $token, array $payload): array
+    {
+        try {
+            $url = $this->endpoint('/api/v1/change-password');
+            $response = Http::timeout(10)
+                ->withToken($token)
+                ->post($url, $payload);
+
+            $responseData = $response->json();
+            if ($response->successful()
+                && (! is_array($responseData) || ($responseData['success'] ?? true) !== false)) {
+                return [
+                    'success' => true,
+                    'message' => is_array($responseData)
+                        ? ($responseData['message'] ?? 'Kata sandi berhasil diperbarui.')
+                        : 'Kata sandi berhasil diperbarui.',
+                ];
+            }
+
+            $upstreamStatus = $response->status();
+            if ($upstreamStatus === Response::HTTP_NOT_FOUND) {
+                $status = Response::HTTP_BAD_GATEWAY;
+                $message = 'Endpoint perubahan kata sandi Hub Auth tidak ditemukan. Pastikan route POST /api/v1/change-password tersedia dan konfigurasi HUB_AUTH_BASE_URL hanya berisi base URL.';
+            } else {
+                $status = in_array($upstreamStatus, [400, 422], true)
+                    ? $upstreamStatus
+                    : ($upstreamStatus === Response::HTTP_UNAUTHORIZED
+                        ? Response::HTTP_UNAUTHORIZED
+                        : Response::HTTP_BAD_GATEWAY);
+                $message = is_array($responseData)
+                    ? ($responseData['message'] ?? 'Hub Auth menolak permintaan perubahan kata sandi.')
+                    : 'Hub Auth mengembalikan respons yang tidak valid saat mengubah kata sandi.';
+            }
+
+            Log::error('Hub Auth password change request failed.', [
+                'url' => $url,
+                'upstream_status' => $upstreamStatus,
+                'upstream_message' => $upstreamStatus === Response::HTTP_NOT_FOUND
+                    ? 'Endpoint tidak ditemukan.'
+                    : $message,
+                'upstream_errors' => is_array($responseData)
+                    ? ($responseData['errors'] ?? null)
+                    : null,
+            ]);
+
+            $result = [
+                'success' => false,
+                'status' => $status,
+                'message' => $message,
+            ];
+            if (is_array($responseData) && isset($responseData['errors'])) {
+                $result['errors'] = $responseData['errors'];
+            }
+
+            return $result;
+        } catch (Throwable $exception) {
+            Log::error('Hub Auth password change HTTP request failed.', [
+                'url' => $this->endpoint('/api/v1/change-password'),
+                'exception' => $exception,
+            ]);
+
+            return [
+                'success' => false,
+                'status' => Response::HTTP_BAD_GATEWAY,
+                'message' => 'Gagal menghubungi layanan Hub Auth saat mengubah kata sandi.',
+            ];
+        }
+    }
+
+    private function revokeHubAuthToken(string $token): void
+    {
+        try {
+            $response = Http::timeout(10)
+                ->withToken($token)
+                ->post($this->endpoint('/api/v1/logout'));
+
+            if (! $response->successful()) {
+                Log::warning('Temporary Hub Auth token could not be revoked.', [
+                    'status' => $response->status(),
+                ]);
+            }
+        } catch (Throwable $exception) {
+            Log::warning('Temporary Hub Auth token revocation failed.', [
+                'exception' => $exception,
+            ]);
+        }
+    }
+
+    private function extractProfilePhotoUrl(array $profile): ?string
+    {
+        foreach (['profile_photo_url', 'avatar', 'avatar_url', 'photo_url'] as $key) {
+            $value = $profile[$key] ?? null;
+            if (is_string($value) && trim($value) !== '') {
+                return trim($value);
+            }
+        }
+
+        foreach (['data', 'user', 'profile', 'customer', 'customer_profile', 'user_data'] as $key) {
+            if (is_array($profile[$key] ?? null)) {
+                $photoUrl = $this->extractProfilePhotoUrl($profile[$key]);
+                if ($photoUrl !== null) {
+                    return $photoUrl;
+                }
+            }
+        }
+
+        return null;
     }
 
     public function register(array $data): array
@@ -102,22 +308,55 @@ class HubAuthService
             }
 
             if ($response->status() === 401) {
+                $message = $response->json('message') ?? 'Email/No HP atau password salah.';
+                Log::error('Hub Auth login rejected password change credentials.', [
+                    'url' => $this->endpoint('/api/v1/login'),
+                    'upstream_status' => $response->status(),
+                    'upstream_message' => $message,
+                ]);
+
                 return [
                     'success' => false,
                     'reason' => 'invalid_credentials',
+                    'status' => 401,
+                    'message' => $message,
                 ];
             }
 
-            $this->logFailure('Hub Auth login failed.', $response->status(), $response->json('message'));
+            $message = $response->json('message')
+                ?? 'Hub Auth gagal memproses autentikasi untuk perubahan kata sandi.';
+            Log::error('Hub Auth login failed.', [
+                'url' => $this->endpoint('/api/v1/login'),
+                'upstream_status' => $response->status(),
+                'upstream_message' => $message,
+                'upstream_errors' => $response->json('errors'),
+            ]);
+
+            return [
+                'success' => false,
+                'reason' => 'service_unavailable',
+                'status' => $response->status(),
+                'message' => $message,
+            ];
         } catch (Throwable $exception) {
             Log::error('Hub Auth login exception.', [
+                'url' => $this->endpoint('/api/v1/login'),
                 'exception' => $exception,
             ]);
+
+            return [
+                'success' => false,
+                'reason' => 'service_unavailable',
+                'status' => 0,
+                'message' => 'Gagal menghubungi Hub Auth saat autentikasi.',
+            ];
         }
 
         return [
             'success' => false,
             'reason' => 'service_unavailable',
+            'status' => 502,
+            'message' => 'Hub Auth gagal memproses autentikasi.',
         ];
     }
 
@@ -585,6 +824,7 @@ class HubAuthService
 
             return [
                 'success' => false,
+                'status' => $response->status(),
                 'message' => $message,
             ];
         } catch (Throwable $exception) {
@@ -597,6 +837,11 @@ class HubAuthService
                 'message' => 'Layanan autentikasi terpusat sedang tidak tersedia',
             ];
         }
+    }
+
+    public function updateAvatarInternally(string $uuid, \Illuminate\Http\UploadedFile $file): array
+    {
+        return $this->updateAvatar($uuid, $file);
     }
 
     private function internalChangeRequest(string $path, array $data, string $failureMessage): array
@@ -642,7 +887,12 @@ class HubAuthService
 
     private function endpoint(string $path): string
     {
-        return rtrim((string) config('services.hub_auth.base_url'), '/').$path;
+        $baseUrl = rtrim((string) config('services.hub_auth.base_url'), '/');
+        if (str_ends_with($baseUrl, '/api/v1') && str_starts_with($path, '/api/v1/')) {
+            $path = substr($path, strlen('/api/v1'));
+        }
+
+        return $baseUrl.$path;
     }
 
     private function logFailure(string $message, int $status, mixed $responseMessage): void

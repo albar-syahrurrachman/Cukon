@@ -34,6 +34,7 @@ class ApiEndpoints {
   static const String customerProfile = '/customer/profile';
   static const String customerHubAuthProfileUpdate =
       '/customer/profile/hub-auth';
+  static const String customerChangePassword = '/api/v1/change-password';
   static const String customerProfileEmailRequest =
       '/customer/profile/email/request';
   static const String customerProfileEmailConfirm =

@@ -62,6 +62,14 @@ void main() {
   test(
     'photo upload sends multipart content type with boundary and photo part',
     () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(storageChannel, (call) async {
+            if (call.method == 'read' &&
+                call.arguments['key'] == 'auth_token') {
+              return 'hub-auth-token';
+            }
+            return null;
+          });
       final photoFile = File(
         '${Directory.systemTemp.path}${Platform.pathSeparator}profile-photo-test.jpg',
       );
@@ -96,11 +104,14 @@ void main() {
 
       expect(response['success'], isTrue);
       expect(requestOptions.method, 'POST');
+      expect(
+        requestOptions.uri.toString(),
+        'https://example.test/customer/profile/hub-auth',
+      );
+      expect(requestOptions.headers['Authorization'], 'Bearer hub-auth-token');
       expect(contentType, startsWith('multipart/form-data;'));
       expect(contentType, contains('boundary='));
-      // PHP does not parse multipart bodies on PUT; POST plus _method spoofing
-      // lets Laravel treat the parsed upload as a PUT request.
-      expect(body, contains('name="_method"\r\n\r\nPUT'));
+      expect(body, isNot(contains('name="_method"')));
       expect(body, contains('name="photo"; filename="profile-photo-test.jpg"'));
       expect(body, contains('content-type: image/jpeg'));
     },
@@ -155,6 +166,50 @@ void main() {
       'https://example.test/customer/profile',
     );
   });
+
+  test(
+    'password change proxy sends credentials and active bearer token',
+    () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(storageChannel, (call) async {
+            if (call.method == 'read' &&
+                call.arguments['key'] == 'auth_token') {
+              return 'hub-auth-token';
+            }
+            return null;
+          });
+      final client = DioClient(
+        dio: Dio(BaseOptions(baseUrl: 'https://example.test/api/v1')),
+        storage: const FlutterSecureStorage(),
+      );
+      final adapter = _CaptureAdapter();
+      client.dio.httpClientAdapter = adapter;
+
+      final response = await ProfileService(client).changePassword(
+        email: 'customer@example.test',
+        oldPassword: 'current-password',
+        newPassword: 'new-password-123',
+        newPasswordConfirmation: 'new-password-123',
+      );
+
+      expect(response['success'], isTrue);
+      expect(adapter.capturedOptions!.method, 'POST');
+      expect(
+        adapter.capturedOptions!.uri.toString(),
+        'https://example.test/api/v1/change-password',
+      );
+      expect(
+        adapter.capturedOptions!.headers['Authorization'],
+        'Bearer hub-auth-token',
+      );
+      expect(jsonDecode(utf8.decode(adapter.capturedBody!)), {
+        'email': 'customer@example.test',
+        'old_password': 'current-password',
+        'new_password': 'new-password-123',
+        'new_password_confirmation': 'new-password-123',
+      });
+    },
+  );
 
   test(
     'profile update uses the authenticated Cukon endpoint as a Hub Auth proxy',

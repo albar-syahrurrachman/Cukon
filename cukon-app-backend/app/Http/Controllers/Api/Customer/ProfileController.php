@@ -112,6 +112,7 @@ class ProfileController extends Controller
             'date_of_birth' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'gender' => ['sometimes', 'nullable', 'in:male,female'],
             'marital_status' => ['sometimes', 'nullable', 'in:single,married,divorced,widowed'],
+            'photo' => ['sometimes', 'nullable', 'image', 'max:5120'],
         ]);
         $profileFields = array_intersect_key($validated, array_flip([
             'name',
@@ -120,37 +121,151 @@ class ProfileController extends Controller
             'marital_status',
         ]));
 
-        $result = $this->hubAuthService->updateProfile(
-            $userUuid,
-            $profileFields,
-            $token,
-        );
-        if (! $result['success']) {
+        $profileData = null;
+        if ($profileFields !== []) {
+            $result = $this->hubAuthService->updateProfile(
+                $userUuid,
+                $profileFields,
+                $token,
+            );
+            if (! $result['success']) {
+                $body = [
+                    'success' => false,
+                    'message' => $result['message'],
+                ];
+                if (isset($result['errors'])) {
+                    $body['errors'] = $result['errors'];
+                }
+
+                return response()->json($body, $result['status'] ?? Response::HTTP_BAD_GATEWAY);
+            }
+            $profileData = $result['data'] ?? $profileFields;
+        }
+
+        $localUser = User::where('uuid', $userUuid)->first();
+        if ($localUser !== null && $profileFields !== []) {
+            $localUser->fill($profileFields);
+            if (array_key_exists('name', $profileFields)) {
+                $localUser->name = $profileData['name'] ?? $profileFields['name'];
+            }
+            $localUser->save();
+        }
+
+        $avatarData = null;
+        if ($request->hasFile('photo')) {
+            $avatarResult = $this->hubAuthService->updateAvatar(
+                $userUuid,
+                $request->file('photo'),
+            );
+            if (! $avatarResult['success']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $avatarResult['message'],
+                ], $avatarResult['status'] ?? Response::HTTP_BAD_GATEWAY);
+            }
+
+            $avatarData = $avatarResult['data'] ?? [];
+            $photoUrl = $avatarData['profile_photo_url']
+                ?? $avatarData['avatar']
+                ?? $avatarData['avatar_url']
+                ?? $avatarData['photo_url']
+                ?? null;
+            if ($localUser !== null && is_string($photoUrl)) {
+                $localUser->photo_url = $photoUrl;
+                $localUser->save();
+            }
+            if (is_string($photoUrl)) {
+                $avatarData['photo_url'] = $photoUrl;
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $avatarData !== null
+                ? 'Foto profil berhasil diperbarui.'
+                : 'Profil berhasil diperbarui.',
+            'data' => $avatarData ?? ($profileData ?? $profileFields),
+        ]);
+    }
+
+    public function changePasswordViaHubAuth(Request $request): JsonResponse
+    {
+        $user = $request->user('sanctum') ?? auth('sanctum')->user();
+        $identifier = null;
+        foreach ([
+            $user?->email,
+            $user?->phone,
+            $request->input('identifier'),
+            $request->input('email'),
+            $request->input('phone'),
+        ] as $candidate) {
+            if (is_string($candidate) && trim($candidate) !== '') {
+                $identifier = trim($candidate);
+                break;
+            }
+        }
+        $bearerToken = $request->bearerToken();
+        if ($identifier === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Email atau nomor telepon akun tidak ditemukan.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $validated = $request->validate([
+            'old_password' => ['required', 'string'],
+            'new_password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+        $passwordPayload = [
+            'identifier' => $identifier,
+            'old_password' => $validated['old_password'],
+            'new_password' => $validated['new_password'],
+            'new_password_confirmation' => $request->input('new_password_confirmation'),
+        ];
+
+        try {
+            $result = $this->hubAuthService->changePassword(
+                $identifier,
+                $passwordPayload,
+                $bearerToken,
+            );
+        } catch (\Throwable $exception) {
+            Log::error('Customer password proxy failed unexpectedly.', [
+                'user_id' => $user?->id,
+                'exception' => $exception,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghubungi layanan autentikasi. Silakan coba lagi.',
+            ], Response::HTTP_BAD_GATEWAY);
+        }
+
+        if (! ($result['success'] ?? false)) {
+            Log::error('Customer password proxy request failed.', [
+                'user_id' => $user?->id,
+                'upstream_status' => $result['status'] ?? null,
+                'upstream_message' => $result['message'] ?? null,
+            ]);
             $body = [
                 'success' => false,
-                'message' => $result['message'],
+                'message' => $result['message'] ?? 'Gagal memperbarui kata sandi melalui Hub Auth.',
             ];
             if (isset($result['errors'])) {
                 $body['errors'] = $result['errors'];
             }
 
-            return response()->json($body, $result['status'] ?? Response::HTTP_BAD_GATEWAY);
-        }
+            $status = in_array($result['status'] ?? null, [400, 422], true)
+                ? $result['status']
+                : Response::HTTP_BAD_GATEWAY;
 
-        $localUser = User::where('uuid', $userUuid)->first();
-        if ($localUser !== null) {
-            $localUser->fill($profileFields);
-            if (array_key_exists('name', $profileFields)) {
-                $localUser->name = $result['data']['name'] ?? $profileFields['name'];
-            }
-            $localUser->save();
+            return response()->json($body, $status);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Profil berhasil diperbarui.',
-            'data' => $result['data'] ?? $profileFields,
-        ]);
+            'message' => 'Kata sandi berhasil diperbarui.',
+        ], Response::HTTP_OK);
     }
 
     public function update(Request $request): JsonResponse
@@ -198,7 +313,7 @@ class ProfileController extends Controller
             }
 
             if ($request->hasFile('photo')) {
-                $result = $this->hubAuthService->updateAvatar(
+                $result = $this->hubAuthService->updateAvatarInternally(
                     $user->uuid,
                     $request->file('photo'),
                 );

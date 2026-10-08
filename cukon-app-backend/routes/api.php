@@ -50,6 +50,9 @@ Route::prefix('v1')->group(function () {
 
     // ── Customer ──────────────────────────────────────────
     Route::put('customer/profile/hub-auth', [ProfileController::class, 'updateFromHubAuth']);
+    Route::post('customer/profile/hub-auth', [ProfileController::class, 'updateFromHubAuth']);
+    Route::post('change-password', [ProfileController::class, 'changePasswordViaHubAuth']);
+    Route::post('customer/profile/change-password', [ProfileController::class, 'changePasswordViaHubAuth']);
 
     Route::prefix('customer')->middleware('auth:sanctum')->group(function () {
         Route::get('services', [CatalogController::class, 'index']);

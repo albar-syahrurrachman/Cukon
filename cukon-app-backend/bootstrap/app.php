@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CheckAdminToken;
 use App\Http\Middleware\RoleMiddleware;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +24,16 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->is('api/v1/change-password')
+                || $request->is('api/v1/customer/profile/change-password')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Hub Auth menolak autentikasi perubahan kata sandi.',
+                ], 502);
+            }
+        });
+
         $exceptions->render(function (ValidationException $e, Request $request) {
             if ($request->is('api/*') || $request->wantsJson()) {
                 return response()->json([

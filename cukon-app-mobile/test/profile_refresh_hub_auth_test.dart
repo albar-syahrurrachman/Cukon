@@ -17,6 +17,7 @@ class _ProfileRefreshNotifier extends AuthNotifier {
     user: {
       'id': 7,
       'name': 'Cached Customer',
+      'photo_url': 'https://hubauth.test/avatars/stale.png',
       'customer_profile': {'loyalty_points': 3},
     },
   );
@@ -125,6 +126,7 @@ void main() {
         adapter.requests.first.uri.toString(),
         ApiEndpoints.hubCustomerProfile,
       );
+      expect(adapter.requests.first.method, 'GET');
       expect(
         adapter.requests.every(
           (request) =>
@@ -134,6 +136,64 @@ void main() {
       );
     },
   );
+
+  test('profile refresh maps Hub Auth avatar URL into photo_url', () async {
+    final client = DioClient(
+      dio: Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl)),
+      storage: const FlutterSecureStorage(),
+    );
+    final adapter = _ProfileAdapter(
+      hubProfile: {
+        'id': 7,
+        'avatar': 'https://hubauth.test/avatars/latest.png',
+      },
+    );
+    client.dio.httpClientAdapter = adapter;
+    final container = ProviderContainer(
+      overrides: [
+        authProvider.overrideWith(_ProfileRefreshNotifier.new),
+        dioClientProvider.overrideWithValue(client),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final refreshed = await container
+        .read(authProvider.notifier)
+        .refreshProfile();
+
+    expect(refreshed, isTrue);
+    final auth = container.read(authProvider) as AuthSuccess;
+    expect(auth.user['photo_url'], 'https://hubauth.test/avatars/latest.png');
+  });
+
+  test('profile refresh supports Hub Auth profile_photo_url alias', () async {
+    final client = DioClient(
+      dio: Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl)),
+      storage: const FlutterSecureStorage(),
+    );
+    final adapter = _ProfileAdapter(
+      hubProfile: {
+        'id': 7,
+        'profile_photo_url': 'https://hubauth.test/avatars/profile.png',
+      },
+    );
+    client.dio.httpClientAdapter = adapter;
+    final container = ProviderContainer(
+      overrides: [
+        authProvider.overrideWith(_ProfileRefreshNotifier.new),
+        dioClientProvider.overrideWithValue(client),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final refreshed = await container
+        .read(authProvider.notifier)
+        .fetchProfile();
+
+    expect(refreshed, isTrue);
+    final auth = container.read(authProvider) as AuthSuccess;
+    expect(auth.user['photo_url'], 'https://hubauth.test/avatars/profile.png');
+  });
 
   test(
     'explicit Hub Auth nulls replace cached master profile values',
@@ -148,6 +208,7 @@ void main() {
           'date_of_birth': null,
           'gender': null,
           'marital_status': null,
+          'avatar': null,
         },
       );
       client.dio.httpClientAdapter = adapter;
@@ -168,6 +229,7 @@ void main() {
       expect(auth.user['date_of_birth'], isNull);
       expect(auth.user['gender'], isNull);
       expect(auth.user['marital_status'], isNull);
+      expect(auth.user['photo_url'], isNull);
       expect(auth.user['customer_profile']['loyalty_points'], 3);
     },
   );
