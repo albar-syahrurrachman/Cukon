@@ -68,11 +68,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (!refreshed) {
         NotificationHelper.showErrorBanner(
           context,
-          'Profil Hub Auth tidak dapat diperbarui. Data tersimpan tetap ditampilkan.',
+          'Profil CUKON tidak dapat diperbarui. Data tersimpan tetap ditampilkan.',
         );
       }
     } catch (error, stackTrace) {
-      debugPrint('Hub Auth profile fetch failed: $error');
+      debugPrint('CUKON profile fetch failed: $error');
       debugPrintStack(stackTrace: stackTrace);
       if (!mounted) return;
 
@@ -356,10 +356,27 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 );
 
           if (response['success'] == true) {
+            final data = response['data'];
+            final nestedData = data is Map ? data['data'] : null;
+            final sessionToken =
+                (data is Map
+                    ? data['token'] ??
+                          data['access_token'] ??
+                          data['accessToken'] ??
+                          (nestedData is Map
+                              ? nestedData['token'] ??
+                                    nestedData['access_token'] ??
+                                    nestedData['accessToken']
+                              : null)
+                    : null) ??
+                response['token'] ??
+                response['access_token'] ??
+                response['accessToken'];
             return {
               'success': true,
               'newValue': newValue,
               'password': password,
+              if (sessionToken != null) 'sessionToken': '$sessionToken',
             };
           }
           return response;
@@ -376,6 +393,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           newValue: request['newValue']!,
           password: request['password']!,
           email: email,
+          sessionToken: request['sessionToken'],
         ),
       ),
     );

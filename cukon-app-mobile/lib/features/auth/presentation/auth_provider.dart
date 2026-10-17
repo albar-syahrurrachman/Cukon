@@ -135,7 +135,7 @@ class AuthNotifier extends Notifier<AuthState> {
       state = AuthSuccess(token: latestState.token, user: updatedUser);
       return true;
     } catch (error, stackTrace) {
-      debugPrint('Hub Auth profile fetch failed: $error');
+      debugPrint('CUKON profile fetch failed: $error');
       debugPrintStack(stackTrace: stackTrace);
       return false;
     }
@@ -271,6 +271,39 @@ class AuthNotifier extends Notifier<AuthState> {
 
     state = AuthSuccess(token: currentState.token, user: user);
     await _dioClient.saveUserData(user);
+  }
+
+  Future<bool> refreshSessionAfterEmailChange({
+    required String email,
+    required String password,
+    required Map<String, dynamic> user,
+    String? token,
+  }) async {
+    try {
+      if (token != null && token.isNotEmpty) {
+        await _dioClient.saveToken(token);
+        await _dioClient.saveUserData(user);
+        state = AuthSuccess(token: token, user: user);
+        return true;
+      }
+
+      final result = await _repository.login(email, password);
+      final updatedUser = {...result.user, ...user, 'email': email};
+      await _dioClient.saveUserData(updatedUser);
+      state = AuthSuccess(token: result.token, user: updatedUser);
+      return true;
+    } catch (error, stackTrace) {
+      debugPrint('Session refresh after email change failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      final currentState = state;
+      if (currentState is AuthSuccess) {
+        final updatedUser = {...currentState.user, ...user, 'email': email};
+        state = AuthSuccess(token: currentState.token, user: updatedUser);
+        await _dioClient.saveUserData(updatedUser);
+      }
+      return false;
+    }
   }
 
   Future<void> handleUnauthorized() async {

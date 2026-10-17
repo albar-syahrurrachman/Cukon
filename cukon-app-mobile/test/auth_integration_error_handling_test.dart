@@ -310,11 +310,13 @@ void main() {
       expect(result.token, equals('mock_token_123'));
       expect(result.user['name'], equals('Budi Barber'));
       expect(result.mustChangePassword, isFalse);
-      expect(capturedOptions!.uri.toString(), equals(ApiEndpoints.hubLogin));
+      expect(
+        capturedOptions!.uri.toString(),
+        equals('${ApiEndpoints.baseUrl}${ApiEndpoints.login}'),
+      );
       expect(capturedOptions!.data, {
-        'email_or_phone': 'budi@cukon.com',
+        'email': 'budi@cukon.com',
         'password': 'password',
-        'app_code': 'cukon',
       });
       expect((capturedOptions!.data as Map).containsKey('role'), isFalse);
     });
@@ -353,10 +355,24 @@ void main() {
       });
 
       client.dio.httpClientAdapter = MockAdapter((options) async {
+        if (options.method == 'GET') {
+          return jsonResponse({
+            'success': true,
+            'data': {
+              'id': 10,
+              'photo_url': 'https://example.test/customer.png',
+              'date_of_birth': '1990-04-12',
+              'gender': 'female',
+              'marital_status': 'single',
+              'loyalty_points': 25,
+              'loyalty_transactions': [],
+            },
+          }, 200);
+        }
         return jsonResponse({
           'success': true,
           'data': {
-            'token': 'fresh_hub_token',
+            'token': 'fresh_cukon_token',
             'user': {'id': 10, 'name': 'Customer', 'role': 'customer'},
           },
         }, 200);
@@ -364,20 +380,37 @@ void main() {
 
       final result = await repository.login('customer@example.com', 'secret');
 
-      expect(result.token, 'fresh_hub_token');
-      expect(persistedStorage['auth_token'], 'fresh_hub_token');
+      expect(result.token, 'fresh_cukon_token');
+      expect(persistedStorage['auth_token'], 'fresh_cukon_token');
+      expect(result.user['photo_url'], 'https://example.test/customer.png');
+      expect(result.user['date_of_birth'], '1990-04-12');
+      expect(result.user['gender'], 'female');
+      expect(result.user['marital_status'], 'single');
+      expect(result.user['customer_profile']['loyalty_points'], 25);
       expect(jsonDecode(persistedStorage['auth_user']!), {
         'id': 10,
         'name': 'Customer',
         'role': 'customer',
+        'photo_url': 'https://example.test/customer.png',
+        'date_of_birth': '1990-04-12',
+        'gender': 'female',
+        'marital_status': 'single',
+        'loyalty_points': 25,
+        'loyalty_transactions': [],
+        'customer_profile': {
+          'loyalty_points': 25,
+          'loyalty_transactions': [],
+        },
       });
     });
 
     test('login with phone normalizes phone number correctly', () async {
       String? sentIdentifier;
+      final requestOptions = <RequestOptions>[];
       client.dio.httpClientAdapter = MockAdapter((options) async {
+        requestOptions.add(options);
         final body = options.data as Map;
-        sentIdentifier = body['email_or_phone'] as String?;
+        sentIdentifier = body['phone'] as String?;
         return jsonResponse({
           'success': true,
           'data': {
@@ -398,6 +431,42 @@ void main() {
 
       await repository.login('8771234567', 'secret');
       expect(sentIdentifier, equals('628771234567'));
+      expect(
+        requestOptions.every(
+          (request) =>
+              request.uri.toString() ==
+                  '${ApiEndpoints.baseUrl}${ApiEndpoints.login}' &&
+              request.method == 'POST' &&
+              (request.data as Map).containsKey('phone') &&
+              !(request.data as Map).containsKey('email_or_phone') &&
+              !(request.data as Map).containsKey('app_code'),
+        ),
+        isTrue,
+      );
+    });
+
+    test('profile fetch failure does not fail customer login', () async {
+      client.dio.httpClientAdapter = MockAdapter((options) async {
+        if (options.method == 'GET') {
+          return jsonResponse({
+            'success': false,
+            'message': 'Profile temporarily unavailable.',
+          }, 500);
+        }
+        return jsonResponse({
+          'success': true,
+          'data': {
+            'token': 'cukon_token',
+            'user': {'id': 2, 'role': 'customer'},
+          },
+        }, 200);
+      });
+
+      final result = await repository.login('customer@example.com', 'secret');
+
+      expect(result.token, 'cukon_token');
+      expect(result.user['id'], 2);
+      expect(result.user.containsKey('photo_url'), isFalse);
     });
 
     test(
@@ -424,13 +493,15 @@ void main() {
         );
 
         final logs = capturedLogs.toString();
-        expect(logs, contains(ApiEndpoints.hubLogin));
-        expect(logs, contains('"app_code":"cukon"'));
-        expect(logs, contains('Email/Phone atau password salah.'));
-        expect(logs, contains('[REDACTED]'));
-        expect(logs, isNot(contains('private.person@example.com')));
-        expect(logs, isNot(contains('private-password')));
-        expect(logs, isNot(contains('sensitive-token')));
+        final loginFailureLogs = logs.substring(logs.lastIndexOf('CUKON login failed'));
+        expect(loginFailureLogs, contains(ApiEndpoints.login));
+        expect(loginFailureLogs, contains('"email":"p***@example.com"'));
+        expect(loginFailureLogs, contains('Email/Phone atau password salah.'));
+        expect(loginFailureLogs, contains('[REDACTED]'));
+        expect(loginFailureLogs, isNot(contains('app_code')));
+        expect(loginFailureLogs, isNot(contains('private.person@example.com')));
+        expect(loginFailureLogs, isNot(contains('private-password')));
+        expect(loginFailureLogs, isNot(contains('sensitive-token')));
       },
     );
 

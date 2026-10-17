@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\HubAuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +21,24 @@ class ProfileController extends Controller
 
     public function show(Request $request): JsonResponse
     {
-        $user = $request->user()->load('customerProfile');
+        $user = $request->user();
+        if (is_string($user->uuid) && trim($user->uuid) !== '') {
+            $cacheKey = 'hub-profile-sync:'.$user->id;
+            try {
+                $cacheAllowsSync = Cache::add($cacheKey, true, now()->addSeconds(20));
+                $shouldSync = (string) $request->query('refresh') === '1'
+                    || $cacheAllowsSync;
+                if ($shouldSync) {
+                    $this->hubAuthService->syncLocalUser($user);
+                }
+            } catch (\Throwable $exception) {
+                Log::warning('Hub Auth profile sync failed; serving local profile.', [
+                    'user_id' => $user->id,
+                    'exception' => $exception,
+                ]);
+            }
+        }
+        $user->load('customerProfile');
 
         $loyaltyTransactions = LoyaltyTransaction::where('customer_id', $user->id)
             ->orderByDesc('created_at')
@@ -190,21 +208,43 @@ class ProfileController extends Controller
 
     public function changePasswordViaHubAuth(Request $request): JsonResponse
     {
-        $user = $request->user('sanctum') ?? auth('sanctum')->user();
+        $sanctumUser = $request->user('sanctum');
+        $user = $sanctumUser ?? auth('sanctum')->user();
         $identifier = null;
-        foreach ([
-            $user?->email,
-            $user?->phone,
-            $request->input('identifier'),
-            $request->input('email'),
-            $request->input('phone'),
-        ] as $candidate) {
-            if (is_string($candidate) && trim($candidate) !== '') {
-                $identifier = trim($candidate);
-                break;
+        if (is_string($user?->uuid) && trim($user->uuid) !== '') {
+            try {
+                $hubProfile = $this->hubAuthService->getProfileByUuid($user->uuid);
+                if (($hubProfile['success'] ?? false) && is_array($hubProfile['data'] ?? null)) {
+                    $hubEmail = $hubProfile['data']['email'] ?? null;
+                    $hubPhone = $hubProfile['data']['phone'] ?? null;
+                    if (is_string($hubEmail) && trim($hubEmail) !== '') {
+                        $identifier = trim($hubEmail);
+                    } elseif (is_string($hubPhone) && trim($hubPhone) !== '') {
+                        $identifier = trim($hubPhone);
+                    }
+                }
+            } catch (\Throwable $exception) {
+                Log::warning('Hub Auth profile lookup failed before password change; using local identifier.', [
+                    'user_id' => $user->id,
+                    'exception' => $exception,
+                ]);
             }
         }
-        $bearerToken = $request->bearerToken();
+        if ($identifier === null) {
+            foreach ([
+                $user?->email,
+                $user?->phone,
+                $request->input('identifier'),
+                $request->input('email'),
+                $request->input('phone'),
+            ] as $candidate) {
+                if (is_string($candidate) && trim($candidate) !== '') {
+                    $identifier = trim($candidate);
+                    break;
+                }
+            }
+        }
+        $bearerToken = $sanctumUser === null ? $request->bearerToken() : null;
         if ($identifier === null) {
             return response()->json([
                 'success' => false,
@@ -270,6 +310,9 @@ class ProfileController extends Controller
 
     public function update(Request $request): JsonResponse
     {
+        $request->merge($this->hubAuthService->normalizeProfileFields(
+            $request->only(['date_of_birth', 'gender', 'marital_status']),
+        ));
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'date_of_birth' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
@@ -393,13 +436,19 @@ class ProfileController extends Controller
                 $user->email,
                 $validated['password'],
                 $validated['email'],
+                $user->uuid,
             );
 
             if (! $result['success']) {
+                $status = $result['status'] ?? Response::HTTP_UNPROCESSABLE_ENTITY;
+                if (in_array($status, [Response::HTTP_UNAUTHORIZED, Response::HTTP_FORBIDDEN], true)) {
+                    $status = Response::HTTP_UNPROCESSABLE_ENTITY;
+                }
+
                 return response()->json([
                     'success' => false,
                     'message' => $result['message'],
-                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+                ], $status);
             }
 
             return response()->json([
@@ -442,13 +491,19 @@ class ProfileController extends Controller
             $user->email,
             $validated['email'],
             $validated['otp'],
+            $user->uuid,
         );
 
         if (! $result['success']) {
+            $status = $result['status'] ?? Response::HTTP_UNPROCESSABLE_ENTITY;
+            if (in_array($status, [Response::HTTP_UNAUTHORIZED, Response::HTTP_FORBIDDEN], true)) {
+                $status = Response::HTTP_UNPROCESSABLE_ENTITY;
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => $result['message'],
-            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            ], $status);
         }
 
         $user->update(['email' => $validated['email']]);
@@ -470,9 +525,10 @@ class ProfileController extends Controller
 
         if (! empty($user->uuid)) {
             $result = $this->hubAuthService->requestPhoneChange(
-                $user->email,
+                $user->phone ?: $user->email,
                 $validated['password'],
                 $validated['phone'],
+                $user->uuid,
             );
 
             if (! $result['success']) {
@@ -519,9 +575,10 @@ class ProfileController extends Controller
             'otp' => ['required', 'string', 'size:6'],
         ]);
         $result = $this->hubAuthService->confirmPhoneChange(
-            $user->email,
+            $user->phone ?: $user->email,
             $validated['phone'],
             $validated['otp'],
+            $user->uuid,
         );
 
         if (! $result['success']) {

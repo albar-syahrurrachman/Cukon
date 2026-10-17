@@ -17,7 +17,7 @@ class ProfileService {
 
   Future<Response<dynamic>> getProfileResponse() {
     return _client.dio.get(
-      ApiEndpoints.hubCustomerProfile,
+      ApiEndpoints.customerProfile,
       options: Options(extra: {'invalidateSessionOn401': true}),
     );
   }
@@ -34,7 +34,7 @@ class ProfileService {
   }) {
     return _send(
       () => _client.dio.put(
-        ApiEndpoints.customerHubAuthProfileUpdate,
+        ApiEndpoints.customerProfile,
         data: {
           'name': name,
           'date_of_birth': dateOfBirth,
@@ -51,10 +51,11 @@ class ProfileService {
       final filename = photoPath.split(RegExp(r'[/\\]')).last;
       final formData = FormData.fromMap({
         'photo': await MultipartFile.fromFile(photoPath, filename: filename),
+        '_method': 'PUT',
       });
 
       return _client.dio.post(
-        ApiEndpoints.customerHubAuthProfileUpdate,
+        ApiEndpoints.customerProfile,
         data: formData,
         options: Options(contentType: Headers.multipartFormDataContentType),
       );

@@ -18,6 +18,7 @@ class ContactChangeOtpScreen extends ConsumerStatefulWidget {
   final String newValue;
   final String password;
   final String email;
+  final String? sessionToken;
 
   const ContactChangeOtpScreen({
     super.key,
@@ -25,6 +26,7 @@ class ContactChangeOtpScreen extends ConsumerStatefulWidget {
     required this.newValue,
     required this.password,
     required this.email,
+    this.sessionToken,
   });
 
   @override
@@ -74,16 +76,26 @@ class _ContactChangeOtpScreenState
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isConfirming = true);
 
-    final response = widget.type == ContactChangeType.email
-        ? await _profileService.confirmEmailChange(
-            email: widget.newValue,
-            otp: _otpController.text.trim(),
-          )
-        : await _profileService.confirmPhoneChange(
-            email: widget.email,
-            newPhone: widget.newValue,
-            otp: _otpController.text.trim(),
-          );
+    late final Map<String, dynamic> response;
+    try {
+      response = widget.type == ContactChangeType.email
+          ? await _profileService.confirmEmailChange(
+              email: widget.newValue,
+              otp: _otpController.text.trim(),
+            )
+          : await _profileService.confirmPhoneChange(
+              email: widget.email,
+              newPhone: widget.newValue,
+              otp: _otpController.text.trim(),
+            );
+    } catch (error, stackTrace) {
+      debugPrint('Contact change confirmation failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+      setState(() => _isConfirming = false);
+      _showMessage('Verifikasi gagal. Silakan coba lagi.', isError: true);
+      return;
+    }
 
     if (!mounted) return;
     setState(() => _isConfirming = false);
@@ -102,36 +114,85 @@ class _ContactChangeOtpScreenState
         ? Map<String, dynamic>.from(authState.user)
         : <String, dynamic>{};
     final data = response['data'];
+    final responseData = data is Map
+        ? Map<String, dynamic>.from(data)
+        : <String, dynamic>{};
+    final responseUser = responseData['user'];
+    final responseToken =
+        responseData['token'] ??
+        responseData['access_token'] ??
+        responseData['accessToken'] ??
+        response['token'] ??
+        response['access_token'] ??
+        response['accessToken'];
+    responseData
+      ..remove('token')
+      ..remove('access_token')
+      ..remove('accessToken')
+      ..remove('user');
     final updatedUser = {
       ...currentUser,
-      if (data is Map) ...Map<String, dynamic>.from(data),
+      if (responseUser is Map) ...Map<String, dynamic>.from(responseUser),
+      ...responseData,
       if (widget.type == ContactChangeType.email) 'email': widget.newValue,
       if (widget.type == ContactChangeType.phone) 'phone': widget.newValue,
     };
 
-    await ref.read(authProvider.notifier).updateUser(updatedUser);
-    if (widget.type == ContactChangeType.phone) {
+    var sessionRefreshed = true;
+    if (widget.type == ContactChangeType.email) {
+      sessionRefreshed = await ref
+          .read(authProvider.notifier)
+          .refreshSessionAfterEmailChange(
+            email: widget.newValue,
+            password: widget.password,
+            user: updatedUser,
+            token: (responseToken ?? widget.sessionToken)?.toString(),
+          );
+      if (!sessionRefreshed && mounted) {
+        _showMessage(
+          'Email berhasil diperbarui, tetapi sesi belum dapat diperbarui. '
+          'Silakan coba lagi.',
+          isError: true,
+        );
+      }
+    } else {
+      await ref.read(authProvider.notifier).updateUser(updatedUser);
       await ref.read(authProvider.notifier).refreshProfile();
     }
     if (!mounted) return;
-    _showMessage(
-      response['message']?.toString() ?? 'Kontak berhasil diperbarui.',
-    );
+    if (sessionRefreshed) {
+      _showMessage(
+        response['message']?.toString() ?? 'Kontak berhasil diperbarui.',
+      );
+    }
     Navigator.pop(context, updatedUser);
   }
 
   Future<void> _resend() async {
     setState(() => _isResending = true);
-    final response = widget.type == ContactChangeType.email
-        ? await _profileService.requestEmailChange(
-            email: widget.newValue,
-            password: widget.password,
-          )
-        : await _profileService.requestPhoneChange(
-            email: widget.email,
-            currentPassword: widget.password,
-            newPhone: widget.newValue,
-          );
+    late final Map<String, dynamic> response;
+    try {
+      response = widget.type == ContactChangeType.email
+          ? await _profileService.requestEmailChange(
+              email: widget.newValue,
+              password: widget.password,
+            )
+          : await _profileService.requestPhoneChange(
+              email: widget.email,
+              currentPassword: widget.password,
+              newPhone: widget.newValue,
+            );
+    } catch (error, stackTrace) {
+      debugPrint('Contact change OTP resend failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+      setState(() => _isResending = false);
+      _showMessage(
+        'Kode OTP gagal dikirim ulang. Silakan coba lagi.',
+        isError: true,
+      );
+      return;
+    }
 
     if (!mounted) return;
     setState(() => _isResending = false);

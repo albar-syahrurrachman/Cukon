@@ -300,7 +300,7 @@ void main() {
     expect(find.text('Edit Profil'), findsOneWidget);
     expect(
       find.text(
-        'Profil Hub Auth tidak dapat diperbarui. Data tersimpan tetap ditampilkan.',
+        'Profil CUKON tidak dapat diperbarui. Data tersimpan tetap ditampilkan.',
       ),
       findsOneWidget,
     );

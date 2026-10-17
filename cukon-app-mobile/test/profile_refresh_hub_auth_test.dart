@@ -36,26 +36,21 @@ class _ProfileAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    final data = options.uri.host == 'hubauth.cgn.my.id'
-        ? {
-            'success': true,
-            'data': {
-              'user':
-                  hubProfile ??
-                  {
-                    'id': 7,
-                    'name': 'Hub Auth Customer',
-                    'email': 'customer@example.com',
-                    'tanggal_lahir': '2000-01-02',
-                    'jenis_kelamin': 'Perempuan',
-                    'status_pernikahan': 'Belum menikah',
-                  },
-            },
-          }
-        : {
-            'success': true,
-            'data': {'loyalty_points': 45},
-          };
+    final data = {
+      'success': true,
+      'data':
+          hubProfile ??
+          {
+            'id': 7,
+            'name': 'CUKON Customer',
+            'email': 'customer@example.com',
+            'date_of_birth': '2000-01-02',
+            'gender': 'female',
+            'marital_status': 'single',
+            'photo_url': 'https://cukon.test/avatars/customer.png',
+            'loyalty_points': 45,
+          },
+    };
 
     return ResponseBody.fromString(
       jsonEncode(data),
@@ -93,7 +88,7 @@ void main() {
   });
 
   test(
-    'profile refresh reads master fields from Hub Auth and Cukon points',
+    'profile refresh reads fields and loyalty points from CUKON',
     () async {
       final client = DioClient(
         dio: Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl)),
@@ -115,7 +110,7 @@ void main() {
 
       expect(refreshed, isTrue);
       final auth = container.read(authProvider) as AuthSuccess;
-      expect(auth.user['name'], 'Hub Auth Customer');
+      expect(auth.user['name'], 'CUKON Customer');
       expect(auth.user['email'], 'customer@example.com');
       expect(auth.user['date_of_birth'], '2000-01-02');
       expect(auth.user['gender'], 'female');
@@ -124,7 +119,7 @@ void main() {
       expect(adapter.requests, hasLength(2));
       expect(
         adapter.requests.first.uri.toString(),
-        ApiEndpoints.hubCustomerProfile,
+        '${ApiEndpoints.baseUrl}${ApiEndpoints.customerProfile}',
       );
       expect(adapter.requests.first.method, 'GET');
       expect(
@@ -137,7 +132,7 @@ void main() {
     },
   );
 
-  test('profile refresh maps Hub Auth avatar URL into photo_url', () async {
+  test('profile refresh maps an avatar alias into photo_url', () async {
     final client = DioClient(
       dio: Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl)),
       storage: const FlutterSecureStorage(),
@@ -166,7 +161,7 @@ void main() {
     expect(auth.user['photo_url'], 'https://hubauth.test/avatars/latest.png');
   });
 
-  test('profile refresh supports Hub Auth profile_photo_url alias', () async {
+  test('profile refresh supports profile_photo_url alias', () async {
     final client = DioClient(
       dio: Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl)),
       storage: const FlutterSecureStorage(),
@@ -196,7 +191,7 @@ void main() {
   });
 
   test(
-    'explicit Hub Auth nulls replace cached master profile values',
+    'explicit CUKON nulls replace cached profile values',
     () async {
       final client = DioClient(
         dio: Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl)),
@@ -208,7 +203,7 @@ void main() {
           'date_of_birth': null,
           'gender': null,
           'marital_status': null,
-          'avatar': null,
+          'photo_url': null,
         },
       );
       client.dio.httpClientAdapter = adapter;

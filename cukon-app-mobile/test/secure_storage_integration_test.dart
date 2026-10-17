@@ -366,7 +366,7 @@ void main() {
 
     await expectLater(
       client.dio.get(
-        ApiEndpoints.hubCustomerProfile,
+        ApiEndpoints.customerProfile,
         options: Options(extra: {'invalidateSessionOn401': true}),
       ),
       throwsA(isA<DioException>()),

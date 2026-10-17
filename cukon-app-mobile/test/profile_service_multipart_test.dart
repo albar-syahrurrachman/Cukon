@@ -106,12 +106,13 @@ void main() {
       expect(requestOptions.method, 'POST');
       expect(
         requestOptions.uri.toString(),
-        'https://example.test/customer/profile/hub-auth',
+        'https://example.test/customer/profile',
       );
       expect(requestOptions.headers['Authorization'], 'Bearer hub-auth-token');
       expect(contentType, startsWith('multipart/form-data;'));
       expect(contentType, contains('boundary='));
-      expect(body, isNot(contains('name="_method"')));
+      expect(body, contains('name="_method"'));
+      expect(body, contains('PUT'));
       expect(body, contains('name="photo"; filename="profile-photo-test.jpg"'));
       expect(body, contains('content-type: image/jpeg'));
     },
@@ -141,7 +142,7 @@ void main() {
       expect(adapter.capturedOptions!.method, 'GET');
       expect(
         adapter.capturedOptions!.uri.toString(),
-        'https://hubauth.cgn.my.id/api/v1/customer/profile',
+        'https://example.test/customer/profile',
       );
       expect(
         adapter.capturedOptions!.headers['Authorization'],
@@ -239,7 +240,7 @@ void main() {
       expect(adapter.capturedOptions!.method, 'PUT');
       expect(
         adapter.capturedOptions!.uri.toString(),
-        'https://example.test/customer/profile/hub-auth',
+        'https://example.test/customer/profile',
       );
       expect(
         adapter.capturedOptions!.headers['Authorization'],

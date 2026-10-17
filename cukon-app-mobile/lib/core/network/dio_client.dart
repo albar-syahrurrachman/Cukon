@@ -80,6 +80,15 @@ class DioClient {
         },
       ),
     );
+    this.dio.interceptors.add(
+      LogInterceptor(
+        request: true,
+        requestBody: true,
+        responseBody: true,
+        error: true,
+        logPrint: (obj) => debugPrint(obj.toString()),
+      ),
+    );
   }
 
   /// Safely saves auth token to secure storage.

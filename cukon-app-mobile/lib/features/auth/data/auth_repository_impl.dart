@@ -17,16 +17,17 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<({String token, Map<String, dynamic> user, bool mustChangePassword})>
   login(String identifier, String password) async {
     final trimmedIdentifier = identifier.trim();
+    final isEmail = trimmedIdentifier.contains('@');
     final requestBody = <String, dynamic>{
-      'email_or_phone': trimmedIdentifier.contains('@')
-          ? trimmedIdentifier
-          : _normalizePhone(trimmedIdentifier),
+      if (isEmail)
+        'email': trimmedIdentifier
+      else
+        'phone': _normalizePhone(trimmedIdentifier),
       'password': password,
-      'app_code': 'cukon',
     };
     try {
       final response = await _client.dio.post(
-        ApiEndpoints.hubLogin,
+        ApiEndpoints.login,
         data: requestBody,
       );
 
@@ -88,6 +89,9 @@ class AuthRepositoryImpl implements AuthRepository {
             (user['must_change_password'] == '1');
 
         await _client.saveToken(token);
+        if (user['role']?.toString().toLowerCase() == 'customer') {
+          await _enrichCustomerProfile(user);
+        }
         await _client.saveUserData(user);
         return (
           token: token,
@@ -146,8 +150,40 @@ class AuthRepositoryImpl implements AuthRepository {
           }
         }
       }
-      _logLoginFailure(ApiEndpoints.hubLogin, requestBody, e);
+      _logLoginFailure(ApiEndpoints.login, requestBody, e);
       rethrow;
+    }
+  }
+
+  Future<void> _enrichCustomerProfile(Map<String, dynamic> user) async {
+    try {
+      final response = await _client.dio.get(ApiEndpoints.customerProfile);
+      dynamic responseData = response.data;
+      if (responseData is String) {
+        responseData = jsonDecode(responseData);
+      }
+      if (responseData is! Map ||
+          responseData['success'] != true ||
+          responseData['data'] is! Map) {
+        return;
+      }
+
+      final profile = Map<String, dynamic>.from(responseData['data'] as Map);
+      user.addAll(profile);
+
+      final customerProfile = user['customer_profile'] is Map
+          ? Map<String, dynamic>.from(user['customer_profile'] as Map)
+          : <String, dynamic>{};
+      for (final key in const ['loyalty_points', 'loyalty_transactions']) {
+        if (profile.containsKey(key)) customerProfile[key] = profile[key];
+      }
+      if (customerProfile.isNotEmpty) {
+        user['customer_profile'] = customerProfile;
+      }
+    } on DioException catch (error) {
+      debugPrint('Optional CUKON profile fetch after login failed: $error');
+    } on FormatException catch (error) {
+      debugPrint('Optional CUKON profile response was invalid: $error');
     }
   }
 
@@ -157,13 +193,15 @@ class AuthRepositoryImpl implements AuthRepository {
     DioException error,
   ) {
     if (!kDebugMode) return;
-    final safeRequest = Map<String, dynamic>.from(requestBody)
-      ..['email_or_phone'] = _maskIdentifier(
-        requestBody['email_or_phone']?.toString() ?? '',
-      )
-      ..['password'] = '[REDACTED]';
+    final safeRequest = Map<String, dynamic>.from(requestBody);
+    for (final key in const ['email', 'phone']) {
+      if (safeRequest.containsKey(key)) {
+        safeRequest[key] = _maskIdentifier(requestBody[key]?.toString() ?? '');
+      }
+    }
+    safeRequest['password'] = '[REDACTED]';
 
-    debugPrint('Hub Auth login failed');
+    debugPrint('CUKON login failed');
     debugPrint('Endpoint: $endpoint');
     debugPrint('Request body: ${jsonEncode(safeRequest)}');
     debugPrint('HTTP status: ${error.response?.statusCode ?? 'unavailable'}');
@@ -172,7 +210,10 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     var safeMessage = error.message ?? error.toString();
     final password = requestBody['password']?.toString() ?? '';
-    final identifier = requestBody['email_or_phone']?.toString() ?? '';
+    final identifier =
+        requestBody['email']?.toString() ??
+        requestBody['phone']?.toString() ??
+        '';
     if (password.isNotEmpty) {
       safeMessage = safeMessage.replaceAll(password, '[REDACTED]');
     }
@@ -182,7 +223,7 @@ class AuthRepositoryImpl implements AuthRepository {
         _maskIdentifier(identifier),
       );
     }
-    debugPrint('Hub Auth error: $safeMessage');
+    debugPrint('CUKON login error: $safeMessage');
   }
 
   dynamic _sanitizeLogValue(dynamic value, {String? key}) {
