@@ -49,6 +49,7 @@ dependencies:
   image_cropper: ^12.2.1
   flutter_image_compress: ^2.5.1
   cached_network_image: ^3.4.1
+  upgrader: ^11.0.0
 
 dev_dependencies:
   flutter_test:
