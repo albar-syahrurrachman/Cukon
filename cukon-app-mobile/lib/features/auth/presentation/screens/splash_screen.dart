@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import 'package:cukon_mobile/core/utils/responsive_helper.dart';
+import '../../../../core/utils/responsive_helper.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -14,14 +14,54 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
+  late final Animation<double> _logoOpacity;
+  late final Animation<double> _logoScale;
+  late final Animation<double> _brandOpacity;
+  late final Animation<Offset> _brandSlide;
+  late final Animation<double> _taglineOpacity;
+  late final Animation<Offset> _taglineSlide;
+  late final Animation<double> _footerOpacity;
 
   @override
   void initState() {
     super.initState();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 1200),
     )..forward();
+
+    _logoOpacity = _animationController.drive(
+      CurveTween(curve: const Interval(0, 0.55, curve: Curves.easeOutCubic)),
+    );
+    _logoScale = Tween<double>(begin: 0.82, end: 1).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0, 0.58, curve: Curves.easeOutCubic),
+      ),
+    );
+    _brandOpacity = _animationController.drive(
+      CurveTween(curve: const Interval(0.2, 0.7, curve: Curves.easeOutCubic)),
+    );
+    _brandSlide = Tween<Offset>(begin: const Offset(0, 0.28), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: const Interval(0.2, 0.7, curve: Curves.easeOutCubic),
+          ),
+        );
+    _taglineOpacity = _animationController.drive(
+      CurveTween(curve: const Interval(0.45, 0.84, curve: Curves.easeOutCubic)),
+    );
+    _taglineSlide = Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: const Interval(0.45, 0.84, curve: Curves.easeOutCubic),
+          ),
+        );
+    _footerOpacity = _animationController.drive(
+      CurveTween(curve: const Interval(0.75, 1, curve: Curves.easeOut)),
+    );
   }
 
   @override
@@ -38,85 +78,77 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // ── Background photo ─────────────────────────────
-          Image.asset('assets/images/splash_background.jpg', fit: BoxFit.cover),
-
-          // ── Linear gradient overlay (top/bottom darken) ──
-          // Tengah diperkuat dari alpha 0.18 -> 0.48 supaya foto
-          // tidak terlalu "ramai" di sekitar logo & teks.
-          DecoratedBox(
+          Image.asset('assets/images/barbershop.png', fit: BoxFit.cover),
+          const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.charcoal950.withValues(alpha: 0.75),
-                  AppColors.charcoal950.withValues(alpha: 0.48),
-                  AppColors.charcoal950.withValues(alpha: 0.82),
+                  Color(0x55000000),
+                  Colors.transparent,
+                  Color(0x66000000),
                 ],
+                stops: [0, 0.45, 1],
               ),
             ),
           ),
-
-          // ── Radial vignette focused behind the logo ──────
-          // Membuat area sekitar logo jadi titik fokus yang lebih
-          // gelap & tenang dibanding sisi lain foto.
-          DecoratedBox(
+          const DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: const Alignment(0, -0.05),
-                radius: 1.15,
-                colors: [
-                  AppColors.charcoal950.withValues(alpha: 0.55),
-                  AppColors.charcoal950.withValues(alpha: 0.15),
-                ],
+                center: Alignment(0, -0.05),
+                radius: 0.75,
+                colors: [Color(0x66000000), Colors.transparent],
               ),
             ),
           ),
-
-          // ── Corner gold accent lines ──────────────────────
           const Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(painter: _CornerAccentPainter()),
             ),
           ),
-
-          // ── Logo + brand text + tagline ───────────────────
           SafeArea(
-            child: FadeTransition(
-              opacity: CurvedAnimation(
-                parent: _animationController,
-                curve: Curves.easeOutCubic,
-              ),
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.86, end: 1.0).animate(
-                  CurvedAnimation(
-                    parent: _animationController,
-                    curve: Curves.easeOutCubic,
-                  ),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ResponsiveHelper.wp(context, 8),
                 ),
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ResponsiveHelper.wp(context, 8),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FadeTransition(
+                      opacity: _logoOpacity,
+                      child: ScaleTransition(
+                        scale: _logoScale,
+                        child: Container(
                           width: iconSize,
                           height: iconSize,
+                          decoration: const BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x66000000),
+                                blurRadius: 14,
+                                offset: Offset(0, 5),
+                              ),
+                            ],
+                          ),
                           child: Image.asset(
                             'assets/images/cukon.png',
                             fit: BoxFit.contain,
                           ),
                         ),
-                        SizedBox(height: ResponsiveHelper.hp(context, 2.2)),
-                        Text.rich(
-                          TextSpan(
+                      ),
+                    ),
+                    SizedBox(height: ResponsiveHelper.hp(context, 2.2)),
+                    FadeTransition(
+                      opacity: _brandOpacity,
+                      child: SlideTransition(
+                        position: _brandSlide,
+                        child: Text.rich(
+                          const TextSpan(
                             children: [
-                              const TextSpan(text: 'CUK'),
-                              const TextSpan(
+                              TextSpan(text: 'CUK'),
+                              TextSpan(
                                 text: 'ON',
                                 style: TextStyle(color: AppColors.gold500),
                               ),
@@ -126,44 +158,103 @@ class _SplashScreenState extends State<SplashScreen>
                             color: AppColors.white,
                             fontSize: ResponsiveHelper.sp(context, 34),
                             fontWeight: FontWeight.w800,
-                            height: 1.0,
+                            height: 1,
                             letterSpacing: ResponsiveHelper.sp(context, 1.2),
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black54,
+                                blurRadius: 8,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
                           ),
                         ),
-                        SizedBox(height: ResponsiveHelper.hp(context, 1.1)),
-                        Text(
+                      ),
+                    ),
+                    SizedBox(height: ResponsiveHelper.hp(context, 1.1)),
+                    FadeTransition(
+                      opacity: _taglineOpacity,
+                      child: SlideTransition(
+                        position: _taglineSlide,
+                        child: Text(
                           'Cukur Profesional di Ujung Jari Anda',
                           textAlign: TextAlign.center,
                           style: GoogleFonts.manrope(
-                            color: AppColors.gray300,
-                            fontSize: ResponsiveHelper.sp(context, 14),
+                            color: Colors.white,
+                            fontSize: ResponsiveHelper.sp(context, 13.5),
                             fontWeight: FontWeight.w400,
                             height: 1.35,
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black54,
+                                blurRadius: 8,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
-
-          // ── Loading spinner ────────────────────────────────
-          // Jarak dari bawah ditambah (8% -> 10% hp) supaya tidak
-          // terasa berdesakan dengan objek foto (kursi barber) di
-          // bagian bawah layar.
           Positioned(
-            bottom: ResponsiveHelper.hp(context, 10),
             left: 0,
             right: 0,
-            child: Center(
-              child: SizedBox(
-                height: ResponsiveHelper.wp(context, 5.5),
-                width: ResponsiveHelper.wp(context, 5.5),
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold500),
+            bottom: ResponsiveHelper.hp(context, 3.5),
+            child: SafeArea(
+              top: false,
+              child: FadeTransition(
+                opacity: _footerOpacity,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.gold500,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: ResponsiveHelper.hp(context, 2)),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: ResponsiveHelper.wp(context, 25),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Divider(
+                              color: AppColors.gold500.withValues(alpha: 0.6),
+                              height: 1,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'Versi 1.0.0',
+                              style: GoogleFonts.manrope(
+                                color: AppColors.gold300,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Divider(
+                              color: AppColors.gold500.withValues(alpha: 0.6),
+                              height: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

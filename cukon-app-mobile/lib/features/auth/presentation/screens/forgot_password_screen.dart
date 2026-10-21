@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/responsive_helper.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../auth_provider.dart';
 import '../../domain/auth_state.dart';
 
@@ -57,13 +58,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     ).clamp(0.0, 24.0);
 
     ref.listen<AuthState>(authProvider, (previous, next) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+
       if (next is AuthError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.message),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+        CukonNotification.showError(context, message: next.message);
       } else if (next is PasswordResetSent) {
         Navigator.pushNamed(
           context,
@@ -83,17 +81,18 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/splash_background.jpg', fit: BoxFit.cover),
+          Image.asset('assets/images/barbershop.png', fit: BoxFit.cover),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.charcoal950.withValues(alpha: 0.78),
-                  AppColors.charcoal950.withValues(alpha: 0.62),
-                  AppColors.charcoal950.withValues(alpha: 0.88),
+                  const Color(0xB314120F),
+                  Colors.transparent,
+                  const Color(0xB314120F),
                 ],
+                stops: const [0, 0.45, 1],
               ),
             ),
           ),
@@ -109,10 +108,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   child: Row(
                     children: [
                       IconButton(
-                        icon: Icon(
-                          Icons.arrow_back,
-                          color: AppColors.white,
-                          size: ResponsiveHelper.sp(context, 22),
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: AppColors.gold500,
                         ),
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -164,18 +162,28 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                             ),
                                             decoration: BoxDecoration(
                                               color: AppColors.charcoal950
-                                                  .withValues(alpha: 0.82),
+                                                  .withValues(alpha: 0.88),
                                               borderRadius:
-                                                  BorderRadius.circular(
-                                                    ResponsiveHelper.wp(
-                                                      context,
-                                                      5.3,
-                                                    ),
-                                                  ),
+                                                  BorderRadius.circular(20),
                                               border: Border.all(
                                                 color: AppColors.gold500
                                                     .withValues(alpha: 0.35),
+                                                width: 1,
                                               ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.3),
+                                                  blurRadius: 24,
+                                                  offset: const Offset(0, 10),
+                                                ),
+                                                BoxShadow(
+                                                  color: AppColors.gold500
+                                                      .withValues(alpha: 0.08),
+                                                  blurRadius: 18,
+                                                  spreadRadius: 1,
+                                                ),
+                                              ],
                                             ),
                                             child: Column(
                                               crossAxisAlignment:
@@ -344,14 +352,15 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             letterSpacing: ResponsiveHelper.sp(context, 1.4),
           ),
         ),
-        SizedBox(height: ResponsiveHelper.hp(context, 2)),
+        const SizedBox(height: 8),
         Text(
-          '© ${DateTime.now().year} CUKON. Hak Cipta Dilindungi.',
+          '© ${DateTime.now().year} CUKON. All Rights Reserved.',
           textAlign: TextAlign.center,
           style: GoogleFonts.manrope(
-            color: AppColors.white.withValues(alpha: 0.85),
+            color: Colors.white.withValues(alpha: 0.75),
             fontSize: ResponsiveHelper.sp(context, 10),
             fontWeight: FontWeight.w400,
+            letterSpacing: 0.8,
           ),
         ),
       ],
@@ -361,9 +370,23 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget _buildBrand(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
+        Container(
           width: ResponsiveHelper.wp(context, 24),
           height: ResponsiveHelper.wp(context, 24),
+          decoration: const BoxDecoration(
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x4DB8862E),
+                blurRadius: 24,
+                spreadRadius: 2,
+              ),
+              BoxShadow(
+                color: Color(0x66000000),
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
           child: Image.asset('assets/images/cukon.png', fit: BoxFit.contain),
         ),
         SizedBox(height: ResponsiveHelper.hp(context, 1.5)),
@@ -383,6 +406,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             fontWeight: FontWeight.w800,
             height: 1,
             letterSpacing: ResponsiveHelper.sp(context, 1.1),
+            shadows: const [
+              Shadow(
+                color: Colors.black87,
+                blurRadius: 10,
+                offset: Offset(0, 2),
+              ),
+            ],
           ),
         ),
       ],
@@ -412,7 +442,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           border: Border.all(
             color: isSelected
                 ? AppColors.gold500
-                : AppColors.gray300.withValues(alpha: 0.3),
+                : AppColors.gray300.withValues(alpha: 0.25),
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -429,7 +459,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ),
               child: Icon(
                 icon,
-                color: isSelected ? AppColors.gold300 : AppColors.gray300,
+                color: isSelected ? AppColors.gold500 : AppColors.gray300,
                 size: ResponsiveHelper.sp(context, 22),
               ),
             ),
@@ -491,7 +521,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         SizedBox(height: ResponsiveHelper.hp(context, 2.5)),
         CukonButton(
-          label: 'Kirim Kode OTP',
+          label: 'Kirim Link / Kode Reset',
           icon: Icons.arrow_forward,
           iconPosition: CukonIconPosition.trailing,
           isLoading: authState is AuthLoading,

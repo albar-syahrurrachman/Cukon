@@ -13,6 +13,7 @@ import 'features/auth/presentation/screens/register_screen.dart';
 import 'features/auth/presentation/screens/reset_password_screen.dart';
 import 'features/auth/presentation/screens/reset_password_phone_screen.dart';
 import 'features/auth/presentation/screens/splash_screen.dart';
+import 'features/auth/presentation/screens/terms_conditions_screen.dart';
 import 'features/auth/presentation/screens/otp_screen.dart';
 import 'features/customer/presentation/screens/booking_location_screen.dart';
 import 'features/customer/presentation/screens/booking_summary_screen.dart';
@@ -98,6 +99,7 @@ class _CukonAppState extends ConsumerState<CukonApp>
       routes: {
         '/login': (_) => const LoginScreen(),
         '/register': (_) => const RegisterScreen(),
+        '/terms': (_) => const TermsAndConditionsScreen(),
         '/otp': (context) => OtpScreen(
           phone: (ModalRoute.of(context)?.settings.arguments as String?) ?? '',
         ),
@@ -124,12 +126,28 @@ class _CukonAppState extends ConsumerState<CukonApp>
   }
 
   Widget _buildHome(AuthState state, WidgetRef ref) {
-    return switch (state) {
-      AuthLoading(isInitializing: true) => const SplashScreen(),
+    final Widget target = switch (state) {
+      AuthLoading(isInitializing: true) => const SplashScreen(
+        key: ValueKey('splash-screen'),
+      ),
       AuthRequiresPasswordChange(email: final email) =>
-        EnforcePasswordChangeScreen(email: email),
-      AuthSuccess() => const CustomerMainShell(),
-      _ => const LoginScreen(),
+        EnforcePasswordChangeScreen(
+          key: const ValueKey('enforce-password-change-screen'),
+          email: email,
+        ),
+      AuthSuccess() => const CustomerMainShell(
+        key: ValueKey('customer-main-shell'),
+      ),
+      _ => const LoginScreen(key: ValueKey('login-screen')),
     };
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 500),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      transitionBuilder: (child, animation) =>
+          FadeTransition(opacity: animation, child: child),
+      child: target,
+    );
   }
 }

@@ -22,6 +22,7 @@ class CukonTextField extends StatelessWidget {
   final Color? borderColor;
   final Color? focusedBorderColor;
   final Color? hintColor;
+  final double? hintFontSize;
   final Color? textColor;
 
   const CukonTextField({
@@ -40,6 +41,7 @@ class CukonTextField extends StatelessWidget {
     this.borderColor,
     this.focusedBorderColor,
     this.hintColor,
+    this.hintFontSize,
     this.textColor,
   });
 
@@ -92,7 +94,10 @@ class CukonTextField extends StatelessWidget {
             width: 1.5,
           ),
         ),
-        hintStyle: TextStyle(color: resolvedHintColor, fontSize: 14),
+        hintStyle: TextStyle(
+          color: resolvedHintColor,
+          fontSize: hintFontSize ?? 14,
+        ),
         errorStyle: const TextStyle(
           color: AppColors.statusDanger,
           fontSize: 12,

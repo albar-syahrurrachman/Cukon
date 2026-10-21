@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/responsive_helper.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../auth_provider.dart';
 import '../../domain/auth_state.dart';
 
@@ -73,22 +74,16 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     ).clamp(0.0, 24.0);
 
     ref.listen<AuthState>(authProvider, (previous, next) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+
       if (next is AuthError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.message),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+        CukonNotification.showError(context, message: next.message);
       } else if (next is AuthIdle) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Password berhasil direset. Silakan login dengan password baru.',
-            ),
-          ),
+        CukonNotification.showSuccess(
+          context,
+          message: 'Password berhasil diperbarui. Silakan masuk kembali.',
         );
-        Navigator.popUntil(context, (route) => route.isFirst);
+        Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
       }
     });
 
@@ -96,17 +91,18 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/splash_background.jpg', fit: BoxFit.cover),
+          Image.asset('assets/images/barbershop.png', fit: BoxFit.cover),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.charcoal950.withValues(alpha: 0.78),
-                  AppColors.charcoal950.withValues(alpha: 0.62),
-                  AppColors.charcoal950.withValues(alpha: 0.88),
+                  const Color(0xB314120F),
+                  Colors.transparent,
+                  const Color(0xB314120F),
                 ],
+                stops: const [0, 0.45, 1],
               ),
             ),
           ),
@@ -122,8 +118,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     children: [
                       IconButton(
                         icon: Icon(
-                          Icons.arrow_back,
-                          color: AppColors.white,
+                          Icons.arrow_back_ios_new_rounded,
+                          color: AppColors.gold500,
                           size: ResponsiveHelper.sp(context, 22),
                         ),
                         onPressed: () => Navigator.pop(context),
@@ -153,16 +149,31 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                 padding: EdgeInsets.all(horizontalPadding),
                                 decoration: BoxDecoration(
                                   color: AppColors.charcoal950.withValues(
-                                    alpha: 0.82,
+                                    alpha: 0.88,
                                   ),
-                                  borderRadius: BorderRadius.circular(
-                                    ResponsiveHelper.wp(context, 5.3),
-                                  ),
+                                  borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
                                     color: AppColors.gold500.withValues(
                                       alpha: 0.35,
                                     ),
+                                    width: 1,
                                   ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                      blurRadius: 24,
+                                      offset: const Offset(0, 10),
+                                    ),
+                                    BoxShadow(
+                                      color: AppColors.gold500.withValues(
+                                        alpha: 0.08,
+                                      ),
+                                      blurRadius: 18,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
                                 ),
                                 child: Column(
                                   crossAxisAlignment:
@@ -197,7 +208,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                     ),
                                     CukonTextField(
                                       controller: _otpController,
-                                      hintText: 'Kode OTP (6 digit)',
+                                      hintText: 'Kode OTP',
+                                      hintFontSize: 13.5,
                                       keyboardType: TextInputType.number,
                                       prefixIcon: Icon(
                                         Icons.password_outlined,
@@ -230,8 +242,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                     _buildPasswordField(
                                       context,
                                       controller: _passwordController,
-                                      hintText:
-                                          'Password baru (min. 8 karakter)',
+                                      hintText: 'Password Baru',
                                       obscureText: _obscurePassword,
                                       onToggle: () {
                                         setState(() {
@@ -254,7 +265,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                     _buildPasswordField(
                                       context,
                                       controller: _confirmPasswordController,
-                                      hintText: 'Konfirmasi password baru',
+                                      hintText: 'Konfirmasi Password',
                                       obscureText: _obscureConfirmPassword,
                                       onToggle: () {
                                         setState(() {
@@ -276,7 +287,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                       height: ResponsiveHelper.hp(context, 2.8),
                                     ),
                                     CukonButton(
-                                      label: 'Reset Password',
+                                      label: 'Simpan Password Baru',
                                       icon: Icons.lock_reset,
                                       iconPosition: CukonIconPosition.trailing,
                                       isLoading: authState is AuthLoading,
@@ -285,6 +296,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                   ],
                                 ),
                               ),
+                              SizedBox(height: ResponsiveHelper.hp(context, 2)),
+                              _buildFooter(context),
                             ],
                           ),
                         ),
@@ -300,12 +313,83 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
   }
 
+  Widget _buildFooter(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Divider(
+                color: AppColors.gold500.withValues(alpha: 0.7),
+                height: 1,
+                thickness: 1,
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: ResponsiveHelper.wp(context, 3),
+              ),
+              child: Icon(
+                Icons.content_cut,
+                color: AppColors.gold500,
+                size: ResponsiveHelper.sp(context, 16),
+              ),
+            ),
+            Expanded(
+              child: Divider(
+                color: AppColors.gold500.withValues(alpha: 0.7),
+                height: 1,
+                thickness: 1,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: ResponsiveHelper.hp(context, 1.2)),
+        Text(
+          'CUKUR • RAPI • STYLISH',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.manrope(
+            color: AppColors.gray300,
+            fontSize: ResponsiveHelper.sp(context, 10),
+            fontWeight: FontWeight.w600,
+            letterSpacing: ResponsiveHelper.sp(context, 1.4),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '© ${DateTime.now().year} CUKON. All Rights Reserved.',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.manrope(
+            color: Colors.white.withValues(alpha: 0.75),
+            fontSize: ResponsiveHelper.sp(context, 10),
+            fontWeight: FontWeight.w400,
+            letterSpacing: 0.8,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildBrand(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
+        Container(
           width: ResponsiveHelper.wp(context, 24),
           height: ResponsiveHelper.wp(context, 24),
+          decoration: const BoxDecoration(
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x4DB8862E),
+                blurRadius: 24,
+                spreadRadius: 2,
+              ),
+              BoxShadow(
+                color: Color(0x66000000),
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
           child: Image.asset('assets/images/cukon.png', fit: BoxFit.contain),
         ),
         SizedBox(height: ResponsiveHelper.hp(context, 1.5)),
@@ -325,6 +409,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             fontWeight: FontWeight.w800,
             height: 1,
             letterSpacing: ResponsiveHelper.sp(context, 1.1),
+            shadows: const [
+              Shadow(
+                color: Colors.black87,
+                blurRadius: 10,
+                offset: Offset(0, 2),
+              ),
+            ],
           ),
         ),
       ],
@@ -362,6 +453,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       borderColor: AppColors.gray300.withValues(alpha: 0.3),
       focusedBorderColor: AppColors.gold500,
       hintColor: AppColors.gray300,
+      hintFontSize: 13.5,
       textColor: AppColors.white,
       validator: validator,
     );

@@ -84,6 +84,29 @@ class CustomerProfileUpdateTest extends TestCase
             ]);
     }
 
+    public function test_password_change_rejects_reusing_the_current_password(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'customer@example.test',
+            'phone' => '081234567890',
+            'uuid' => null,
+        ]);
+        $this->mock(HubAuthService::class, function ($mock): void {
+            $mock->shouldNotReceive('changePassword');
+        });
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/v1/change-password', [
+            'old_password' => 'same-password-123',
+            'new_password' => 'same-password-123',
+            'new_password_confirmation' => 'same-password-123',
+        ])
+            ->assertUnprocessable()
+            ->assertExactJson([
+                'success' => false,
+                'message' => 'Password baru tidak boleh sama dengan password lama.',
+            ]);
+    }
+
     public function test_password_change_proxy_without_identity_returns_validation_error_not_unauthorized(): void
     {
         $this->postJson('/api/v1/change-password', [

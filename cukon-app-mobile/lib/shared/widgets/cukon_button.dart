@@ -16,6 +16,8 @@ class CukonButton extends StatefulWidget {
   final bool isLoading;
   final IconData? icon;
   final CukonIconPosition iconPosition;
+  final Color? customBackgroundColor;
+  final Color? customForegroundColor;
 
   const CukonButton({
     super.key,
@@ -25,6 +27,8 @@ class CukonButton extends StatefulWidget {
     this.isLoading = false,
     this.icon,
     this.iconPosition = CukonIconPosition.leading,
+    this.customBackgroundColor,
+    this.customForegroundColor,
   });
 
   @override
@@ -35,6 +39,7 @@ class _CukonButtonState extends State<CukonButton> {
   bool _isPressed = false;
 
   Color get _backgroundColor {
+    if (widget.customBackgroundColor case final color?) return color;
     switch (widget.variant) {
       case CukonButtonVariant.primary:
         return AppColors.gold500;
@@ -48,6 +53,7 @@ class _CukonButtonState extends State<CukonButton> {
   }
 
   Color get _foregroundColor {
+    if (widget.customForegroundColor case final color?) return color;
     switch (widget.variant) {
       case CukonButtonVariant.primary:
         return AppColors.white;

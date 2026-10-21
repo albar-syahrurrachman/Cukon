@@ -256,6 +256,14 @@ class ProfileController extends Controller
             'old_password' => ['required', 'string'],
             'new_password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
+
+        if ($validated['old_password'] === $validated['new_password']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Password baru tidak boleh sama dengan password lama.',
+            ], 422);
+        }
+
         $passwordPayload = [
             'identifier' => $identifier,
             'old_password' => $validated['old_password'],

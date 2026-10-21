@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../../services/profile_service.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
@@ -57,39 +58,25 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         if (token != null) {
           await ref.read(authProvider.notifier).updateSessionToken(token);
         }
+        if (!mounted) return;
         _currentPasswordController.clear();
         _newPasswordController.clear();
         _confirmationController.clear();
         _formKey.currentState?.reset();
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('Kata sandi berhasil diperbarui.')),
-          );
+        CukonNotification.showSuccess(
+          context,
+          message: 'Kata sandi berhasil diperbarui.',
+        );
         Navigator.of(context).pop();
         return;
       }
 
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(_responseMessage(response)),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+      CukonNotification.showError(context, message: _responseMessage(response));
     } catch (error, stackTrace) {
       debugPrint('Password change request failed: $error');
       debugPrintStack(stackTrace: stackTrace);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(_exceptionMessage(error)),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+      CukonNotification.showError(context, message: _exceptionMessage(error));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }

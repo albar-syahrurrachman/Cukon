@@ -187,6 +187,11 @@ class AuthService
 
     public function resetPasswordViaPhone(array $data): void
     {
+        $user = User::where('phone', $data['phone'])->first();
+        if ($user && Hash::check($data['password'], $user->password)) {
+            throw new \RuntimeException('Password baru tidak boleh sama dengan password sebelumnya.');
+        }
+
         $result = $this->hubAuthService->resetPasswordPhone(
             $data['phone'],
             $data['otp_code'],
@@ -196,14 +201,27 @@ class AuthService
         if (! $result['success']) {
             throw new \RuntimeException($result['message']);
         }
+
+        if ($user) {
+            $user->update(['password' => $data['password']]);
+        }
     }
 
     public function resetPassword(array $data): void
     {
+        $user = User::where('email', $data['email'])->first();
+        if ($user && Hash::check($data['password'], $user->password)) {
+            throw new \RuntimeException('Password baru tidak boleh sama dengan password sebelumnya.');
+        }
+
         $result = $this->hubAuthService->resetPasswordEmail($data);
 
         if (! $result['success']) {
             throw new \RuntimeException($result['message']);
+        }
+
+        if ($user) {
+            $user->update(['password' => $data['password']]);
         }
     }
 
@@ -228,6 +246,10 @@ class AuthService
 
         if (! Hash::check($data['current_password'], $user->password)) {
             throw new \RuntimeException('Password saat ini salah.');
+        }
+
+        if (Hash::check($data['password'], $user->password)) {
+            throw new \RuntimeException('Password baru tidak boleh sama dengan password lama.');
         }
 
         $user->update([

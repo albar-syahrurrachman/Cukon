@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -46,13 +47,24 @@ class AuthNotifier extends Notifier<AuthState> {
     }
 
     try {
-      final token = await _dioClient.getToken();
-      final user = await _dioClient.getUserData();
+      final delayFuture = Future<void>.delayed(
+        Platform.environment.containsKey('FLUTTER_TEST')
+            ? Duration.zero
+            : const Duration(milliseconds: 1800),
+      );
+      final results = await Future.wait<Object?>([
+        _dioClient.getToken(),
+        _dioClient.getUserData(),
+        delayFuture,
+      ]).timeout(const Duration(seconds: 5));
+      final token = results[0] as String?;
+      final user = results[1] as Map<String, dynamic>?;
 
       // Re-check: login may have completed while we awaited storage reads
-      if (state is AuthSuccess ||
-          state is AuthRequiresPasswordChange ||
-          state is AuthOtpRequired) {
+      final currentState = state;
+      if (_isAuthenticating ||
+          currentState is! AuthLoading ||
+          !currentState.isInitializing) {
         return;
       }
 
@@ -63,9 +75,24 @@ class AuthNotifier extends Notifier<AuthState> {
         // Tidak ada sesi aktif — pergi ke login
         state = const AuthInitial();
       }
-    } catch (e) {
-      // Defensive fallback: prevent getting permanently stuck in AuthLoading
-      state = const AuthInitial();
+    } on TimeoutException catch (error, stackTrace) {
+      debugPrint('Auth initialization timed out: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      final currentState = state;
+      if (!_isAuthenticating &&
+          currentState is AuthLoading &&
+          currentState.isInitializing) {
+        state = const AuthInitial();
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Auth initialization failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      final currentState = state;
+      if (!_isAuthenticating &&
+          currentState is AuthLoading &&
+          currentState.isInitializing) {
+        state = const AuthInitial();
+      }
     }
   }
 

@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/responsive_helper.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
-import '../auth_provider.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../domain/auth_state.dart';
+import '../auth_provider.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
   final String phone;
@@ -38,100 +40,173 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
+    final horizontalPadding = ResponsiveHelper.wp(
+      context,
+      6.4,
+    ).clamp(0.0, 24.0);
 
     ref.listen<AuthState>(authProvider, (previous, next) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+
       if (next is AuthError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.message),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+        CukonNotification.showError(context, message: next.message);
       } else if (next is AuthSuccess) {
-        if (context.mounted) {
-          Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
-        }
+        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
       }
     });
 
     return Scaffold(
-      backgroundColor: AppColors.gray50,
+      backgroundColor: AppColors.charcoal950,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.gray900),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.gold500,
+          ),
           onPressed: () {
             ref.read(authProvider.notifier).reset();
             Navigator.pushReplacementNamed(context, '/login');
           },
         ),
       ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Verifikasi OTP',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.gray900,
-                    ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/images/barbershop.png', fit: BoxFit.cover),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xB314120F),
+                  Colors.transparent,
+                  const Color(0xB314120F),
+                ],
+                stops: const [0, 0.45, 1],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPadding,
+                  kToolbarHeight + ResponsiveHelper.hp(context, 2),
+                  horizontalPadding,
+                  ResponsiveHelper.hp(context, 3),
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: ResponsiveHelper.maxContentWidth(context),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Masukkan kode yang dikirim ke\n${widget.phone}',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.manrope(
-                      fontSize: 16,
-                      color: AppColors.gray500,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.gray200, width: 1),
-                    ),
+                  child: Form(
+                    key: _formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        CukonTextField(
-                          controller: _otpController,
-                          hintText: 'Kode OTP (Misal: 123456)',
-                          keyboardType: TextInputType.number,
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'OTP wajib diisi';
-                            }
-                            return null;
-                          },
+                        Text(
+                          'Verifikasi OTP',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.manrope(
+                            color: AppColors.white,
+                            fontSize: ResponsiveHelper.sp(context, 28),
+                            fontWeight: FontWeight.w800,
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black87,
+                                blurRadius: 10,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 24),
-                        CukonButton(
-                          label: 'Verifikasi',
-                          isLoading: authState is AuthLoading,
-                          onPressed: _handleVerify,
+                        SizedBox(height: ResponsiveHelper.hp(context, 1)),
+                        Text(
+                          'Masukkan kode yang dikirim ke\n${widget.phone}',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.manrope(
+                            color: AppColors.gray300,
+                            fontSize: ResponsiveHelper.sp(context, 14),
+                            height: 1.45,
+                          ),
+                        ),
+                        SizedBox(height: ResponsiveHelper.hp(context, 3.5)),
+                        Container(
+                          padding: EdgeInsets.all(horizontalPadding),
+                          decoration: BoxDecoration(
+                            color: AppColors.charcoal950.withValues(
+                              alpha: 0.85,
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: AppColors.gold500.withValues(alpha: 0.35),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.3),
+                                blurRadius: 24,
+                                offset: const Offset(0, 10),
+                              ),
+                              BoxShadow(
+                                color: AppColors.gold500.withValues(
+                                  alpha: 0.08,
+                                ),
+                                blurRadius: 18,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              CukonTextField(
+                                controller: _otpController,
+                                hintText: 'Kode OTP (Misal: 123456)',
+                                keyboardType: TextInputType.number,
+                                prefixIcon: Icon(
+                                  Icons.pin_outlined,
+                                  color: AppColors.gray300,
+                                  size: ResponsiveHelper.sp(context, 20),
+                                ),
+                                fillColor: AppColors.white.withValues(
+                                  alpha: 0.07,
+                                ),
+                                borderColor: AppColors.gray300.withValues(
+                                  alpha: 0.3,
+                                ),
+                                focusedBorderColor: AppColors.gold500,
+                                hintColor: AppColors.gray300,
+                                textColor: AppColors.white,
+                                validator: (value) {
+                                  if (value == null || value.trim().isEmpty) {
+                                    return 'OTP wajib diisi';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              SizedBox(
+                                height: ResponsiveHelper.hp(context, 2.5),
+                              ),
+                              CukonButton(
+                                label: 'Verifikasi',
+                                isLoading: authState is AuthLoading,
+                                onPressed: _handleVerify,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
