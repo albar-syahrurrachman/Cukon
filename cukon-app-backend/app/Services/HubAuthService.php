@@ -291,7 +291,7 @@ class HubAuthService
             ];
         } finally {
             if (is_string($temporaryToken) && $temporaryToken !== '') {
-                $this->revokeHubAuthToken($temporaryToken);
+                $this->revokeToken($temporaryToken);
             }
         }
     }
@@ -365,8 +365,12 @@ class HubAuthService
         }
     }
 
-    private function revokeHubAuthToken(string $token): void
+    public function revokeToken(?string $token): void
     {
+        if ($token === null || $token === '') {
+            return;
+        }
+
         try {
             $response = Http::timeout(10)
                 ->withToken($token)

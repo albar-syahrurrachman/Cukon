@@ -241,7 +241,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       'single' ||
       'belummenikah' ||
       'belummenikahbelumpernahmenikah' => 'single',
-      'married' || 'menikah' || 'kawin' => 'married',
+      'married' || 'menikah' || 'kawin' || 'sudahmenikah' => 'married',
       'divorced' || 'cerai' || 'bercerai' => 'divorced',
       'widowed' || 'ceraimati' || 'janda' || 'duda' => 'widowed',
       _ => null,
@@ -508,7 +508,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               hint: const Text('Pilih Status Pernikahan'),
               items: const [
                 DropdownMenuItem(value: 'single', child: Text('Belum Menikah')),
-                DropdownMenuItem(value: 'married', child: Text('Menikah')),
+                DropdownMenuItem(value: 'married', child: Text('Sudah Menikah')),
                 DropdownMenuItem(value: 'divorced', child: Text('Cerai')),
                 DropdownMenuItem(value: 'widowed', child: Text('Cerai Mati')),
               ],

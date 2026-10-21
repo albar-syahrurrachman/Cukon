@@ -105,6 +105,7 @@ class AuthService
                 throw new \RuntimeException('Layanan autentikasi terpusat sedang tidak tersedia, silakan coba lagi nanti.');
             }
 
+            $temporaryHubToken = $hubResult['data']['token'] ?? null;
             $hubUser = $hubResult['data'];
             $hubUuid = $hubUser['user_uuid'] ?? null;
             $foundByHubUuid = false;
@@ -142,6 +143,10 @@ class AuthService
                 }
 
                 $user->save();
+            }
+
+            if (! empty($temporaryHubToken) && is_string($temporaryHubToken)) {
+                $this->hubAuthService->revokeToken($temporaryHubToken);
             }
         }
 

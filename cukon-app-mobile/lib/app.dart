@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,7 +23,7 @@ import 'features/customer/presentation/screens/barber_detail_screen.dart';
 import 'features/customer/presentation/screens/service_selection_screen.dart';
 import 'features/membership/presentation/screens/cukon_club_screen.dart';
 
-class CukonApp extends ConsumerWidget {
+class CukonApp extends ConsumerStatefulWidget {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
 
@@ -29,10 +31,48 @@ class CukonApp extends ConsumerWidget {
 
   const CukonApp({super.key, this.customNavigatorKey});
 
-  GlobalKey<NavigatorState> get _navKey => customNavigatorKey ?? navigatorKey;
+  @override
+  ConsumerState<CukonApp> createState() => _CukonAppState();
+}
+
+class _CukonAppState extends ConsumerState<CukonApp>
+    with WidgetsBindingObserver {
+  GlobalKey<NavigatorState> get _navKey =>
+      widget.customNavigatorKey ?? CukonApp.navigatorKey;
+
+  DateTime? _lastResumeSync;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final now = DateTime.now();
+      if (_lastResumeSync != null &&
+          now.difference(_lastResumeSync!).inSeconds < 15) {
+        return;
+      }
+      _lastResumeSync = now;
+
+      final authState = ref.read(authProvider);
+      if (authState is AuthSuccess) {
+        unawaited(ref.read(authProvider.notifier).refreshProfile());
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
 
     ref.listen<AuthState>(authProvider, (previous, next) {

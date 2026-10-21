@@ -83,7 +83,7 @@ class DioClient {
     this.dio.interceptors.add(
       LogInterceptor(
         request: true,
-        requestBody: true,
+        requestBody: false,
         responseBody: true,
         error: true,
         logPrint: (obj) => debugPrint(obj.toString()),
