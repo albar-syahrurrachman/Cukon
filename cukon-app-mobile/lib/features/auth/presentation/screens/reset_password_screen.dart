@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,13 +29,70 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  Timer? _resendTimer;
+  int _resendCountdown = 60;
+  bool _canResend = false;
+  bool _isResending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _startResendTimer();
+  }
 
   @override
   void dispose() {
+    _resendTimer?.cancel();
     _otpController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  void _startResendTimer() {
+    _resendTimer?.cancel();
+    setState(() {
+      _resendCountdown = 60;
+      _canResend = false;
+    });
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+
+      if (_resendCountdown > 1) {
+        setState(() {
+          _resendCountdown--;
+        });
+      } else {
+        timer.cancel();
+        setState(() {
+          _canResend = true;
+        });
+      }
+    });
+  }
+
+  Future<void> _handleResendOtp() async {
+    if (!_canResend || _isResending) return;
+
+    setState(() {
+      _isResending = true;
+    });
+    try {
+      await ref.read(authProvider.notifier).forgotPassword(widget.email);
+      if (mounted) {
+        CukonNotification.showSuccess(
+          context,
+          message: 'Kode OTP baru telah dikirim ke email Anda.',
+        );
+        _startResendTimer();
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isResending = false;
+        });
+      }
+    }
   }
 
   void _handleResetPassword() {
@@ -292,6 +351,58 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                       iconPosition: CukonIconPosition.trailing,
                                       isLoading: authState is AuthLoading,
                                       onPressed: _handleResetPassword,
+                                    ),
+                                    SizedBox(
+                                      height: ResponsiveHelper.hp(context, 2),
+                                    ),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          'Tidak menerima kode? ',
+                                          style: GoogleFonts.manrope(
+                                            color: AppColors.gray300,
+                                            fontSize: ResponsiveHelper.sp(
+                                              context,
+                                              12,
+                                            ),
+                                          ),
+                                        ),
+                                        GestureDetector(
+                                          onTap: _canResend && !_isResending
+                                              ? _handleResendOtp
+                                              : null,
+                                          child: _isResending
+                                              ? const SizedBox(
+                                                  width: 14,
+                                                  height: 14,
+                                                  child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    valueColor:
+                                                        AlwaysStoppedAnimation<
+                                                          Color
+                                                        >(AppColors.gold300),
+                                                  ),
+                                                )
+                                              : Text(
+                                                  _canResend
+                                                      ? 'Kirim Ulang'
+                                                      : 'Kirim Ulang (${_resendCountdown}s)',
+                                                  style: GoogleFonts.manrope(
+                                                    color: _canResend
+                                                        ? AppColors.gold300
+                                                        : AppColors.gray500,
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize:
+                                                        ResponsiveHelper.sp(
+                                                          context,
+                                                          12,
+                                                        ),
+                                                  ),
+                                                ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
