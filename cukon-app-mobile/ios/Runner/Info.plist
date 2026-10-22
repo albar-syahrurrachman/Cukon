@@ -26,6 +26,19 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>cukon</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>trolia</string>
+	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>CUKON needs access to your photo library to update your profile picture.</string>
 	<key>UIApplicationSceneManifest</key>

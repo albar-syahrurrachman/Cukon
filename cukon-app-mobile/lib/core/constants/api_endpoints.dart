@@ -18,6 +18,9 @@ class ApiEndpoints {
   static const String registerEmail = '/auth/register-email';
   static const String login = '/auth/login';
   static const String logout = '/auth/logout';
+  static const String logoutAll = '/auth/logout-all';
+  static const String ssoCreateTicket = '/auth/sso/create-ticket';
+  static const String ssoExchange = '/auth/sso/exchange';
   static const String forgotPassword = '/auth/forgot-password';
   static const String resetPassword = '/auth/reset-password';
   static const String forgotPasswordPhone = '/auth/forgot-password-phone';

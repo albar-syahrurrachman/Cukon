@@ -505,6 +505,41 @@ class AuthNotifier extends Notifier<AuthState> {
     state = const AuthInitial();
   }
 
+  Future<void> logoutAll() async {
+    try {
+      await _repository.logoutAll();
+    } catch (_) {
+      // ignore logout errors
+    }
+    state = const AuthInitial();
+  }
+
+  Future<String?> createSsoTicket() {
+    return _repository.createSsoTicket();
+  }
+
+  Future<void> loginViaSso(String ticket) async {
+    _isAuthenticating = true;
+    state = const AuthLoading();
+    try {
+      await _repository.loginViaSso(ticket);
+      final token = await _dioClient.getToken();
+      final user = await _dioClient.getUserData();
+      if (token == null || user == null) {
+        throw StateError('Data sesi login SSO tidak ditemukan.');
+      }
+      state = AuthSuccess(token: token, user: user);
+    } on DioException catch (error) {
+      state = AuthError(extractErrorMessage(error));
+    } catch (error) {
+      state = AuthError(
+        error.toString().replaceFirst(RegExp(r'^Exception:\s*'), ''),
+      );
+    } finally {
+      _isAuthenticating = false;
+    }
+  }
+
   Future<void> updateSessionToken(String token) async {
     await _dioClient.saveToken(token);
     final currentState = state;

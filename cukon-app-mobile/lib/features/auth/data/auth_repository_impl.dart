@@ -416,6 +416,88 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> logoutAll() async {
+    try {
+      await _client.dio.post(ApiEndpoints.logoutAll);
+    } catch (_) {
+      // ignore network errors on logout
+    } finally {
+      await _client.clearToken();
+    }
+  }
+
+  @override
+  Future<String?> createSsoTicket() async {
+    final response = await _client.dio.post(ApiEndpoints.ssoCreateTicket);
+    dynamic data = response.data;
+    if (data is String) {
+      try {
+        data = jsonDecode(data);
+      } catch (_) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          response: response,
+          message: 'Format response tiket SSO tidak valid.',
+        );
+      }
+    }
+
+    if (data is! Map || data['success'] != true) {
+      final message = data is Map && data['message'] != null
+          ? data['message'].toString()
+          : 'Gagal membuat tiket SSO.';
+      throw DioException(
+        requestOptions: response.requestOptions,
+        response: response,
+        message: message,
+      );
+    }
+
+    final ticket = data['ticket']?.toString();
+    return ticket == null || ticket.isEmpty ? null : ticket;
+  }
+
+  @override
+  Future<void> loginViaSso(String ticket) async {
+    final response = await _client.dio.post(
+      ApiEndpoints.ssoExchange,
+      data: {'ticket': ticket},
+    );
+    dynamic data = response.data;
+    if (data is String) {
+      try {
+        data = jsonDecode(data);
+      } catch (_) {
+        data = null;
+      }
+    }
+
+    if (data is Map && data['success'] == true && data['data'] is Map) {
+      final responseData = data['data'] as Map;
+      final token = responseData['token']?.toString();
+      final rawUser = responseData['user'];
+      if (token != null && token.isNotEmpty && rawUser is Map) {
+        final user = Map<String, dynamic>.from(rawUser);
+        await _client.saveToken(token);
+        if (user['role']?.toString().toLowerCase() == 'customer') {
+          await _enrichCustomerProfile(user);
+        }
+        await _client.saveUserData(user);
+        return;
+      }
+    }
+
+    final message = data is Map && data['message'] != null
+        ? data['message'].toString()
+        : 'Format response login SSO tidak valid.';
+    throw DioException(
+      requestOptions: response.requestOptions,
+      response: response,
+      message: message,
+    );
+  }
+
+  @override
   Future<void> forgotPassword(String email) async {
     final response = await _client.dio.post(
       ApiEndpoints.forgotPassword,

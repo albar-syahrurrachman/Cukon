@@ -37,6 +37,7 @@ Route::prefix('v1')->group(function () {
         Route::post('register-email', [AuthController::class, 'registerEmail']);
         Route::post('verify-otp', [AuthController::class, 'verifyOtp']);
         Route::post('login', [AuthController::class, 'login']);
+        Route::post('sso/exchange', [AuthController::class, 'loginViaSso']);
         Route::post('forgot-password', [AuthController::class, 'forgotPassword']);
         Route::post('reset-password', [AuthController::class, 'resetPassword']);
         Route::post('forgot-password-phone', [AuthController::class, 'forgotPasswordPhone']);
@@ -45,6 +46,8 @@ Route::prefix('v1')->group(function () {
 
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('logout', [AuthController::class, 'logout']);
+            Route::post('logout-all', [AuthController::class, 'logoutAll']);
+            Route::post('sso/create-ticket', [AuthController::class, 'createSsoTicket']);
         });
     });
 
@@ -75,6 +78,8 @@ Route::prefix('v1')->group(function () {
 
         Route::get('profile', [ProfileController::class, 'show']);
         Route::put('profile', [ProfileController::class, 'update']);
+        Route::post('profile/delete-account', [ProfileController::class, 'deleteAccount']);
+        Route::post('profile/logout-all', [ProfileController::class, 'logoutAll']);
         Route::post('profile/email/request', [ProfileController::class, 'requestEmailChange']);
         Route::post('profile/email/confirm', [ProfileController::class, 'confirmEmailChange']);
         Route::post('profile/phone/request', [ProfileController::class, 'requestPhoneChange']);

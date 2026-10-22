@@ -165,6 +165,79 @@ class AuthService
         $user->currentAccessToken()->delete();
     }
 
+    public function logoutAll(User $user): void
+    {
+        if (! empty($user->uuid)) {
+            $this->hubAuthService->logoutAll($user->uuid);
+        }
+        $user->tokens()->delete();
+    }
+
+    public function loginViaSsoTicket(string $ticket): array
+    {
+        $hubResult = $this->hubAuthService->validateSsoTicket($ticket);
+
+        if (! $hubResult['success']) {
+            throw new \RuntimeException($hubResult['message'] ?? 'Tiket SSO tidak valid atau sudah kedaluwarsa.');
+        }
+
+        $payload = $hubResult['data'];
+        $hubUser = $payload['user'] ?? [];
+        $hubUuid = $hubUser['uuid'] ?? null;
+        $temporaryHubToken = $payload['token'] ?? null;
+
+        if (empty($hubUuid)) {
+            throw new \RuntimeException('Data pengguna dari tiket SSO tidak valid.');
+        }
+
+        $user = User::where('uuid', $hubUuid)->first();
+
+        if (! $user && ! empty($hubUser['email'])) {
+            $user = User::where('email', $hubUser['email'])->first();
+        }
+        if (! $user && ! empty($hubUser['phone'])) {
+            $user = User::where('phone', $hubUser['phone'])->first();
+        }
+
+        if (! $user) {
+            $user = User::create([
+                'uuid' => $hubUuid,
+                'name' => $hubUser['name'] ?? 'Pengguna Cukon',
+                'email' => $hubUser['email'] ?? null,
+                'phone' => $hubUser['phone'] ?? null,
+                'password' => Hash::make(Str::random(32)),
+                'role' => 'customer',
+                'status' => 'active',
+            ]);
+
+            CustomerProfile::create([
+                'user_id' => $user->id,
+                'loyalty_points' => 0,
+            ]);
+        } else {
+            $user->uuid = $hubUuid;
+            if (! empty($hubUser['name'])) {
+                $user->name = $hubUser['name'];
+            }
+            if (! empty($hubUser['email'])) {
+                $user->email = $hubUser['email'];
+            }
+            if (! empty($hubUser['phone'])) {
+                $user->phone = $hubUser['phone'];
+            }
+            if (! empty($hubUser['avatar'])) {
+                $user->photo_url = $hubUser['avatar'];
+            }
+            $user->save();
+        }
+
+        if (! empty($temporaryHubToken) && is_string($temporaryHubToken)) {
+            $this->hubAuthService->revokeToken($temporaryHubToken);
+        }
+
+        return $this->tokenResponse($user);
+    }
+
     public function forgotPassword(string $email): string
     {
         $result = $this->hubAuthService->forgotPasswordEmail($email);

@@ -16,6 +16,12 @@ abstract class AuthRepository {
 
   Future<void> logout();
 
+  Future<void> logoutAll();
+
+  Future<String?> createSsoTicket();
+
+  Future<void> loginViaSso(String ticket);
+
   Future<void> forgotPassword(String email);
 
   Future<void> requestPasswordResetOtp(String phone);

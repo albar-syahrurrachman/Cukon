@@ -1044,6 +1044,110 @@ class HubAuthService
         return $this->updateAvatar($uuid, $file);
     }
 
+    public function deleteAccount(string $uuid, string $password): array
+    {
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders($this->internalHeaders())
+                ->post($this->endpoint('/api/v1/internal/delete-account'), [
+                    'uuid' => $uuid,
+                    'password' => $password,
+                ]);
+
+            return [
+                'success' => $response->successful() && ($response->json('success') === true),
+                'status' => $response->status(),
+                'message' => $response->json('message') ?? 'Gagal menghapus akun di Hub Auth.',
+            ];
+        } catch (\Throwable $e) {
+            Log::error('HubAuthService deleteAccount failed: '.$e->getMessage());
+
+            return [
+                'success' => false,
+                'status' => 500,
+                'message' => 'Layanan autentikasi terpusat tidak dapat dihubungi.',
+            ];
+        }
+    }
+
+    public function logoutAll(string $uuid): array
+    {
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders($this->internalHeaders())
+                ->post($this->endpoint('/api/v1/internal/logout-all'), [
+                    'uuid' => $uuid,
+                ]);
+
+            return [
+                'success' => $response->successful() && ($response->json('success') === true),
+                'status' => $response->status(),
+                'message' => $response->json('message') ?? 'Gagal logout all di Hub Auth.',
+            ];
+        } catch (\Throwable $e) {
+            Log::error('HubAuthService logoutAll failed: '.$e->getMessage());
+
+            return [
+                'success' => false,
+                'status' => 500,
+                'message' => 'Layanan autentikasi terpusat tidak dapat dihubungi.',
+            ];
+        }
+    }
+
+    public function createSsoTicket(string $uuid): array
+    {
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders($this->internalHeaders())
+                ->post($this->endpoint('/api/v1/internal/sso/create-ticket'), [
+                    'uuid' => $uuid,
+                ]);
+
+            return [
+                'success' => $response->successful() && ($response->json('success') === true),
+                'status' => $response->status(),
+                'ticket' => $response->json('ticket'),
+                'expires_in' => $response->json('expires_in', 120),
+                'message' => $response->json('message') ?? 'Gagal membuat tiket SSO.',
+            ];
+        } catch (\Throwable $e) {
+            Log::error('HubAuthService createSsoTicket failed: '.$e->getMessage());
+
+            return [
+                'success' => false,
+                'status' => 500,
+                'message' => 'Layanan autentikasi terpusat tidak dapat dihubungi.',
+            ];
+        }
+    }
+
+    public function validateSsoTicket(string $ticket): array
+    {
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders($this->internalHeaders())
+                ->post($this->endpoint('/api/v1/internal/sso/validate-ticket'), [
+                    'ticket' => $ticket,
+                ]);
+
+            return [
+                'success' => $response->successful() && ($response->json('success') === true),
+                'status' => $response->status(),
+                'data' => $response->json(),
+                'message' => $response->json('message') ?? 'Tiket SSO tidak valid atau sudah kedaluwarsa.',
+            ];
+        } catch (\Throwable $e) {
+            Log::error('HubAuthService validateSsoTicket failed: '.$e->getMessage());
+
+            return [
+                'success' => false,
+                'status' => 500,
+                'message' => 'Layanan autentikasi terpusat tidak dapat dihubungi.',
+            ];
+        }
+    }
+
     private function internalChangeRequest(
         string $path,
         array $data,
@@ -1089,6 +1193,13 @@ class HubAuthService
                 'message' => 'Layanan autentikasi terpusat sedang tidak tersedia',
             ];
         }
+    }
+
+    private function internalHeaders(): array
+    {
+        return [
+            'X-Internal-Secret' => (string) config('services.hub_auth.internal_secret'),
+        ];
     }
 
     private function endpoint(string $path): string

@@ -14,7 +14,9 @@ use App\Http\Requests\ResetPasswordPhoneRequest;
 use App\Http\Requests\VerifyOtpRequest;
 use App\Http\Resources\UserResource;
 use App\Services\AuthService;
+use App\Services\HubAuthService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Password;
 use RuntimeException;
@@ -23,6 +25,7 @@ class AuthController extends Controller
 {
     public function __construct(
         private readonly AuthService $authService,
+        private readonly HubAuthService $hubAuthService,
     ) {}
 
     public function register(RegisterCustomerRequest $request): JsonResponse
@@ -125,6 +128,66 @@ class AuthController extends Controller
             'data' => null,
             'message' => 'Berhasil logout.',
         ]);
+    }
+
+    public function logoutAll(): JsonResponse
+    {
+        $this->authService->logoutAll(auth()->user());
+
+        return response()->json([
+            'success' => true,
+            'data' => null,
+            'message' => 'Berhasil keluar dari semua perangkat.',
+        ]);
+    }
+
+    public function createSsoTicket(): JsonResponse
+    {
+        $user = auth()->user();
+        if (empty($user->uuid)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun belum terhubung dengan Hub Auth.',
+            ], 400);
+        }
+
+        $result = $this->hubAuthService->createSsoTicket($user->uuid);
+
+        if (! $result['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => $result['message'],
+            ], $result['status'] ?? 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'ticket' => $result['ticket'],
+            'expires_in' => $result['expires_in'],
+            'message' => 'Tiket SSO berhasil dibuat.',
+        ]);
+    }
+
+    public function loginViaSso(Request $request): JsonResponse
+    {
+        $request->validate([
+            'ticket' => 'required|string',
+        ]);
+
+        try {
+            $data = $this->authService->loginViaSsoTicket($request->ticket);
+
+            return response()->json([
+                'success' => true,
+                'data' => $data,
+                'message' => 'Login SSO berhasil.',
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
     }
 
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse

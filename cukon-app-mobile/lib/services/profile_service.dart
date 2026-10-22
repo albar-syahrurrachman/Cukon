@@ -46,6 +46,16 @@ class ProfileService {
     );
   }
 
+  Future<Map<String, dynamic>> deleteAccount(String password) {
+    return _send(
+      () => _client.dio.post(
+        '${ApiEndpoints.customerProfile}/delete-account',
+        data: {'password': password},
+      ),
+      successOnHttpOk: true,
+    );
+  }
+
   Future<Map<String, dynamic>> updateProfilePhoto({required String photoPath}) {
     return _send(() async {
       final filename = photoPath.split(RegExp(r'[/\\]')).last;

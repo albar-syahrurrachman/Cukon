@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -7,9 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../services/profile_service.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
@@ -80,6 +83,299 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
   void _advancePhotoCacheBuster() {
     final now = DateTime.now().millisecondsSinceEpoch;
     _photoCacheBuster = now > _photoCacheBuster ? now : _photoCacheBuster + 1;
+  }
+
+  Future<void> _openTroliaWithSso() async {
+    try {
+      final ticket = await ref.read(authProvider.notifier).createSsoTicket();
+      if (!mounted) return;
+      if (ticket == null || ticket.isEmpty) {
+        CukonNotification.showError(
+          context,
+          message: 'Tiket SSO tidak dapat dibuat. Silakan coba lagi.',
+        );
+        return;
+      }
+
+      final troliaUri = Uri(
+        scheme: 'trolia',
+        host: 'sso-login',
+        queryParameters: {'ticket': ticket},
+      );
+      if (await canLaunchUrl(troliaUri) &&
+          await launchUrl(troliaUri, mode: LaunchMode.externalApplication)) {
+        return;
+      }
+
+      final webUri = Uri.parse('https://trolia.cgn.my.id');
+      if (!await launchUrl(webUri, mode: LaunchMode.externalApplication)) {
+        throw StateError('Tautan Trolia tidak dapat dibuka.');
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Unable to open Trolia with SSO: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+      CukonNotification.showError(
+        context,
+        message: 'Tidak dapat membuka Trolia. Silakan coba lagi.',
+      );
+    }
+  }
+
+  Future<void> _showLogoutAllDialog(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        var isSubmitting = false;
+
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> confirm() async {
+              if (isSubmitting) return;
+              setDialogState(() => isSubmitting = true);
+
+              await ref.read(authProvider.notifier).logoutAll();
+              if (!mounted) return;
+
+              Navigator.of(this.context).pop();
+              CukonNotification.showSuccess(
+                this.context,
+                message: 'Berhasil keluar dari semua perangkat.',
+              );
+            }
+
+            return AlertDialog(
+              backgroundColor: AppColors.charcoal950,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              title: const Row(
+                children: [
+                  Icon(LucideIcons.logOut, color: AppColors.gold500, size: 22),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Keluar dari Semua Perangkat?',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              content: const Text(
+                'Sesi login di perangkat ini beserta seluruh perangkat lain yang sedang aktif akan dicabut. Anda harus masuk kembali untuk melanjutkan.',
+                style: TextStyle(
+                  color: AppColors.gray300,
+                  fontSize: 14,
+                  height: 1.5,
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: const Text(
+                    'Batal',
+                    style: TextStyle(color: AppColors.gray300),
+                  ),
+                ),
+                FilledButton(
+                  onPressed: isSubmitting ? null : confirm,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.gold500,
+                    foregroundColor: AppColors.charcoal950,
+                  ),
+                  child: isSubmitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.charcoal950,
+                          ),
+                        )
+                      : const Text('Ya, Keluar Semua'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _showDeleteAccountDialog(BuildContext context) async {
+    final passwordController = TextEditingController();
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          var obscurePassword = true;
+          var isSubmitting = false;
+          String? errorMessage;
+
+          return StatefulBuilder(
+            builder: (context, setDialogState) {
+              Future<void> submit() async {
+                if (isSubmitting) return;
+                setDialogState(() {
+                  isSubmitting = true;
+                  errorMessage = null;
+                });
+
+                final result = await ProfileService(
+                  ref.read(dioClientProvider),
+                ).deleteAccount(passwordController.text);
+                if (!mounted) return;
+
+                if (result['success'] == true) {
+                  Navigator.of(this.context).pop();
+                  unawaited(ref.read(authProvider.notifier).logout());
+                  CukonNotification.showSuccess(
+                    this.context,
+                    message: 'Akun Anda berhasil dihapus.',
+                  );
+                  return;
+                }
+
+                final message = result['message'];
+                setDialogState(() {
+                  errorMessage = message is String && message.isNotEmpty
+                      ? message
+                      : 'Gagal menghapus akun. Silakan coba lagi.';
+                  isSubmitting = false;
+                });
+              }
+
+              return Dialog(
+                backgroundColor: AppColors.charcoal950,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            LucideIcons.alertTriangle,
+                            color: AppColors.statusDanger,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Hapus Akun',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(
+                                    color: AppColors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Akun Anda akan terhapus permanen dari CUKON dan Trolia. Tindakan ini tidak dapat dibatalkan.',
+                        style: TextStyle(
+                          color: AppColors.gray300,
+                          fontSize: 13,
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      TextField(
+                        controller: passwordController,
+                        obscureText: obscurePassword,
+                        autofocus: true,
+                        style: const TextStyle(color: AppColors.white),
+                        decoration: InputDecoration(
+                          labelText: 'Kata sandi',
+                          labelStyle: const TextStyle(color: AppColors.gray400),
+                          filled: true,
+                          fillColor: AppColors.charcoal900,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          suffixIcon: IconButton(
+                            onPressed: () => setDialogState(
+                              () => obscurePassword = !obscurePassword,
+                            ),
+                            icon: Icon(
+                              obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              color: AppColors.gray400,
+                            ),
+                          ),
+                        ),
+                        onSubmitted: (_) => submit(),
+                      ),
+                      if (errorMessage != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          errorMessage!,
+                          style: const TextStyle(
+                            color: AppColors.statusDanger,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: isSubmitting
+                                ? null
+                                : () => Navigator.of(dialogContext).pop(),
+                            child: const Text(
+                              'Batal',
+                              style: TextStyle(color: AppColors.gray300),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton(
+                            onPressed: isSubmitting ? null : submit,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.statusDanger,
+                              foregroundColor: AppColors.white,
+                            ),
+                            child: isSubmitting
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.white,
+                                    ),
+                                  )
+                                : const Text('Hapus Akun'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
+    } finally {
+      passwordController.dispose();
+    }
   }
 
   @override
@@ -756,10 +1052,10 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.gold100),
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        const Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Icon(
@@ -780,13 +1076,34 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                             ),
                           ],
                         ),
-                        SizedBox(height: 8),
-                        Text(
+                        const SizedBox(height: 8),
+                        const Text(
                           'Anda menggunakan Satu Akun Ekosistem (All-in-One Account) yang terhubung secara terpadu di aplikasi CUKON dan Trolia. Apabila Anda memperbarui data profil melalui salah satu aplikasi ekosistem, Anda diwajibkan untuk keluar (logout) dan masuk kembali agar data terbaru tersinkronisasi. Tanpa melakukan logout, sistem akan tetap menampilkan data versi sebelumnya.',
                           style: TextStyle(
                             fontSize: 13,
                             height: 1.5,
                             color: AppColors.gray700,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: _openTroliaWithSso,
+                            icon: const Icon(
+                              LucideIcons.externalLink,
+                              size: 16,
+                            ),
+                            label: const Text(
+                              'Buka Trolia dengan Akun Ini (SSO)',
+                            ),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.gold700,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -825,6 +1142,77 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.statusDanger,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: GestureDetector(
+                      onTap: () => _showLogoutAllDialog(context),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.gray100.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: AppColors.gray300.withValues(alpha: 0.7),
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              LucideIcons.logOut,
+                              size: 15,
+                              color: AppColors.gray600,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Keluar dari Semua Perangkat',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.gray600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: GestureDetector(
+                      onTap: () => _showDeleteAccountDialog(context),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              LucideIcons.trash2,
+                              size: 15,
+                              color: AppColors.gray500,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Hapus Akun',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.gray500,
                               ),
                             ),
                           ],

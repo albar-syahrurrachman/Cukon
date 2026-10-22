@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\LoyaltyTransaction;
 use App\Models\User;
+use App\Services\AuthService;
 use App\Services\HubAuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -602,6 +603,57 @@ class ProfileController extends Controller
             'success' => true,
             'message' => 'Nomor HP berhasil diperbarui.',
             'data' => $this->profileData($user->fresh()),
+        ]);
+    }
+
+    public function deleteAccount(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'password' => ['required', 'string'],
+        ]);
+        $user = $request->user();
+
+        if ($user->uuid) {
+            $result = $this->hubAuthService->deleteAccount($user->uuid, $validated['password']);
+
+            if (! $result['success']) {
+                $status = $result['status'] ?? Response::HTTP_UNPROCESSABLE_ENTITY;
+                if (in_array($status, [Response::HTTP_UNAUTHORIZED, Response::HTTP_FORBIDDEN], true)) {
+                    $status = Response::HTTP_UNPROCESSABLE_ENTITY;
+                }
+
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message'],
+                ], $status);
+            }
+        } elseif (! Hash::check($validated['password'], $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kata sandi yang Anda masukkan salah.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $user->tokens()->delete();
+        if ($user->customerProfile) {
+            $user->customerProfile->delete();
+        }
+        $user->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Akun CUKON Anda telah berhasil dihapus secara permanen.',
+        ]);
+    }
+
+    public function logoutAll(AuthService $authService): JsonResponse
+    {
+        $authService->logoutAll(auth()->user());
+
+        return response()->json([
+            'success' => true,
+            'data' => null,
+            'message' => 'Berhasil keluar dari semua perangkat.',
         ]);
     }
 
