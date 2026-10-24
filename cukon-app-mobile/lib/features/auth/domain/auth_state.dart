@@ -18,6 +18,12 @@ class AuthSuccess extends AuthState {
   const AuthSuccess({required this.token, required this.user});
 }
 
+class AuthRegistrationSuccess extends AuthState {
+  final String identifier;
+
+  const AuthRegistrationSuccess(this.identifier);
+}
+
 class AuthError extends AuthState {
   final String message;
 

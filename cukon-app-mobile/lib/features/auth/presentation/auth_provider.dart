@@ -41,6 +41,7 @@ class AuthNotifier extends Notifier<AuthState> {
     // Prevent initial microtask from clobbering explicit auth flow (login/register/verifyOtp/etc.)
     if (state is AuthSuccess ||
         state is AuthRequiresPasswordChange ||
+        state is AuthRegistrationSuccess ||
         state is AuthOtpRequired ||
         _isAuthenticating) {
       return;
@@ -369,8 +370,9 @@ class AuthNotifier extends Notifier<AuthState> {
     _isAuthenticating = true;
     state = const AuthLoading();
     try {
-      final result = await _repository.register(name, phone, email, password);
-      state = AuthSuccess(token: result.token, user: result.user);
+      await _repository.register(name, phone, email, password);
+      final identifier = phone.trim().isNotEmpty ? phone.trim() : email.trim();
+      state = AuthRegistrationSuccess(identifier);
     } on DioException catch (e) {
       final message = _extractErrorMessage(e);
       state = AuthError(message);

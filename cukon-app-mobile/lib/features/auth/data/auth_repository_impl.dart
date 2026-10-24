@@ -282,7 +282,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<({String token, Map<String, dynamic> user})> register(
+  Future<void> register(
     String name,
     String phone,
     String email,
@@ -308,35 +308,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
 
       if (data is Map && data['success'] == true) {
-        final dataField = data['data'];
-        if (dataField is! Map) {
-          throw DioException(
-            requestOptions: response.requestOptions,
-            response: response,
-            message:
-                'Format respon server tidak valid: objek data tidak ditemukan.',
-          );
-        }
-        final token =
-            dataField['token']?.toString() ??
-            dataField['access_token']?.toString();
-        final rawUser = dataField['user'];
-        if (token == null || token.isEmpty || rawUser is! Map) {
-          throw DioException(
-            requestOptions: response.requestOptions,
-            response: response,
-            message:
-                'Format respon server tidak valid: token atau data pengguna tidak ditemukan.',
-          );
-        }
-
-        final user = Map<String, dynamic>.from(rawUser);
-        await _client.saveToken(token);
-        if (user['role']?.toString().toLowerCase() == 'customer') {
-          await _enrichCustomerProfile(user);
-        }
-        await _client.saveUserData(user);
-        return (token: token, user: user);
+        return;
       }
 
       final message = (data is Map && data['message'] != null)

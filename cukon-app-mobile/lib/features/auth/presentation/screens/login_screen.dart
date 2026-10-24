@@ -336,10 +336,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           ),
                                         ),
                                         GestureDetector(
-                                          onTap: () => Navigator.pushNamed(
-                                            context,
-                                            '/register',
-                                          ),
+                                          onTap: () async {
+                                            final result =
+                                                await Navigator.pushNamed<
+                                                  dynamic
+                                                >(context, '/register');
+                                            if (!context.mounted ||
+                                                result == null) {
+                                              return;
+                                            }
+                                            if (result is String &&
+                                                result.isNotEmpty) {
+                                              _identifierController.text =
+                                                  result;
+                                            }
+                                            CukonNotification.showSuccess(
+                                              context,
+                                              message:
+                                                  'Pendaftaran berhasil! Silakan masuk dengan akun Anda.',
+                                            );
+                                          },
                                           child: Text(
                                             'Daftar',
                                             style: GoogleFonts.manrope(
