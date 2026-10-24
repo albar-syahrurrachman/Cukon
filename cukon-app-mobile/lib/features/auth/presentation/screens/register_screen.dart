@@ -66,8 +66,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
       if (next is AuthError) {
         CukonNotification.showError(context, message: next.message);
-      } else if (next is AuthOtpRequired) {
-        Navigator.pushReplacementNamed(context, '/otp', arguments: next.phone);
+      } else if (next is AuthSuccess) {
+        CukonNotification.showSuccess(
+          context,
+          message: 'Pendaftaran berhasil! Selamat datang di CUKON.',
+        );
       }
     });
 

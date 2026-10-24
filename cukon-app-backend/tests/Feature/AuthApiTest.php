@@ -22,19 +22,23 @@ class AuthApiTest extends TestCase
         $response->assertStatus(201)
             ->assertJson([
                 'success' => true,
+                'message' => 'Akun berhasil dibuat, selamat datang di CUKON.',
             ])
             ->assertJsonStructure([
-                'data' => ['user_id', 'otp_sent_to'],
+                'data' => ['token', 'user' => ['id', 'role', 'status']],
                 'message',
             ]);
 
         $this->assertDatabaseHas('users', [
             'phone' => '6281234567890',
             'role' => 'customer',
+            'status' => 'active',
         ]);
+        $this->assertNotNull(User::where('phone', '6281234567890')->value('otp_verified_at'));
 
         $this->assertDatabaseHas('customer_profiles', [
-            'user_id' => $response->json('data.user_id'),
+            'user_id' => $response->json('data.user.id'),
+            'loyalty_points' => 0,
         ]);
     }
 

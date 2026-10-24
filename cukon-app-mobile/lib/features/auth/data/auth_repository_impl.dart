@@ -282,7 +282,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<({int userId, String otpSentTo})> register(
+  Future<({String token, Map<String, dynamic> user})> register(
     String name,
     String phone,
     String email,
@@ -317,13 +317,26 @@ class AuthRepositoryImpl implements AuthRepository {
                 'Format respon server tidak valid: objek data tidak ditemukan.',
           );
         }
-        final userIdRaw = dataField['user_id'];
-        final userId = (userIdRaw is num)
-            ? userIdRaw.toInt()
-            : int.tryParse(userIdRaw?.toString() ?? '') ?? 0;
-        final otpSentTo =
-            dataField['otp_sent_to']?.toString() ?? normalizedPhone;
-        return (userId: userId, otpSentTo: otpSentTo);
+        final token =
+            dataField['token']?.toString() ??
+            dataField['access_token']?.toString();
+        final rawUser = dataField['user'];
+        if (token == null || token.isEmpty || rawUser is! Map) {
+          throw DioException(
+            requestOptions: response.requestOptions,
+            response: response,
+            message:
+                'Format respon server tidak valid: token atau data pengguna tidak ditemukan.',
+          );
+        }
+
+        final user = Map<String, dynamic>.from(rawUser);
+        await _client.saveToken(token);
+        if (user['role']?.toString().toLowerCase() == 'customer') {
+          await _enrichCustomerProfile(user);
+        }
+        await _client.saveUserData(user);
+        return (token: token, user: user);
       }
 
       final message = (data is Map && data['message'] != null)

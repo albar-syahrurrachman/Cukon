@@ -370,7 +370,7 @@ class AuthNotifier extends Notifier<AuthState> {
     state = const AuthLoading();
     try {
       final result = await _repository.register(name, phone, email, password);
-      state = AuthOtpRequired(phone: phone, otpSentTo: result.otpSentTo);
+      state = AuthSuccess(token: result.token, user: result.user);
     } on DioException catch (e) {
       final message = _extractErrorMessage(e);
       state = AuthError(message);

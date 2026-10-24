@@ -2,7 +2,7 @@ abstract class AuthRepository {
   Future<({String token, Map<String, dynamic> user, bool mustChangePassword})>
   login(String identifier, String password);
 
-  Future<({int userId, String otpSentTo})> register(
+  Future<({String token, Map<String, dynamic> user})> register(
     String name,
     String phone,
     String email,

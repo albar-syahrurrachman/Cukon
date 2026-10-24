@@ -32,7 +32,7 @@ class AuthController extends Controller
     public function register(RegisterCustomerRequest $request): JsonResponse
     {
         try {
-            $user = $this->authService->register($request->validated());
+            $result = $this->authService->register($request->validated());
         } catch (RuntimeException $e) {
             return response()->json([
                 'success' => false,
@@ -43,10 +43,10 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'data' => [
-                'user_id' => $user->id,
-                'otp_sent_to' => $user->phone,
+                'token' => $result['token'],
+                'user' => new UserResource($result['user']),
             ],
-            'message' => 'Kode OTP telah dikirim ke WhatsApp Anda.',
+            'message' => 'Akun berhasil dibuat, selamat datang di CUKON.',
         ], Response::HTTP_CREATED);
     }
 

@@ -18,7 +18,7 @@ class AuthService
         private readonly HubAuthService $hubAuthService,
     ) {}
 
-    public function register(array $data): User
+    public function register(array $data): array
     {
         $hubResult = $this->hubAuthService->register([
             'name' => $data['name'],
@@ -43,6 +43,7 @@ class AuthService
             'uuid' => $hubResult['uuid'],
             'role' => 'customer',
             'status' => 'active',
+            'otp_verified_at' => now(),
         ]);
 
         CustomerProfile::create([
@@ -50,10 +51,7 @@ class AuthService
             'loyalty_points' => 0,
         ]);
 
-        $otpCode = $this->otpService->generate($user->phone);
-        $this->whatsAppProvider->sendOtp($user->phone, $otpCode);
-
-        return $user;
+        return $this->tokenResponse($user);
     }
 
     public function verifyOtp(string $phone, string $code): array
