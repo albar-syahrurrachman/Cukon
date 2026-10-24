@@ -467,6 +467,17 @@ class HubAuthService
                 ];
             }
 
+            if ($response->status() === 404) {
+                $message = $response->json('message') ?? 'Email atau nomor HP belum terdaftar.';
+
+                return [
+                    'success' => false,
+                    'reason' => 'user_not_found',
+                    'status' => 404,
+                    'message' => $message,
+                ];
+            }
+
             if ($response->status() === 401) {
                 $message = $response->json('message') ?? 'Email/No HP atau password salah.';
                 Log::error('Hub Auth login rejected password change credentials.', [

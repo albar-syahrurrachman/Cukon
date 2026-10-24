@@ -20,4 +20,14 @@ class ResetPasswordRequest extends FormRequest
             'password_confirmation' => ['required', 'string'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'password_confirmation.same' => 'Konfirmasi kata sandi tidak cocok.',
+            'otp.digits' => 'Kode OTP harus 6 digit.',
+        ];
+    }
 }

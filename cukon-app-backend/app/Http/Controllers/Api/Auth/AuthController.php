@@ -93,10 +93,15 @@ class AuthController extends Controller
         try {
             $result = $this->authService->login($request->validated());
         } catch (RuntimeException $e) {
+            $msg = $e->getMessage();
+            $status = str_contains($msg, 'belum terdaftar')
+                ? Response::HTTP_NOT_FOUND
+                : Response::HTTP_UNAUTHORIZED;
+
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage(),
-            ], Response::HTTP_UNAUTHORIZED);
+                'message' => $msg,
+            ], $status);
         }
 
         if (! empty($result['must_change_password'])) {

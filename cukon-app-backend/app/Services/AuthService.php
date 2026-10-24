@@ -97,6 +97,10 @@ class AuthService
             $hubResult = $this->hubAuthService->login($identifier, $data['password']);
 
             if (! $hubResult['success']) {
+                if (($hubResult['reason'] ?? null) === 'user_not_found') {
+                    throw new \RuntimeException($hubResult['message'] ?? 'Email atau nomor HP belum terdaftar. Silakan daftar terlebih dahulu.');
+                }
+
                 if (($hubResult['reason'] ?? null) === 'invalid_credentials') {
                     if ($user && $user->uuid) {
                         $profileCheck = $this->hubAuthService->getProfileByUuid($user->uuid);
@@ -111,10 +115,10 @@ class AuthService
                         }
                     }
 
-                    throw new \RuntimeException('Email/Phone atau password salah.');
+                    throw new \RuntimeException($hubResult['message'] ?? 'Kata sandi yang Anda masukkan salah.');
                 }
 
-                throw new \RuntimeException('Layanan autentikasi terpusat sedang tidak tersedia, silakan coba lagi nanti.');
+                throw new \RuntimeException($hubResult['message'] ?? 'Layanan autentikasi terpusat sedang tidak tersedia, silakan coba lagi nanti.');
             }
 
             $temporaryHubToken = $hubResult['data']['token'] ?? null;

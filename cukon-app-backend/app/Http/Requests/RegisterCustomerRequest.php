@@ -37,7 +37,17 @@ class RegisterCustomerRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.regex' => 'Format nomor HP tidak valid. Gunakan format 628xxx.',
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.string' => 'Nama lengkap harus berupa teks.',
+            'name.max' => 'Nama lengkap maksimal 255 karakter.',
+            'phone.required' => 'Nomor WhatsApp wajib diisi.',
+            'phone.regex' => 'Format nomor WhatsApp tidak valid. Gunakan format 08xxx atau 628xxx.',
+            'phone.unique' => 'Nomor WhatsApp sudah terdaftar. Silakan gunakan nomor lain atau masuk ke akun Anda.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar. Silakan gunakan email lain atau masuk ke akun Anda.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
         ];
     }
 }

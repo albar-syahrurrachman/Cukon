@@ -555,6 +555,28 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   static String extractErrorMessage(DioException e) {
+    String friendlyMessage(String msg) {
+      final lower = msg.toLowerCase();
+      if (lower.contains('email has already been taken') ||
+          lower.contains('email sudah terdaftar')) {
+        return 'Email sudah terdaftar. Silakan gunakan email lain atau masuk ke akun Anda.';
+      }
+      if (lower.contains('phone has already been taken') ||
+          lower.contains('nomor hp sudah terdaftar') ||
+          lower.contains('nomor whatsapp sudah terdaftar')) {
+        return 'Nomor WhatsApp sudah terdaftar. Silakan gunakan nomor lain atau masuk ke akun Anda.';
+      }
+      if (lower.contains('password field must be at least') ||
+          lower.contains('kata sandi minimal')) {
+        return 'Kata sandi minimal 8 karakter.';
+      }
+      if (lower.contains('confirmation does not match') ||
+          lower.contains('tidak cocok')) {
+        return 'Konfirmasi kata sandi tidak cocok.';
+      }
+      return msg;
+    }
+
     // 1. If response is present, try to extract error details from body
     if (e.response != null) {
       dynamic responseData = e.response!.data;
@@ -581,21 +603,21 @@ class AuthNotifier extends Notifier<AuthState> {
               if (value is List) {
                 for (final item in value) {
                   if (item != null && item.toString().trim().isNotEmpty) {
-                    messages.add(item.toString().trim());
+                    messages.add(friendlyMessage(item.toString().trim()));
                   }
                 }
               } else if (value != null && value.toString().trim().isNotEmpty) {
-                messages.add(value.toString().trim());
+                messages.add(friendlyMessage(value.toString().trim()));
               }
             }
           } else if (errors is List) {
             for (final item in errors) {
               if (item != null && item.toString().trim().isNotEmpty) {
-                messages.add(item.toString().trim());
+                messages.add(friendlyMessage(item.toString().trim()));
               }
             }
           } else if (errors is String && errors.trim().isNotEmpty) {
-            messages.add(errors.trim());
+            messages.add(friendlyMessage(errors.trim()));
           }
 
           if (messages.isNotEmpty) {
@@ -607,7 +629,7 @@ class AuthNotifier extends Notifier<AuthState> {
         if (responseData.containsKey('message') &&
             responseData['message'] != null &&
             responseData['message'].toString().trim().isNotEmpty) {
-          return responseData['message'].toString().trim();
+          return friendlyMessage(responseData['message'].toString().trim());
         }
 
         // C. Check "error" field (can be string or map with message)
@@ -615,11 +637,11 @@ class AuthNotifier extends Notifier<AuthState> {
             responseData['error'] != null) {
           final errorObj = responseData['error'];
           if (errorObj is String && errorObj.trim().isNotEmpty) {
-            return errorObj.trim();
+            return friendlyMessage(errorObj.trim());
           } else if (errorObj is Map &&
               errorObj['message'] != null &&
               errorObj['message'].toString().trim().isNotEmpty) {
-            return errorObj['message'].toString().trim();
+            return friendlyMessage(errorObj['message'].toString().trim());
           }
         }
       } else if (responseData is String && responseData.trim().isNotEmpty) {
@@ -627,7 +649,7 @@ class AuthNotifier extends Notifier<AuthState> {
         // Do not display HTML error pages (e.g. from 500 or 404 Nginx/Apache)
         if (!trimmed.toLowerCase().startsWith('<!doctype') &&
             !trimmed.toLowerCase().startsWith('<html')) {
-          return trimmed;
+          return friendlyMessage(trimmed);
         }
       }
 
@@ -636,11 +658,11 @@ class AuthNotifier extends Notifier<AuthState> {
         case 400:
           return 'Permintaan tidak valid (400).';
         case 401:
-          return 'Email, nomor telepon, atau password salah.';
+          return 'Kata sandi yang Anda masukkan salah.';
         case 403:
           return 'Akses ditolak. Anda tidak memiliki izin untuk tindakan ini.';
         case 404:
-          return 'Layanan atau data tidak ditemukan (404).';
+          return 'Email atau nomor HP belum terdaftar. Silakan daftar terlebih dahulu.';
         case 422:
           return 'Data yang dikirimkan tidak valid.';
         case 429:
