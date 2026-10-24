@@ -28,6 +28,8 @@ use App\Http\Controllers\Api\OrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+    Route::post('internal/purge-user', [AuthController::class, 'purgeUserInternal']);
+
     // ── Public Barber Reviews ─────────────────────────────
     Route::get('barbers/{barber}/reviews', [BarberReviewPublicController::class, 'index'])->whereNumber('barber');
 

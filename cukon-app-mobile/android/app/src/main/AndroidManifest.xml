@@ -35,7 +35,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="cukon" android:host="*" />
+                <data android:scheme="cukon" />
             </intent-filter>
         </activity>
         <activity
@@ -54,6 +54,7 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <package android:name="com.pastelindo.trolia" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="trolia" />

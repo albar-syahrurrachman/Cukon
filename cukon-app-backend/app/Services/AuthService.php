@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthService
 {
@@ -99,6 +100,19 @@ class AuthService
 
             if (! $hubResult['success']) {
                 if (($hubResult['reason'] ?? null) === 'invalid_credentials') {
+                    if ($user && $user->uuid) {
+                        $profileCheck = $this->hubAuthService->getProfileByUuid($user->uuid);
+                        if (($profileCheck['status'] ?? null) === Response::HTTP_NOT_FOUND) {
+                            $user->tokens()->delete();
+                            if ($user->customerProfile) {
+                                $user->customerProfile->delete();
+                            }
+                            $user->delete();
+
+                            throw new \RuntimeException('Akun tidak ditemukan atau telah dihapus.');
+                        }
+                    }
+
                     throw new \RuntimeException('Email/Phone atau password salah.');
                 }
 

@@ -12,6 +12,7 @@ use App\Http\Requests\RegisterEmailRequest;
 use App\Http\Requests\ResetPasswordRequest;
 use App\Http\Requests\ResetPasswordPhoneRequest;
 use App\Http\Requests\VerifyOtpRequest;
+use App\Models\User;
 use App\Http\Resources\UserResource;
 use App\Services\AuthService;
 use App\Services\HubAuthService;
@@ -116,6 +117,48 @@ class AuthController extends Controller
                 'user' => new UserResource($result['user']),
             ],
             'message' => 'Login berhasil.',
+        ]);
+    }
+
+    public function purgeUserInternal(Request $request): JsonResponse
+    {
+        $expectedSecret = config('services.hub_auth.internal_secret')
+            ?: env('HUB_AUTH_INTERNAL_SECRET');
+        $providedSecret = $request->header('X-Internal-Secret');
+
+        if (
+            ! is_string($expectedSecret)
+            || trim($expectedSecret) === ''
+            || ! is_string($providedSecret)
+            || ! hash_equals($expectedSecret, $providedSecret)
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized: Invalid internal secret',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        $request->validate([
+            'uuid' => ['required', 'string'],
+        ]);
+
+        $user = User::where('uuid', $request->input('uuid'))->first();
+        if (! $user) {
+            return response()->json([
+                'success' => true,
+                'message' => 'User tidak ditemukan di CUKON (sudah bersih).',
+            ]);
+        }
+
+        $user->tokens()->delete();
+        if ($user->customerProfile) {
+            $user->customerProfile->delete();
+        }
+        $user->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User lokal CUKON berhasil dibersihkan.',
         ]);
     }
 
