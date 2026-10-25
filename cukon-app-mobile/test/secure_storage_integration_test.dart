@@ -342,7 +342,7 @@ void main() {
     );
   });
 
-  test('401 clears saved session and resets AuthProvider', () async {
+  test('401 clears saved session and sets AuthError', () async {
     inMemoryStorage['auth_token'] = 'expired-token';
     inMemoryStorage['auth_user'] = '{"id":1,"role":"customer"}';
 
@@ -372,34 +372,62 @@ void main() {
       throwsA(isA<DioException>()),
     );
 
-    expect(container.read(authProvider), isA<AuthInitial>());
+    expect(container.read(authProvider), isA<AuthError>());
     expect(inMemoryStorage.containsKey('auth_token'), isFalse);
     expect(inMemoryStorage.containsKey('auth_user'), isFalse);
   });
 
-  test('optional Cukon 401 keeps session and sends Bearer token', () async {
+  test(
+    '401 on other authenticated endpoints invalidates the session',
+    () async {
+      inMemoryStorage['auth_token'] = 'active-token';
+      inMemoryStorage['auth_user'] = '{"id":1,"role":"customer"}';
+      var unauthorizedCallbackCalled = false;
+      RequestOptions? capturedOptions;
+      final client = DioClient(
+        dio: Dio(BaseOptions(baseUrl: 'https://cukon.cgn.my.id/api/v1')),
+        onUnauthorized: () async => unauthorizedCallbackCalled = true,
+      );
+      client.dio.httpClientAdapter = MockHttpClientAdapter((options) async {
+        capturedOptions = options;
+        return dummyJsonResponse({'message': 'Unauthenticated.'}, 401);
+      });
+
+      await expectLater(
+        client.dio.get(ApiEndpoints.customerLoyalty),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(
+        capturedOptions!.headers['Authorization'],
+        equals(['Bearer ', 'active-token'].join()),
+      );
+      expect(unauthorizedCallbackCalled, isTrue);
+      expect(inMemoryStorage.containsKey('auth_token'), isFalse);
+      expect(inMemoryStorage.containsKey('auth_user'), isFalse);
+    },
+  );
+
+  test('ignoreUnauthorized preserves the current session on 401', () async {
     inMemoryStorage['auth_token'] = 'active-token';
     inMemoryStorage['auth_user'] = '{"id":1,"role":"customer"}';
     var unauthorizedCallbackCalled = false;
-    RequestOptions? capturedOptions;
     final client = DioClient(
       dio: Dio(BaseOptions(baseUrl: 'https://cukon.cgn.my.id/api/v1')),
       onUnauthorized: () async => unauthorizedCallbackCalled = true,
     );
     client.dio.httpClientAdapter = MockHttpClientAdapter((options) async {
-      capturedOptions = options;
       return dummyJsonResponse({'message': 'Unauthenticated.'}, 401);
     });
 
     await expectLater(
-      client.dio.get(ApiEndpoints.customerLoyalty),
+      client.dio.get(
+        ApiEndpoints.customerLoyalty,
+        options: Options(extra: {'ignoreUnauthorized': true}),
+      ),
       throwsA(isA<DioException>()),
     );
 
-    expect(
-      capturedOptions!.headers['Authorization'],
-      equals(['Bearer ', 'active-token'].join()),
-    );
     expect(unauthorizedCallbackCalled, isFalse);
     expect(inMemoryStorage['auth_token'], 'active-token');
     expect(inMemoryStorage.containsKey('auth_user'), isTrue);

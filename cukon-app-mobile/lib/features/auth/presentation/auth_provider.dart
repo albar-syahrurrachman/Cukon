@@ -162,6 +162,13 @@ class AuthNotifier extends Notifier<AuthState> {
       }
       state = AuthSuccess(token: latestState.token, user: updatedUser);
       return true;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401 || e.response?.statusCode == 404) {
+        await handleUnauthorized(
+          'Akun Anda telah dihapus atau sesi telah berakhir.',
+        );
+      }
+      return false;
     } catch (error, stackTrace) {
       debugPrint('CUKON profile fetch failed: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -334,8 +341,12 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
-  Future<void> handleUnauthorized() async {
-    state = const AuthInitial();
+  Future<void> handleUnauthorized([String? message]) async {
+    await _dioClient.clearToken();
+    await _dioClient.clearUserData();
+    state = AuthError(
+      message ?? 'Akun Anda telah dihapus atau sesi telah berakhir.',
+    );
   }
 
   Future<void> login(String identifier, String password) async {

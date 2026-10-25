@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'shared/widgets/cukon_top_notification.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/domain/auth_state.dart';
 import 'features/auth/presentation/auth_provider.dart';
@@ -41,7 +42,20 @@ class _CukonAppState extends ConsumerState<CukonApp>
   GlobalKey<NavigatorState> get _navKey =>
       widget.customNavigatorKey ?? CukonApp.navigatorKey;
 
-  DateTime? _lastResumeSync;
+  Timer? _sessionHeartbeatTimer;
+
+  void _updateHeartbeat(AuthState authState) {
+    if (authState is AuthSuccess) {
+      _sessionHeartbeatTimer ??= Timer.periodic(const Duration(seconds: 5), (
+        _,
+      ) {
+        unawaited(ref.read(authProvider.notifier).fetchProfile());
+      });
+    } else {
+      _sessionHeartbeatTimer?.cancel();
+      _sessionHeartbeatTimer = null;
+    }
+  }
 
   @override
   void initState() {
@@ -51,6 +65,7 @@ class _CukonAppState extends ConsumerState<CukonApp>
 
   @override
   void dispose() {
+    _sessionHeartbeatTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -58,16 +73,9 @@ class _CukonAppState extends ConsumerState<CukonApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      final now = DateTime.now();
-      if (_lastResumeSync != null &&
-          now.difference(_lastResumeSync!).inSeconds < 15) {
-        return;
-      }
-      _lastResumeSync = now;
-
       final authState = ref.read(authProvider);
       if (authState is AuthSuccess) {
-        unawaited(ref.read(authProvider.notifier).refreshProfile());
+        unawaited(ref.read(authProvider.notifier).fetchProfile());
       }
     }
   }
@@ -75,6 +83,7 @@ class _CukonAppState extends ConsumerState<CukonApp>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
+    _updateHeartbeat(authState);
 
     ref.listen<AuthState>(authProvider, (previous, next) {
       final enteredAuthenticatedState =
@@ -87,6 +96,12 @@ class _CukonAppState extends ConsumerState<CukonApp>
         _navKey.currentState?.popUntil((route) => route.isFirst);
       } else if (previous is AuthSuccess && next is! AuthSuccess) {
         _navKey.currentState?.popUntil((route) => route.isFirst);
+        if (next is AuthError && _navKey.currentContext != null) {
+          CukonNotification.showError(
+            _navKey.currentContext!,
+            message: next.message,
+          );
+        }
       }
     });
 

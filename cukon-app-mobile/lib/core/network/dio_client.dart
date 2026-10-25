@@ -61,9 +61,12 @@ class DioClient {
           handler.next(options);
         },
         onError: (error, handler) async {
-          final shouldInvalidateSession =
-              error.response?.statusCode == 401 &&
-              error.requestOptions.extra['invalidateSessionOn401'] == true;
+          final isUnauthorized = error.response?.statusCode == 401;
+          final isExcluded =
+              error.requestOptions.extra['ignoreUnauthorized'] == true ||
+              error.requestOptions.path.contains('/login') ||
+              error.requestOptions.path.contains('/register');
+          final shouldInvalidateSession = isUnauthorized && !isExcluded;
           if (shouldInvalidateSession && !_handlingUnauthorized) {
             _handlingUnauthorized = true;
             try {
@@ -110,6 +113,11 @@ class DioClient {
   /// Safely clears both auth token and stored user data.
   Future<void> clearToken() async {
     await _safeDelete(_tokenKey);
+    await clearUserData();
+  }
+
+  /// Safely clears stored user data.
+  Future<void> clearUserData() async {
     await _safeDelete(_userKey);
   }
 
