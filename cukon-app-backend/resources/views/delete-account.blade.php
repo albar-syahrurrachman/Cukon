@@ -146,7 +146,7 @@
             <a href="/" class="flex items-center">
                 <img src="/assets/logo_cukon.png" alt="CUKON" class="h-8 w-auto object-contain brightness-0 invert">
             </a>
-            <p class="text-xs leading-6 text-white/40">© CUKON - Pastelindo ID / Cogline. Seluruh hak cipta dilindungi undang-undang.</p>
+            <p class="text-xs leading-6 text-white/40">&copy; {{ date('Y') }} CUKON. All Rights Reserved.</p>
         </div>
     </footer>
 </body>

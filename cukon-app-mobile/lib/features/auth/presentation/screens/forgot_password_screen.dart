@@ -352,17 +352,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             letterSpacing: ResponsiveHelper.sp(context, 1.4),
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          '© ${DateTime.now().year} CUKON. All Rights Reserved.',
-          textAlign: TextAlign.center,
-          style: GoogleFonts.manrope(
-            color: Colors.white.withValues(alpha: 0.75),
-            fontSize: ResponsiveHelper.sp(context, 10),
-            fontWeight: FontWeight.w400,
-            letterSpacing: 0.8,
-          ),
-        ),
       ],
     );
   }

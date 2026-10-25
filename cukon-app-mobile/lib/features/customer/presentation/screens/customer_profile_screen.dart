@@ -981,9 +981,9 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                   const SizedBox(height: 32),
 
                   // App version footer
-                  const Center(
+                  Center(
                     child: Text(
-                      'CUKON v1.0.0  •  Made with ♥ in Indonesia',
+                      'CUKON v1.0.0 • © ${DateTime.now().year} CUKON. All Rights Reserved.',
                       style: TextStyle(fontSize: 11, color: AppColors.gray400),
                     ),
                   ),
