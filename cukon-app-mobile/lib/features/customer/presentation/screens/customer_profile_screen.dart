@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -15,9 +16,10 @@ import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
-import 'change_password_screen.dart';
-import 'connected_devices_screen.dart';
-import 'edit_profile_screen.dart';
+import 'customer_about_screen.dart';
+import 'customer_account_settings_screen.dart';
+import 'customer_permissions_screen.dart';
+import 'customer_service_screen.dart';
 
 class CustomerProfileScreen extends ConsumerStatefulWidget {
   const CustomerProfileScreen({super.key, this.isActive = true});
@@ -85,6 +87,85 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
     _photoCacheBuster = now > _photoCacheBuster ? now : _photoCacheBuster + 1;
   }
 
+  String _formatPhoneNumber(String raw) {
+    final cleaned = raw.trim();
+    if (cleaned.startsWith('+62')) return '0${cleaned.substring(3)}';
+    if (cleaned.startsWith('62')) return '0${cleaned.substring(2)}';
+    return cleaned;
+  }
+
+  void _showPrioritasComingSoonDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: AppColors.gold50,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.gold100),
+              ),
+              child: const Icon(
+                LucideIcons.crown,
+                size: 28,
+                color: AppColors.gold500,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Cukon Prioritas Segera Hadir!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppColors.gray900,
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Layanan keanggotaan Cukon Prioritas sedang dalam tahap persiapan '
+              'dan akan segera hadir. Nantikan diskon eksklusif, bebas biaya '
+              'transport, dan alokasi barber prioritas di pembaruan aplikasi '
+              'mendatang!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.5,
+                color: AppColors.gray600,
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.gold500,
+                  foregroundColor: AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                child: const Text(
+                  'Mengerti',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _openTroliaWithSso() async {
     String? ticket;
     try {
@@ -142,23 +223,6 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
         context,
         message: 'Aplikasi Trolia belum terpasang di perangkat ini.',
       );
-    }
-  }
-
-  Future<void> _showDeleteAccountDialog(BuildContext context) async {
-    final isDeleted = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => _DeleteAccountDialog(
-        onDelete: (password) =>
-            ProfileService(ref.read(dioClientProvider)).deleteAccount(password),
-      ),
-    );
-
-    if (isDeleted == true) {
-      await ref.read(dioClientProvider).clearToken();
-      if (!mounted) return;
-      ref.read(authProvider.notifier).reset();
     }
   }
 
@@ -223,10 +287,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
         return;
       }
 
-      final responseData = response['data'];
-      final updatedData = responseData is Map
-          ? Map<String, dynamic>.from(responseData)
-          : <String, dynamic>{};
+      final updatedData = Map<String, dynamic>.from(response['data']);
       final photoUrl = updatedData['photo_url'] ?? response['photo_url'];
       if (photoUrl == null || photoUrl.toString().trim().isEmpty) {
         _showPhotoMessage('Foto terunggah tetapi URL foto tidak ditemukan.');
@@ -317,8 +378,13 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
     final isVipActive = myMembershipState.isActive;
 
     return Scaffold(
-      backgroundColor: AppColors.gray50,
-      body: SafeArea(
+      backgroundColor: Colors.transparent,
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
         child: FadeTransition(
           opacity: _fadeIn,
           child: SlideTransition(
@@ -331,7 +397,12 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                 children: [
                   // ── Hero Header ───────────────────────────────────────────
                   Container(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      MediaQuery.paddingOf(context).top + 14,
+                      16,
+                      24,
+                    ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [AppColors.gold50, AppColors.white],
@@ -344,32 +415,16 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                     ),
                     child: Column(
                       children: [
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                'Profil Saya',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.gray900,
-                                ),
-                              ),
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Profil Saya',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.gray900,
                             ),
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppColors.white,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: AppColors.gray200),
-                              ),
-                              child: const Icon(
-                                LucideIcons.settings,
-                                size: 18,
-                                color: AppColors.gray500,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                         const SizedBox(height: 20),
 
@@ -488,7 +543,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                                   if (phone.isNotEmpty) ...[
                                     const SizedBox(height: 2),
                                     Text(
-                                      phone,
+                                      _formatPhoneNumber(phone),
                                       style: const TextStyle(
                                         fontSize: 13,
                                         color: AppColors.gray500,
@@ -530,7 +585,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                                           ),
                                           SizedBox(width: 4),
                                           Text(
-                                            '👑 CUKON VIP Member',
+                                            '👑 Cukon Prioritas',
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w700,
@@ -572,267 +627,184 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                     ),
                   ),
 
-                  // ── Loyalty & Stats Cards ──────────────────────────────────
+                  // ── Membership Banner ─────────────────────────────────────
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: Row(
-                      children: [
-                        // Loyalty Points Card
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () =>
-                                Navigator.pushNamed(context, '/loyalty'),
-                            child: Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: AppColors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: AppColors.gray200,
-                                  width: 1,
-                                ),
+                    child: GestureDetector(
+                      onTap: () => _showPrioritasComingSoonDialog(context),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF1F1C16), Color(0xFF2B2620)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFD4AF37,
+                            ).withValues(alpha: 0.6),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.charcoal950.withValues(
+                                alpha: 0.12,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.gold50,
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          LucideIcons.star,
-                                          size: 14,
-                                          color: AppColors.gold500,
-                                        ),
-                                      ),
-                                      const Spacer(),
-                                      const Icon(
-                                        LucideIcons.chevronRight,
-                                        size: 14,
-                                        color: AppColors.gray400,
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    '$loyaltyPoints',
-                                    style: const TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.gray900,
-                                    ),
-                                  ),
-                                  const Text(
-                                    'Poin Loyalitas',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.gray500,
-                                    ),
-                                  ),
-                                ],
+                              blurRadius: 12,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFE5C875),
+                                    AppColors.gold500,
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: const Icon(
+                                LucideIcons.crown,
+                                color: AppColors.gold900,
+                                size: 24,
                               ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        // CUKON Club Card
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () =>
-                                Navigator.pushNamed(context, '/cukon-club'),
-                            child: Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                gradient: isVipActive
-                                    ? const LinearGradient(
-                                        colors: [
-                                          Color(0xFF1F1C16),
-                                          Color(0xFF2B2620),
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      )
-                                    : null,
-                                color: isVipActive ? null : AppColors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: isVipActive
-                                      ? const Color(0xFFD4AF37)
-                                      : AppColors.gray200,
-                                  width: isVipActive ? 1.5 : 1,
-                                ),
-                              ),
+                            const SizedBox(width: 14),
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
                                     children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          gradient: const LinearGradient(
-                                            colors: [
-                                              Color(0xFFD4AF37),
-                                              AppColors.gold500,
-                                            ],
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          LucideIcons.crown,
-                                          size: 14,
-                                          color: AppColors.white,
+                                      Text(
+                                        isVipActive
+                                            ? 'Cukon Prioritas (VIP)'
+                                            : 'Cukon Prioritas',
+                                        style: const TextStyle(
+                                          color: Color(0xFFE5C875),
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
-                                      const Spacer(),
-                                      Icon(
-                                        LucideIcons.chevronRight,
-                                        size: 14,
-                                        color: isVipActive
-                                            ? const Color(0xFFD4AF37)
-                                            : AppColors.gray400,
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(
+                                            0xFFE5C875,
+                                          ).withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: const Color(
+                                              0xFFE5C875,
+                                            ).withValues(alpha: 0.35),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          isVipActive
+                                              ? 'AKTIF'
+                                              : '$loyaltyPoints Poin',
+                                          style: const TextStyle(
+                                            color: Color(0xFFE5C875),
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.4,
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    isVipActive ? 'VIP Aktif' : 'Gabung Club',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: isVipActive
-                                          ? const Color(0xFFE5C875)
-                                          : AppColors.gray900,
-                                    ),
-                                  ),
+                                  const SizedBox(height: 5),
                                   Text(
                                     isVipActive
-                                        ? 'Nikmati semua benefit'
-                                        : 'CUKON VIP Club',
-                                    style: TextStyle(
+                                        ? 'Layanan prioritas & promo eksklusif aktif'
+                                        : 'Layanan barber prioritas & promo eksklusif',
+                                    style: const TextStyle(
+                                      color: Color(0xFFC4B699),
                                       fontSize: 12,
-                                      color: isVipActive
-                                          ? const Color(0xFFC4B699)
-                                          : AppColors.gray500,
+                                      height: 1.35,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              LucideIcons.chevronRight,
+                              color: Color(0xFFE5C875),
+                              size: 20,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
 
-                  // ── Menu Section ───────────────────────────────────────────
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: const Text(
-                      'Menu',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.gray500,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   _ProfileMenuCard(
                     items: [
                       _ProfileMenuItem(
-                        icon: LucideIcons.history,
-                        iconColor: AppColors.gold500,
-                        label: 'Riwayat Pesanan',
-                        onTap: () {},
-                      ),
-                      _ProfileMenuItem(
-                        icon: LucideIcons.mapPin,
-                        iconColor: const Color(0xFF3B82F6),
-                        label: 'Alamat Tersimpan',
-                        onTap: () {},
+                        icon: LucideIcons.settings,
+                        iconColor: AppColors.gold700,
+                        label: 'Pengaturan Akun',
+                        subtitle: 'Ubah Kata Sandi & Kelola Alamat',
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                const CustomerAccountSettingsScreen(),
+                          ),
+                        ),
                       ),
                       _ProfileMenuItem(
                         icon: LucideIcons.bell,
-                        iconColor: const Color(0xFF8B5CF6),
-                        label: 'Notifikasi',
-                        onTap: () {},
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: const Text(
-                      'Pengaturan',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.gray500,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  _ProfileMenuCard(
-                    items: [
-                      _ProfileMenuItem(
-                        icon: LucideIcons.user,
-                        iconColor: AppColors.gray600,
-                        label: 'Edit Profil',
-                        onTap: () async {
-                          final updatedUser = await Navigator.of(context)
-                              .push<Map<String, dynamic>>(
-                                MaterialPageRoute(
-                                  builder: (_) => const EditProfileScreen(),
-                                ),
-                              );
-                          if (updatedUser != null && mounted) {
-                            setState(() {
-                              _profileOverrides = {
-                                ..._profileOverrides,
-                                ...updatedUser,
-                              };
-                            });
-                          }
-                        },
-                      ),
-                      _ProfileMenuItem(
-                        icon: LucideIcons.lock,
-                        iconColor: AppColors.gray600,
-                        label: 'Keamanan & Kata Sandi',
+                        iconColor: AppColors.gold700,
+                        label: 'Perizinan Aplikasi',
+                        subtitle: 'Kelola Notifikasi, Lokasi, Kamera & Media',
                         onTap: () => Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (_) => const ChangePasswordScreen(),
+                          MaterialPageRoute<void>(
+                            builder: (_) => const CustomerPermissionsScreen(),
                           ),
                         ),
                       ),
                       _ProfileMenuItem(
-                        icon: LucideIcons.smartphone,
-                        iconColor: AppColors.gray600,
-                        label: 'Perangkat Terhubung',
+                        icon: LucideIcons.info,
+                        iconColor: AppColors.gold700,
+                        label: 'Tentang Aplikasi',
+                        subtitle: 'Syarat Ketentuan & Kebijakan Privasi',
                         onTap: () => Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (_) => const ConnectedDevicesScreen(),
+                          MaterialPageRoute<void>(
+                            builder: (_) => const CustomerAboutScreen(),
                           ),
                         ),
                       ),
                       _ProfileMenuItem(
-                        icon: LucideIcons.helpCircle,
-                        iconColor: AppColors.gray600,
-                        label: 'Bantuan & FAQ',
-                        onTap: () {},
+                        icon: LucideIcons.headphones,
+                        iconColor: AppColors.gold700,
+                        label: 'Customer Service',
+                        subtitle: 'Hubungi tim support Cukon',
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const CustomerServiceScreen(),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -903,88 +875,36 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
 
-                  // Logout button
+                  const SizedBox(height: 24),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: GestureDetector(
-                      onTap: () => ref.read(authProvider.notifier).logout(),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.statusDanger.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: AppColors.statusDanger.withValues(
-                              alpha: 0.2,
-                            ),
-                          ),
+                    child: OutlinedButton.icon(
+                      onPressed: () => ref.read(authProvider.notifier).logout(),
+                      icon: const Icon(LucideIcons.logOut, size: 16),
+                      label: const Text('Keluar'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.statusDanger,
+                        side: BorderSide(
+                          color: AppColors.statusDanger.withValues(alpha: 0.45),
                         ),
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              LucideIcons.logOut,
-                              size: 16,
-                              color: AppColors.statusDanger,
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              'Keluar dari Akun',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.statusDanger,
-                              ),
-                            ),
-                          ],
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 12),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: GestureDetector(
-                      onTap: () => _showDeleteAccountDialog(context),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.transparent,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              LucideIcons.trash2,
-                              size: 15,
-                              color: AppColors.gray500,
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              'Hapus Akun',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.gray500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 20),
 
-                  const SizedBox(height: 32),
-
-                  // App version footer
                   Center(
                     child: Text(
-                      'CUKON v1.0.0 • © ${DateTime.now().year} CUKON. All Rights Reserved.',
-                      style: TextStyle(fontSize: 11, color: AppColors.gray400),
+                      '© ${DateTime.now().year} Cukon. All Rights Reserved.',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.gray400,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -998,7 +918,6 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
   }
 }
 
-/// Menu card container that groups menu items
 class _ProfileMenuCard extends StatelessWidget {
   final List<_ProfileMenuItem> items;
   const _ProfileMenuCard({required this.items});
@@ -1039,12 +958,14 @@ class _ProfileMenuItem {
   final IconData icon;
   final Color iconColor;
   final String label;
+  final String? subtitle;
   final VoidCallback onTap;
 
   const _ProfileMenuItem({
     required this.icon,
     required this.iconColor,
     required this.label,
+    this.subtitle,
     required this.onTap,
   });
 }
@@ -1088,205 +1009,34 @@ class _ProfileMenuTileState extends State<_ProfileMenuTile> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                widget.item.label,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.gray900,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.item.label,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.gray900,
+                    ),
+                  ),
+                  if (widget.item.subtitle != null) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      widget.item.subtitle!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.gray500,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             const Icon(
               LucideIcons.chevronRight,
               size: 16,
               color: AppColors.gray400,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DeleteAccountDialog extends StatefulWidget {
-  const _DeleteAccountDialog({required this.onDelete});
-
-  final Future<Map<String, dynamic>> Function(String password) onDelete;
-
-  @override
-  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
-}
-
-class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
-  final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _isSubmitting = false;
-  String? _errorMessage;
-
-  @override
-  void dispose() {
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (_isSubmitting) return;
-
-    final password = _passwordController.text;
-    if (password.isEmpty) {
-      setState(() {
-        _errorMessage = 'Masukkan kata sandi Anda.';
-      });
-      return;
-    }
-
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final result = await widget.onDelete(password);
-      if (!mounted) return;
-
-      if (result['success'] == true) {
-        FocusScope.of(context).unfocus();
-        Navigator.of(context).pop(true);
-        return;
-      }
-
-      setState(() {
-        _errorMessage =
-            result['message']?.toString() ??
-            'Gagal menghapus akun. Silakan coba lagi.';
-        _isSubmitting = false;
-      });
-    } catch (error, stackTrace) {
-      debugPrint('Delete account request failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
-      if (!mounted) return;
-
-      setState(() {
-        _errorMessage = 'Gagal menghapus akun. Silakan coba lagi.';
-        _isSubmitting = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: AppColors.charcoal950,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  LucideIcons.alertTriangle,
-                  color: AppColors.statusDanger,
-                  size: 22,
-                ),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text(
-                    'Hapus Akun',
-                    style: TextStyle(
-                      color: AppColors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Akun Anda akan terhapus permanen dari CUKON dan Trolia. Tindakan ini tidak dapat dibatalkan.',
-              style: TextStyle(
-                color: AppColors.gray300,
-                fontSize: 13,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              controller: _passwordController,
-              obscureText: _obscurePassword,
-              autofocus: true,
-              style: const TextStyle(color: AppColors.white),
-              decoration: InputDecoration(
-                labelText: 'Kata sandi',
-                labelStyle: const TextStyle(color: AppColors.gray400),
-                filled: true,
-                fillColor: AppColors.charcoal900,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                suffixIcon: IconButton(
-                  onPressed: () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                    color: AppColors.gray400,
-                  ),
-                ),
-              ),
-              onSubmitted: (_) => _submit(),
-            ),
-            if (_errorMessage != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                _errorMessage!,
-                style: const TextStyle(
-                  color: AppColors.statusDanger,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: _isSubmitting
-                      ? null
-                      : () => Navigator.of(context).pop(false),
-                  child: const Text(
-                    'Batal',
-                    style: TextStyle(color: AppColors.gray300),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: _isSubmitting ? null : _submit,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.statusDanger,
-                    foregroundColor: AppColors.white,
-                  ),
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.white,
-                          ),
-                        )
-                      : const Text('Hapus Akun'),
-                ),
-              ],
             ),
           ],
         ),

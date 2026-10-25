@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -78,7 +79,7 @@ class _CustomerMainShellState extends State<CustomerMainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      const CustomerHomeScreen(),
+      const SafeArea(top: true, bottom: false, child: CustomerHomeScreen()),
       const CustomerOrderHistoryScreen(),
       CustomerProfileScreen(isActive: _currentIndex == 2),
     ];
@@ -90,31 +91,37 @@ class _CustomerMainShellState extends State<CustomerMainShell> {
       shouldPopScope: () => false,
       showIgnore: false,
       showLater: true,
-      child: Scaffold(
-        body: SafeArea(
-          child: IndexedStack(index: _currentIndex, children: pages),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
         ),
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
-          selectedItemColor: AppColors.gold500,
-          unselectedItemColor: AppColors.gray400,
+        child: Scaffold(
           backgroundColor: AppColors.white,
-          type: BottomNavigationBarType.fixed,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(LucideIcons.home),
-              label: 'Beranda',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(LucideIcons.history),
-              label: 'Riwayat',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(LucideIcons.user),
-              label: 'Profil',
-            ),
-          ],
+          body: IndexedStack(index: _currentIndex, children: pages),
+          bottomNavigationBar: BottomNavigationBar(
+            currentIndex: _currentIndex,
+            onTap: (index) => setState(() => _currentIndex = index),
+            selectedItemColor: AppColors.gold500,
+            unselectedItemColor: AppColors.gray400,
+            backgroundColor: AppColors.white,
+            type: BottomNavigationBarType.fixed,
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(LucideIcons.home),
+                label: 'Beranda',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(LucideIcons.history),
+                label: 'Riwayat',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(LucideIcons.user),
+                label: 'Profil',
+              ),
+            ],
+          ),
         ),
       ),
     );

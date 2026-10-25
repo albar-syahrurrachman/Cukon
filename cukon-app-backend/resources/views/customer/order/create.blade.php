@@ -455,7 +455,7 @@
 
     <!-- Footer -->
     <footer class="bg-white border-t border-[#E4E0D7] py-6 text-center text-xs text-[#9096A0]">
-        &copy; {{ date('Y') }} CUKON. All Rights Reserved.
+        &copy; {{ date('Y') }} Cukon. All Rights Reserved.
     </footer>
 
     <!-- Alpine.js Application Logic -->

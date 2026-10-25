@@ -439,7 +439,7 @@
             </div>
             
             <div class="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center text-[13px] text-white/40 font-light">
-                <p>&copy; {{ date('Y') }} CUKON. All Rights Reserved.</p>
+                <p>&copy; {{ date('Y') }} Cukon. All Rights Reserved.</p>
                 <div class="flex items-center gap-6 mt-4 md:mt-0 font-medium">
                     <a href="{{ url('/delete-account') }}" class="text-white/60 hover:text-gold-500 transition-colors">Hapus Akun</a>
                     <span class="text-white/20">•</span>

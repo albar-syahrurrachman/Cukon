@@ -243,7 +243,7 @@ class TermsAndConditionsScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                '© ${DateTime.now().year} CUKON. All Rights Reserved.',
+                                '© ${DateTime.now().year} Cukon. All Rights Reserved.',
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.manrope(
                                   color: AppColors.white.withValues(

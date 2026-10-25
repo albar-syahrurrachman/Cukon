@@ -123,7 +123,7 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Selamat Datang di CUKON VIP Club!',
+                  'Selamat Datang di Cukon Prioritas!',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 18,
@@ -203,15 +203,13 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
       backgroundColor: AppColors.gray50,
       appBar: AppBar(
         title: const Text(
-          '👑 CUKON Club VIP',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: AppColors.gray900,
-          ),
+          'Cukon Prioritas',
+          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.white),
         ),
-        centerTitle: true,
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.gold500,
+        foregroundColor: AppColors.white,
         elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.white),
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -235,7 +233,7 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
 
               // === 3. BENEFIT SUMMARY SECTION ===
               const Text(
-                'Keistimewaan Anggota VIP',
+                'Keistimewaan Cukon Prioritas',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -264,7 +262,7 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
 
               // === 4. DAFTAR PAKET KEANGGOTAAN ===
               const Text(
-                'Pilih Paket Keanggotaan',
+                'Pilih Paket Prioritas',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -469,7 +467,7 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
                             ),
                             const SizedBox(width: 12),
                             const Text(
-                              'CUKON CLUB VIP',
+                              'Cukon Prioritas',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
@@ -499,7 +497,7 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
                             ),
                           ),
                           child: Text(
-                            isActive ? 'VIP AKTIF' : 'MEMBER CARD',
+                            isActive ? 'VIP AKTIF' : 'KARTU PRIORITAS',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,

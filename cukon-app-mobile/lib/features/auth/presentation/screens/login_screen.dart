@@ -425,7 +425,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '© ${DateTime.now().year} CUKON. All Rights Reserved.',
+                          '© ${DateTime.now().year} Cukon. All Rights Reserved.',
                           textAlign: TextAlign.center,
                           style: GoogleFonts.manrope(
                             color: Colors.white.withValues(alpha: 0.75),
