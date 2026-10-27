@@ -8,6 +8,7 @@ import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../../services/profile_service.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
+import '../../../auth/presentation/screens/forgot_password_screen.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -155,111 +156,242 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.gray50,
-      appBar: AppBar(title: const Text('Ubah Kata Sandi')),
+      appBar: AppBar(
+        backgroundColor: AppColors.gold500,
+        foregroundColor: AppColors.white,
+        elevation: 0,
+        title: const Text(
+          'Ubah Kata Sandi',
+          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.white),
+        ),
+        iconTheme: const IconThemeData(color: AppColors.white),
+      ),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.gray200),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.gray200),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.charcoal950.withValues(alpha: 0.04),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Perbarui keamanan akun',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Masukkan kata sandi lama, lalu pilih kata sandi baru yang kuat.',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 24),
-                          _passwordField(
-                            label: 'Kata Sandi Lama',
-                            controller: _currentPasswordController,
-                            obscureText: _obscureCurrentPassword,
-                            onToggleVisibility: () => setState(
-                              () => _obscureCurrentPassword =
-                                  !_obscureCurrentPassword,
-                            ),
-                            validator: (value) => value == null || value.isEmpty
-                                ? 'Kata sandi lama wajib diisi.'
-                                : null,
-                          ),
-                          const SizedBox(height: 16),
-                          _passwordField(
-                            label: 'Kata Sandi Baru',
-                            controller: _newPasswordController,
-                            obscureText: _obscureNewPassword,
-                            onToggleVisibility: () => setState(
-                              () => _obscureNewPassword = !_obscureNewPassword,
-                            ),
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Kata sandi baru wajib diisi.';
-                              }
-                              if (value.length < 8) {
-                                return 'Kata sandi baru minimal 8 karakter.';
-                              }
-                              if (value == _currentPasswordController.text) {
-                                return 'Kata sandi baru harus berbeda dari yang lama.';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          _passwordField(
-                            label: 'Konfirmasi Kata Sandi Baru',
-                            controller: _confirmationController,
-                            obscureText: _obscureConfirmation,
-                            onToggleVisibility: () => setState(
-                              () =>
-                                  _obscureConfirmation = !_obscureConfirmation,
-                            ),
-                            textInputAction: TextInputAction.done,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Konfirmasi kata sandi wajib diisi.';
-                              }
-                              if (value != _newPasswordController.text) {
-                                return 'Konfirmasi kata sandi tidak cocok.';
-                              }
-                              return null;
-                            },
-                          ),
-                        ],
+                    ],
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: AppColors.gold50,
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: const Icon(
+                          LucideIcons.shieldCheck,
+                          color: AppColors.gold700,
+                          size: 23,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: _isSubmitting ? null : _submit,
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.white,
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Amankan Akun Anda',
+                              style: TextStyle(
+                                color: AppColors.gray900,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
                               ),
-                            )
-                          : const Text('Simpan Perubahan'),
-                    ),
-                  ],
+                            ),
+                            SizedBox(height: 6),
+                            Text(
+                              'Buat kata sandi baru yang kuat untuk melindungi '
+                              'akun dan riwayat pesanan Anda di Cukon.',
+                              style: TextStyle(
+                                color: AppColors.gray600,
+                                fontSize: 13,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.gray200),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.charcoal950.withValues(alpha: 0.04),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _passwordField(
+                        label: 'Kata Sandi Lama',
+                        controller: _currentPasswordController,
+                        obscureText: _obscureCurrentPassword,
+                        onToggleVisibility: () => setState(
+                          () => _obscureCurrentPassword =
+                              !_obscureCurrentPassword,
+                        ),
+                        validator: (value) => value == null || value.isEmpty
+                            ? 'Kata sandi lama wajib diisi.'
+                            : null,
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ForgotPasswordScreen(),
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.gold700,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 6,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text(
+                            'Lupa kata sandi lama?',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _passwordField(
+                        label: 'Kata Sandi Baru',
+                        controller: _newPasswordController,
+                        obscureText: _obscureNewPassword,
+                        onToggleVisibility: () => setState(
+                          () => _obscureNewPassword = !_obscureNewPassword,
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Kata sandi baru wajib diisi.';
+                          }
+                          if (value.length < 8) {
+                            return 'Kata sandi baru minimal 8 karakter.';
+                          }
+                          if (value == _currentPasswordController.text) {
+                            return 'Kata sandi baru harus berbeda dari yang lama.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      _passwordField(
+                        label: 'Konfirmasi Kata Sandi Baru',
+                        controller: _confirmationController,
+                        obscureText: _obscureConfirmation,
+                        onToggleVisibility: () => setState(
+                          () => _obscureConfirmation = !_obscureConfirmation,
+                        ),
+                        textInputAction: TextInputAction.done,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Konfirmasi kata sandi wajib diisi.';
+                          }
+                          if (value != _newPasswordController.text) {
+                            return 'Konfirmasi kata sandi tidak cocok.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.gold50,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.gold100),
+                        ),
+                        child: const Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              LucideIcons.info,
+                              color: AppColors.gold700,
+                              size: 18,
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Kriteria kata sandi aman:\n'
+                                '• Minimal 8 karakter\n'
+                                '• Kombinasi huruf dan angka\n'
+                                '• Berbeda dari kata sandi sebelumnya',
+                                style: TextStyle(
+                                  color: AppColors.gray700,
+                                  fontSize: 12,
+                                  height: 1.55,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: _isSubmitting ? null : _submit,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.gold500,
+                    foregroundColor: AppColors.white,
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.white,
+                          ),
+                        )
+                      : const Text('Simpan Perubahan'),
+                ),
+              ],
             ),
           ),
         ),

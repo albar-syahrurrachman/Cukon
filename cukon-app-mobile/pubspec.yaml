@@ -53,6 +53,7 @@ dependencies:
   upgrader: ^11.0.0
   url_launcher: ^6.3.0
   device_info_plus: ^12.4.0
+  shared_preferences: ^2.5.5
 
 dev_dependencies:
   flutter_test:

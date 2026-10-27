@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../services/profile_service.dart';
 import '../../../auth/presentation/auth_provider.dart';
+import 'customer_address_list_screen.dart';
 import 'change_password_screen.dart';
 import 'connected_devices_screen.dart';
 
@@ -18,30 +19,6 @@ class CustomerAccountSettingsScreen extends ConsumerStatefulWidget {
 
 class _CustomerAccountSettingsScreenState
     extends ConsumerState<CustomerAccountSettingsScreen> {
-  Future<void> _showAddressInfo() {
-    return showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.white,
-        title: const Text('Daftar Alamat'),
-        content: const Text(
-          'Kelola alamat rumah atau kantor yang digunakan sebagai lokasi '
-          'kedatangan barber untuk pesanan on-demand.',
-          style: TextStyle(color: AppColors.gray700, height: 1.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text(
-              'Mengerti',
-              style: TextStyle(color: AppColors.gold700),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _showDeleteAccountDialog() async {
     final isDeleted = await showDialog<bool>(
       context: context,
@@ -93,7 +70,11 @@ class _CustomerAccountSettingsScreenState
               _AccountMenuTile(
                 icon: LucideIcons.mapPin,
                 title: 'Daftar Alamat',
-                onTap: _showAddressInfo,
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CustomerAddressListScreen(),
+                  ),
+                ),
               ),
               const Divider(height: 1, indent: 56, color: AppColors.gray100),
               _AccountMenuTile(

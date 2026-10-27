@@ -147,13 +147,18 @@ class _ConnectedDevicesScreenState
     return Scaffold(
       backgroundColor: AppColors.gray50,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        foregroundColor: AppColors.gray900,
+        backgroundColor: AppColors.gold500,
+        foregroundColor: AppColors.white,
         elevation: 0,
         title: const Text(
           'Perangkat Terhubung',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.white,
+          ),
         ),
+        iconTheme: const IconThemeData(color: AppColors.white),
       ),
       body: SafeArea(
         child: ListView(
