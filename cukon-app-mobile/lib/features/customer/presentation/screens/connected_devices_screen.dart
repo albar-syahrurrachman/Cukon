@@ -20,7 +20,6 @@ class _ConnectedDevicesScreenState
     extends ConsumerState<ConnectedDevicesScreen> {
   String _deviceName = 'Perangkat ini';
   String _operatingSystem = 'Memeriksa sistem operasi...';
-  bool _isTroliaConnected = true;
   bool _isLoadingDevices = true;
   String? _devicesError;
   List<Map<String, dynamic>> _devices = [];
@@ -173,52 +172,6 @@ class _ConnectedDevicesScreenState
     await _loadConnectedDevices();
   }
 
-  Future<void> _confirmTroliaLogout() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.charcoal950,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text(
-          'Keluarkan Aplikasi Trolia?',
-          style: TextStyle(color: AppColors.white),
-        ),
-        content: const Text(
-          'Sesi Trolia akan dicabut. Perangkat HP ini dan sesi CUKON Anda tetap aktif.',
-          style: TextStyle(color: AppColors.gray300, height: 1.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(
-              'Batal',
-              style: TextStyle(color: AppColors.gray300),
-            ),
-          ),
-          TextButton.icon(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            icon: const Icon(
-              LucideIcons.logOut,
-              color: AppColors.statusDanger,
-              size: 16,
-            ),
-            label: const Text(
-              'Keluarkan',
-              style: TextStyle(color: AppColors.statusDanger),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-    setState(() => _isTroliaConnected = false);
-    CukonNotification.showSuccess(
-      context,
-      message: 'Perangkat berhasil dikeluarkan. Sesi di HP ini tetap aktif.',
-    );
-  }
-
   Future<void> _confirmLogoutAll() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -368,45 +321,6 @@ class _ConnectedDevicesScreenState
                   ),
                 );
               }),
-            const SizedBox(height: 14),
-            _DeviceCard(
-              icon: LucideIcons.shoppingBag,
-              title: 'Aplikasi Trolia (All-in-One)',
-              subtitle: 'Terhubung via Hub Auth SSO',
-              status: _isTroliaConnected
-                  ? 'Tersinkronisasi'
-                  : 'Telah Dikeluarkan',
-              statusColor: _isTroliaConnected
-                  ? AppColors.statusSuccess
-                  : AppColors.gray500,
-              trailing: PopupMenuButton<String>(
-                tooltip: 'Opsi perangkat',
-                icon: const Icon(
-                  LucideIcons.moreVertical,
-                  color: AppColors.gray600,
-                ),
-                onSelected: (value) {
-                  if (value == 'logout') _confirmTroliaLogout();
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem<String>(
-                    value: 'logout',
-                    enabled: _isTroliaConnected,
-                    child: const Row(
-                      children: [
-                        Icon(
-                          LucideIcons.logOut,
-                          size: 17,
-                          color: AppColors.statusDanger,
-                        ),
-                        SizedBox(width: 10),
-                        Text('Keluarkan Perangkat'),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: 18),
             Container(
               padding: const EdgeInsets.all(16),
