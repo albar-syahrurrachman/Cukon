@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -24,6 +25,7 @@ class AuthRepositoryImpl implements AuthRepository {
       else
         'phone': _normalizePhone(trimmedIdentifier),
       'password': password,
+      'device_name': await _getDeviceName(),
     };
     try {
       final response = await _client.dio.post(
@@ -152,6 +154,39 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       _logLoginFailure(ApiEndpoints.login, requestBody, e);
       rethrow;
+    }
+  }
+
+  Future<String> _getDeviceName() async {
+    try {
+      final info = await DeviceInfoPlugin().deviceInfo;
+      String name;
+      String operatingSystem;
+
+      if (info is AndroidDeviceInfo) {
+        name = [info.brand, info.model]
+            .map((part) => part.trim())
+            .where((part) => part.isNotEmpty)
+            .join(' ')
+            .toUpperCase();
+        operatingSystem = 'Android ${info.version.release}';
+      } else if (info is IosDeviceInfo) {
+        name = info.utsname.machine;
+        operatingSystem = '${info.systemName} ${info.systemVersion}';
+      } else {
+        final deviceName = info.data['name']?.toString().trim();
+        name = deviceName?.isNotEmpty == true
+            ? deviceName!
+            : 'Perangkat Mobile';
+        operatingSystem = info.data['systemName']?.toString() ?? 'Mobile';
+      }
+
+      if (name.isEmpty) return 'Perangkat Mobile';
+      return '$name ($operatingSystem)';
+    } catch (error, stackTrace) {
+      debugPrint('Unable to read device name for login: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      return 'Perangkat Mobile';
     }
   }
 

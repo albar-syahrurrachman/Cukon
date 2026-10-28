@@ -60,6 +60,9 @@ Route::prefix('v1')->group(function () {
     Route::post('customer/profile/change-password', [ProfileController::class, 'changePasswordViaHubAuth']);
 
     Route::prefix('customer')->middleware('auth:sanctum')->group(function () {
+        Route::get('devices', [ProfileController::class, 'getDevices']);
+        Route::delete('devices/{id}', [ProfileController::class, 'revokeDevice'])->whereNumber('id');
+
         Route::get('services', [CatalogController::class, 'index']);
         Route::get('products', [CatalogController::class, 'products']);
 

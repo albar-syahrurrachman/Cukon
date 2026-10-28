@@ -35,6 +35,8 @@ class ApiEndpoints {
   static const String cancelCustomerOrder = '/customer/orders';
   static const String cancelBarberOrder = '/barber/orders';
   static const String customerProfile = '/customer/profile';
+  static const String customerDevices = '/customer/devices';
+  static String customerDevice(int id) => '/customer/devices/$id';
   static const String customerHubAuthProfileUpdate =
       '/customer/profile/hub-auth';
   static const String customerChangePassword = '/api/v1/change-password';

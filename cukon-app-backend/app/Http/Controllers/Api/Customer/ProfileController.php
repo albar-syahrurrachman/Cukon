@@ -64,6 +64,84 @@ class ProfileController extends Controller
         ]);
     }
 
+    public function getDevices(Request $request): JsonResponse
+    {
+        $currentTokenId = $request->user()->currentAccessToken()?->id;
+        $request->user()->tokens()
+            ->where('id', '!=', $currentTokenId)
+            ->whereIn('name', ['default', 'Perangkat Mobile'])
+            ->delete();
+
+        $tokens = $request->user()->tokens()
+            ->orderByDesc('last_used_at')
+            ->orderByDesc('created_at')
+            ->get();
+
+        $uniqueTokens = [];
+        foreach ($tokens as $token) {
+            $deviceName = $token->name ?: 'Perangkat Mobile';
+            $existingToken = $uniqueTokens[$deviceName] ?? null;
+
+            if ($existingToken === null) {
+                $uniqueTokens[$deviceName] = $token;
+
+                continue;
+            }
+
+            if (
+                $token->id === $currentTokenId
+                && $existingToken->id !== $currentTokenId
+            ) {
+                $existingToken->delete();
+                $uniqueTokens[$deviceName] = $token;
+
+                continue;
+            }
+
+            if ($token->id !== $currentTokenId) {
+                $token->delete();
+            }
+        }
+
+        $devices = collect(array_values($uniqueTokens))
+            ->map(fn ($token) => [
+                'id' => $token->id,
+                'device_name' => $token->name ?: 'Perangkat Mobile',
+                'is_current' => $token->id === $currentTokenId,
+                'last_used_at' => $token->last_used_at?->toIso8601String(),
+                'created_at' => $token->created_at?->toIso8601String(),
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'data' => $devices,
+        ]);
+    }
+
+    public function revokeDevice(Request $request, int $id): JsonResponse
+    {
+        $currentTokenId = $request->user()->currentAccessToken()?->id;
+        if ($id === $currentTokenId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak dapat mengeluarkan perangkat ini dari daftar. Gunakan tombol keluar akun.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $deleted = $request->user()->tokens()->where('id', $id)->delete();
+        if ($deleted === 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Perangkat tidak ditemukan.',
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Perangkat berhasil dikeluarkan.',
+        ]);
+    }
+
     public function updateFromHubAuth(Request $request): JsonResponse
     {
         $token = $request->bearerToken();

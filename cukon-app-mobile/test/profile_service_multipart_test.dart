@@ -169,6 +169,47 @@ void main() {
   });
 
   test(
+    'connected devices are fetched from the customer devices endpoint',
+    () async {
+      final client = DioClient(
+        dio: Dio(BaseOptions(baseUrl: 'https://example.test')),
+        storage: const FlutterSecureStorage(),
+      );
+      final adapter = _CaptureAdapter();
+      client.dio.httpClientAdapter = adapter;
+
+      await ProfileService(client).getConnectedDevices();
+
+      expect(adapter.capturedOptions!.method, 'GET');
+      expect(
+        adapter.capturedOptions!.uri.toString(),
+        'https://example.test/customer/devices',
+      );
+    },
+  );
+
+  test(
+    'device revocation deletes from the customer devices endpoint',
+    () async {
+      final client = DioClient(
+        dio: Dio(BaseOptions(baseUrl: 'https://example.test')),
+        storage: const FlutterSecureStorage(),
+      );
+      final adapter = _CaptureAdapter();
+      client.dio.httpClientAdapter = adapter;
+
+      final response = await ProfileService(client).revokeDevice(42);
+
+      expect(response['success'], isTrue);
+      expect(adapter.capturedOptions!.method, 'DELETE');
+      expect(
+        adapter.capturedOptions!.uri.toString(),
+        'https://example.test/customer/devices/42',
+      );
+    },
+  );
+
+  test(
     'password change proxy sends credentials and active bearer token',
     () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

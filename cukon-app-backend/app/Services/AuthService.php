@@ -57,7 +57,6 @@ class AuthService
     public function verifyOtp(string $phone, string $code): array
     {
         $this->otpService->verify($phone, $code);
-
         $user = User::where('phone', $phone)->firstOrFail();
         $user->update(['otp_verified_at' => now()]);
 
@@ -173,7 +172,9 @@ class AuthService
             ];
         }
 
-        return $this->tokenResponse($user);
+        $deviceName = $data['device_name'] ?? 'Perangkat Mobile';
+
+        return $this->tokenResponse($user, $deviceName);
     }
 
     public function logout(User $user): void
@@ -349,9 +350,13 @@ class AuthService
         return $this->tokenResponse($user);
     }
 
-    private function tokenResponse(User $user): array
+    private function tokenResponse(User $user, string $tokenName = 'Perangkat Mobile'): array
     {
-        $token = $user->createToken('default')->plainTextToken;
+        if ($tokenName !== 'Perangkat Mobile') {
+            $user->tokens()->where('name', $tokenName)->delete();
+        }
+
+        $token = $user->createToken($tokenName)->plainTextToken;
 
         return [
             'token' => $token,

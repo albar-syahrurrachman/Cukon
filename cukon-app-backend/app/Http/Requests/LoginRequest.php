@@ -30,6 +30,7 @@ class LoginRequest extends FormRequest
             'phone' => ['required_without:email', 'string', 'nullable'],
             'email' => ['required_without:phone', 'email', 'nullable'],
             'password' => ['required', 'string'],
+            'device_name' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

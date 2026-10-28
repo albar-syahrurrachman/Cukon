@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../services/profile_service.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/presentation/auth_provider.dart';
 
@@ -20,11 +21,58 @@ class _ConnectedDevicesScreenState
   String _deviceName = 'Perangkat ini';
   String _operatingSystem = 'Memeriksa sistem operasi...';
   bool _isTroliaConnected = true;
+  bool _isLoadingDevices = true;
+  String? _devicesError;
+  List<Map<String, dynamic>> _devices = [];
+  int? _revokingDeviceId;
 
   @override
   void initState() {
     super.initState();
     _loadDeviceInfo();
+    _loadConnectedDevices();
+  }
+
+  ProfileService get _profileService =>
+      ProfileService(ref.read(dioClientProvider));
+
+  Map<String, dynamic>? get _currentDevice {
+    for (final device in _devices) {
+      if (device['is_current'] == true) return device;
+    }
+    return null;
+  }
+
+  List<Map<String, dynamic>> get _otherDevices =>
+      _devices.where((device) => device['is_current'] != true).toList();
+
+  Future<void> _loadConnectedDevices() async {
+    setState(() {
+      _isLoadingDevices = true;
+      _devicesError = null;
+    });
+
+    final response = await _profileService.getConnectedDevices();
+    if (!mounted) return;
+
+    final rawDevices = response['data'];
+    if (response['success'] != true || rawDevices is! List) {
+      setState(() {
+        _isLoadingDevices = false;
+        _devicesError =
+            response['message']?.toString() ??
+            'Daftar perangkat tidak dapat dimuat.';
+      });
+      return;
+    }
+
+    setState(() {
+      _devices = rawDevices
+          .whereType<Map>()
+          .map((device) => Map<String, dynamic>.from(device))
+          .toList();
+      _isLoadingDevices = false;
+    });
   }
 
   Future<void> _loadDeviceInfo() async {
@@ -57,6 +105,72 @@ class _ConnectedDevicesScreenState
       if (!mounted) return;
       setState(() => _operatingSystem = 'Versi sistem tidak tersedia');
     }
+  }
+
+  Future<void> _confirmRevokeDevice(Map<String, dynamic> device) async {
+    final deviceId = int.tryParse(device['id']?.toString() ?? '');
+    if (deviceId == null) {
+      CukonNotification.showError(
+        context,
+        message: 'ID perangkat tidak valid.',
+      );
+      return;
+    }
+
+    final deviceName = device['device_name']?.toString() ?? 'Perangkat Mobile';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.charcoal950,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text(
+          'Keluarkan Perangkat?',
+          style: TextStyle(color: AppColors.white),
+        ),
+        content: Text(
+          'Sesi $deviceName akan dikeluarkan dari akun Anda.',
+          style: const TextStyle(color: AppColors.gray300, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.gray300),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text(
+              'Keluarkan',
+              style: TextStyle(color: AppColors.statusDanger),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    setState(() => _revokingDeviceId = deviceId);
+    final response = await _profileService.revokeDevice(deviceId);
+    if (!mounted) return;
+    setState(() => _revokingDeviceId = null);
+
+    if (response['success'] != true) {
+      CukonNotification.showError(
+        context,
+        message:
+            response['message']?.toString() ??
+            'Perangkat tidak dapat dikeluarkan.',
+      );
+      return;
+    }
+
+    CukonNotification.showSuccess(
+      context,
+      message: 'Perangkat berhasil dikeluarkan.',
+    );
+    await _loadConnectedDevices();
   }
 
   Future<void> _confirmTroliaLogout() async {
@@ -166,12 +280,94 @@ class _ConnectedDevicesScreenState
           children: [
             _DeviceCard(
               icon: LucideIcons.smartphone,
-              title: 'Perangkat Ini',
-              subtitle: '$_deviceName\n$_operatingSystem',
-              status: 'Sedang Aktif',
+              title: 'Perangkat Ini (Aktif Sekarang)',
+              subtitle: _currentDeviceName,
+              status: 'Aktif',
               statusColor: AppColors.statusSuccess,
               isCurrentDevice: true,
             ),
+            const SizedBox(height: 22),
+            const Text(
+              'Perangkat Lain yang Terhubung',
+              style: TextStyle(
+                color: AppColors.gray900,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (_isLoadingDevices)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.gold500),
+                ),
+              )
+            else if (_devicesError != null)
+              _DevicesMessage(
+                message: _devicesError!,
+                icon: LucideIcons.circleAlert,
+                onRetry: _loadConnectedDevices,
+              )
+            else if (_otherDevices.isEmpty)
+              const _DevicesMessage(
+                message: 'Tidak ada perangkat lain yang terhubung',
+                icon: LucideIcons.smartphone,
+              )
+            else
+              ..._otherDevices.map((device) {
+                final deviceId = int.tryParse(device['id']?.toString() ?? '');
+                final deviceName =
+                    device['device_name']?.toString().trim().isNotEmpty == true
+                    ? device['device_name'].toString()
+                    : 'Perangkat Mobile';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _DeviceCard(
+                    icon: LucideIcons.smartphone,
+                    title: deviceName,
+                    subtitle: _lastUsedLabel(device['last_used_at']),
+                    status: 'Aktif',
+                    statusColor: AppColors.statusSuccess,
+                    trailing: PopupMenuButton<String>(
+                      tooltip: 'Opsi perangkat',
+                      enabled:
+                          deviceId != null && _revokingDeviceId != deviceId,
+                      icon: _revokingDeviceId == deviceId
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(
+                              LucideIcons.moreVertical,
+                              color: AppColors.gray600,
+                            ),
+                      onSelected: (value) {
+                        if (value == 'revoke') {
+                          _confirmRevokeDevice(device);
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        const PopupMenuItem<String>(
+                          value: 'revoke',
+                          child: Row(
+                            children: [
+                              Icon(
+                                LucideIcons.logOut,
+                                size: 17,
+                                color: AppColors.statusDanger,
+                              ),
+                              SizedBox(width: 10),
+                              Text('Keluarkan Perangkat'),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
             const SizedBox(height: 14),
             _DeviceCard(
               icon: LucideIcons.shoppingBag,
@@ -258,6 +454,75 @@ class _ConnectedDevicesScreenState
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  String get _currentDeviceName {
+    final serverName = _currentDevice?['device_name']?.toString().trim();
+    if (serverName != null &&
+        serverName.isNotEmpty &&
+        serverName.toLowerCase() != 'default') {
+      return serverName;
+    }
+    return '$_deviceName ($_operatingSystem)';
+  }
+
+  String _lastUsedLabel(dynamic lastUsedAt) {
+    if (lastUsedAt == null || lastUsedAt.toString().isEmpty) {
+      return 'Aktivitas terakhir tidak tersedia';
+    }
+    final timestamp = DateTime.tryParse(lastUsedAt.toString())?.toLocal();
+    if (timestamp == null) return 'Aktivitas terakhir tidak tersedia';
+    final date =
+        '${timestamp.day.toString().padLeft(2, '0')}/'
+        '${timestamp.month.toString().padLeft(2, '0')}/'
+        '${timestamp.year}';
+    final time =
+        '${timestamp.hour.toString().padLeft(2, '0')}:'
+        '${timestamp.minute.toString().padLeft(2, '0')}';
+    return 'Terakhir aktif $date, $time';
+  }
+}
+
+class _DevicesMessage extends StatelessWidget {
+  const _DevicesMessage({
+    required this.message,
+    required this.icon,
+    this.onRetry,
+  });
+
+  final String message;
+  final IconData icon;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gray200),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 19, color: AppColors.gray500),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: AppColors.gray600,
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+          ),
+          if (onRetry != null)
+            TextButton(onPressed: onRetry, child: const Text('Coba lagi')),
+        ],
       ),
     );
   }

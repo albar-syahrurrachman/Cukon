@@ -26,6 +26,17 @@ class ProfileService {
     return _send(() => _client.dio.get(ApiEndpoints.customerProfile));
   }
 
+  Future<Map<String, dynamic>> getConnectedDevices() {
+    return _send(() => _client.dio.get(ApiEndpoints.customerDevices));
+  }
+
+  Future<Map<String, dynamic>> revokeDevice(int deviceId) {
+    return _send(
+      () => _client.dio.delete(ApiEndpoints.customerDevice(deviceId)),
+      successOnHttpOk: true,
+    );
+  }
+
   Future<Map<String, dynamic>> updateProfile({
     required String name,
     required String? dateOfBirth,
