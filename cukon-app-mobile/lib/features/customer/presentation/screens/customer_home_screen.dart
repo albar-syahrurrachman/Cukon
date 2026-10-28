@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/customer_support_helper.dart';
 import '../../../../core/utils/type_cast.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
@@ -78,9 +79,6 @@ class CustomerHomeScreen extends ConsumerWidget {
     final userName = authState is AuthSuccess
         ? (authState.user['name'] as String? ?? '')
         : '';
-    final loyaltyPoints = authState is AuthSuccess
-        ? (authState.user['customer_profile']?['loyalty_points'] as int? ?? 0)
-        : 0;
 
     if (catalogState is CatalogInitial) {
       Future.microtask(() {
@@ -446,12 +444,19 @@ class CustomerHomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
 
-              // === QUICK STATS: Loyalty + Order Aktif ===
+              // === QUICK STATS: Bantuan CS + Order Aktif ===
               Row(
                 children: [
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => Navigator.pushNamed(context, '/loyalty'),
+                      onTap: () {
+                        CustomerSupportHelper.openWhatsAppSupport(
+                          context: context,
+                          customerName: userName.isNotEmpty ? userName : null,
+                          customTopic:
+                              'bantuan dan pertanyaan seputar layanan Cukon',
+                        );
+                      },
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -472,31 +477,27 @@ class CustomerHomeScreen extends ConsumerWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Icon(
-                                LucideIcons.star,
+                                LucideIcons.headphones,
                                 size: 18,
                                 color: AppColors.gold500,
                               ),
                             ),
                             const SizedBox(height: 10),
-                            Text(
-                              '$loyaltyPoints Poin',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
+                            const Text(
+                              'Bantuan CS',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
                                 color: AppColors.gray900,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              loyaltyPoints > 0
-                                  ? 'Tukar Poin >'
-                                  : 'Mulai kumpulkan poin',
+                            const Text(
+                              'Chat WhatsApp >',
                               style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: loyaltyPoints > 0
-                                    ? AppColors.gold500
-                                    : AppColors.gray400,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.gold500,
                               ),
                             ),
                           ],

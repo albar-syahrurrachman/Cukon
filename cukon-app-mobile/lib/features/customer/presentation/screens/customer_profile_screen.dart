@@ -481,8 +481,6 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
     final email = user?['email'] as String? ?? '';
     final phone = user?['phone'] as String? ?? '';
     final photoUrl = user?['photo_url']?.toString().trim() ?? '';
-    final loyaltyPoints =
-        user?['customer_profile']?['loyalty_points'] as int? ?? 0;
     final myMembershipState = ref.watch(myMembershipProvider);
     final isVipActive = myMembershipState.isActive;
 
@@ -886,7 +884,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                                         child: Text(
                                           isVipActive
                                               ? 'AKTIF'
-                                              : '$loyaltyPoints Poin',
+                                              : 'SEGERA HADIR',
                                           style: const TextStyle(
                                             color: Color(0xFFE5C875),
                                             fontSize: 9,
