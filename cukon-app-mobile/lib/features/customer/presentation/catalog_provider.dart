@@ -19,11 +19,9 @@ class CatalogNotifier extends Notifier<CatalogState> {
   }
 
   Future<void> fetchCatalog() async {
-    if (state is CatalogLoading ||
-        (state is CatalogLoaded && !(state as CatalogLoaded).isFallback)) {
-      return;
-    }
-    state = const CatalogLoading();
+    if (state is CatalogLoading) return;
+    final wasLoaded = state is CatalogLoaded;
+    if (!wasLoaded) state = const CatalogLoading();
     try {
       final result = await _repository.fetchCatalog();
       state = CatalogLoaded(

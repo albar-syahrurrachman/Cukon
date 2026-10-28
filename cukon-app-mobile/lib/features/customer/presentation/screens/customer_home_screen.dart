@@ -12,6 +12,7 @@ import '../booking_cart_provider.dart';
 import '../catalog_provider.dart';
 import '../../domain/catalog_state.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
+import 'customer_order_history_screen.dart';
 
 class CustomerHomeScreen extends ConsumerWidget {
   const CustomerHomeScreen({super.key});
@@ -30,11 +31,38 @@ class CustomerHomeScreen extends ConsumerWidget {
     return buffer.toString();
   }
 
+  IconData _categoryIcon(String category) {
+    final normalizedCategory = category.toLowerCase();
+    if (normalizedCategory.contains('shav')) return LucideIcons.eye;
+    if (normalizedCategory.contains('styl')) return LucideIcons.wind;
+    return LucideIcons.scissors;
+  }
+
+  Color _categoryColor(int index) {
+    const colors = [
+      AppColors.gold500,
+      AppColors.statusProgress,
+      AppColors.statusSearching,
+      AppColors.gray500,
+    ];
+    return colors[index % colors.length];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final catalogState = ref.watch(catalogProvider);
     final cart = ref.watch(bookingCartProvider);
     final authState = ref.watch(authProvider);
+    final historyAsync = ref.watch(customerOrderHistoryProvider);
+    final activeOrders = historyAsync.maybeWhen(
+      data: (orders) => orders.where((order) {
+        if (order is! Map) return false;
+        final status = order['status']?.toString().toLowerCase() ?? '';
+        return status != 'completed' && status != 'cancelled';
+      }).toList(),
+      orElse: () => const <dynamic>[],
+    );
+    final activeOrdersCount = activeOrders.length;
     final myMembershipState = ref.watch(myMembershipProvider);
     final isVipActive = myMembershipState.isActive;
 
@@ -63,12 +91,14 @@ class CustomerHomeScreen extends ConsumerWidget {
 
     final services = catalogState.services;
     final products = catalogState.products;
-
-    final groupedServices = <String, List<Map<String, dynamic>>>{};
-    for (final s in services) {
-      final cat = s['category'] as String? ?? 'Lainnya';
-      groupedServices.putIfAbsent(cat, () => []).add(s);
-    }
+    final dynamicCategories = services
+        .map((s) => s['category']?.toString().trim() ?? '')
+        .where((category) => category.isNotEmpty)
+        .toSet()
+        .toList();
+    final categoriesList = dynamicCategories.isNotEmpty
+        ? dynamicCategories
+        : ['Haircut', 'Shaving', 'Styling'];
 
     int totalPrice = 0;
     for (final s in services) {
@@ -93,203 +123,552 @@ class CustomerHomeScreen extends ConsumerWidget {
 
     return Stack(
       children: [
-        ListView(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, cart.isEmpty ? 24 : 120),
-          children: [
-            // === HEADER STRIP ===
-            Container(
-              padding: const EdgeInsets.fromLTRB(0, 16, 0, 16),
-              decoration: const BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: AppColors.gray200, width: 1),
+        RefreshIndicator(
+          color: AppColors.gold500,
+          onRefresh: () async {
+            await Future.wait([
+              ref.read(catalogProvider.notifier).fetchCatalog(),
+              ref.read(authProvider.notifier).fetchProfile(),
+              ref.refresh(customerOrderHistoryProvider.future),
+            ]);
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(16, 0, 16, cart.isEmpty ? 24 : 120),
+            children: [
+              // === HEADER STRIP ===
+              Container(
+                padding: const EdgeInsets.fromLTRB(0, 16, 0, 16),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: AppColors.gray200, width: 1),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    // Avatar
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFD4AF37), AppColors.gold500],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.gold500.withValues(alpha: 0.2),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        userName.isNotEmpty ? userName[0].toUpperCase() : 'C',
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Halo, ${userName.isNotEmpty ? userName : 'Customer'}!',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.gray900,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.gold50,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: const Text(
+                                  'Pelanggan',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.gold700,
+                                  ),
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () =>
+                                    Navigator.pushNamed(context, '/cukon-club'),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFFD4AF37),
+                                        AppColors.gold500,
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.gold500.withValues(
+                                          alpha: 0.3,
+                                        ),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        LucideIcons.crown,
+                                        size: 12,
+                                        color: AppColors.white,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        isVipActive
+                                            ? '👑 CUKON VIP Member'
+                                            : '👑 CUKON Club',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                children: [
-                  // Avatar
-                  Container(
-                    width: 40,
-                    height: 40,
+              const SizedBox(height: 16),
+
+              if (catalogState.isFallback) ...[
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.gold50,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.gray200),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.info_outline,
+                        size: 20,
+                        color: AppColors.gold700,
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Data layanan sementara belum tersedia.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.gray700,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () =>
+                            ref.read(catalogProvider.notifier).fetchCatalog(),
+                        child: const Text('Coba lagi'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
+              // === PROMO BANNER CUKON CLUB VIP ===
+              if (!isVipActive) ...[
+                GestureDetector(
+                  onTap: () => Navigator.pushNamed(context, '/cukon-club'),
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.gold500,
-                      borderRadius: BorderRadius.circular(10),
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF1F1C16),
+                          Color(0xFF2B2620),
+                          Color(0xFF3B3224),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFFD4AF37),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.gold500.withValues(alpha: 0.2),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      userName.isNotEmpty ? userName[0].toUpperCase() : 'C',
-                      style: const TextStyle(
-                        color: AppColors.white,
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFD4AF37), AppColors.gold500],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            LucideIcons.crown,
+                            size: 24,
+                            color: AppColors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Gabung CUKON VIP Club! 👑',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFE5C875),
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Nikmati Bebas Biaya Transport Rp 0 & Diskon 10% Semua Layanan.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFFC4B699),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          LucideIcons.chevronRight,
+                          color: Color(0xFFD4AF37),
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+
+              // === CTA UTAMA: Pesan Barber ===
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.gray200, width: 1),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Pesan Barber Sekarang',
+                      style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.gray900,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Barber datang ke lokasi Anda dalam hitungan menit',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.gray500,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    CukonButton(
+                      label: 'Booking Layanan',
+                      icon: LucideIcons.scissors,
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/select-services');
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // === QUICK STATS: Loyalty + Order Aktif ===
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => Navigator.pushNamed(context, '/loyalty'),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.gray200,
+                            width: 1,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.gold50,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                LucideIcons.star,
+                                size: 18,
+                                color: AppColors.gold500,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              '$loyaltyPoints Poin',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.gray900,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              loyaltyPoints > 0
+                                  ? 'Tukar Poin >'
+                                  : 'Mulai kumpulkan poin',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: loyaltyPoints > 0
+                                    ? AppColors.gold500
+                                    : AppColors.gray400,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Halo, ${userName.isNotEmpty ? userName : 'Customer'}!',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.gray900,
+                    child: GestureDetector(
+                      onTap: () {
+                        if (activeOrdersCount > 0) {
+                          final order = activeOrders.first;
+                          if (order is Map) {
+                            Navigator.pushNamed(
+                              context,
+                              '/order-tracking',
+                              arguments: {'order_id': order['id'].toString()},
+                            );
+                          }
+                        } else {
+                          Navigator.pushNamed(context, '/select-services');
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.gray200,
+                            width: 1,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
+                              padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: AppColors.gold50,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Text(
-                                'Pelanggan',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.gold700,
-                                ),
+                              child: const Icon(
+                                LucideIcons.clipboardList,
+                                size: 18,
+                                color: AppColors.gold500,
                               ),
                             ),
-                            GestureDetector(
-                              onTap: () =>
-                                  Navigator.pushNamed(context, '/cukon-club'),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFFD4AF37),
-                                      AppColors.gold500,
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.gold500.withValues(
-                                        alpha: 0.3,
-                                      ),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      LucideIcons.crown,
-                                      size: 12,
-                                      color: AppColors.white,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      isVipActive
-                                          ? '👑 CUKON VIP Member'
-                                          : '👑 CUKON Club',
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                            const SizedBox(height: 10),
+                            Text(
+                              '$activeOrdersCount',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: activeOrdersCount > 0
+                                    ? AppColors.statusSuccess
+                                    : AppColors.gray900,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              activeOrdersCount > 0
+                                  ? 'Lacak Barber >'
+                                  : 'Order Aktif',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: activeOrdersCount > 0
+                                    ? AppColors.gold500
+                                    : AppColors.gray500,
                               ),
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                  // Strip aksen gold
-                  Container(
-                    width: 3,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: AppColors.gold500,
-                      borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-            if (catalogState.isFallback) ...[
-              Container(
-                margin: const EdgeInsets.only(bottom: 16),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.gold50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.gray200),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.info_outline,
-                      size: 20,
-                      color: AppColors.gold700,
+              // === KATEGORI LAYANAN ===
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Kategori Layanan',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.gray900,
                     ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Data layanan sementara belum tersedia.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.gray700,
-                        ),
+                  ),
+                  GestureDetector(
+                    onTap: () =>
+                        Navigator.pushNamed(context, '/select-services'),
+                    child: const Text(
+                      'Halaman Khusus >',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.gold500,
                       ),
                     ),
-                    TextButton(
-                      onPressed: () =>
-                          ref.read(catalogProvider.notifier).fetchCatalog(),
-                      child: const Text('Coba lagi'),
-                    ),
-                  ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 100,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (
+                        var index = 0;
+                        index < categoriesList.length;
+                        index++
+                      ) ...[
+                        _CategoryIcon(
+                          icon: _categoryIcon(categoriesList[index]),
+                          label: categoriesList[index],
+                          color: _categoryColor(index),
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            '/select-services',
+                            arguments: categoriesList[index],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                      ],
+                      _CategoryIcon(
+                        icon: LucideIcons.layoutGrid,
+                        label: 'Semua Layanan',
+                        color: AppColors.gold500,
+                        onTap: () =>
+                            Navigator.pushNamed(context, '/select-services'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
+              const SizedBox(height: 20),
 
-            // === PROMO BANNER CUKON CLUB VIP ===
-            if (!isVipActive) ...[
+              // === MULAI PILIH LAYANAN — Entry Card ===
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Pilih Layanan',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.gray900,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () =>
+                        Navigator.pushNamed(context, '/select-services'),
+                    child: const Text(
+                      'Lihat Semua >',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.gold500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Premium Entry Card — Navigates to dedicated ServiceSelectionScreen
               GestureDetector(
-                onTap: () => Navigator.pushNamed(context, '/cukon-club'),
+                onTap: () => Navigator.pushNamed(context, '/select-services'),
                 child: Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFF1F1C16),
-                        Color(0xFF2B2620),
-                        Color(0xFF3B3224),
-                      ],
+                      colors: [Color(0xFFFBF3E3), Color(0xFFFFF8ED)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFFD4AF37),
-                      width: 1.5,
-                    ),
+                    border: Border.all(color: AppColors.gold300, width: 1.5),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.gold500.withValues(alpha: 0.2),
+                        color: AppColors.gold500.withValues(alpha: 0.12),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -298,452 +677,149 @@ class CustomerHomeScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFD4AF37), AppColors.gold500],
-                          ),
+                          color: AppColors.gold500,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
-                          LucideIcons.crown,
-                          size: 24,
+                          LucideIcons.scissors,
+                          size: 22,
                           color: AppColors.white,
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      const Expanded(
+                      const SizedBox(width: 16),
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Gabung CUKON VIP Club! 👑',
+                            const Text(
+                              'Pilih Layanan Potong Rambut',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFFE5C875),
+                                color: AppColors.gray900,
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
-                              'Nikmati Bebas Biaya Transport Rp 0 & Diskon 10% Semua Layanan.',
-                              style: TextStyle(
+                              '${services.length} layanan tersedia',
+                              style: const TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFFC4B699),
+                                color: AppColors.gray500,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(
-                        LucideIcons.chevronRight,
-                        color: Color(0xFFD4AF37),
-                        size: 20,
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppColors.gold500,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          LucideIcons.arrowRight,
+                          size: 14,
+                          color: AppColors.white,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-            ],
+              const SizedBox(height: 12),
 
-            // === CTA UTAMA: Pesan Barber ===
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.gray200, width: 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Pesan Barber Sekarang',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.gray900,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Barber datang ke lokasi Anda dalam hitungan menit',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.gray500,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  CukonButton(
-                    label: 'Booking Layanan',
-                    icon: LucideIcons.scissors,
-                    onPressed: () {
-                      Navigator.pushNamed(context, '/select-services');
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // === QUICK STATS: Loyalty + Order Aktif ===
-            Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => Navigator.pushNamed(context, '/loyalty'),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.gray200, width: 1),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: AppColors.gold50,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(
-                              LucideIcons.star,
-                              size: 18,
-                              color: AppColors.gold500,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            '$loyaltyPoints Poin',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.gray900,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            loyaltyPoints > 0
-                                ? 'Tukar Poin >'
-                                : 'Mulai kumpulkan poin',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: loyaltyPoints > 0
-                                  ? AppColors.gold500
-                                  : AppColors.gray400,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Container(
+              // Quick add cards for popular services
+              if (services.isNotEmpty)
+                ...services.take(3).map((s) {
+                  final serviceId = asInt(s['id']);
+                  final isSelected = cart.selectedServiceIds.contains(
+                    serviceId,
+                  );
+                  final duration = s['estimated_duration_minutes']?.toString();
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppColors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.gray200, width: 1),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.gray200),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppColors.gold50,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            LucideIcons.clipboardList,
-                            size: 18,
-                            color: AppColors.gold500,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s['name']?.toString() ?? 'Layanan',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.gray900,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                duration == null || duration.isEmpty
+                                    ? 'Durasi tidak tersedia'
+                                    : '$duration Menit',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.gray500,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                _formatPrice(s['price']),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.gold700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          '0',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.gray900,
+                        const SizedBox(width: 12),
+                        OutlinedButton.icon(
+                          onPressed: () => ref
+                              .read(bookingCartProvider.notifier)
+                              .toggleService(serviceId),
+                          icon: Icon(
+                            isSelected ? LucideIcons.check : LucideIcons.plus,
+                            size: 16,
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Order Aktif',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.gray500,
+                          label: Text(isSelected ? 'Dipilih' : 'Pilih'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: isSelected
+                                ? AppColors.statusSuccess
+                                : AppColors.gold700,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? AppColors.statusSuccess
+                                  : AppColors.gold500,
+                            ),
+                            visualDensity: VisualDensity.compact,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // === KATEGORI LAYANAN ===
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Kategori Layanan',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.gray900,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => Navigator.pushNamed(context, '/select-services'),
-                  child: const Text(
-                    'Halaman Khusus >',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.gold500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 90,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _CategoryIcon(
-                      icon: LucideIcons.scissors,
-                      label: 'Haircut',
-                      color: AppColors.gold500,
-                      onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          '/select-services',
-                          arguments: 'Haircut',
-                        );
-                      },
-                    ),
-                    const SizedBox(width: 12),
-                    _CategoryIcon(
-                      icon: LucideIcons.eye,
-                      label: 'Shaving',
-                      color: AppColors.statusProgress,
-                      onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          '/select-services',
-                          arguments: 'Shaving',
-                        );
-                      },
-                    ),
-                    const SizedBox(width: 12),
-                    _CategoryIcon(
-                      icon: LucideIcons.wind,
-                      label: 'Styling',
-                      color: AppColors.statusSearching,
-                      onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          '/select-services',
-                          arguments: 'Styling',
-                        );
-                      },
-                    ),
-                    const SizedBox(width: 12),
-                    _CategoryIcon(
-                      icon: LucideIcons.moreHorizontal,
-                      label: 'Lainnya',
-                      color: AppColors.gray500,
-                      onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          '/select-services',
-                          arguments: 'Lainnya',
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // === MULAI PILIH LAYANAN — Entry Card ===
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Pilih Layanan',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.gray900,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => Navigator.pushNamed(context, '/select-services'),
-                  child: const Text(
-                    'Lihat Semua >',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.gold500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // Premium Entry Card — Navigates to dedicated ServiceSelectionScreen
-            GestureDetector(
-              onTap: () => Navigator.pushNamed(context, '/select-services'),
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFBF3E3), Color(0xFFFFF8ED)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.gold300, width: 1.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.gold500.withValues(alpha: 0.12),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.gold500,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        LucideIcons.scissors,
-                        size: 22,
-                        color: AppColors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Pilih Layanan Potong Rambut',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.gray900,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${services.length} layanan tersedia — Haircut, Shaving, Styling & lainnya',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.gray500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.gold500,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        LucideIcons.arrowRight,
-                        size: 14,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Quick Service Preview Chips (top 3 services)
-            if (services.isNotEmpty)
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: services.take(3).map((s) {
-                  final isSelected = cart.selectedServiceIds.contains(
-                    asInt(s['id']),
                   );
-                  return GestureDetector(
-                    onTap: () => Navigator.pushNamed(
-                      context,
-                      '/select-services',
-                      arguments: s['category'] as String? ?? 'Semua',
-                    ),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected ? AppColors.gold500 : AppColors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.gold500
-                              : AppColors.gray200,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (isSelected) ...[
-                            const Icon(
-                              Icons.check_circle,
-                              size: 14,
-                              color: AppColors.white,
-                            ),
-                            const SizedBox(width: 4),
-                          ],
-                          Text(
-                            s['name'] as String,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected
-                                  ? AppColors.white
-                                  : AppColors.gray900,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-          ],
+                }),
+            ],
+          ),
         ),
 
         // === STICKY BOTTOM BAR ===
@@ -862,7 +938,7 @@ class _CategoryIconState extends State<_CategoryIcon> {
           curve: Curves.easeOut,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 72,
+            width: 96,
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
               color: _isHovered ? AppColors.gray50 : AppColors.white,
@@ -895,6 +971,8 @@ class _CategoryIconState extends State<_CategoryIcon> {
                 const SizedBox(height: 6),
                 Text(
                   widget.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
