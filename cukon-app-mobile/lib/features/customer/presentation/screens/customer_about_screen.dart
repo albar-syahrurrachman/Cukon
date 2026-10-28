@@ -2,36 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/app_version_helper.dart';
+import '../../../auth/presentation/screens/privacy_policy_screen.dart';
 import '../../../auth/presentation/screens/terms_conditions_screen.dart';
 
 class CustomerAboutScreen extends StatelessWidget {
   const CustomerAboutScreen({super.key});
-
-  Future<void> _showPrivacyPolicy(BuildContext context) {
-    return showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.white,
-        title: const Text('Kebijakan Privasi'),
-        content: const Text(
-          'Cukon menggunakan informasi akun dan data yang diperlukan untuk '
-          'menyediakan layanan, memproses pesanan, dan membantu menjaga '
-          'keamanan akun. Kami melindungi informasi Anda dan tidak '
-          'menggunakannya di luar kebutuhan layanan tanpa dasar yang sesuai.',
-          style: TextStyle(height: 1.5, color: AppColors.gray700),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text(
-              'Mengerti',
-              style: TextStyle(color: AppColors.gold700),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,18 +43,27 @@ class CustomerAboutScreen extends StatelessWidget {
               _AboutMenuTile(
                 icon: LucideIcons.shieldCheck,
                 title: 'Kebijakan Privasi',
-                onTap: () => _showPrivacyPolicy(context),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PrivacyPolicyScreen(),
+                  ),
+                ),
               ),
               const Divider(height: 1, indent: 56, color: AppColors.gray100),
-              const _AboutMenuTile(
+              _AboutMenuTile(
                 icon: LucideIcons.info,
                 title: 'Tentang Cukon',
-                trailing: Text(
-                  'V 1.0.0',
-                  style: TextStyle(
-                    color: AppColors.gray500,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                trailing: FutureBuilder<String>(
+                  future: AppVersionHelper.getVersion(),
+                  builder: (context, snapshot) => Text(
+                    snapshot.hasError
+                        ? 'Versi gagal dimuat'
+                        : 'V ${snapshot.data ?? '...'}',
+                    style: const TextStyle(
+                      color: AppColors.gray500,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

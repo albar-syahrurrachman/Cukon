@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/utils/responsive_helper.dart';
 
 class TermsAndConditionsScreen extends StatelessWidget {
   const TermsAndConditionsScreen({super.key});
@@ -91,186 +89,106 @@ class TermsAndConditionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final horizontalPadding = ResponsiveHelper.wp(
-      context,
-      6.4,
-    ).clamp(20.0, 28.0);
-
     return Scaffold(
-      backgroundColor: AppColors.charcoal950,
-      extendBodyBehindAppBar: true,
+      backgroundColor: AppColors.gray50,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.gold500,
+        foregroundColor: AppColors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.gold500,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
+        title: const Text(
           'Syarat & Ketentuan',
-          style: GoogleFonts.manrope(
-            color: AppColors.white,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.white),
         ),
-        centerTitle: true,
+        iconTheme: const IconThemeData(color: AppColors.white),
       ),
-      body: Stack(
-        fit: StackFit.expand,
+      body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
-          Image.asset('assets/images/barbershop.png', fit: BoxFit.cover),
-          const DecoratedBox(
+          Container(
+            padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xCC14120F),
-                  Color(0xB314120F),
-                  Color(0xF214120F),
-                ],
+              color: AppColors.charcoal950,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: AppColors.gold500.withValues(alpha: 0.45),
               ),
             ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                ResponsiveHelper.hp(context, 2),
-                horizontalPadding,
-                ResponsiveHelper.hp(context, 4),
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: ResponsiveHelper.maxContentWidth(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
                   ),
-                  child: Container(
-                    padding: EdgeInsets.all(
-                      ResponsiveHelper.wp(context, 5).clamp(18.0, 24.0),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: AppColors.gold500.withValues(alpha: 0.55),
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.charcoal950.withValues(alpha: 0.88),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppColors.gold500.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: AppColors.gold500.withValues(alpha: 0.55),
-                            ),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            'DOKUMEN RESMI CUKON',
-                            style: GoogleFonts.manrope(
-                              color: AppColors.gold300,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.2,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: ResponsiveHelper.hp(context, 1)),
-                        Text(
-                          'Terakhir diperbarui: Oktober 2026',
-                          style: GoogleFonts.manrope(
-                            color: AppColors.gray400,
-                            fontSize: 11,
-                          ),
-                        ),
-                        SizedBox(height: ResponsiveHelper.hp(context, 1.8)),
-                        Divider(
-                          color: AppColors.white.withValues(alpha: 0.12),
-                          height: 1,
-                        ),
-                        SizedBox(height: ResponsiveHelper.hp(context, 2)),
-                        for (
-                          var index = 0;
-                          index < _sections.length;
-                          index++
-                        ) ...[
-                          _TermsAccordionSection(
-                            number: index + 1,
-                            title: _sections[index].title,
-                            body: _sections[index].body,
-                          ),
-                          if (index < _sections.length - 1) ...[
-                            const SizedBox(height: 20),
-                            Divider(
-                              color: AppColors.white.withValues(alpha: 0.08),
-                              height: 1,
-                            ),
-                            const SizedBox(height: 20),
-                          ],
-                        ],
-                        const SizedBox(height: 24),
-                        Divider(
-                          color: AppColors.gold500.withValues(alpha: 0.35),
-                          height: 1,
-                        ),
-                        const SizedBox(height: 18),
-                        Center(
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.content_cut,
-                                color: AppColors.gold500,
-                                size: ResponsiveHelper.sp(context, 18),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'CUKUR • RAPI • STYLISH',
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.manrope(
-                                  color: AppColors.gray300,
-                                  fontSize: ResponsiveHelper.sp(context, 10),
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                '© ${DateTime.now().year} Cukon. All Rights Reserved.',
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.manrope(
-                                  color: AppColors.white.withValues(
-                                    alpha: 0.75,
-                                  ),
-                                  fontSize: ResponsiveHelper.sp(context, 10),
-                                  fontWeight: FontWeight.w400,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Text(
+                    'DOKUMEN RESMI CUKON',
+                    style: TextStyle(
+                      color: AppColors.gold300,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
                     ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Ketentuan penggunaan layanan Cukon',
+                  style: TextStyle(
+                    color: AppColors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Mohon baca syarat dan ketentuan berikut sebelum '
+                  'menggunakan layanan pemesanan barber Cukon.',
+                  style: TextStyle(
+                    color: AppColors.gray300,
+                    fontSize: 13,
+                    height: 1.5,
+                  ),
+                ),
+              ],
             ),
           ),
+          const SizedBox(height: 16),
+          for (var index = 0; index < _sections.length; index++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _TermsAccordionSection(
+                number: index + 1,
+                title: _sections[index].title,
+                body: _sections[index].body,
+              ),
+            ),
+          const SizedBox(height: 16),
+          const Divider(color: AppColors.gray200),
+          const SizedBox(height: 12),
+          Text(
+            '© ${DateTime.now().year} Cukon. All Rights Reserved.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.gray500,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 12),
         ],
       ),
     );
   }
 }
 
-class _TermsAccordionSection extends StatefulWidget {
+class _TermsAccordionSection extends StatelessWidget {
   const _TermsAccordionSection({
     required this.number,
     required this.title,
@@ -282,81 +200,54 @@ class _TermsAccordionSection extends StatefulWidget {
   final String body;
 
   @override
-  State<_TermsAccordionSection> createState() => _TermsAccordionSectionState();
-}
-
-class _TermsAccordionSectionState extends State<_TermsAccordionSection> {
-  bool _isExpanded = false;
-
-  @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => setState(() => _isExpanded = !_isExpanded),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    widget.number.toString().padLeft(2, '0'),
-                    style: GoogleFonts.manrope(
-                      color: AppColors.gold500,
-                      fontSize: ResponsiveHelper.sp(context, 13),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: GoogleFonts.manrope(
-                        color: AppColors.white,
-                        fontSize: ResponsiveHelper.sp(context, 14),
-                        fontWeight: FontWeight.w700,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  AnimatedRotation(
-                    turns: _isExpanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: AppColors.gold500,
-                    ),
-                  ),
-                ],
-              ),
+    return Card(
+      color: AppColors.white,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.gray200),
+      ),
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        leading: CircleAvatar(
+          radius: 15,
+          backgroundColor: AppColors.gold50,
+          child: Text(
+            '$number',
+            style: const TextStyle(
+              color: AppColors.gold700,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
-        AnimatedCrossFade(
-          firstChild: const SizedBox(width: double.infinity),
-          secondChild: Padding(
-            padding: const EdgeInsets.only(top: 8),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.gray900,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        iconColor: AppColors.gold700,
+        collapsedIconColor: AppColors.gray500,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
             child: Text(
-              widget.body,
-              style: GoogleFonts.manrope(
-                color: AppColors.gray300,
-                fontSize: ResponsiveHelper.sp(context, 12.5),
-                height: 1.55,
+              body,
+              style: const TextStyle(
+                color: AppColors.gray600,
+                fontSize: 13,
+                height: 1.6,
               ),
             ),
           ),
-          crossFadeState: _isExpanded
-              ? CrossFadeState.showSecond
-              : CrossFadeState.showFirst,
-          duration: const Duration(milliseconds: 220),
-          sizeCurve: Curves.easeInOut,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

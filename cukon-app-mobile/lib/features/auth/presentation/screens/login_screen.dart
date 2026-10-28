@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/app_version_helper.dart';
 import 'package:cukon_mobile/core/utils/responsive_helper.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../auth_provider.dart';
 import '../../domain/auth_state.dart';
+import 'privacy_policy_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -375,6 +377,70 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     child: Divider(
                                       color: AppColors.gold500.withValues(
                                         alpha: 0.35,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  GestureDetector(
+                                    onTap: () =>
+                                        Navigator.of(context).push<void>(
+                                          MaterialPageRoute<void>(
+                                            builder: (_) =>
+                                                const PrivacyPolicyScreen(),
+                                          ),
+                                        ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.verified_user_outlined,
+                                          color: AppColors.gold300,
+                                          size: ResponsiveHelper.sp(
+                                            context,
+                                            14,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          'Privasi',
+                                          style: GoogleFonts.manrope(
+                                            color: AppColors.gold300,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                    ),
+                                    child: Text(
+                                      '|',
+                                      style: GoogleFonts.manrope(
+                                        color: AppColors.gold500.withValues(
+                                          alpha: 0.4,
+                                        ),
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ),
+                                  FutureBuilder<String>(
+                                    future: AppVersionHelper.getVersion(),
+                                    builder: (context, snapshot) => Text(
+                                      snapshot.hasError
+                                          ? 'Versi gagal dimuat'
+                                          : 'Versi ${snapshot.data ?? '...'}',
+                                      style: GoogleFonts.manrope(
+                                        color: AppColors.gray400,
+                                        fontSize: 11,
                                       ),
                                     ),
                                   ),

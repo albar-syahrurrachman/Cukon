@@ -10,6 +10,8 @@ import '../../../../shared/widgets/cukon_text_field.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../domain/auth_state.dart';
 import '../auth_provider.dart';
+import 'privacy_policy_screen.dart';
+import 'terms_conditions_screen.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -25,17 +27,28 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
+  bool _agreeTerms = false;
+  late final TapGestureRecognizer _privacyTapRecognizer;
   late final TapGestureRecognizer _termsTapRecognizer;
 
   @override
   void initState() {
     super.initState();
+    _privacyTapRecognizer = TapGestureRecognizer()
+      ..onTap = () => Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen()),
+      );
     _termsTapRecognizer = TapGestureRecognizer()
-      ..onTap = () => Navigator.pushNamed(context, '/terms');
+      ..onTap = () => Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const TermsAndConditionsScreen(),
+        ),
+      );
   }
 
   @override
   void dispose() {
+    _privacyTapRecognizer.dispose();
     _termsTapRecognizer.dispose();
     _nameController.dispose();
     _phoneController.dispose();
@@ -45,6 +58,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   void _handleRegister() {
+    if (!_agreeTerms) {
+      CukonNotification.showError(
+        context,
+        message:
+            'Anda harus menyetujui Kebijakan Privasi dan Syarat & Ketentuan.',
+      );
+      return;
+    }
+
     if (_formKey.currentState?.validate() ?? false) {
       ref
           .read(authProvider.notifier)
@@ -330,6 +352,91 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 },
                               ),
                               const SizedBox(height: 18),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.white.withValues(
+                                    alpha: 0.06,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: _agreeTerms
+                                        ? AppColors.gold500.withValues(
+                                            alpha: 0.7,
+                                          )
+                                        : AppColors.gray300.withValues(
+                                            alpha: 0.25,
+                                          ),
+                                  ),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Checkbox(
+                                      value: _agreeTerms,
+                                      activeColor: AppColors.gold500,
+                                      checkColor: AppColors.charcoal950,
+                                      side: const BorderSide(
+                                        color: AppColors.gold500,
+                                      ),
+                                      onChanged: (value) => setState(
+                                        () => _agreeTerms = value ?? false,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text.rich(
+                                        TextSpan(
+                                          style: GoogleFonts.manrope(
+                                            color: AppColors.gray300,
+                                            fontSize: ResponsiveHelper.sp(
+                                              context,
+                                              11.5,
+                                            ),
+                                            height: 1.45,
+                                          ),
+                                          children: [
+                                            const TextSpan(
+                                              text: 'Saya setuju dengan ',
+                                            ),
+                                            TextSpan(
+                                              text: 'Kebijakan Privasi',
+                                              style: GoogleFonts.manrope(
+                                                color: AppColors.gold300,
+                                                fontWeight: FontWeight.w700,
+                                                decoration:
+                                                    TextDecoration.underline,
+                                                decorationColor:
+                                                    AppColors.gold300,
+                                              ),
+                                              recognizer: _privacyTapRecognizer,
+                                            ),
+                                            const TextSpan(text: ' dan '),
+                                            TextSpan(
+                                              text: 'Syarat & Ketentuan',
+                                              style: GoogleFonts.manrope(
+                                                color: AppColors.gold300,
+                                                fontWeight: FontWeight.w700,
+                                                decoration:
+                                                    TextDecoration.underline,
+                                                decorationColor:
+                                                    AppColors.gold300,
+                                              ),
+                                              recognizer: _termsTapRecognizer,
+                                            ),
+                                            const TextSpan(
+                                              text: ' yang berlaku di Cukon.',
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 18),
                               CukonButton(
                                 label: 'Daftar Sekarang',
                                 isLoading: authState is AuthLoading,
@@ -340,35 +447,66 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   top: 18,
                                   bottom: 6,
                                 ),
-                                child: Center(
-                                  child: Text.rich(
-                                    TextSpan(
-                                      text:
-                                          'Dengan mendaftar, kamu menyetujui ',
-                                      style: GoogleFonts.manrope(
-                                        fontSize: ResponsiveHelper.sp(
-                                          context,
-                                          11.5,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Divider(
+                                        color: AppColors.gold500.withValues(
+                                          alpha: 0.35,
                                         ),
-                                        color: AppColors.gray300,
-                                        fontWeight: FontWeight.w400,
                                       ),
-                                      children: [
-                                        TextSpan(
-                                          text: 'Syarat & Ketentuan',
-                                          style: GoogleFonts.manrope(
-                                            color: AppColors.gold300,
-                                            fontWeight: FontWeight.bold,
-                                            decoration:
-                                                TextDecoration.underline,
-                                            decorationColor: AppColors.gold300,
-                                          ),
-                                          recognizer: _termsTapRecognizer,
-                                        ),
-                                      ],
                                     ),
-                                    textAlign: TextAlign.center,
-                                  ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'Sudah punya akun? ',
+                                            style: GoogleFonts.manrope(
+                                              color: AppColors.gray300,
+                                              fontSize: ResponsiveHelper.sp(
+                                                context,
+                                                11.5,
+                                              ),
+                                            ),
+                                          ),
+                                          GestureDetector(
+                                            onTap: () {
+                                              final navigator = Navigator.of(
+                                                context,
+                                              );
+                                              if (navigator.canPop()) {
+                                                navigator.pop();
+                                              } else {
+                                                navigator.pushNamed('/login');
+                                              }
+                                            },
+                                            child: Text(
+                                              'Masuk sekarang',
+                                              style: GoogleFonts.manrope(
+                                                color: AppColors.gold300,
+                                                fontSize: ResponsiveHelper.sp(
+                                                  context,
+                                                  11.5,
+                                                ),
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Divider(
+                                        color: AppColors.gold500.withValues(
+                                          alpha: 0.35,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
