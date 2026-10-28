@@ -313,7 +313,7 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
                     ],
                   ),
                 )
-              else
+              else if (membershipsState.list.isNotEmpty)
                 ...membershipsState.list.map((package) {
                   final isSelected =
                       _selectedMembershipId == package.id ||
@@ -336,7 +336,9 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
                       });
                     },
                   );
-                }),
+                })
+              else
+                _buildComingSoonSection(),
 
               const SizedBox(height: 32),
 
@@ -351,6 +353,249 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildComingSoonSection() {
+    Widget buildPackageCard({
+      required String title,
+      required String price,
+      required String badge,
+      required List<String> benefits,
+      required bool isGold,
+    }) {
+      final card = Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: isGold ? null : Border.all(color: AppColors.gray200),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isGold ? LucideIcons.crown : LucideIcons.shield,
+                  color: isGold ? AppColors.gold500 : AppColors.gray500,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.gray900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: isGold ? AppColors.gold500 : AppColors.gray100,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                badge,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: isGold ? AppColors.white : AppColors.gray700,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  price,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.gray900,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Text(
+                  '/ 30 Hari',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.gray500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            const Divider(color: AppColors.gray200, height: 1),
+            const SizedBox(height: 12),
+            ...benefits.map(
+              (benefit) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      LucideIcons.check,
+                      size: 16,
+                      color: AppColors.gold500,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        benefit,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: AppColors.gray900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+      if (!isGold) return card;
+
+      return Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(1.5),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              const Color(0xFFD4AF37).withValues(alpha: 0.75),
+              AppColors.gold500.withValues(alpha: 0.45),
+              AppColors.gold200.withValues(alpha: 0.8),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(17),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.gold500.withValues(alpha: 0.1),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: card,
+      );
+    }
+
+    return Column(
+      children: [
+        buildPackageCard(
+          title: 'CUKON Silver Prioritas',
+          price: 'Rp 79.000',
+          badge: 'SEGERA HADIR',
+          benefits: const [
+            'Bebas Biaya Transport Rp 0 Tanpa Batas',
+            'Alokasi Barber Prioritas di Jam Sibuk',
+            'Badge Eksklusif Silver Member',
+          ],
+          isGold: false,
+        ),
+        const SizedBox(height: 16),
+        buildPackageCard(
+          title: 'CUKON Gold VIP Prioritas',
+          price: 'Rp 149.000',
+          badge: 'BEST VALUE • SEGERA HADIR',
+          benefits: const [
+            'Bebas Seluruh Biaya Transportasi Rp 0 Tanpa Batas',
+            'Prioritas Antrean Utama di Jam Sibuk & Bebas Pilih Barber Top-Tier',
+            'Badge Eksklusif Mahkota Emas (Gold VIP Member)',
+            'Diskon Eksklusif 10% Seluruh Layanan Cukur & Perawatan',
+            'Layanan Konsultasi Gaya Rambut Pribadi Eksklusif',
+          ],
+          isGold: true,
+        ),
+        const SizedBox(height: 8),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.gold200),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.gold500.withValues(alpha: 0.08),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(11),
+                decoration: const BoxDecoration(
+                  color: AppColors.gold50,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  LucideIcons.bellRing,
+                  color: AppColors.gold500,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Jadilah yang Pertama Menikmati Cukon Prioritas!',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.gray900,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Daftarkan diri Anda ke dalam antrean eksklusif untuk mendapatkan penawaran perdana dan diskon spesial peluncuran.',
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.5,
+                  color: AppColors.gray500,
+                ),
+              ),
+              const SizedBox(height: 16),
+              CukonButton(
+                label: 'Ingatkan Saya Saat Peluncuran',
+                icon: LucideIcons.bell,
+                onPressed: () {
+                  showDialog<void>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: const Text('Pendaftaran Berhasil! 🎉'),
+                      content: const Text(
+                        'Terima kasih atas antusiasme Anda! Kami telah mencatat akun Anda dan akan mengirimkan pemberitahuan eksklusif begitu paket Cukon Prioritas resmi diluncurkan.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: const Text('Mengerti'),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

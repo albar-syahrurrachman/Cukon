@@ -48,6 +48,33 @@ class CustomerHomeScreen extends ConsumerWidget {
     return colors[index % colors.length];
   }
 
+  void _showComingSoonNotification(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Row(
+            children: [
+              Icon(LucideIcons.crown, color: AppColors.gold500, size: 20),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Fitur Cukon Prioritas sedang dalam tahap persiapan dan akan segera hadir!',
+                  style: TextStyle(color: AppColors.white, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: AppColors.charcoal950,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final catalogState = ref.watch(catalogProvider);
@@ -222,7 +249,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                               ),
                               GestureDetector(
                                 onTap: () =>
-                                    Navigator.pushNamed(context, '/cukon-club'),
+                                    _showComingSoonNotification(context),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 10,
@@ -257,8 +284,8 @@ class CustomerHomeScreen extends ConsumerWidget {
                                       const SizedBox(width: 4),
                                       Text(
                                         isVipActive
-                                            ? '👑 CUKON VIP Member'
-                                            : '👑 CUKON Club',
+                                            ? '👑 VIP Member'
+                                            : '👑 Cukon Prioritas',
                                         style: const TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700,
@@ -318,7 +345,7 @@ class CustomerHomeScreen extends ConsumerWidget {
               // === PROMO BANNER CUKON CLUB VIP ===
               if (!isVipActive) ...[
                 GestureDetector(
-                  onTap: () => Navigator.pushNamed(context, '/cukon-club'),
+                  onTap: () => _showComingSoonNotification(context),
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.all(16),
@@ -367,7 +394,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Gabung CUKON VIP Club! 👑',
+                                'Gabung Cukon Prioritas! 👑',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
