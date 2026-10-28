@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../services/profile_service.dart';
 import '../../../../shared/utils/notification_helper.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import 'contact_change_otp_screen.dart';
@@ -293,7 +295,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       _setProfileFields(_extractProfileData(_user));
     }
     if (!mounted) return;
-    _showMessage('Profil berhasil diperbarui.');
+    CukonNotification.showSuccess(
+      context,
+      message: 'Profil berhasil diperbarui.',
+    );
     Navigator.pop(context, _user);
   }
 
@@ -326,6 +331,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       '${date.day.toString().padLeft(2, '0')}/'
       '${date.month.toString().padLeft(2, '0')}/'
       '${date.year.toString().padLeft(4, '0')}';
+
+  String _formatPhoneNumber(String raw) {
+    final cleaned = raw.trim();
+    if (cleaned.startsWith('+62')) return '0${cleaned.substring(3)}';
+    if (cleaned.startsWith('62')) return '0${cleaned.substring(2)}';
+    return cleaned;
+  }
 
   Future<void> _showContactChangeDialog(
     ContactChangeType type, {
@@ -449,129 +461,328 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.gray50,
-        appBar: AppBar(title: const Text('Edit Profil')),
+        appBar: AppBar(
+          backgroundColor: AppColors.gold500,
+          foregroundColor: AppColors.white,
+          elevation: 0,
+          title: const Text(
+            'Edit Profil',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: AppColors.white,
+              letterSpacing: 0.5,
+              fontFeatures: [
+                FontFeature.disable('liga'),
+                FontFeature.disable('clig'),
+              ],
+            ),
+          ),
+          iconTheme: const IconThemeData(color: AppColors.white),
+        ),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _sectionTitle('Nama'),
-            const SizedBox(height: 8),
-            CukonTextField(
-              controller: _nameController,
-              labelText: 'Nama Lengkap',
-              keyboardType: TextInputType.name,
-            ),
-            const SizedBox(height: 20),
-            _sectionTitle('Tanggal Lahir'),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _pickDateOfBirth,
-              icon: const Icon(Icons.calendar_month_outlined),
-              label: Text(
-                _dateOfBirth == null
-                    ? 'Pilih Tanggal Lahir'
-                    : _formatDisplayDate(_dateOfBirth!),
-              ),
-              style: OutlinedButton.styleFrom(
-                alignment: Alignment.centerLeft,
-                minimumSize: const Size.fromHeight(50),
-              ),
-            ),
-            const SizedBox(height: 20),
-            _sectionTitle('Jenis Kelamin'),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              key: ValueKey(_gender),
-              initialValue: _gender,
-              decoration: const InputDecoration(
-                filled: true,
-                fillColor: AppColors.white,
-                border: OutlineInputBorder(),
-              ),
-              hint: const Text('Pilih Jenis Kelamin'),
-              items: const [
-                DropdownMenuItem(value: 'male', child: Text('Laki-laki')),
-                DropdownMenuItem(value: 'female', child: Text('Perempuan')),
+            _groupedCard(
+              title: 'Data Pribadi',
+              children: [
+                _fieldLabel('Nama Lengkap'),
+                TextFormField(
+                  controller: _nameController,
+                  keyboardType: TextInputType.name,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _inputDecoration(
+                    hintText: 'Masukkan nama lengkap',
+                    prefixIcon: LucideIcons.user,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _fieldLabel('Tanggal Lahir'),
+                OutlinedButton.icon(
+                  onPressed: _pickDateOfBirth,
+                  icon: const Icon(LucideIcons.calendarDays, size: 18),
+                  label: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      _dateOfBirth == null
+                          ? 'Pilih tanggal lahir'
+                          : _formatDisplayDate(_dateOfBirth!),
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _dateOfBirth == null
+                        ? AppColors.gray500
+                        : AppColors.gray900,
+                    side: const BorderSide(color: AppColors.gray200),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 16,
+                    ),
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _fieldLabel('Jenis Kelamin'),
+                DropdownButtonFormField<String>(
+                  key: ValueKey(_gender),
+                  initialValue: _gender,
+                  decoration: _inputDecoration(hintText: 'Pilih jenis kelamin'),
+                  hint: const Text('Pilih jenis kelamin'),
+                  items: const [
+                    DropdownMenuItem(value: 'male', child: Text('Laki-laki')),
+                    DropdownMenuItem(value: 'female', child: Text('Perempuan')),
+                  ],
+                  onChanged: (value) => setState(() => _gender = value),
+                ),
+                const SizedBox(height: 18),
+                _fieldLabel('Status Pernikahan'),
+                DropdownButtonFormField<String>(
+                  key: ValueKey(_maritalStatus),
+                  initialValue: _maritalStatus,
+                  decoration: _inputDecoration(
+                    hintText: 'Pilih status pernikahan',
+                  ),
+                  hint: const Text('Pilih status pernikahan'),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'single',
+                      child: Text('Belum Menikah'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'married',
+                      child: Text('Sudah Menikah'),
+                    ),
+                    DropdownMenuItem(value: 'divorced', child: Text('Cerai')),
+                    DropdownMenuItem(
+                      value: 'widowed',
+                      child: Text('Cerai Mati'),
+                    ),
+                  ],
+                  onChanged: (value) => setState(() => _maritalStatus = value),
+                ),
               ],
-              onChanged: (value) => setState(() => _gender = value),
             ),
-            const SizedBox(height: 20),
-            _sectionTitle('Status Pernikahan'),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              key: ValueKey(_maritalStatus),
-              initialValue: _maritalStatus,
-              decoration: const InputDecoration(
-                filled: true,
-                fillColor: AppColors.white,
-                border: OutlineInputBorder(),
-              ),
-              hint: const Text('Pilih Status Pernikahan'),
-              items: const [
-                DropdownMenuItem(value: 'single', child: Text('Belum Menikah')),
-                DropdownMenuItem(value: 'married', child: Text('Sudah Menikah')),
-                DropdownMenuItem(value: 'divorced', child: Text('Cerai')),
-                DropdownMenuItem(value: 'widowed', child: Text('Cerai Mati')),
+            const SizedBox(height: 16),
+            _groupedCard(
+              title: 'Kontak & Keamanan',
+              children: [
+                _contactSection(
+                  icon: LucideIcons.mail,
+                  label: 'Email',
+                  value: email,
+                  onChange: () => _showContactChangeDialog(
+                    ContactChangeType.email,
+                    email: email,
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Divider(height: 1, color: AppColors.gray100),
+                ),
+                _contactSection(
+                  icon: LucideIcons.smartphone,
+                  label: 'Nomor HP',
+                  value: phone.isEmpty ? '-' : _formatPhoneNumber(phone),
+                  onChange: () => _showContactChangeDialog(
+                    ContactChangeType.phone,
+                    email: email,
+                  ),
+                ),
               ],
-              onChanged: (value) => setState(() => _maritalStatus = value),
-            ),
-            const SizedBox(height: 12),
-            CukonButton(
-              label: 'Simpan',
-              isLoading: _isSavingProfile,
-              onPressed: _isLoadingProfile ? null : _saveProfile,
-            ),
-            const SizedBox(height: 28),
-            _sectionTitle('Email'),
-            const SizedBox(height: 8),
-            _contactRow(email),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: () => _showContactChangeDialog(
-                ContactChangeType.email,
-                email: email,
-              ),
-              child: const Text('Ubah Email'),
-            ),
-            const SizedBox(height: 28),
-            _sectionTitle('Nomor HP'),
-            const SizedBox(height: 8),
-            _contactRow(phone),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: () => _showContactChangeDialog(
-                ContactChangeType.phone,
-                email: email,
-              ),
-              child: const Text('Ubah Nomor HP'),
             ),
           ],
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: SizedBox(
+              height: 52,
+              child: FilledButton(
+                onPressed: _isLoadingProfile || _isSavingProfile
+                    ? null
+                    : _saveProfile,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.gold500,
+                  foregroundColor: AppColors.white,
+                  disabledBackgroundColor: AppColors.gold300,
+                  disabledForegroundColor: AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: _isSavingProfile
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.white,
+                        ),
+                      )
+                    : const Text(
+                        'Simpan Perubahan',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                        ),
+                      ),
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _sectionTitle(String title) => Text(
-    title,
-    style: const TextStyle(
-      color: AppColors.gray900,
-      fontSize: 16,
-      fontWeight: FontWeight.w700,
+  Widget _groupedCard({required String title, required List<Widget> children}) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.gray200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.gray900,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 18),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _fieldLabel(String label) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: AppColors.gray700,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+      ),
     ),
   );
 
-  Widget _contactRow(String value) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-    decoration: BoxDecoration(
-      color: AppColors.gray100,
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: AppColors.gray200),
-    ),
-    child: Text(
-      value.isEmpty ? '-' : value,
-      style: const TextStyle(color: AppColors.gray600, fontSize: 14),
-    ),
-  );
+  InputDecoration _inputDecoration({
+    required String hintText,
+    IconData? prefixIcon,
+  }) {
+    final outline = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: AppColors.gray200),
+    );
+    return InputDecoration(
+      hintText: hintText,
+      prefixIcon: prefixIcon == null
+          ? null
+          : Icon(prefixIcon, color: AppColors.gray400, size: 18),
+      filled: true,
+      fillColor: AppColors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+      border: outline,
+      enabledBorder: outline,
+      focusedBorder: outline.copyWith(
+        borderSide: const BorderSide(color: AppColors.gold500, width: 1.5),
+      ),
+    );
+  }
+
+  Widget _contactSection({
+    required IconData icon,
+    required String label,
+    required String value,
+    required VoidCallback onChange,
+  }) {
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: AppColors.gold50,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, size: 19, color: AppColors.gold700),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        color: AppColors.gray900,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.statusSuccess.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Terverifikasi',
+                      style: TextStyle(
+                        color: AppColors.statusSuccess,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value.isEmpty ? '-' : value,
+                style: const TextStyle(color: AppColors.gray600, fontSize: 13),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        OutlinedButton(
+          onPressed: onChange,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.gold700,
+            side: const BorderSide(color: AppColors.gold300),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          child: const Text(
+            'Ubah',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _ContactChangeDialogContent extends StatefulWidget {

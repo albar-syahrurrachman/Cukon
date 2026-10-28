@@ -8,6 +8,7 @@ import '../../../auth/presentation/auth_provider.dart';
 import 'customer_address_list_screen.dart';
 import 'change_password_screen.dart';
 import 'connected_devices_screen.dart';
+import 'edit_profile_screen.dart';
 
 class CustomerAccountSettingsScreen extends ConsumerStatefulWidget {
   const CustomerAccountSettingsScreen({super.key});
@@ -58,6 +59,17 @@ class _CustomerAccountSettingsScreenState
             mainAxisSize: MainAxisSize.min,
             children: [
               _AccountMenuTile(
+                icon: LucideIcons.user,
+                title: 'Informasi Pribadi',
+                subtitle: 'Nama, Tanggal Lahir, Email & Nomor HP',
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const EditProfileScreen(),
+                  ),
+                ),
+              ),
+              const Divider(height: 1, indent: 56, color: AppColors.gray100),
+              _AccountMenuTile(
                 icon: LucideIcons.lock,
                 title: 'Ubah Kata Sandi',
                 onTap: () => Navigator.of(context).push<void>(
@@ -106,11 +118,13 @@ class _AccountMenuTile extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.onTap,
+    this.subtitle,
     this.color = AppColors.gold700,
   });
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final Color color;
   final VoidCallback onTap;
 
@@ -129,6 +143,12 @@ class _AccountMenuTile extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: const TextStyle(color: AppColors.gray500, fontSize: 12),
+            ),
       trailing: const Icon(
         LucideIcons.chevronRight,
         size: 18,

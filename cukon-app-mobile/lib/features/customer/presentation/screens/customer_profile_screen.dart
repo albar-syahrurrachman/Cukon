@@ -18,6 +18,7 @@ import '../../../auth/domain/auth_state.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
 import 'customer_about_screen.dart';
 import 'customer_account_settings_screen.dart';
+import 'edit_profile_screen.dart';
 import 'customer_permissions_screen.dart';
 import 'customer_service_screen.dart';
 
@@ -521,12 +522,69 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    name,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.gray900,
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(20),
+                                    onTap: () => Navigator.of(context)
+                                        .push<void>(
+                                          MaterialPageRoute<void>(
+                                            builder: (_) =>
+                                                const EditProfileScreen(),
+                                          ),
+                                        )
+                                        .then((_) => _refreshProfile()),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 3,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              name,
+                                              style: const TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.gray900,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 9,
+                                              vertical: 5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.gold50,
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                              border: Border.all(
+                                                color: AppColors.gold100,
+                                              ),
+                                            ),
+                                            child: const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  LucideIcons.pencil,
+                                                  size: 12,
+                                                  color: AppColors.gold700,
+                                                ),
+                                                SizedBox(width: 4),
+                                                Text(
+                                                  'Ubah',
+                                                  style: TextStyle(
+                                                    color: AppColors.gold700,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                   if (email.isNotEmpty) ...[

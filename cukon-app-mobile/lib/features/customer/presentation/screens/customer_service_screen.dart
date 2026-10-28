@@ -7,40 +7,10 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
+import 'customer_faq_screen.dart';
 
 class CustomerServiceScreen extends ConsumerWidget {
   const CustomerServiceScreen({super.key});
-
-  Future<void> _showFaq(BuildContext context) {
-    return showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.white,
-        title: const Text('Pertanyaan yang Sering Ditanyakan'),
-        content: const SingleChildScrollView(
-          child: Text(
-            'Bagaimana cara memesan layanan cukur?\n'
-            'Pilih layanan dan jadwal yang tersedia, lalu ikuti petunjuk '
-            'pemesanan di aplikasi.\n\n'
-            'Bagaimana cara menghubungi barber?\n'
-            'Informasi pesanan dan status barber tersedia di halaman pesanan.\n\n'
-            'Bagaimana jika saya membutuhkan bantuan lainnya?\n'
-            'Hubungi tim Customer Service melalui Chat WhatsApp.',
-            style: TextStyle(height: 1.5, color: AppColors.gray700),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text(
-              'Tutup',
-              style: TextStyle(color: AppColors.gold700),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _openLink(BuildContext context, Uri uri) async {
     try {
@@ -141,7 +111,11 @@ class CustomerServiceScreen extends ConsumerWidget {
                   icon: LucideIcons.circleHelp,
                   title: 'FAQ',
                   subtitle: 'Pertanyaan yang sering ditanyakan',
-                  onTap: () => _showFaq(context),
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const CustomerFaqScreen(),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1, indent: 58, color: AppColors.gray100),
                 _ServiceTile(
@@ -150,10 +124,7 @@ class CustomerServiceScreen extends ConsumerWidget {
                   subtitle: 'coglinetech@gmail.com',
                   onTap: () => _openLink(
                     context,
-                    Uri(
-                      scheme: 'mailto',
-                      path: 'coglinetech@gmail.com',
-                    ),
+                    Uri(scheme: 'mailto', path: 'coglinetech@gmail.com'),
                   ),
                 ),
                 const Divider(height: 1, indent: 58, color: AppColors.gray100),
