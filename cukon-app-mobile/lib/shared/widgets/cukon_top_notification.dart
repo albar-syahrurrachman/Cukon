@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-enum _NotificationType { success, error }
+import '../../core/constants/app_colors.dart';
+
+enum _NotificationType { success, error, info }
 
 class CukonNotification {
   CukonNotification._();
@@ -15,11 +18,7 @@ class CukonNotification {
     required String message,
     String? title,
   }) {
-    _show(
-      context,
-      type: _NotificationType.success,
-      message: message,
-    );
+    _show(context, type: _NotificationType.success, message: message);
   }
 
   static void showError(
@@ -27,11 +26,15 @@ class CukonNotification {
     required String message,
     String? title,
   }) {
-    _show(
-      context,
-      type: _NotificationType.error,
-      message: message,
-    );
+    _show(context, type: _NotificationType.error, message: message);
+  }
+
+  static void showInfo(
+    BuildContext context, {
+    required String message,
+    String? title,
+  }) {
+    _show(context, type: _NotificationType.info, message: message);
   }
 
   static void _show(
@@ -84,13 +87,20 @@ class _CukonTopNotificationState extends State<_CukonTopNotification>
   late final Animation<double> _fadeAnimation;
   late final Timer _dismissTimer;
 
-  bool get _isSuccess => widget.type == _NotificationType.success;
+  Color get _backgroundColor => switch (widget.type) {
+    _NotificationType.success => const Color(0xFF43A047),
+    _NotificationType.error => const Color(0xFFE53935),
+    _NotificationType.info => AppColors.charcoal950,
+  };
 
-  Color get _backgroundColor =>
-      _isSuccess ? const Color(0xFF43A047) : const Color(0xFFE53935);
+  IconData get _icon => switch (widget.type) {
+    _NotificationType.success => Icons.check_circle_outline,
+    _NotificationType.error => Icons.error_outline,
+    _NotificationType.info => LucideIcons.crown,
+  };
 
-  IconData get _icon =>
-      _isSuccess ? Icons.check_circle_outline : Icons.error_outline;
+  Color get _iconColor =>
+      widget.type == _NotificationType.info ? AppColors.gold500 : Colors.white;
 
   @override
   void initState() {
@@ -162,7 +172,12 @@ class _CukonTopNotificationState extends State<_CukonTopNotification>
                     decoration: BoxDecoration(
                       color: _backgroundColor,
                       borderRadius: BorderRadius.circular(10),
-                      border: null,
+                      border: widget.type == _NotificationType.info
+                          ? Border.all(
+                              color: AppColors.gold500.withValues(alpha: 0.35),
+                              width: 1,
+                            )
+                          : null,
                       boxShadow: const [
                         BoxShadow(
                           color: Colors.black26,
@@ -174,7 +189,7 @@ class _CukonTopNotificationState extends State<_CukonTopNotification>
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Icon(_icon, color: Colors.white, size: 18),
+                        Icon(_icon, color: _iconColor, size: 18),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(

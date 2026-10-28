@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/type_cast.dart';
 import '../../../../shared/widgets/cukon_button.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
@@ -49,30 +50,11 @@ class CustomerHomeScreen extends ConsumerWidget {
   }
 
   void _showComingSoonNotification(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: const Row(
-            children: [
-              Icon(LucideIcons.crown, color: AppColors.gold500, size: 20),
-              SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Fitur Cukon Prioritas sedang dalam tahap persiapan dan akan segera hadir!',
-                  style: TextStyle(color: AppColors.white, fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: AppColors.charcoal950,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          duration: const Duration(seconds: 3),
-        ),
-      );
+    CukonNotification.showInfo(
+      context,
+      message:
+          'Fitur Cukon Prioritas sedang dalam tahap persiapan dan akan segera hadir!',
+    );
   }
 
   @override
