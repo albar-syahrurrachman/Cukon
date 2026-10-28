@@ -4,13 +4,13 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/app_version_helper.dart';
+import '../../../../core/utils/customer_support_helper.dart';
 import 'package:cukon_mobile/core/utils/responsive_helper.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../auth_provider.dart';
 import '../../domain/auth_state.dart';
-import '../../../customer/presentation/screens/customer_service_screen.dart';
 import 'privacy_policy_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -513,10 +513,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             right: 16,
             child: GestureDetector(
               onTap: () {
-                Navigator.of(context).push<void>(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CustomerServiceScreen(),
-                  ),
+                CustomerSupportHelper.openWhatsAppSupport(
+                  context: context,
+                  customTopic: 'kendala masuk akun / penggunaan aplikasi Cukon',
                 );
               },
               child: Container(
