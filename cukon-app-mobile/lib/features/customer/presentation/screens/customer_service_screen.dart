@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/customer_support_helper.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
@@ -132,11 +133,9 @@ class CustomerServiceScreen extends ConsumerWidget {
                   icon: LucideIcons.messageCircle,
                   title: 'Chat',
                   subtitle: 'Chat dengan Customer Service kami via WhatsApp',
-                  onTap: () => _openLink(
-                    context,
-                    Uri.parse(
-                      'https://wa.me/6281990608817?text=Halo%20Admin%20Cukon%2C%20saya%20butuh%20bantuan%20terkait%20aplikasi',
-                    ),
+                  onTap: () => CustomerSupportHelper.openWhatsAppSupport(
+                    context: context,
+                    customerName: name,
                   ),
                 ),
               ],

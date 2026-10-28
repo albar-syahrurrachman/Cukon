@@ -10,6 +10,7 @@ import '../../../../shared/widgets/cukon_text_field.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../auth_provider.dart';
 import '../../domain/auth_state.dart';
+import '../../../customer/presentation/screens/customer_service_screen.dart';
 import 'privacy_policy_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -503,6 +504,42 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                     ),
                   ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + 8,
+            right: 16,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CustomerServiceScreen(),
+                  ),
+                );
+              },
+              child: Container(
+                width: 62,
+                height: 62,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.4),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: AppColors.gold500.withValues(alpha: 0.3),
+                      blurRadius: 16,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: Image.asset(
+                  'assets/images/customer_service_icon.png',
+                  fit: BoxFit.contain,
                 ),
               ),
             ),
