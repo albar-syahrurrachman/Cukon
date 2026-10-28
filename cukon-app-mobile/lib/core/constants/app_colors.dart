@@ -5,6 +5,7 @@ class AppColors {
 
   static const Color gold50 = Color(0xFFFBF3E3);
   static const Color gold100 = Color(0xFFF5E4C0);
+  static const Color gold200 = Color(0xFFEBCF97);
   static const Color gold300 = Color(0xFFE0BB6E);
   static const Color gold500 = Color(0xFFB8862E);
   static const Color gold700 = Color(0xFF8C6420);

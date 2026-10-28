@@ -148,28 +148,36 @@ class CustomerHomeScreen extends ConsumerWidget {
                   children: [
                     // Avatar
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: 46,
+                      height: 46,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFD4AF37), AppColors.gold500],
-                        ),
+                        color: AppColors.white,
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.gold200,
+                          width: 1.5,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.gold500.withValues(alpha: 0.2),
+                            color: AppColors.gold500.withValues(alpha: 0.15),
                             blurRadius: 8,
-                            offset: const Offset(0, 3),
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        userName.isNotEmpty ? userName[0].toUpperCase() : 'C',
-                        style: const TextStyle(
-                          color: AppColors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Image.asset(
+                            'assets/images/cukon.png',
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Icon(
+                              LucideIcons.scissors,
+                              color: AppColors.gold500,
+                              size: 20,
+                            ),
+                          ),
                         ),
                       ),
                     ),
