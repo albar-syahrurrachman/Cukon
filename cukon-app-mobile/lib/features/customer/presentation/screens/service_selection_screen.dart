@@ -87,7 +87,7 @@ class _ServiceSelectionScreenState
   String _formatPrice(dynamic priceValue) {
     final price = priceValue is num
         ? priceValue.toInt()
-        : int.tryParse(priceValue?.toString() ?? '') ?? 0;
+        : (num.tryParse(priceValue?.toString() ?? '')?.toInt() ?? 0);
     final digits = price.toString();
     final formatted = StringBuffer();
     for (var index = 0; index < digits.length; index++) {

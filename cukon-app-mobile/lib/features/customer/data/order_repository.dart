@@ -29,7 +29,9 @@ class OrderRepository {
 
     if (productIds != null && productIds.isNotEmpty) {
       body['product_ids'] = productIds;
-      body['product_quantities'] = productQuantities;
+      body['product_quantities'] = productQuantities?.map(
+        (key, value) => MapEntry(key.toString(), value),
+      );
     }
 
     final response = await _client.dio.post(
@@ -72,7 +74,9 @@ class OrderRepository {
 
     if (productIds != null && productIds.isNotEmpty) {
       body['product_ids'] = productIds;
-      body['product_quantities'] = productQuantities;
+      body['product_quantities'] = productQuantities?.map(
+        (key, value) => MapEntry(key.toString(), value),
+      );
     }
 
     final response = await _client.dio.post(

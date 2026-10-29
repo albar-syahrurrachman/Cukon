@@ -231,30 +231,6 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
     }
   }
 
-  int _serviceSubtotal(CatalogState catalogState, Set<int> selectedIds) {
-    final catalogServices = catalogState is CatalogLoaded
-        ? catalogState.services
-        : const <Map<String, dynamic>>[];
-    final services = catalogServices.isEmpty
-        ? _fallbackServices
-        : catalogServices;
-    return services
-        .where((service) {
-          final rawId = service['id'];
-          final id = rawId is num
-              ? rawId.toInt()
-              : int.tryParse(rawId?.toString() ?? '');
-          return id != null && selectedIds.contains(id);
-        })
-        .fold<int>(0, (subtotal, service) {
-          final price = service['price'];
-          final amount = price is num
-              ? price.toInt()
-              : int.tryParse(price?.toString() ?? '') ?? 0;
-          return subtotal + amount;
-        });
-  }
-
   String _formatLocalPhone(String raw) {
     var cleaned = raw.replaceAll(RegExp(r'[^0-9]'), '');
     if (cleaned.startsWith('62')) {
@@ -346,7 +322,46 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
   Widget build(BuildContext context) {
     final cart = ref.watch(bookingCartProvider);
     final catalogState = ref.watch(catalogProvider);
-    final subtotal = _serviceSubtotal(catalogState, cart.selectedServiceIds);
+    final catalogServices = catalogState is CatalogLoaded
+        ? catalogState.services
+        : const <Map<String, dynamic>>[];
+    final catalogProducts = catalogState is CatalogLoaded
+        ? catalogState.products
+        : const <Map<String, dynamic>>[];
+    final services = catalogServices.isEmpty
+        ? _fallbackServices
+        : catalogServices;
+
+    var totalCartPrice = 0;
+    for (final service in services) {
+      final rawId = service['id'];
+      final id = rawId is num
+          ? rawId.toInt()
+          : int.tryParse(rawId?.toString() ?? '');
+      if (id != null && cart.selectedServiceIds.contains(id)) {
+        final price = service['price'];
+        final priceNumber = price is num
+            ? price
+            : (num.tryParse(price?.toString() ?? '') ?? 0);
+        totalCartPrice += priceNumber.toInt();
+      }
+    }
+    for (final product in catalogProducts) {
+      final rawId = product['id'];
+      final id = rawId is num
+          ? rawId.toInt()
+          : int.tryParse(rawId?.toString() ?? '');
+      if (id != null) {
+        final quantity = cart.productQuantities[id] ?? 0;
+        if (quantity > 0) {
+          final price = product['price'];
+          final priceNumber = price is num
+              ? price
+              : (num.tryParse(price?.toString() ?? '') ?? 0);
+          totalCartPrice += priceNumber.toInt() * quantity;
+        }
+      }
+    }
     ref.listen<AuthState>(authProvider, (previous, next) {
       if (next is AuthSuccess && _phoneController.text.isEmpty) {
         _phoneController.text = _formatLocalPhone(
@@ -457,7 +472,7 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
                     ),
                   ),
                 ),
-                _buildBottomBar(cart.serviceCount, subtotal),
+                _buildBottomBar(cart, totalCartPrice),
               ],
             ),
           ),
@@ -663,7 +678,7 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
     );
   }
 
-  Widget _buildBottomBar(int serviceCount, int subtotal) {
+  Widget _buildBottomBar(BookingCartState cart, int totalCartPrice) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 10),
       padding: const EdgeInsets.all(14),
@@ -683,12 +698,15 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isNarrow = constraints.maxWidth < 360;
+            final itemLabel = cart.productCount > 0
+                ? '${cart.serviceCount} Layanan • ${cart.productCount} Produk'
+                : '${cart.serviceCount} Layanan Dipilih';
             final summary = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '$serviceCount Layanan Dipilih',
+                  itemLabel,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -698,7 +716,7 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  _formatRupiah(subtotal),
+                  _formatRupiah(totalCartPrice),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -715,7 +733,7 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
               iconPosition: CukonIconPosition.trailing,
               labelFontSize: 12,
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              onPressed: serviceCount == 0 ? null : _handleNext,
+              onPressed: cart.serviceCount == 0 ? null : _handleNext,
             );
 
             if (isNarrow) {

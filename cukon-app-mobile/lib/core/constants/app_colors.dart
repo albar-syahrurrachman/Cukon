@@ -8,6 +8,7 @@ class AppColors {
   static const Color gold200 = Color(0xFFEBCF97);
   static const Color gold300 = Color(0xFFE0BB6E);
   static const Color gold500 = Color(0xFFB8862E);
+  static const Color gold600 = Color(0xFFA27427);
   static const Color gold700 = Color(0xFF8C6420);
   static const Color gold900 = Color(0xFF5C4215);
 
@@ -27,6 +28,7 @@ class AppColors {
   static const Color gray500 = Color(0xFF6B6E76);
   static const Color gray600 = Color(0xFF4A4D57);
   static const Color gray700 = Color(0xFF3A3D47);
+  static const Color gray800 = Color(0xFF2A2C32);
   static const Color gray900 = Color(0xFF1A1A1D);
 
   static const Color charcoal950 = Color(0xFF14120F);
