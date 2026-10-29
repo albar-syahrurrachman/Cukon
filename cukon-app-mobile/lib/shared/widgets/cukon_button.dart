@@ -18,6 +18,8 @@ class CukonButton extends StatefulWidget {
   final CukonIconPosition iconPosition;
   final Color? customBackgroundColor;
   final Color? customForegroundColor;
+  final double? labelFontSize;
+  final EdgeInsetsGeometry? padding;
 
   const CukonButton({
     super.key,
@@ -29,6 +31,8 @@ class CukonButton extends StatefulWidget {
     this.iconPosition = CukonIconPosition.leading,
     this.customBackgroundColor,
     this.customForegroundColor,
+    this.labelFontSize,
+    this.padding,
   });
 
   @override
@@ -76,7 +80,12 @@ class _CukonButtonState extends State<CukonButton> {
   }
 
   List<Widget> _buildLabelChildren(Color iconColor) {
-    final textWidget = Text(widget.label);
+    final textWidget = Text(
+      widget.label,
+      style: widget.labelFontSize == null
+          ? null
+          : TextStyle(fontSize: widget.labelFontSize),
+    );
     if (widget.icon == null) return [textWidget];
 
     final iconWidget = Icon(widget.icon, size: 20, color: iconColor);
@@ -116,6 +125,7 @@ class _CukonButtonState extends State<CukonButton> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: _backgroundColor,
                 foregroundColor: _foregroundColor,
+                padding: widget.padding,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                   side: _borderSide ?? BorderSide.none,

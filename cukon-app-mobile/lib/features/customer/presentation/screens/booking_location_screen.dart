@@ -1,8 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/domain/auth_state.dart';
+import '../../../auth/presentation/auth_provider.dart';
+import 'cukon_location_picker_screen.dart';
+import '../booking_cart_provider.dart';
+import '../catalog_provider.dart';
+import '../../domain/catalog_state.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
 
@@ -14,621 +25,343 @@ class BookingLocationScreen extends ConsumerStatefulWidget {
       _BookingLocationScreenState();
 }
 
-class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen>
-    with TickerProviderStateMixin {
-  final _addressController = TextEditingController();
-  final _noteController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
-
-  static const _mockLat = -6.2088;
-  static const _mockLng = 106.8456;
-
-  bool _useCurrentLocation = true;
-
-  late final AnimationController _entranceController;
-  late final Animation<double> _fadeIn;
-  late final Animation<Offset> _slideIn;
-
-  // Mock nearby barber markers for map preview
-  final List<Map<String, dynamic>> _nearbyBarbers = [
-    {
-      'name': 'Ahmad Barber',
-      'distance': '0.3 km',
-      'rating': '4.9',
-      'eta': '5 mnt',
-    },
-    {
-      'name': 'Rizky Stylist',
-      'distance': '0.7 km',
-      'rating': '4.8',
-      'eta': '8 mnt',
-    },
-    {
-      'name': 'Budi Pro',
-      'distance': '1.2 km',
-      'rating': '4.7',
-      'eta': '12 mnt',
-    },
+class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
+  static const List<Map<String, dynamic>> _fallbackServices = [
+    {'id': 1, 'name': 'Cukur Reguler (Cukur Biasa)', 'price': 15000},
+    {'id': 2, 'name': 'Cukur Anak-Anak', 'price': 12000},
+    {'id': 3, 'name': 'Cukur + Cuci (Hair Wash)', 'price': 20000},
+    {'id': 4, 'name': 'Cukur Jenggot & Kumis', 'price': 8000},
+    {'id': 5, 'name': 'Hair Styling + Pomade', 'price': 5000},
   ];
+
+  final _formKey = GlobalKey<FormState>();
+  final _addressController = TextEditingController();
+  final _landmarkController = TextEditingController();
+  final _phoneController = TextEditingController();
+
+  Position? _currentPosition;
+  bool _isMapSelected = false;
+  bool _isLoadingGps = false;
+  String? _gpsError;
+  Future<void>? _gpsRequest;
 
   @override
   void initState() {
     super.initState();
-    _entranceController = AnimationController(
-      duration: const Duration(milliseconds: 400),
-      vsync: this,
-    );
-    _fadeIn = CurvedAnimation(
-      parent: _entranceController,
-      curve: Curves.easeOut,
-    );
-    _slideIn = Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
-        .animate(
-          CurvedAnimation(
-            parent: _entranceController,
-            curve: Curves.easeOutCubic,
-          ),
-        );
-    _entranceController.forward();
+    final authState = ref.read(authProvider);
+    if (authState is AuthSuccess) {
+      _phoneController.text = _formatLocalPhone(
+        authState.user['phone']?.toString() ?? '',
+      );
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_determinePosition());
+    });
   }
 
   @override
   void dispose() {
-    _entranceController.dispose();
     _addressController.dispose();
-    _noteController.dispose();
+    _landmarkController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
-  void _handleNext() {
-    if (_useCurrentLocation || (_formKey.currentState?.validate() ?? false)) {
-      Navigator.pushNamed(
-        context,
-        '/booking-summary',
-        arguments: {
-          'address': _useCurrentLocation
-              ? 'Lokasi Saat Ini (GPS)'
-              : _addressController.text.trim(),
-          'lat': _mockLat,
-          'lng': _mockLng,
-          'note': _noteController.text.trim(),
-        },
-      );
+  Future<void> _determinePosition() async {
+    if (!mounted) return;
+    if (_isLoadingGps) {
+      await _gpsRequest;
+      return;
     }
+    setState(() {
+      _isLoadingGps = true;
+      _gpsError = null;
+    });
+    final requestCompleter = Completer<void>();
+    _gpsRequest = requestCompleter.future;
+
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        _gpsError =
+            'Layanan lokasi perangkat belum aktif. Aktifkan GPS lalu coba lagi.';
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied) {
+        _gpsError =
+            'Izin lokasi belum diberikan. Izinkan akses lokasi untuk menentukan titik kunjungan.';
+        return;
+      }
+      if (permission == LocationPermission.deniedForever) {
+        _gpsError =
+            'Izin lokasi ditolak permanen. Ubah izin lokasi Cukon melalui Pengaturan perangkat.';
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+      if (!mounted) return;
+      setState(() {
+        _currentPosition = position;
+        _isMapSelected = false;
+      });
+    } on LocationServiceDisabledException {
+      _gpsError =
+          'Layanan lokasi perangkat belum aktif. Aktifkan GPS lalu coba lagi.';
+    } on PermissionDeniedException {
+      _gpsError =
+          'Akses lokasi ditolak. Periksa izin lokasi Cukon di Pengaturan perangkat.';
+    } on TimeoutException {
+      _gpsError =
+          'GPS belum mendapatkan titik lokasi. Coba pindah ke area terbuka lalu perbarui.';
+    } catch (error, stackTrace) {
+      debugPrint('Gagal mendapatkan lokasi GPS: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      _gpsError =
+          'Lokasi belum berhasil didapatkan. Periksa GPS perangkat dan coba lagi.';
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingGps = false;
+        });
+      }
+      requestCompleter.complete();
+      _gpsRequest = null;
+    }
+  }
+
+  int _serviceSubtotal(CatalogState catalogState, Set<int> selectedIds) {
+    final catalogServices = catalogState is CatalogLoaded
+        ? catalogState.services
+        : const <Map<String, dynamic>>[];
+    final services = catalogServices.isEmpty
+        ? _fallbackServices
+        : catalogServices;
+    return services
+        .where((service) {
+          final rawId = service['id'];
+          final id = rawId is num
+              ? rawId.toInt()
+              : int.tryParse(rawId?.toString() ?? '');
+          return id != null && selectedIds.contains(id);
+        })
+        .fold<int>(0, (subtotal, service) {
+          final price = service['price'];
+          final amount = price is num
+              ? price.toInt()
+              : int.tryParse(price?.toString() ?? '') ?? 0;
+          return subtotal + amount;
+        });
+  }
+
+  String _formatLocalPhone(String raw) {
+    var cleaned = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (cleaned.startsWith('62')) {
+      cleaned = '0${cleaned.substring(2)}';
+    }
+    return cleaned;
+  }
+
+  String _formatRupiah(int amount) {
+    final digits = amount.toString();
+    final formatted = digits.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => '.',
+    );
+    return 'Rp $formatted';
+  }
+
+  Future<void> _openLocationPicker() async {
+    if (_currentPosition == null) {
+      await _determinePosition();
+    }
+    if (!mounted) return;
+
+    final position = _currentPosition;
+    final selectedLocation = await Navigator.push<LatLng>(
+      context,
+      MaterialPageRoute<LatLng>(
+        builder: (_) => CukonLocationPickerScreen(
+          initialLocation: position == null
+              ? null
+              : LatLng(position.latitude, position.longitude),
+        ),
+      ),
+    );
+    if (!mounted || selectedLocation == null) return;
+
+    setState(() {
+      _currentPosition = Position(
+        longitude: selectedLocation.longitude,
+        latitude: selectedLocation.latitude,
+        timestamp: DateTime.now(),
+        accuracy: 0,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      );
+      _isMapSelected = true;
+      _gpsError = null;
+    });
+  }
+
+  void _handleNext() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final position = _currentPosition;
+    if (position == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _gpsError ??
+                'Titik GPS belum tersedia. Perbarui titik lokasi sebelum melanjutkan.',
+          ),
+          backgroundColor: AppColors.statusDanger,
+        ),
+      );
+      return;
+    }
+
+    final address = _addressController.text.trim();
+    final landmark = _landmarkController.text.trim();
+    Navigator.pushNamed(
+      context,
+      '/booking-summary',
+      arguments: {
+        'address': address,
+        'landmark': landmark,
+        'note': landmark,
+        'phone': _phoneController.text.trim(),
+        'lat': position.latitude,
+        'lng': position.longitude,
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.gray50,
-      body: SafeArea(
-        child: FadeTransition(
-          opacity: _fadeIn,
-          child: SlideTransition(
-            position: _slideIn,
+    final cart = ref.watch(bookingCartProvider);
+    final catalogState = ref.watch(catalogProvider);
+    final subtotal = _serviceSubtotal(catalogState, cart.selectedServiceIds);
+    ref.listen<AuthState>(authProvider, (previous, next) {
+      if (next is AuthSuccess && _phoneController.text.isEmpty) {
+        _phoneController.text = _formatLocalPhone(
+          next.user['phone']?.toString() ?? '',
+        );
+      }
+    });
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.white,
+        appBar: AppBar(
+          backgroundColor: AppColors.gold500,
+          foregroundColor: AppColors.white,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+          elevation: 0,
+          title: const Text(
+            'Atur Lokasi Anda',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.white,
+            ),
+          ),
+        ),
+        body: Container(
+          color: AppColors.white,
+          child: SafeArea(
+            top: true,
+            bottom: false,
             child: Column(
               children: [
-                // ── Header ──────────────────────────────────────────────────
-                Container(
-                  padding: const EdgeInsets.fromLTRB(4, 8, 16, 16),
-                  decoration: const BoxDecoration(
-                    color: AppColors.white,
-                    border: Border(
-                      bottom: BorderSide(color: AppColors.gray200, width: 1),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(
-                          LucideIcons.arrowLeft,
-                          color: AppColors.gray900,
-                        ),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                      const SizedBox(width: 4),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Atur Lokasi Kunjungan',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.gray900,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Barber akan datang ke lokasi Anda',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.gray500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ── Body ────────────────────────────────────────────────────
                 Expanded(
                   child: Form(
                     key: _formKey,
                     child: ListView(
                       padding: const EdgeInsets.all(16),
                       children: [
-                        // ── Map Preview Card ─────────────────────────────────
-                        Container(
-                          height: 180,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.gray200),
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFE8F5E9), Color(0xFFE3F2FD)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Stack(
-                            children: [
-                              // Decorative grid lines for map feel
-                              CustomPaint(
-                                size: const Size(double.infinity, 180),
-                                painter: _MapGridPainter(),
-                              ),
-                              // Center location pin
-                              Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.white,
-                                        shape: BoxShape.circle,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.15,
-                                            ),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 3),
-                                          ),
-                                        ],
-                                      ),
-                                      child: const Icon(
-                                        LucideIcons.mapPin,
-                                        size: 24,
-                                        color: AppColors.gold500,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.gold500,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: const Text(
-                                        'Lokasi Anda',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              // Barber markers (mock)
-                              Positioned(
-                                top: 40,
-                                left: 50,
-                                child: _BarberMapDot(
-                                  name: 'Ahmad',
-                                  rating: '4.9',
-                                ),
-                              ),
-                              Positioned(
-                                bottom: 50,
-                                right: 70,
-                                child: _BarberMapDot(
-                                  name: 'Rizky',
-                                  rating: '4.8',
-                                ),
-                              ),
-                              // Map overlay badge
-                              Positioned(
-                                top: 10,
-                                right: 10,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.white.withValues(
-                                      alpha: 0.9,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: const Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        LucideIcons.users,
-                                        size: 12,
-                                        color: AppColors.gold500,
-                                      ),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        '3 Barber Terdekat',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.gray900,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // ── Nearby Barbers Horizontal Scroll ─────────────────
-                        SizedBox(
-                          height: 80,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: _nearbyBarbers.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 10),
-                            itemBuilder: (context, index) {
-                              final b = _nearbyBarbers[index];
-                              return Container(
-                                width: 150,
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: AppColors.gray200,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.gold50,
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
-                                          ),
-                                          child: const Icon(
-                                            LucideIcons.scissors,
-                                            size: 12,
-                                            color: AppColors.gold500,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Expanded(
-                                          child: Text(
-                                            b['name'] as String,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.gray900,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        const Icon(
-                                          LucideIcons.star,
-                                          size: 10,
-                                          color: AppColors.gold500,
-                                        ),
-                                        const SizedBox(width: 2),
-                                        Text(
-                                          b['rating'] as String,
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.gray900,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        const Icon(
-                                          LucideIcons.clock,
-                                          size: 10,
-                                          color: AppColors.gray400,
-                                        ),
-                                        const SizedBox(width: 2),
-                                        Text(
-                                          b['eta'] as String,
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            color: AppColors.gray500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        ),
+                        _buildGpsCard(),
                         const SizedBox(height: 20),
-
-                        // ── Location Options ──────────────────────────────────
-                        const Text(
-                          'Pilih Metode Lokasi',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.gray900,
-                          ),
+                        const _SectionTitle(
+                          title: 'Alamat Anda',
+                          subtitle:
+                              'Bantu barber menemukan rumah Anda dengan mudah',
                         ),
-                        const SizedBox(height: 10),
-
-                        // GPS Option
-                        GestureDetector(
-                          onTap: () =>
-                              setState(() => _useCurrentLocation = true),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: _useCurrentLocation
-                                  ? AppColors.gold50
-                                  : AppColors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: _useCurrentLocation
-                                    ? AppColors.gold500
-                                    : AppColors.gray200,
-                                width: _useCurrentLocation ? 1.5 : 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: _useCurrentLocation
-                                        ? AppColors.gold500
-                                        : AppColors.gray100,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(
-                                    LucideIcons.navigation,
-                                    size: 16,
-                                    color: _useCurrentLocation
-                                        ? AppColors.white
-                                        : AppColors.gray500,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'Gunakan Lokasi GPS',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.gray900,
-                                        ),
-                                      ),
-                                      Text(
-                                        'Lat: ${_mockLat.toStringAsFixed(4)}, Lng: ${_mockLng.toStringAsFixed(4)}',
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          color: AppColors.gray500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  width: 18,
-                                  height: 18,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: _useCurrentLocation
-                                        ? AppColors.gold500
-                                        : AppColors.white,
-                                    border: Border.all(
-                                      color: _useCurrentLocation
-                                          ? AppColors.gold500
-                                          : AppColors.gray300,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: _useCurrentLocation
-                                      ? const Icon(
-                                          Icons.check,
-                                          size: 12,
-                                          color: AppColors.white,
-                                        )
-                                      : null,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        // Manual Address Option
-                        GestureDetector(
-                          onTap: () =>
-                              setState(() => _useCurrentLocation = false),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: !_useCurrentLocation
-                                  ? AppColors.gold50
-                                  : AppColors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: !_useCurrentLocation
-                                    ? AppColors.gold500
-                                    : AppColors.gray200,
-                                width: !_useCurrentLocation ? 1.5 : 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: !_useCurrentLocation
-                                        ? AppColors.gold500
-                                        : AppColors.gray100,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(
-                                    LucideIcons.pencil,
-                                    size: 16,
-                                    color: !_useCurrentLocation
-                                        ? AppColors.white
-                                        : AppColors.gray500,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                const Expanded(
-                                  child: Text(
-                                    'Ketik Alamat Manual',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.gray900,
-                                    ),
-                                  ),
-                                ),
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  width: 18,
-                                  height: 18,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: !_useCurrentLocation
-                                        ? AppColors.gold500
-                                        : AppColors.white,
-                                    border: Border.all(
-                                      color: !_useCurrentLocation
-                                          ? AppColors.gold500
-                                          : AppColors.gray300,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: !_useCurrentLocation
-                                      ? const Icon(
-                                          Icons.check,
-                                          size: 12,
-                                          color: AppColors.white,
-                                        )
-                                      : null,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // Manual address input (animated show/hide)
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 250),
-                          curve: Curves.easeInOut,
-                          child: !_useCurrentLocation
-                              ? Padding(
-                                  padding: const EdgeInsets.only(top: 12),
-                                  child: CukonTextField(
-                                    controller: _addressController,
-                                    hintText:
-                                        'Contoh: Jl. Kebon Jeruk No. 12, Jakarta Barat',
-                                    maxLines: 3,
-                                    validator: (value) {
-                                      if (!_useCurrentLocation &&
-                                          (value == null ||
-                                              value.trim().isEmpty)) {
-                                        return 'Alamat wajib diisi';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                )
-                              : const SizedBox.shrink(),
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        // Optional note field
-                        const Text(
-                          'Catatan untuk Barber (Opsional)',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.gray900,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                         CukonTextField(
-                          controller: _noteController,
+                          controller: _addressController,
+                          labelText: 'Alamat / Kampung',
+                          hintText: 'Nama Jalan, Kampung, RT/RW, atau Blok',
+                          prefixIcon: const Icon(
+                            LucideIcons.mapPin,
+                            color: AppColors.gold500,
+                          ),
+                          borderRadius: 12,
+                          maxLines: 2,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Alamat atau nama kampung wajib diisi';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        CukonTextField(
+                          controller: _landmarkController,
+                          labelText: 'Patokan Rumah (Opsional)',
                           hintText:
-                              'Contoh: Pagar hitam, masuk gang ke kiri...',
+                              'Patokan Rumah (misal: depan mushola, pagar hitam)',
+                          prefixIcon: const Icon(
+                            LucideIcons.home,
+                            color: AppColors.gold500,
+                          ),
+                          borderRadius: 12,
                           maxLines: 2,
                         ),
-
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 12),
+                        CukonTextField(
+                          controller: _phoneController,
+                          labelText: 'Kontak WhatsApp',
+                          hintText: 'Nomor WhatsApp Pemesan (08...)',
+                          keyboardType: TextInputType.phone,
+                          prefixIcon: const Icon(
+                            LucideIcons.phone,
+                            color: AppColors.gold500,
+                          ),
+                          borderRadius: 12,
+                          validator: (value) {
+                            final phone = value?.trim() ?? '';
+                            if (phone.isEmpty) {
+                              return 'Nomor HP penerima wajib diisi';
+                            }
+                            if (phone.replaceAll(RegExp(r'\D'), '').length <
+                                8) {
+                              return 'Masukkan nomor HP yang valid';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        _buildServiceGuarantees(),
+                        const SizedBox(height: 20),
                       ],
                     ),
                   ),
                 ),
-
-                // ── Bottom CTA ───────────────────────────────────────────────
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.white,
-                    border: Border(
-                      top: BorderSide(color: AppColors.gray200, width: 1),
-                    ),
-                  ),
-                  child: CukonButton(
-                    label: 'Konfirmasi Lokasi & Lanjut',
-                    icon: LucideIcons.arrowRight,
-                    onPressed: _handleNext,
-                  ),
-                ),
+                _buildBottomBar(cart.serviceCount, subtotal),
               ],
             ),
           ),
@@ -636,98 +369,360 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen>
       ),
     );
   }
-}
 
-/// Decorative map grid background painter
-class _MapGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.green.withValues(alpha: 0.08)
-      ..strokeWidth = 1;
+  Widget _buildGpsCard() {
+    final position = _currentPosition;
+    final isActive = position != null;
 
-    const spacing = 32.0;
-
-    for (double x = 0; x < size.width; x += spacing) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (double y = 0; y < size.height; y += spacing) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-
-    // Draw a couple of "road" lines
-    final roadPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.6)
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawLine(
-      Offset(0, size.height * 0.6),
-      Offset(size.width, size.height * 0.6),
-      roadPaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.3, 0),
-      Offset(size.width * 0.3, size.height),
-      roadPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Small barber marker pin on the map preview
-class _BarberMapDot extends StatelessWidget {
-  final String name;
-  final String rating;
-
-  const _BarberMapDot({required this.name, required this.rating});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-          decoration: BoxDecoration(
-            color: AppColors.gray900,
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gray200),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.charcoal950.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
               const Icon(
-                LucideIcons.scissors,
-                size: 8,
+                LucideIcons.mapPin,
                 color: AppColors.gold500,
+                size: 21,
               ),
-              const SizedBox(width: 3),
-              Text(
-                name,
-                style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.white,
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Titik Lokasi Cukur',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.gray900,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    _GpsStatusBadge(
+                      label: _isMapSelected
+                          ? 'Titik Peta Dipilih'
+                          : isActive
+                          ? 'GPS Akurat'
+                          : 'GPS belum terdeteksi',
+                      isActive: isActive && !_isMapSelected,
+                      isLoading: _isLoadingGps,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.gray50,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              position == null
+                  ? 'Koordinat akan tampil setelah GPS aktif'
+                  : 'Koordinat: ${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)}',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.gray700,
+              ),
+            ),
+          ),
+          if (_gpsError != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _gpsError!,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.4,
+                color: AppColors.statusDanger,
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _isLoadingGps ? null : _determinePosition,
+                  icon: const Icon(Icons.refresh, size: 17),
+                  label: const Text('Perbarui GPS'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.gold700,
+                    side: const BorderSide(color: AppColors.gold200),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _openLocationPicker,
+                  icon: const Icon(LucideIcons.map, size: 17),
+                  label: const Text('Pilih di Peta'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.gold700,
+                    side: const BorderSide(color: AppColors.gold200),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildServiceGuarantees() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.gold50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gold200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Jaminan Standar Layanan Cukon',
+            style: TextStyle(
+              color: AppColors.charcoal950,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          SizedBox(height: 14),
+          _GuaranteeRow(icon: Icons.bolt, title: 'Barber Terdekat Otomatis'),
+          SizedBox(height: 12),
+          _GuaranteeRow(
+            icon: LucideIcons.scissors,
+            title: 'Peralatan Higienis & Steril',
+          ),
+          SizedBox(height: 12),
+          _GuaranteeRow(
+            icon: Icons.timer_outlined,
+            title: 'Estimasi Tiba 15–30 Menit',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomBar(int serviceCount, int subtotal) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.charcoal950,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.charcoal950.withValues(alpha: 0.24),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isNarrow = constraints.maxWidth < 360;
+            final summary = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '$serviceCount Layanan Dipilih',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.gray300,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  _formatRupiah(subtotal),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.gold300,
+                  ),
+                ),
+              ],
+            );
+            final button = CukonButton(
+              label: 'Konfirmasi & Lanjut',
+              icon: LucideIcons.arrowRight,
+              iconPosition: CukonIconPosition.trailing,
+              labelFontSize: 12,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              onPressed: serviceCount == 0 ? null : _handleNext,
+            );
+
+            if (isNarrow) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [summary, const SizedBox(height: 10), button],
+              );
+            }
+
+            return Row(
+              children: [
+                Expanded(child: summary),
+                const SizedBox(width: 8),
+                SizedBox(width: 164, child: button),
+              ],
+            );
+          },
         ),
-        Container(
-          width: 6,
-          height: 6,
-          decoration: const BoxDecoration(
-            color: AppColors.gold500,
-            shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: AppColors.gray900,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          subtitle,
+          style: const TextStyle(fontSize: 12, color: AppColors.gray500),
+        ),
+      ],
+    );
+  }
+}
+
+class _GpsStatusBadge extends StatelessWidget {
+  const _GpsStatusBadge({
+    required this.label,
+    required this.isActive,
+    required this.isLoading,
+  });
+
+  final String label;
+  final bool isActive;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isActive ? AppColors.statusSuccess : AppColors.gray500;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isLoading && !isActive) ...[
+          const SizedBox(
+            width: 12,
+            height: 12,
+            child: CircularProgressIndicator(
+              strokeWidth: 1.8,
+              color: AppColors.gold500,
+            ),
+          ),
+          const SizedBox(width: 6),
+        ] else ...[
+          Icon(Icons.circle, size: 8, color: color),
+          const SizedBox(width: 6),
+        ],
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: isActive
+                  ? AppColors.statusSuccess.withValues(alpha: 0.1)
+                  : AppColors.gray100,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              isLoading && !isActive ? 'Mencari GPS...' : label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: isLoading && !isActive ? AppColors.gold700 : color,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _GuaranteeRow extends StatelessWidget {
+  const _GuaranteeRow({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(icon, size: 18, color: AppColors.gold300),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.charcoal900,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

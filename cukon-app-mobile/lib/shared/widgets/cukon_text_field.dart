@@ -24,6 +24,7 @@ class CukonTextField extends StatelessWidget {
   final Color? hintColor;
   final double? hintFontSize;
   final Color? textColor;
+  final double borderRadius;
 
   const CukonTextField({
     super.key,
@@ -43,6 +44,7 @@ class CukonTextField extends StatelessWidget {
     this.hintColor,
     this.hintFontSize,
     this.textColor,
+    this.borderRadius = 10,
   });
 
   @override
@@ -72,23 +74,23 @@ class CukonTextField extends StatelessWidget {
           vertical: 12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(borderRadius),
           borderSide: BorderSide(color: resolvedBorderColor, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(borderRadius),
           borderSide: BorderSide(color: resolvedBorderColor, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(borderRadius),
           borderSide: BorderSide(color: resolvedFocusedBorderColor, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(borderRadius),
           borderSide: const BorderSide(color: AppColors.statusDanger, width: 1),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(borderRadius),
           borderSide: const BorderSide(
             color: AppColors.statusDanger,
             width: 1.5,

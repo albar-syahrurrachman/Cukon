@@ -180,10 +180,24 @@ class _ServiceSelectionScreenState
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
         backgroundColor: AppColors.white,
+        appBar: AppBar(
+          backgroundColor: AppColors.gold500,
+          foregroundColor: AppColors.white,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+          elevation: 0,
+          title: const Text(
+            'Pilih Layanan Cukon',
+            style: TextStyle(
+              color: AppColors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
         body: SafeArea(
           child: Container(
             color: AppColors.white,
@@ -191,7 +205,7 @@ class _ServiceSelectionScreenState
               children: [
                 Column(
                   children: [
-                    _buildHeader(categories),
+                    _buildSearchAndCategories(categories),
                     Expanded(
                       child: RefreshIndicator(
                         color: AppColors.gold500,
@@ -258,7 +272,7 @@ class _ServiceSelectionScreenState
     );
   }
 
-  Widget _buildHeader(Set<String> categories) {
+  Widget _buildSearchAndCategories(Set<String> categories) {
     final categoryChips = [
       {'key': 'Semua', 'icon': LucideIcons.layoutGrid},
       ...categories.map(
@@ -274,40 +288,6 @@ class _ServiceSelectionScreenState
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: 'Kembali',
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(
-                  LucideIcons.arrowLeft,
-                  color: AppColors.gray900,
-                ),
-              ),
-              const SizedBox(width: 4),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Pilih Layanan Cukon',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.gray900,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Pilih minimal 1 layanan barber ke lokasi Anda',
-                      style: TextStyle(fontSize: 12, color: AppColors.gray500),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
           TextField(
             controller: _searchController,
             decoration: InputDecoration(

@@ -41,6 +41,8 @@
 	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>CUKON needs access to your photo library to update your profile picture.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Cukon uses your location to set the barber's visit point and estimate travel costs.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
