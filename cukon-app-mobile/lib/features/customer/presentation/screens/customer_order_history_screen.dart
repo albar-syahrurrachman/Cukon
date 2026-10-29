@@ -24,8 +24,7 @@ class CustomerOrderHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _CustomerOrderHistoryScreenState
-    extends ConsumerState<CustomerOrderHistoryScreen>
-    with TickerProviderStateMixin {
+    extends ConsumerState<CustomerOrderHistoryScreen> {
   static const _filters = [
     (key: 'all', label: 'Semua'),
     (key: 'in_progress', label: 'Berlangsung'),
@@ -33,29 +32,7 @@ class _CustomerOrderHistoryScreenState
     (key: 'cancelled', label: 'Dibatalkan'),
   ];
 
-  late final AnimationController _entranceController;
-  late final Animation<double> _fadeIn;
   String _selectedFilter = 'all';
-
-  @override
-  void initState() {
-    super.initState();
-    _entranceController = AnimationController(
-      duration: const Duration(milliseconds: 400),
-      vsync: this,
-    );
-    _fadeIn = CurvedAnimation(
-      parent: _entranceController,
-      curve: Curves.easeOut,
-    );
-    _entranceController.forward();
-  }
-
-  @override
-  void dispose() {
-    _entranceController.dispose();
-    super.dispose();
-  }
 
   Map<String, dynamic> _asOrderMap(dynamic value) {
     if (value is Map<String, dynamic>) return value;
@@ -109,9 +86,7 @@ class _CustomerOrderHistoryScreenState
     return switch (status) {
       'completed' => AppColors.statusSuccess,
       'cancelled' => AppColors.statusDanger,
-      'in_progress' => AppColors.statusProgress,
-      'accepted' || 'on_the_way' => AppColors.statusProgress,
-      _ => AppColors.statusSearching,
+      _ => AppColors.gold700,
     };
   }
 
@@ -129,17 +104,43 @@ class _CustomerOrderHistoryScreenState
     return 'Menunggu Konfirmasi Barber';
   }
 
-  String _serviceNames(Map<String, dynamic> order) {
-    final services = order['services'];
-    if (services is! List) return 'Layanan belum tersedia';
-    final names = services
-        .map((service) {
-          if (service is! Map) return '';
-          return service['name']?.toString().trim() ?? '';
-        })
-        .where((name) => name.isNotEmpty)
-        .toList();
-    return names.isEmpty ? 'Layanan belum tersedia' : names.join(', ');
+  List<String> _serviceNames(Map<String, dynamic> order) {
+    final names = <String>[];
+    final items = order['items'];
+    if (items is List) {
+      for (final item in items) {
+        if (item is! Map) continue;
+        var name = item['service_name']?.toString().trim() ?? '';
+        if (name.isEmpty && item['service'] is Map) {
+          name = (item['service'] as Map)['name']?.toString().trim() ?? '';
+        }
+        if (name.isNotEmpty) names.add(name);
+      }
+    }
+
+    final products = order['products'];
+    if (products is List) {
+      for (final product in products) {
+        if (product is! Map) continue;
+        var name = product['product_name']?.toString().trim() ?? '';
+        if (name.isEmpty && product['product'] is Map) {
+          name = (product['product'] as Map)['name']?.toString().trim() ?? '';
+        }
+        if (name.isEmpty) continue;
+        final quantity = int.tryParse(product['qty']?.toString() ?? '') ?? 1;
+        names.add('$name (x$quantity)');
+      }
+    }
+    return names;
+  }
+
+  String _paymentMethod(Map<String, dynamic> order) {
+    final method = order['payment_method']?.toString().toLowerCase() ?? '';
+    return switch (method) {
+      'cash' => 'Tunai (Cash)',
+      '' => 'Tunai (Cash)',
+      _ => method.replaceAll('_', ' '),
+    };
   }
 
   String _formatDate(dynamic value) {
@@ -389,15 +390,19 @@ class _CustomerOrderHistoryScreenState
     final orderId = order['id'];
     final barberName = _barberName(order);
     final statusColor = _statusColor(status);
-    final services = _serviceNames(order);
+    final serviceNames = _serviceNames(order);
     final date = _formatDate(order['created_at']);
     final total = _formatCurrency(_totalPrice(order));
+    final address = order['address_detail']?.toString().trim() ?? '';
+    final barberInitial = barberName.trim().isNotEmpty
+        ? barberName.trim().substring(0, 1).toUpperCase()
+        : '?';
 
     return Container(
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.gray200),
+        border: Border.all(color: AppColors.gold200),
         boxShadow: [
           BoxShadow(
             color: AppColors.charcoal950.withValues(alpha: 0.05),
@@ -413,22 +418,45 @@ class _CustomerOrderHistoryScreenState
           children: [
             Row(
               children: [
-                const Icon(
-                  LucideIcons.calendarDays,
-                  size: 16,
-                  color: AppColors.gold700,
-                ),
-                const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    date,
-                    style: const TextStyle(
-                      color: AppColors.gray600,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '#$orderId',
+                        style: const TextStyle(
+                          color: AppColors.charcoal950,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(
+                            LucideIcons.calendarDays,
+                            size: 13,
+                            color: AppColors.gray500,
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              date,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.gray600,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -441,7 +469,11 @@ class _CustomerOrderHistoryScreenState
                   child: Text(
                     _statusLabel(status),
                     style: TextStyle(
-                      color: statusColor,
+                      color: status == 'completed'
+                          ? AppColors.statusSuccess
+                          : status == 'cancelled'
+                          ? AppColors.statusDanger
+                          : AppColors.gold700,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
@@ -462,10 +494,15 @@ class _CustomerOrderHistoryScreenState
                     color: AppColors.gold50,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    LucideIcons.userRound,
-                    size: 18,
-                    color: AppColors.gold700,
+                  child: Center(
+                    child: Text(
+                      barberInitial,
+                      style: const TextStyle(
+                        color: AppColors.gold700,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -494,7 +531,7 @@ class _CustomerOrderHistoryScreenState
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -505,29 +542,109 @@ class _CustomerOrderHistoryScreenState
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          serviceNames.isEmpty
+                              ? 'Layanan belum tersedia'
+                              : serviceNames.first,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.gray700,
+                            fontSize: 12,
+                            height: 1.4,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (serviceNames.length > 1) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.gold50,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '+${serviceNames.length - 1}',
+                            style: const TextStyle(
+                              color: AppColors.gold700,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  LucideIcons.mapPin,
+                  size: 15,
+                  color: AppColors.gray500,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
                   child: Text(
-                    services,
+                    address.isEmpty ? 'Alamat tidak tersedia' : address,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AppColors.gray700,
+                      color: AppColors.gray600,
                       fontSize: 12,
-                      height: 1.4,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Divider(height: 1, color: AppColors.gray100),
+            ),
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Total Pembayaran (${_paymentMethod(order)})',
+                      style: const TextStyle(
+                        color: AppColors.gray500,
+                        fontSize: 11,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      total,
+                      style: const TextStyle(
+                        color: AppColors.charcoal950,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
                 if (isCompleted && isReviewed)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
+                      horizontal: 10,
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.statusSuccess.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Text(
                       'Sudah Diulas ★',
@@ -538,24 +655,8 @@ class _CustomerOrderHistoryScreenState
                       ),
                     ),
                   ),
-                const Spacer(),
-                const Text(
-                  'Total',
-                  style: TextStyle(color: AppColors.gray500, fontSize: 12),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  total,
-                  style: const TextStyle(
-                    color: AppColors.gray900,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
               ],
             ),
-            const SizedBox(height: 14),
-            const Divider(height: 1, color: AppColors.gray100),
             const SizedBox(height: 12),
             _buildOrderActions(
               orderId: orderId,
@@ -587,7 +688,7 @@ class _CustomerOrderHistoryScreenState
             arguments: {'order_id': orderId.toString()},
           ),
           icon: const Icon(LucideIcons.mapPin, size: 16),
-          label: const Text('Lacak Pesanan'),
+          label: const Text('Lacak Barber'),
           style: _primaryButtonStyle(),
         ),
       );
@@ -609,19 +710,19 @@ class _CustomerOrderHistoryScreenState
                 }
               },
               icon: const Icon(LucideIcons.star, size: 16),
-              label: const Text('Beri Ulasan'),
+              label: const Text('Beri Ulasan ⭐'),
               style: _primaryButtonStyle(),
             ),
           ),
           const SizedBox(width: 8),
-          _reorderButton(),
+          _reorderButton(outlined: true),
         ],
       );
     }
 
-    return Align(
-      alignment: Alignment.centerRight,
-      child: _reorderButton(outlined: isCancelled),
+    return SizedBox(
+      width: double.infinity,
+      child: _reorderButton(outlined: true),
     );
   }
 
@@ -681,8 +782,26 @@ class _CustomerOrderHistoryScreenState
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           itemCount: filteredOrders.length,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, index) =>
-              _buildOrderCard(filteredOrders[index]),
+          itemBuilder: (context, index) {
+            try {
+              return _buildOrderCard(filteredOrders[index]);
+            } catch (error, stackTrace) {
+              debugPrint('Gagal menampilkan kartu riwayat pesanan: $error');
+              debugPrintStack(stackTrace: stackTrace);
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.gray200),
+                ),
+                child: const Text(
+                  'Detail pesanan tidak dapat ditampilkan.',
+                  style: TextStyle(color: AppColors.gray600, fontSize: 13),
+                ),
+              );
+            }
+          },
         );
       },
       loading: () => ListView(
@@ -771,13 +890,10 @@ class _CustomerOrderHistoryScreenState
               ),
             ),
             Expanded(
-              child: FadeTransition(
-                opacity: _fadeIn,
-                child: RefreshIndicator(
-                  color: AppColors.gold500,
-                  onRefresh: _refreshHistory,
-                  child: _buildHistoryContent(historyAsync),
-                ),
+              child: RefreshIndicator(
+                color: AppColors.gold500,
+                onRefresh: _refreshHistory,
+                child: _buildHistoryContent(historyAsync),
               ),
             ),
           ],
