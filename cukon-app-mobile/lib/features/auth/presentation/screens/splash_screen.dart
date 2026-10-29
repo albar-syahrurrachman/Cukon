@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/app_version_helper.dart';
 import '../../../../core/utils/responsive_helper.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -224,31 +225,77 @@ class _SplashScreenState extends State<SplashScreen>
                     SizedBox(height: ResponsiveHelper.hp(context, 2)),
                     Padding(
                       padding: EdgeInsets.symmetric(
-                        horizontal: ResponsiveHelper.wp(context, 25),
+                        horizontal: ResponsiveHelper.wp(context, 5),
                       ),
-                      child: Row(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Expanded(
-                            child: Divider(
-                              color: AppColors.gold500.withValues(alpha: 0.6),
-                              height: 1,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              'Versi 1.0.0',
-                              style: GoogleFonts.manrope(
-                                color: AppColors.gold300,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Divider(
+                                  color: AppColors.gold500.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                  height: 1,
+                                  thickness: 1,
+                                ),
                               ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: ResponsiveHelper.wp(context, 3),
+                                ),
+                                child: Icon(
+                                  Icons.content_cut,
+                                  color: AppColors.gold500,
+                                  size: ResponsiveHelper.sp(context, 16),
+                                ),
+                              ),
+                              Expanded(
+                                child: Divider(
+                                  color: AppColors.gold500.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                  height: 1,
+                                  thickness: 1,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: ResponsiveHelper.hp(context, 1.2)),
+                          Text(
+                            'CUKUR • RAPI • STYLISH',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.manrope(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontSize: ResponsiveHelper.sp(context, 10),
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: ResponsiveHelper.sp(context, 1.4),
                             ),
                           ),
-                          Expanded(
-                            child: Divider(
-                              color: AppColors.gold500.withValues(alpha: 0.6),
-                              height: 1,
+                          const SizedBox(height: 8),
+                          Text(
+                            '© ${DateTime.now().year} Cukon. All Rights Reserved.',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.manrope(
+                              color: Colors.white.withValues(alpha: 0.75),
+                              fontSize: ResponsiveHelper.sp(context, 10),
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          FutureBuilder<String>(
+                            future: AppVersionHelper.getVersion(),
+                            builder: (context, snapshot) => Text(
+                              snapshot.hasError
+                                  ? 'Versi 1.0.0'
+                                  : 'Versi ${snapshot.data ?? '1.0.0'}',
+                              style: GoogleFonts.manrope(
+                                color: AppColors.gold300.withValues(alpha: 0.9),
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 0.6,
+                              ),
                             ),
                           ),
                         ],
