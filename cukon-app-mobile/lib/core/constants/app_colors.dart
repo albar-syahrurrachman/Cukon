@@ -11,6 +11,13 @@ class AppColors {
   static const Color gold700 = Color(0xFF8C6420);
   static const Color gold900 = Color(0xFF5C4215);
 
+  static const LinearGradient royalGoldGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFA67824), gold500, gold100, gray50],
+    stops: [0.0, 0.45, 0.75, 1.0],
+  );
+
   static const Color white = Color(0xFFFFFFFF);
   static const Color gray50 = Color(0xFFF7F7F8);
   static const Color gray100 = Color(0xFFEFEFF1);

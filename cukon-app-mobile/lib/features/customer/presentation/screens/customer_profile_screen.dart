@@ -485,12 +485,12 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
     final isVipActive = myMembershipState.isActive;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.gray50,
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
         ),
         child: FadeTransition(
           opacity: _fadeIn,
@@ -504,290 +504,320 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
                 children: [
                   // ── Hero Header ───────────────────────────────────────────
                   Container(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      MediaQuery.paddingOf(context).top + 14,
-                      16,
-                      24,
+                    decoration: const BoxDecoration(
+                      gradient: AppColors.royalGoldGradient,
                     ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.gold50, AppColors.white],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                      border: const Border(
-                        bottom: BorderSide(color: AppColors.gray200, width: 1),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        const Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'Profil Saya',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.gray900,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        // Avatar Row
-                        Row(
+                    child: SafeArea(
+                      bottom: false,
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                        child: Column(
                           children: [
-                            SizedBox(
-                              width: 64,
-                              height: 64,
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Container(
-                                    width: 64,
-                                    height: 64,
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        colors: [
-                                          Color(0xFFD4AF37),
-                                          AppColors.gold500,
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      ),
-                                      borderRadius: BorderRadius.circular(20),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: AppColors.gold500.withValues(
-                                            alpha: 0.3,
-                                          ),
-                                          blurRadius: 10,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
+                            const Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Profil Saya',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.white,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+
+                            // Avatar Row
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(color: AppColors.gray200),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.charcoal950.withValues(
+                                      alpha: 0.12,
                                     ),
-                                    alignment: Alignment.center,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(20),
-                                      child: photoUrl.isNotEmpty
-                                          ? CachedNetworkImage(
-                                              imageUrl: photoUrl,
-                                              cacheKey:
-                                                  '$photoUrl-$_photoCacheBuster',
-                                              width: 64,
-                                              height: 64,
-                                              fit: BoxFit.cover,
-                                              placeholder: (_, _) =>
-                                                  _initialAvatar(name),
-                                              errorWidget: (_, _, _) =>
-                                                  _initialAvatar(name),
-                                            )
-                                          : _initialAvatar(name),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    right: -5,
-                                    bottom: -5,
-                                    child: Material(
-                                      color: AppColors.white,
-                                      shape: const CircleBorder(),
-                                      child: InkWell(
-                                        customBorder: const CircleBorder(),
-                                        onTap: _isUploadingPhoto
-                                            ? null
-                                            : () => _pickAndUploadPhoto(user),
-                                        child: SizedBox(
-                                          width: 28,
-                                          height: 28,
-                                          child: Center(
-                                            child: _isUploadingPhoto
-                                                ? const SizedBox(
-                                                    width: 16,
-                                                    height: 16,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                        ),
-                                                  )
-                                                : const Icon(
-                                                    LucideIcons.camera,
-                                                    size: 15,
-                                                    color: AppColors.gray700,
-                                                  ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 6),
                                   ),
                                 ],
                               ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(
                                 children: [
-                                  InkWell(
-                                    borderRadius: BorderRadius.circular(20),
-                                    onTap: () => Navigator.of(context)
-                                        .push<void>(
-                                          MaterialPageRoute<void>(
-                                            builder: (_) =>
-                                                const EditProfileScreen(),
-                                          ),
-                                        )
-                                        .then((_) => _refreshProfile()),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 3,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              name,
-                                              style: const TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.gray900,
+                                  SizedBox(
+                                    width: 64,
+                                    height: 64,
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        Container(
+                                          width: 64,
+                                          height: 64,
+                                          decoration: BoxDecoration(
+                                            gradient: const LinearGradient(
+                                              colors: [
+                                                Color(0xFFD4AF37),
+                                                AppColors.gold500,
+                                              ],
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: AppColors.gold500
+                                                    .withValues(alpha: 0.3),
+                                                blurRadius: 10,
+                                                offset: const Offset(0, 4),
                                               ),
-                                              overflow: TextOverflow.ellipsis,
+                                            ],
+                                          ),
+                                          alignment: Alignment.center,
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            child: photoUrl.isNotEmpty
+                                                ? CachedNetworkImage(
+                                                    imageUrl: photoUrl,
+                                                    cacheKey:
+                                                        '$photoUrl-$_photoCacheBuster',
+                                                    width: 64,
+                                                    height: 64,
+                                                    fit: BoxFit.cover,
+                                                    placeholder: (_, _) =>
+                                                        _initialAvatar(name),
+                                                    errorWidget: (_, _, _) =>
+                                                        _initialAvatar(name),
+                                                  )
+                                                : _initialAvatar(name),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          right: -5,
+                                          bottom: -5,
+                                          child: Material(
+                                            color: AppColors.white,
+                                            shape: const CircleBorder(),
+                                            child: InkWell(
+                                              customBorder:
+                                                  const CircleBorder(),
+                                              onTap: _isUploadingPhoto
+                                                  ? null
+                                                  : () => _pickAndUploadPhoto(
+                                                      user,
+                                                    ),
+                                              child: SizedBox(
+                                                width: 28,
+                                                height: 28,
+                                                child: Center(
+                                                  child: _isUploadingPhoto
+                                                      ? const SizedBox(
+                                                          width: 16,
+                                                          height: 16,
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                                strokeWidth: 2,
+                                                              ),
+                                                        )
+                                                      : const Icon(
+                                                          LucideIcons.camera,
+                                                          size: 15,
+                                                          color:
+                                                              AppColors.gray700,
+                                                        ),
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                          const SizedBox(width: 8),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        InkWell(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          onTap: () => Navigator.of(context)
+                                              .push<void>(
+                                                MaterialPageRoute<void>(
+                                                  builder: (_) =>
+                                                      const EditProfileScreen(),
+                                                ),
+                                              )
+                                              .then((_) => _refreshProfile()),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 3,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    name,
+                                                    style: const TextStyle(
+                                                      fontSize: 18,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: AppColors.gray900,
+                                                    ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 9,
+                                                        vertical: 5,
+                                                      ),
+                                                  decoration: BoxDecoration(
+                                                    color: AppColors.gold50,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          20,
+                                                        ),
+                                                    border: Border.all(
+                                                      color: AppColors.gold100,
+                                                    ),
+                                                  ),
+                                                  child: const Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Icon(
+                                                        LucideIcons.pencil,
+                                                        size: 12,
+                                                        color:
+                                                            AppColors.gold700,
+                                                      ),
+                                                      SizedBox(width: 4),
+                                                      Text(
+                                                        'Ubah',
+                                                        style: TextStyle(
+                                                          color:
+                                                              AppColors.gold700,
+                                                          fontSize: 11,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        if (email.isNotEmpty) ...[
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            email,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              color: AppColors.gray500,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                        if (phone.isNotEmpty) ...[
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _formatPhoneNumber(phone),
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              color: AppColors.gray500,
+                                            ),
+                                          ),
+                                        ],
+                                        const SizedBox(height: 6),
+                                        if (isVipActive)
                                           Container(
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 9,
-                                              vertical: 5,
+                                              horizontal: 10,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(
+                                                colors: [
+                                                  Color(0xFFD4AF37),
+                                                  AppColors.gold500,
+                                                ],
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: AppColors.gold500
+                                                      .withValues(alpha: 0.3),
+                                                  blurRadius: 6,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ],
+                                            ),
+                                            child: const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  LucideIcons.crown,
+                                                  size: 12,
+                                                  color: AppColors.white,
+                                                ),
+                                                SizedBox(width: 4),
+                                                Text(
+                                                  '👑 Cukon Prioritas',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.white,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          )
+                                        else
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 3,
                                             ),
                                             decoration: BoxDecoration(
                                               color: AppColors.gold50,
                                               borderRadius:
                                                   BorderRadius.circular(20),
                                               border: Border.all(
-                                                color: AppColors.gold100,
+                                                color: AppColors.gold300,
+                                                width: 1,
                                               ),
                                             ),
-                                            child: const Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  LucideIcons.pencil,
-                                                  size: 12,
-                                                  color: AppColors.gold700,
-                                                ),
-                                                SizedBox(width: 4),
-                                                Text(
-                                                  'Ubah',
-                                                  style: TextStyle(
-                                                    color: AppColors.gold700,
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                              ],
+                                            child: const Text(
+                                              'Pelanggan',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.gold700,
+                                              ),
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                      ],
                                     ),
                                   ),
-                                  if (email.isNotEmpty) ...[
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      email,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: AppColors.gray500,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                  if (phone.isNotEmpty) ...[
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      _formatPhoneNumber(phone),
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: AppColors.gray500,
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: 6),
-                                  if (isVipActive)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          colors: [
-                                            Color(0xFFD4AF37),
-                                            AppColors.gold500,
-                                          ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(20),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: AppColors.gold500.withValues(
-                                              alpha: 0.3,
-                                            ),
-                                            blurRadius: 6,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      child: const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            LucideIcons.crown,
-                                            size: 12,
-                                            color: AppColors.white,
-                                          ),
-                                          SizedBox(width: 4),
-                                          Text(
-                                            '👑 Cukon Prioritas',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.white,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                  else
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.gold50,
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: AppColors.gold300,
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: const Text(
-                                        'Pelanggan',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.gold700,
-                                        ),
-                                      ),
-                                    ),
                                 ],
                               ),
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
 

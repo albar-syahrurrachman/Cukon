@@ -183,28 +183,27 @@ class _CustomerOrderHistoryScreenState
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        border: Border(bottom: BorderSide(color: AppColors.gray200)),
-      ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Riwayat Pesanan',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.gray900,
+                    color: AppColors.white,
                   ),
                 ),
                 SizedBox(height: 4),
                 Text(
                   'Pantau status dan riwayat cukur Anda',
-                  style: TextStyle(fontSize: 12, color: AppColors.gray500),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
                 ),
               ],
             ),
@@ -214,11 +213,13 @@ class _CustomerOrderHistoryScreenState
             tooltip: 'Muat ulang riwayat',
             onPressed: _refreshHistory,
             style: IconButton.styleFrom(
-              backgroundColor: AppColors.gold50,
-              foregroundColor: AppColors.gold700,
+              backgroundColor: AppColors.white.withValues(alpha: 0.2),
+              foregroundColor: AppColors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: AppColors.gold100),
+                side: BorderSide(
+                  color: AppColors.white.withValues(alpha: 0.45),
+                ),
               ),
             ),
             icon: const Icon(LucideIcons.rotateCw, size: 18),
@@ -241,7 +242,9 @@ class _CustomerOrderHistoryScreenState
           final isSelected = _selectedFilter == filter.key;
           final count = _countForFilter(orders, filter.key);
           return Material(
-            color: isSelected ? AppColors.gold500 : AppColors.white,
+            color: isSelected
+                ? AppColors.charcoal950
+                : AppColors.white.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(24),
             child: InkWell(
               borderRadius: BorderRadius.circular(24),
@@ -251,7 +254,7 @@ class _CustomerOrderHistoryScreenState
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: isSelected ? AppColors.gold500 : AppColors.gray200,
+                    color: isSelected ? AppColors.charcoal950 : AppColors.white,
                   ),
                 ),
                 child: Row(
@@ -748,18 +751,25 @@ class _CustomerOrderHistoryScreenState
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.gray50,
         body: Column(
           children: [
             Container(
-              color: AppColors.white,
-              child: SafeArea(bottom: false, child: _buildHeader()),
+              decoration: const BoxDecoration(
+                gradient: AppColors.royalGoldGradient,
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [_buildHeader(), _buildFilterChips(orders)],
+                ),
+              ),
             ),
-            _buildFilterChips(orders),
             Expanded(
               child: FadeTransition(
                 opacity: _fadeIn,

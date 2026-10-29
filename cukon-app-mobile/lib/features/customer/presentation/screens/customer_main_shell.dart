@@ -79,7 +79,7 @@ class _CustomerMainShellState extends State<CustomerMainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      const SafeArea(top: true, bottom: false, child: CustomerHomeScreen()),
+      const CustomerHomeScreen(),
       const CustomerOrderHistoryScreen(),
       CustomerProfileScreen(isActive: _currentIndex == 2),
     ];
@@ -94,11 +94,11 @@ class _CustomerMainShellState extends State<CustomerMainShell> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
         ),
         child: Scaffold(
-          backgroundColor: AppColors.white,
+          backgroundColor: AppColors.gray50,
           body: IndexedStack(index: _currentIndex, children: pages),
           bottomNavigationBar: BottomNavigationBar(
             currentIndex: _currentIndex,
