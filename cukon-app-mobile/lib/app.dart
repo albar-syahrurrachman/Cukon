@@ -20,6 +20,7 @@ import 'features/customer/presentation/screens/booking_location_screen.dart';
 import 'features/customer/presentation/screens/booking_summary_screen.dart';
 import 'features/customer/presentation/screens/customer_main_shell.dart';
 import 'features/customer/presentation/screens/order_tracking_screen.dart';
+import 'features/customer/presentation/screens/order_success_screen.dart';
 import 'features/customer/presentation/screens/customer_loyalty_screen.dart';
 import 'features/customer/presentation/screens/barber_detail_screen.dart';
 import 'features/customer/presentation/screens/service_selection_screen.dart';
@@ -132,6 +133,7 @@ class _CukonAppState extends ConsumerState<CukonApp>
         },
         '/booking-location': (_) => const BookingLocationScreen(),
         '/booking-summary': (_) => const BookingSummaryScreen(),
+        '/order-success': (_) => const OrderSuccessScreen(),
         '/order-tracking': (_) => const OrderTrackingScreen(),
         '/loyalty': (_) => const CustomerLoyaltyScreen(),
         '/barber-detail': (_) => const BarberDetailScreen(),

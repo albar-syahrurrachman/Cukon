@@ -24,6 +24,11 @@ class BookingSummaryScreen extends ConsumerStatefulWidget {
 }
 
 class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
+  bool _isNavigatingToSuccess = false;
+  int _pendingOrderTotalPrice = 0;
+  String _pendingOrderAddress = '';
+  int _pendingOrderServicesCount = 0;
+
   static const List<Map<String, dynamic>> _fallbackServices = [
     {'id': 1, 'name': 'Cukur Reguler (Cukur Biasa)', 'price': 15000},
     {'id': 2, 'name': 'Cukur Anak-Anak', 'price': 12000},
@@ -208,19 +213,20 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
           ),
         );
       } else if (next is OrderCreated) {
+        if (_isNavigatingToSuccess) return;
+        _isNavigatingToSuccess = true;
         ref.read(bookingCartProvider.notifier).clearCart();
         ref.read(orderProvider.notifier).reset();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Pesanan berhasil dibuat!'),
-            backgroundColor: AppColors.statusSuccess,
-          ),
-        );
         Navigator.pushNamedAndRemoveUntil(
           context,
-          '/order-tracking',
-          (route) => false,
-          arguments: {'order_id': next.order['id']},
+          '/order-success',
+          (route) => route.settings.name == '/customer-main' || route.isFirst,
+          arguments: {
+            'order_id': next.order['id'],
+            'total_price': _pendingOrderTotalPrice,
+            'address_detail': _pendingOrderAddress,
+            'services_count': _pendingOrderServicesCount,
+          },
         );
       }
     });
@@ -285,10 +291,17 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
     final effectiveServiceSubtotal = serviceSubtotal - discountFromPoints;
     final totalPrice =
         effectiveServiceSubtotal + productSubtotal + _travelFee.toInt();
+    _pendingOrderTotalPrice = totalPrice;
+    _pendingOrderAddress = address;
+    _pendingOrderServicesCount = selectedServices.length;
 
-    if (selectedServices.isEmpty) {
+    if (selectedServices.isEmpty &&
+        !_isNavigatingToSuccess &&
+        orderState is! OrderCreated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.pop(context);
+        if (mounted && !_isNavigatingToSuccess) {
+          Navigator.pop(context);
+        }
       });
       return const SizedBox.shrink();
     }

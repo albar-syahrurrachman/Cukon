@@ -81,6 +81,18 @@ class CustomerHomeScreen extends ConsumerWidget {
       orElse: () => const <dynamic>[],
     );
     final activeOrdersCount = activeOrders.length;
+    final sortedActiveOrders = [...activeOrders]
+      ..sort((a, b) {
+        final idA = a is Map ? int.tryParse(a['id']?.toString() ?? '') ?? 0 : 0;
+        final idB = b is Map ? int.tryParse(b['id']?.toString() ?? '') ?? 0 : 0;
+        return idB.compareTo(idA);
+      });
+    final latestOrder =
+        sortedActiveOrders.isNotEmpty && sortedActiveOrders.first is Map
+        ? Map<String, dynamic>.from(sortedActiveOrders.first as Map)
+        : null;
+    final latestOrderStatus =
+        latestOrder?['status']?.toString().toLowerCase() ?? '';
     final myMembershipState = ref.watch(myMembershipProvider);
     final isVipActive = myMembershipState.isActive;
 
@@ -299,6 +311,23 @@ class CustomerHomeScreen extends ConsumerWidget {
                         ),
                       ],
 
+                      if (activeOrdersCount > 0 && latestOrder != null) ...[
+                        _ActiveOrderCard(
+                          order: latestOrder,
+                          activeOrdersCount: activeOrdersCount,
+                          onTap: () {
+                            Navigator.pushNamed(
+                              context,
+                              '/order-tracking',
+                              arguments: {
+                                'order_id': latestOrder['id'].toString(),
+                              },
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+
                       // === CTA UTAMA: Pesan Barber ===
                       Container(
                         padding: const EdgeInsets.all(16),
@@ -413,17 +442,14 @@ class CustomerHomeScreen extends ConsumerWidget {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                if (activeOrdersCount > 0) {
-                                  final order = activeOrders.first;
-                                  if (order is Map) {
-                                    Navigator.pushNamed(
-                                      context,
-                                      '/order-tracking',
-                                      arguments: {
-                                        'order_id': order['id'].toString(),
-                                      },
-                                    );
-                                  }
+                                if (latestOrder != null) {
+                                  Navigator.pushNamed(
+                                    context,
+                                    '/order-tracking',
+                                    arguments: {
+                                      'order_id': latestOrder['id'].toString(),
+                                    },
+                                  );
                                 } else {
                                   Navigator.pushNamed(
                                     context,
@@ -469,9 +495,11 @@ class CustomerHomeScreen extends ConsumerWidget {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      activeOrdersCount > 0
+                                      activeOrdersCount == 0
+                                          ? 'Pesan Cukur >'
+                                          : latestOrderStatus == 'on_the_way'
                                           ? 'Lacak Barber >'
-                                          : 'Order Aktif',
+                                          : 'Cek Status >',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
@@ -1120,6 +1148,173 @@ class _AnimatedQuantityButtonState extends State<_AnimatedQuantityButton> {
           child: Icon(widget.icon, size: 16, color: widget.iconColor),
         ),
       ),
+    );
+  }
+}
+
+class _ActiveOrderCard extends StatelessWidget {
+  const _ActiveOrderCard({
+    required this.order,
+    required this.activeOrdersCount,
+    required this.onTap,
+  });
+
+  final Map<String, dynamic> order;
+  final int activeOrdersCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final orderId = order['id']?.toString() ?? '';
+    final status = order['status']?.toString().toLowerCase() ?? '';
+    final statusTitle = switch (status) {
+      'searching' || 'pending' => 'Menunggu Penugasan Barber',
+      'accepted' => 'Barber Dikonfirmasi',
+      'on_the_way' => 'Barber Menuju Lokasi Anda',
+      'in_progress' => 'Sedang Dicukur',
+      _ => 'Pesanan sedang diproses',
+    };
+    final actionLabel = switch (status) {
+      'on_the_way' => 'Lacak Barber',
+      'in_progress' => 'Detail Cukur',
+      _ => 'Cek Status',
+    };
+    final actionIcon = switch (status) {
+      'on_the_way' => LucideIcons.navigation,
+      'in_progress' => LucideIcons.scissors,
+      _ => LucideIcons.chevronRight,
+    };
+    final statusColor = status == 'searching' || status == 'pending'
+        ? AppColors.gold500
+        : AppColors.statusSuccess;
+
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.gold200),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.charcoal950.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              _PulsingStatusDot(color: statusColor),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Pesanan Aktif #$orderId'
+                      '${activeOrdersCount > 1 ? ' • total $activeOrdersCount pesanan' : ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.charcoal950,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      statusTitle,
+                      style: const TextStyle(
+                        color: AppColors.gray600,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    actionLabel,
+                    style: const TextStyle(
+                      color: AppColors.gold700,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  Icon(actionIcon, size: 16, color: AppColors.gold700),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PulsingStatusDot extends StatefulWidget {
+  const _PulsingStatusDot({required this.color});
+
+  final Color color;
+
+  @override
+  State<_PulsingStatusDot> createState() => _PulsingStatusDotState();
+}
+
+class _PulsingStatusDotState extends State<_PulsingStatusDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: widget.color.withValues(
+              alpha: 0.55 + (_controller.value * 0.45),
+            ),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: widget.color.withValues(
+                  alpha: 0.15 + (_controller.value * 0.25),
+                ),
+                blurRadius: 5 + (_controller.value * 4),
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

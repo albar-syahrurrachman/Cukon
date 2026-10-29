@@ -95,6 +95,20 @@ class OrderRepository {
     );
   }
 
+  Future<Map<String, dynamic>> getOrder(int orderId) async {
+    final path = '${ApiEndpoints.createOrder}/$orderId';
+    final response = await _client.dio.get(path);
+    final data = response.data;
+    if (data['success'] == true) {
+      return data['data'] as Map<String, dynamic>;
+    }
+
+    throw DioException(
+      requestOptions: RequestOptions(path: path),
+      message: data['message'] ?? 'Gagal mengambil detail pesanan.',
+    );
+  }
+
   Future<Map<String, dynamic>> cancelOrder(int orderId, String reason) async {
     final response = await _client.dio.post(
       '${ApiEndpoints.cancelCustomerOrder}/$orderId/cancel',
