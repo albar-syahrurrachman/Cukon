@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -27,11 +28,119 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
   late LatLng _selectedLocation;
   bool _isSatellite = false;
   bool _isLoadingLocation = false;
+  bool _isLoadingAddress = false;
+  String? _resolvedAddress;
+  Timer? _addressDebounce;
+  int _addressRequestId = 0;
 
   @override
   void initState() {
     super.initState();
     _selectedLocation = widget.initialLocation ?? _fallbackCenter;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(
+        _fetchAddress(_selectedLocation.latitude, _selectedLocation.longitude),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _addressDebounce?.cancel();
+    super.dispose();
+  }
+
+  String _formatPlacemarkAddress(Placemark place) {
+    bool isPlusCode(String? value) {
+      if (value == null || value.trim().isEmpty) return false;
+      return RegExp(r'^[A-Z0-9]{2,8}\+[A-Z0-9]{2,8}').hasMatch(value.trim());
+    }
+
+    var street = place.street?.trim();
+    if (street != null) {
+      street = street
+          .replaceAll(RegExp(r'^[A-Z0-9]{2,8}\+[A-Z0-9]{2,8}\s*,?\s*'), '')
+          .trim();
+      if (street.isEmpty || isPlusCode(street)) {
+        street = null;
+      }
+    }
+
+    if (street != null && street.contains(',')) {
+      final lowerStreet = street.toLowerCase();
+      final hasArea =
+          [
+            place.locality,
+            place.subAdministrativeArea,
+            place.administrativeArea,
+            place.country,
+          ].any(
+            (area) =>
+                area != null &&
+                area.trim().isNotEmpty &&
+                lowerStreet.contains(area.toLowerCase().trim()),
+          );
+
+      if (hasArea) {
+        return street;
+      }
+    }
+
+    final rawParts = [
+      street,
+      place.subLocality,
+      place.locality,
+      place.subAdministrativeArea,
+      place.administrativeArea,
+      place.country,
+    ];
+
+    final parts = <String>[];
+    for (final raw in rawParts) {
+      if (raw == null) continue;
+      final part = raw.trim();
+      if (part.isEmpty) continue;
+      if (!parts.contains(part)) {
+        parts.add(part);
+      }
+    }
+
+    return parts.join(', ');
+  }
+
+  void _scheduleAddressLookup(LatLng location) {
+    _addressDebounce?.cancel();
+    _addressDebounce = Timer(const Duration(milliseconds: 500), () {
+      unawaited(_fetchAddress(location.latitude, location.longitude));
+    });
+  }
+
+  Future<void> _fetchAddress(double lat, double lng) async {
+    if (!mounted) return;
+    final requestId = ++_addressRequestId;
+    setState(() {
+      _isLoadingAddress = true;
+      _resolvedAddress = null;
+    });
+    try {
+      final placemarks = await Geocoding().placemarkFromCoordinates(lat, lng);
+      if (!mounted || requestId != _addressRequestId) return;
+      final address = placemarks.isEmpty
+          ? ''
+          : _formatPlacemarkAddress(placemarks.first);
+      setState(() {
+        _resolvedAddress = address.isEmpty ? null : address;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Gagal mencari alamat titik peta: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted || requestId != _addressRequestId) return;
+      setState(() => _resolvedAddress = null);
+    } finally {
+      if (mounted && requestId == _addressRequestId) {
+        setState(() => _isLoadingAddress = false);
+      }
+    }
   }
 
   Future<void> _goToMyLocation() async {
@@ -62,6 +171,7 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
       final location = LatLng(position.latitude, position.longitude);
       setState(() => _selectedLocation = location);
       _mapController.move(location, 16);
+      unawaited(_fetchAddress(location.latitude, location.longitude));
     } on LocationServiceDisabledException {
       _showMessage('Aktifkan layanan lokasi perangkat untuk melanjutkan.');
     } on PermissionDeniedException {
@@ -89,9 +199,6 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
     final tileUrl = _isSatellite
         ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
         : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-    final attribution = _isSatellite
-        ? 'Tiles © Esri'
-        : '© OpenStreetMap contributors';
 
     return Scaffold(
       backgroundColor: AppColors.gray50,
@@ -121,6 +228,7 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
                   final center = camera.center;
                   if (hasGesture && center != null) {
                     setState(() => _selectedLocation = center);
+                    _scheduleAddressLookup(center);
                   }
                 },
               ),
@@ -256,7 +364,10 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      '${_selectedLocation.latitude.toStringAsFixed(6)}, ${_selectedLocation.longitude.toStringAsFixed(6)}',
+                      _isLoadingAddress
+                          ? 'Mencari nama jalan & alamat...'
+                          : _resolvedAddress ??
+                                '${_selectedLocation.latitude.toStringAsFixed(6)}, ${_selectedLocation.longitude.toStringAsFixed(6)}',
                       style: const TextStyle(
                         color: AppColors.gray600,
                         fontSize: 13,
@@ -268,16 +379,6 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
                       icon: LucideIcons.mapPin,
                       onPressed: () =>
                           Navigator.pop(context, _selectedLocation),
-                    ),
-                    const SizedBox(height: 3),
-                    Center(
-                      child: Text(
-                        attribution,
-                        style: const TextStyle(
-                          color: AppColors.gray500,
-                          fontSize: 10,
-                        ),
-                      ),
                     ),
                   ],
                 ),

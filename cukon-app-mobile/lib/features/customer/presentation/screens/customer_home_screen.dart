@@ -507,7 +507,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                               '/select-services',
                             ),
                             child: const Text(
-                              'Halaman Khusus >',
+                              'Semua Kategori >',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -574,7 +574,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                               '/select-services',
                             ),
                             child: const Text(
-                              'Lihat Semua >',
+                              'Semua Layanan >',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -924,7 +924,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.white.withValues(alpha: 0.2),
+                        color: AppColors.charcoal950.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: AppColors.white.withValues(alpha: 0.35),

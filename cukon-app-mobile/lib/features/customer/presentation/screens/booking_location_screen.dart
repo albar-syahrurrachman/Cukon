@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -42,8 +43,11 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
   Position? _currentPosition;
   bool _isMapSelected = false;
   bool _isLoadingGps = false;
+  String? _resolvedAddress;
+  bool _isLoadingAddress = false;
   String? _gpsError;
   Future<void>? _gpsRequest;
+  int _addressRequestId = 0;
 
   @override
   void initState() {
@@ -111,6 +115,7 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
         _currentPosition = position;
         _isMapSelected = false;
       });
+      await _fetchAddress(position.latitude, position.longitude);
     } on LocationServiceDisabledException {
       _gpsError =
           'Layanan lokasi perangkat belum aktif. Aktifkan GPS lalu coba lagi.';
@@ -133,6 +138,96 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
       }
       requestCompleter.complete();
       _gpsRequest = null;
+    }
+  }
+
+  String _formatPlacemarkAddress(Placemark place) {
+    bool isPlusCode(String? value) {
+      if (value == null || value.trim().isEmpty) return false;
+      return RegExp(r'^[A-Z0-9]{2,8}\+[A-Z0-9]{2,8}').hasMatch(value.trim());
+    }
+
+    var street = place.street?.trim();
+    if (street != null) {
+      street = street
+          .replaceAll(RegExp(r'^[A-Z0-9]{2,8}\+[A-Z0-9]{2,8}\s*,?\s*'), '')
+          .trim();
+      if (street.isEmpty || isPlusCode(street)) {
+        street = null;
+      }
+    }
+
+    if (street != null && street.contains(',')) {
+      final lowerStreet = street.toLowerCase();
+      final hasArea =
+          [
+            place.locality,
+            place.subAdministrativeArea,
+            place.administrativeArea,
+            place.country,
+          ].any(
+            (area) =>
+                area != null &&
+                area.trim().isNotEmpty &&
+                lowerStreet.contains(area.toLowerCase().trim()),
+          );
+
+      if (hasArea) {
+        return street;
+      }
+    }
+
+    final rawParts = [
+      street,
+      place.subLocality,
+      place.locality,
+      place.subAdministrativeArea,
+      place.administrativeArea,
+      place.country,
+    ];
+
+    final parts = <String>[];
+    for (final raw in rawParts) {
+      if (raw == null) continue;
+      final part = raw.trim();
+      if (part.isEmpty) continue;
+      if (!parts.contains(part)) {
+        parts.add(part);
+      }
+    }
+
+    return parts.join(', ');
+  }
+
+  Future<void> _fetchAddress(double lat, double lng) async {
+    if (!mounted) return;
+    final requestId = ++_addressRequestId;
+    setState(() {
+      _isLoadingAddress = true;
+      _resolvedAddress = null;
+    });
+
+    try {
+      final placemarks = await Geocoding().placemarkFromCoordinates(lat, lng);
+      if (!mounted || requestId != _addressRequestId) return;
+      final address = placemarks.isEmpty
+          ? ''
+          : _formatPlacemarkAddress(placemarks.first);
+      setState(() {
+        _resolvedAddress = address.isEmpty ? null : address;
+      });
+      if (address.isNotEmpty) {
+        _addressController.text = address;
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Gagal mencari alamat dari koordinat: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted || requestId != _addressRequestId) return;
+      setState(() => _resolvedAddress = null);
+    } finally {
+      if (mounted && requestId == _addressRequestId) {
+        setState(() => _isLoadingAddress = false);
+      }
     }
   }
 
@@ -212,6 +307,7 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
       _isMapSelected = true;
       _gpsError = null;
     });
+    await _fetchAddress(selectedLocation.latitude, selectedLocation.longitude);
   }
 
   void _handleNext() {
@@ -434,16 +530,7 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
               color: AppColors.gray50,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text(
-              position == null
-                  ? 'Koordinat akan tampil setelah GPS aktif'
-                  : 'Koordinat: ${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)}',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.gray700,
-              ),
-            ),
+            child: _buildAddressLabel(position),
           ),
           if (_gpsError != null) ...[
             const SizedBox(height: 10),
@@ -502,6 +589,41 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildAddressLabel(Position? position) {
+    const textStyle = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: AppColors.gray700,
+    );
+    if (_isLoadingAddress) {
+      return const Row(
+        children: [
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.gold500,
+            ),
+          ),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text('Mencari nama jalan & alamat...', style: textStyle),
+          ),
+        ],
+      );
+    }
+    if (_resolvedAddress != null) {
+      return Text(_resolvedAddress!, style: textStyle);
+    }
+    return Text(
+      position == null
+          ? 'Koordinat akan tampil setelah GPS aktif'
+          : 'Koordinat: ${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)}',
+      style: textStyle,
     );
   }
 
