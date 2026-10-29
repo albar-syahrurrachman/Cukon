@@ -23,6 +23,14 @@ class BookingSummaryScreen extends ConsumerStatefulWidget {
 }
 
 class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
+  static const List<Map<String, dynamic>> _fallbackServices = [
+    {'id': 1, 'name': 'Cukur Reguler (Cukur Biasa)', 'price': 15000},
+    {'id': 2, 'name': 'Cukur Anak-Anak', 'price': 12000},
+    {'id': 3, 'name': 'Cukur + Cuci (Hair Wash)', 'price': 20000},
+    {'id': 4, 'name': 'Cukur Jenggot & Kumis', 'price': 8000},
+    {'id': 5, 'name': 'Hair Styling + Pomade', 'price': 5000},
+  ];
+
   final TextEditingController _pointsController = TextEditingController();
   int _pointsRedeemed = 0;
   bool _estimating = true;
@@ -176,11 +184,13 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
       );
     }
 
-    final services = catalogState.services;
+    final services = catalogState.services.isEmpty
+        ? _fallbackServices
+        : catalogState.services;
     final products = catalogState.products;
 
     final selectedServices = services
-        .where((s) => cart.selectedServiceIds.contains(s['id'] as int))
+        .where((s) => cart.selectedServiceIds.contains(asInt(s['id'])))
         .toList();
     final selectedProducts = <Map<String, dynamic>>[];
     int serviceSubtotal = 0;
@@ -194,7 +204,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
       serviceSubtotal += pNum.toInt();
     }
     for (final p in products) {
-      final qty = cart.productQuantities[p['id'] as int] ?? 0;
+      final qty = cart.productQuantities[asInt(p['id'])] ?? 0;
       if (qty > 0) {
         selectedProducts.add({...p, 'selected_qty': qty});
         final pVal = p['price'];
@@ -934,7 +944,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
                               .read(orderProvider.notifier)
                               .createOrder(
                                 serviceIds: selectedServices
-                                    .map((s) => s['id'] as int)
+                                    .map((s) => asInt(s['id']))
                                     .toList(),
                                 productIds: productIds.isEmpty
                                     ? null

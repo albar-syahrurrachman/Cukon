@@ -500,7 +500,7 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Titik Lokasi Cukur',
+                      'Titik Lokasi Cukur Anda',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
