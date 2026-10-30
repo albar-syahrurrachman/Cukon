@@ -101,7 +101,21 @@ class _CustomerOrderHistoryScreenState
       final name = barber['name']?.toString().trim() ?? '';
       if (name.isNotEmpty) return name;
     }
-    return 'Menunggu Konfirmasi Barber';
+
+    final status = _statusOf(order);
+    if (status == 'cancelled') {
+      final canceledBy = order['canceled_by']?.toString().toLowerCase() ?? '';
+      if (canceledBy == 'customer') {
+        return 'Dibatalkan oleh Pelanggan';
+      } else if (canceledBy == 'system') {
+        return 'Dibatalkan oleh Sistem (Kadaluarsa)';
+      } else if (canceledBy == 'admin') {
+        return 'Dibatalkan oleh Admin';
+      }
+      return 'Pesanan Dibatalkan (Belum Ada Barber)';
+    }
+
+    return 'Menunggu Penugasan Barber';
   }
 
   List<String> _serviceNames(Map<String, dynamic> order) {
@@ -137,8 +151,8 @@ class _CustomerOrderHistoryScreenState
   String _paymentMethod(Map<String, dynamic> order) {
     final method = order['payment_method']?.toString().toLowerCase() ?? '';
     return switch (method) {
-      'cash' => 'Tunai (Cash)',
-      '' => 'Tunai (Cash)',
+      'cash' => 'Tunai/Cash',
+      '' => 'Tunai/Cash',
       _ => method.replaceAll('_', ' '),
     };
   }
@@ -153,7 +167,8 @@ class _CustomerOrderHistoryScreenState
     final month = date.month.toString().padLeft(2, '0');
     final hour = date.hour.toString().padLeft(2, '0');
     final minute = date.minute.toString().padLeft(2, '0');
-    return '$day/$month/${date.year} • $hour:$minute';
+    final tzName = date.timeZoneName.isNotEmpty ? ' ${date.timeZoneName}' : '';
+    return '$day/$month/${date.year} • $hour:$minute$tzName';
   }
 
   String _formatCurrency(num amount) {
@@ -394,278 +409,312 @@ class _CustomerOrderHistoryScreenState
     final date = _formatDate(order['created_at']);
     final total = _formatCurrency(_totalPrice(order));
     final address = order['address_detail']?.toString().trim() ?? '';
-    final barberInitial = barberName.trim().isNotEmpty
+    final barber = order['barber'];
+    final hasAssignedBarber =
+        barber is Map &&
+        (barber['name']?.toString().trim().isNotEmpty ?? false);
+    final barberInitial = hasAssignedBarber
         ? barberName.trim().substring(0, 1).toUpperCase()
-        : '?';
+        : '';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.gold200),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.charcoal950.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return InkWell(
+      onTap: () => Navigator.pushNamed(
+        context,
+        '/customer-order-detail',
+        arguments: order,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '#$orderId',
-                        style: const TextStyle(
-                          color: AppColors.charcoal950,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(
-                            LucideIcons.calendarDays,
-                            size: 13,
-                            color: AppColors.gray500,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.gold200),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.charcoal950.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pesanan #${orderId.toString().padLeft(7, '0')}',
+                          style: const TextStyle(
+                            color: AppColors.charcoal950,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
                           ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              date,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.gray600,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(
+                              LucideIcons.calendarDays,
+                              size: 13,
+                              color: AppColors.gray500,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                date,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.gray600,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    _statusLabel(status),
-                    style: TextStyle(
-                      color: status == 'completed'
-                          ? AppColors.statusSuccess
-                          : status == 'cancelled'
-                          ? AppColors.statusDanger
-                          : AppColors.gold700,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 14),
-              child: Divider(height: 1, color: AppColors.gray100),
-            ),
-            Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: const BoxDecoration(
-                    color: AppColors.gold50,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      barberInitial,
-                      style: const TextStyle(
-                        color: AppColors.gold700,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Barber',
-                        style: TextStyle(
-                          color: AppColors.gray500,
-                          fontSize: 11,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        barberName,
-                        style: const TextStyle(
-                          color: AppColors.gray900,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  LucideIcons.scissors,
-                  size: 16,
-                  color: AppColors.gold500,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          serviceNames.isEmpty
-                              ? 'Layanan belum tersedia'
-                              : serviceNames.first,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.gray700,
-                            fontSize: 12,
-                            height: 1.4,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      if (serviceNames.length > 1) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.gold50,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '+${serviceNames.length - 1}',
-                            style: const TextStyle(
-                              color: AppColors.gold700,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                          ],
                         ),
                       ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  LucideIcons.mapPin,
-                  size: 15,
-                  color: AppColors.gray500,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    address.isEmpty ? 'Alamat tidak tersedia' : address,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.gray600,
-                      fontSize: 12,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Divider(height: 1, color: AppColors.gray100),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Total Pembayaran (${_paymentMethod(order)})',
-                      style: const TextStyle(
-                        color: AppColors.gray500,
-                        fontSize: 11,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      total,
-                      style: const TextStyle(
-                        color: AppColors.charcoal950,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-                if (isCompleted && isReviewed)
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.statusSuccess.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      color: statusColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
-                      'Sudah Diulas ★',
+                    child: Text(
+                      _statusLabel(status),
                       style: TextStyle(
-                        color: AppColors.statusSuccess,
+                        color: status == 'completed'
+                            ? AppColors.statusSuccess
+                            : status == 'cancelled'
+                            ? AppColors.statusDanger
+                            : AppColors.gold700,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _buildOrderActions(
-              orderId: orderId,
-              barberName: barberName,
-              isCompleted: isCompleted,
-              isCancelled: isCancelled,
-              isReviewed: isReviewed,
-            ),
-          ],
+                ],
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 14),
+                child: Divider(height: 1, color: AppColors.gray100),
+              ),
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: isCancelled && !hasAssignedBarber
+                          ? AppColors.gray100
+                          : AppColors.gold50,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: isCancelled && !hasAssignedBarber
+                          ? const Icon(
+                              LucideIcons.userX,
+                              size: 16,
+                              color: AppColors.gray500,
+                            )
+                          : Text(
+                              barberInitial,
+                              style: const TextStyle(
+                                color: AppColors.gold700,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isCancelled && !hasAssignedBarber
+                              ? 'Status Barber'
+                              : 'Barber',
+                          style: const TextStyle(
+                            color: AppColors.gray500,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          barberName,
+                          style: const TextStyle(
+                            color: AppColors.gray900,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    LucideIcons.scissors,
+                    size: 16,
+                    color: AppColors.gold500,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            serviceNames.isEmpty
+                                ? 'Layanan belum tersedia'
+                                : serviceNames.first,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.gray700,
+                              fontSize: 12,
+                              height: 1.4,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (serviceNames.length > 1) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.gold50,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: InkWell(
+                              onTap: () => Navigator.pushNamed(
+                                context,
+                                '/customer-order-detail',
+                                arguments: order,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                child: Text(
+                                  '+${serviceNames.length - 1} lainnya >',
+                                  style: const TextStyle(
+                                    color: AppColors.gold700,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    LucideIcons.mapPin,
+                    size: 15,
+                    color: AppColors.gray500,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      address.isEmpty ? 'Alamat tidak tersedia' : address,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.gray600,
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Divider(height: 1, color: AppColors.gray100),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Total Pembayaran (${_paymentMethod(order)})',
+                        style: const TextStyle(
+                          color: AppColors.gray500,
+                          fontSize: 11,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        total,
+                        style: const TextStyle(
+                          color: AppColors.charcoal950,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (isCompleted && isReviewed)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.statusSuccess.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Text(
+                        'Sudah Diulas',
+                        style: TextStyle(
+                          color: AppColors.statusSuccess,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _buildOrderActions(
+                orderId: orderId,
+                barberName: barberName,
+                isCompleted: isCompleted,
+                isCancelled: isCancelled,
+                isReviewed: isReviewed,
+                order: order,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -677,52 +726,69 @@ class _CustomerOrderHistoryScreenState
     required bool isCompleted,
     required bool isCancelled,
     required bool isReviewed,
+    required Map<String, dynamic> order,
   }) {
-    if (!isCompleted && !isCancelled) {
-      return SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          onPressed: () => Navigator.pushNamed(
-            context,
-            '/order-tracking',
-            arguments: {'order_id': orderId.toString()},
-          ),
-          icon: const Icon(LucideIcons.mapPin, size: 16),
-          label: const Text('Lacak Barber'),
-          style: _primaryButtonStyle(),
-        ),
-      );
-    }
-
-    if (isCompleted && !isReviewed) {
-      return Row(
-        children: [
-          Expanded(
-            child: FilledButton.icon(
-              onPressed: () async {
-                final result = await ReviewBottomSheet.show(
-                  context,
-                  orderId: asInt(orderId),
-                  barberName: barberName,
-                );
-                if (result == true) {
-                  ref.invalidate(customerOrderHistoryProvider);
-                }
-              },
-              icon: const Icon(LucideIcons.star, size: 16),
-              label: const Text('Beri Ulasan ⭐'),
-              style: _primaryButtonStyle(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!isCompleted && !isCancelled) ...[
+          FilledButton.icon(
+            onPressed: () => Navigator.pushNamed(
+              context,
+              '/order-tracking',
+              arguments: {'order_id': orderId.toString()},
             ),
+            icon: const Icon(LucideIcons.mapPin, size: 16),
+            label: const Text('Lacak Barber'),
+            style: _primaryButtonStyle(),
           ),
-          const SizedBox(width: 8),
-          _reorderButton(outlined: true),
+          const SizedBox(height: 8),
         ],
-      );
-    }
+        if (isCompleted && !isReviewed) ...[
+          FilledButton.icon(
+            onPressed: () async {
+              final result = await ReviewBottomSheet.show(
+                context,
+                orderId: asInt(orderId),
+                barberName: barberName,
+              );
+              if (result == true) {
+                ref.invalidate(customerOrderHistoryProvider);
+              }
+            },
+            icon: const Icon(LucideIcons.star, size: 16),
+            label: const Text('Beri Ulasan ⭐'),
+            style: _primaryButtonStyle(),
+          ),
+          const SizedBox(height: 8),
+        ],
+        Row(
+          children: [
+            Expanded(child: _detailButton(order: order)),
+            const SizedBox(width: 10),
+            Expanded(child: _reorderButton()),
+          ],
+        ),
+      ],
+    );
+  }
 
-    return SizedBox(
-      width: double.infinity,
-      child: _reorderButton(outlined: true),
+  Widget _detailButton({required Map<String, dynamic> order}) {
+    return OutlinedButton(
+      onPressed: () => Navigator.pushNamed(
+        context,
+        '/customer-order-detail',
+        arguments: order,
+      ),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.charcoal950,
+        backgroundColor: AppColors.white,
+        side: const BorderSide(color: AppColors.gray300, width: 1.2),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+      ),
+      child: const Text('Lihat Detail'),
     );
   }
 
@@ -736,35 +802,18 @@ class _CustomerOrderHistoryScreenState
     );
   }
 
-  Widget _reorderButton({bool outlined = false}) {
-    final onPressed = _openBooking;
-    if (outlined) {
-      return OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: const Icon(LucideIcons.rotateCw, size: 15),
-        label: const Text('Pesan Lagi'),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.gold700,
-          side: const BorderSide(color: AppColors.gold300),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-        ),
-      );
-    }
-    return FilledButton.tonalIcon(
-      onPressed: onPressed,
-      icon: const Icon(LucideIcons.rotateCw, size: 15),
-      label: const Text('Pesan Lagi'),
+  Widget _reorderButton() {
+    return FilledButton(
+      onPressed: _openBooking,
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.gold50,
-        foregroundColor: AppColors.gold700,
+        backgroundColor: AppColors.gold500,
+        foregroundColor: AppColors.white,
+        elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
       ),
+      child: const Text('Pesan Lagi'),
     );
   }
 

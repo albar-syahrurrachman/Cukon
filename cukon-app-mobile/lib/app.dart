@@ -19,6 +19,7 @@ import 'features/auth/presentation/screens/otp_screen.dart';
 import 'features/customer/presentation/screens/booking_location_screen.dart';
 import 'features/customer/presentation/screens/booking_summary_screen.dart';
 import 'features/customer/presentation/screens/customer_main_shell.dart';
+import 'features/customer/presentation/screens/customer_order_detail_screen.dart';
 import 'features/customer/presentation/screens/order_tracking_screen.dart';
 import 'features/customer/presentation/screens/order_success_screen.dart';
 import 'features/customer/presentation/screens/customer_loyalty_screen.dart';
@@ -135,6 +136,13 @@ class _CukonAppState extends ConsumerState<CukonApp>
         '/booking-summary': (_) => const BookingSummaryScreen(),
         '/order-success': (_) => const OrderSuccessScreen(),
         '/order-tracking': (_) => const OrderTrackingScreen(),
+        '/customer-order-detail': (context) {
+          final args =
+              ModalRoute.of(context)?.settings.arguments
+                  as Map<String, dynamic>? ??
+              {};
+          return CustomerOrderDetailScreen(order: args);
+        },
         '/loyalty': (_) => const CustomerLoyaltyScreen(),
         '/barber-detail': (_) => const BarberDetailScreen(),
         '/cukon-club': (_) => const CukonClubScreen(),
