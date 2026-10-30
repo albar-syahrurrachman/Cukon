@@ -144,7 +144,7 @@ class BarberProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
 
-          // Card Reputasi & Info Platform Fee
+          // Card Reputasi & Status Pegawai
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -202,13 +202,13 @@ class BarberProfileScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            LucideIcons.percent,
+                            LucideIcons.briefcase,
                             size: 16,
-                            color: AppColors.statusProgress,
+                            color: AppColors.gold500,
                           ),
                           SizedBox(width: 4),
                           Text(
-                            'Platform Fee',
+                            'Status Mitra',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.gray500,
@@ -218,18 +218,18 @@ class BarberProfileScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        '15%',
+                        'Aktif',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.gray900,
+                          color: AppColors.statusSuccess,
                         ),
                       ),
                       const Text(
-                        '85% untuk Barber',
+                        'Karyawan Kantor',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.statusSuccess,
+                          color: AppColors.gray500,
                         ),
                       ),
                     ],
@@ -275,7 +275,7 @@ class BarberProfileScreen extends ConsumerWidget {
               ),
             ),
             subtitle: const Text(
-              'Lihat identitas pegawai, email, HP, & fee platform',
+              'Lihat identitas resmi pegawai, email, & nomor HP',
               style: TextStyle(fontSize: 12, color: AppColors.gray500),
             ),
             trailing: const Icon(
@@ -291,7 +291,7 @@ class BarberProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
 
-          // Menu Dompet & Tunggakan Fee
+          // Menu Rekap Setoran Kas
           ListTile(
             leading: Container(
               padding: const EdgeInsets.all(8),
@@ -300,13 +300,13 @@ class BarberProfileScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(
-                LucideIcons.wallet,
+                LucideIcons.banknote,
                 size: 20,
                 color: AppColors.gold500,
               ),
             ),
             title: const Text(
-              'Dompet & Tunggakan Fee',
+              'Rekap Setoran Kas',
               style: TextStyle(
                 color: AppColors.gray900,
                 fontWeight: FontWeight.w600,
@@ -314,7 +314,7 @@ class BarberProfileScreen extends ConsumerWidget {
               ),
             ),
             subtitle: const Text(
-              'Rincian tunggakan fee & riwayat pemotongan order',
+              'Catatan kas tunai pelanggan & setoran ke kantor',
               style: TextStyle(fontSize: 12, color: AppColors.gray500),
             ),
             trailing: const Icon(
@@ -491,14 +491,14 @@ class BarberProfileScreen extends ConsumerWidget {
               _buildInfoRow('Nomor Telepon', phone, LucideIcons.phone),
               _buildInfoRow('Email', email, LucideIcons.mail),
               _buildInfoRow(
-                'Platform Fee Rate',
-                '15% per pesanan',
-                LucideIcons.percent,
+                'Status Pegawai',
+                'Karyawan Kantor Cukon',
+                LucideIcons.briefcase,
               ),
               _buildInfoRow(
-                'Batas Maksimal Tunggakan',
-                'Rp 500.000',
-                LucideIcons.alertTriangle,
+                'Sistem Pendapatan',
+                'Gaji Resmi Kantor',
+                LucideIcons.badgeCheck,
               ),
               _buildInfoRow(
                 'Status Akun',

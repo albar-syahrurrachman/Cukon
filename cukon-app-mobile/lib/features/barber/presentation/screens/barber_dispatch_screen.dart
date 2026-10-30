@@ -7,7 +7,6 @@ import '../../../../services/websocket_provider.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../barber_dispatch_provider.dart';
-import '../wallet_provider.dart';
 import '../providers/location_provider.dart';
 
 class BarberDispatchScreen extends ConsumerStatefulWidget {
@@ -24,9 +23,6 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      ref.read(walletProvider.notifier).fetchWallet();
-    });
     Future.microtask(() => _connectIfNeeded());
   }
 
@@ -76,13 +72,6 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
   Widget build(BuildContext context) {
     ref.watch(locationProvider);
     final state = ref.watch(barberDispatchProvider);
-    final walletState = ref.watch(walletProvider);
-    final outstandingVal = walletState.walletData?['outstanding_balance'];
-    final outstandingBalance =
-        (outstandingVal is num
-            ? outstandingVal.toDouble()
-            : double.tryParse(outstandingVal?.toString() ?? '')) ??
-        0.0;
 
     ref.listen(authProvider, (prev, next) {
       if (prev is AuthSuccess && next is! AuthSuccess) {
@@ -389,7 +378,7 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
-                          LucideIcons.trendingUp,
+                          LucideIcons.banknote,
                           size: 16,
                           color: AppColors.gold500,
                         ),
@@ -404,7 +393,7 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
                         ),
                       ),
                       const Text(
-                        'Pendapatan',
+                        'Kas Tunai Hari Ini',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
@@ -418,84 +407,6 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
             ],
           ),
           const SizedBox(height: 12),
-
-          // === KARTU UTANG PLATFORM FEE ===
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.statusDanger.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.statusDanger.withValues(alpha: 0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.statusDanger.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    LucideIcons.wallet,
-                    size: 18,
-                    color: AppColors.statusDanger,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Platform Fee Tertagih',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.gray900,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Saldo terutang: ${_formatPrice(outstandingBalance)}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.statusDanger,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    // Navigate to wallet
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.statusDanger.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      'Setor',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.statusDanger,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
 
           // === INCOMING ORDERS ===
           Row(

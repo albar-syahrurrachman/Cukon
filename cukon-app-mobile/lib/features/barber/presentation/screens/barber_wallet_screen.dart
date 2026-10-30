@@ -143,14 +143,14 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
-                      LucideIcons.wallet,
+                      LucideIcons.banknote,
                       size: 28,
                       color: AppColors.gold500,
                     ),
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'Saldo Platform Fee',
+                    'Total Kas Tunai Dipegang',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -192,7 +192,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          isSettled ? 'Lunas' : 'Belum Lunas',
+                          isSettled ? 'Kas Bersih' : 'Perlu Disetor ke Kantor',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -224,7 +224,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Total Fee',
+                          'Total Diterima Pelanggan',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
@@ -281,7 +281,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
             ),
             const SizedBox(height: 16),
 
-            // === RIWAYAT PLATFORM FEE ===
+            // === RIWAYAT PENERIMAAN KAS TUNAI ===
             Row(
               children: [
                 Container(
@@ -294,7 +294,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                 ),
                 const SizedBox(width: 8),
                 const Text(
-                  'Riwayat Platform Fee',
+                  'Riwayat Penerimaan Kas Tunai',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -315,7 +315,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                 ),
                 child: const Center(
                   child: Text(
-                    'Belum ada riwayat platform fee',
+                    'Belum ada riwayat penerimaan kas',
                     style: TextStyle(fontSize: 13, color: AppColors.gray500),
                   ),
                 ),
@@ -371,7 +371,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                         ),
                       ),
                       title: Text(
-                        'Fee Order #${orderId ?? "?"}',
+                        'Kas Order #${orderId ?? "?"}',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -379,7 +379,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                         ),
                       ),
                       subtitle: Text(
-                        isSettledFee ? 'Sudah lunas' : 'Belum lunas',
+                        'Pembayaran Tunai',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
@@ -425,7 +425,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Tentang Platform Fee',
+                          'SOP Setoran Kas Kantor',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -434,9 +434,8 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Platform fee adalah kontribusi pegawai atas penggunaan aplikasi CUKON. '
-                          'Fee dihitung 20% dari harga layanan, bukan dari travel fee. '
-                          'Setoran bisa dilakukan kapan saja ke admin.',
+                          'Semua uang tunai yang diterima langsung dari pelanggan merupakan kas milik perusahaan CUKON. '
+                          'Harap setorkan kas tunai ini ke kasir / kantor manajemen CUKON sesuai jadwal shift kerja Anda.',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,

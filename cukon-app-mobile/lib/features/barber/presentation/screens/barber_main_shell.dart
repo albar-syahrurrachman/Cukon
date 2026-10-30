@@ -47,8 +47,8 @@ class _BarberMainShellState extends State<BarberMainShell> {
             label: 'Riwayat',
           ),
           BottomNavigationBarItem(
-            icon: Icon(LucideIcons.wallet),
-            label: 'Dompet',
+            icon: Icon(LucideIcons.banknote),
+            label: 'Setoran Kas',
           ),
           BottomNavigationBarItem(
             icon: Icon(LucideIcons.user),

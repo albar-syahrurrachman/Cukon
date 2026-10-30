@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_button.dart';
@@ -36,6 +37,36 @@ class _BarberActiveOrderScreenState
   String get _address =>
       _orderData['address_detail'] as String? ?? 'Alamat tidak tersedia';
   int get _orderId => _orderData['id'] as int? ?? 0;
+  Map<String, dynamic> get _customerData =>
+      _orderData['customer'] is Map<String, dynamic>
+      ? _orderData['customer'] as Map<String, dynamic>
+      : {};
+  String get _customerName {
+    final name = _customerData['name']?.toString().trim() ?? '';
+    return name.isEmpty ? 'Pelanggan Cukon' : name;
+  }
+
+  String get _customerPhone => _customerData['phone']?.toString() ?? '';
+  LatLng? get _customerLocation {
+    final latitude = _orderData['address_lat'];
+    final longitude = _orderData['address_lng'];
+    final lat = latitude is num
+        ? latitude.toDouble()
+        : double.tryParse(latitude?.toString() ?? '');
+    final lng = longitude is num
+        ? longitude.toDouble()
+        : double.tryParse(longitude?.toString() ?? '');
+    if (lat == null ||
+        lng == null ||
+        lat < -90 ||
+        lat > 90 ||
+        lng < -180 ||
+        lng > 180) {
+      return null;
+    }
+    return LatLng(lat, lng);
+  }
+
   List<Map<String, dynamic>> get _items =>
       (_orderData['items'] as List?)
           ?.whereType<Map<String, dynamic>>()
@@ -51,11 +82,19 @@ class _BarberActiveOrderScreenState
 
   String get _buttonLabel {
     return switch (_status) {
-      'accepted' => 'Menuju Lokasi',
-      'arrived' => 'Mulai Cukur',
-      'on_the_way' => 'Mulai Cukur',
-      'in_progress' => 'Selesaikan & Terima Pembayaran',
+      'accepted' => 'Menuju Lokasi Pelanggan',
+      'arrived' || 'on_the_way' => 'Mulai Layanan Cukur',
+      'in_progress' => 'Selesai & Terima Pembayaran Tunai',
       _ => 'Lanjutkan',
+    };
+  }
+
+  IconData get _buttonIcon {
+    return switch (_status) {
+      'accepted' => LucideIcons.navigation,
+      'arrived' || 'on_the_way' => LucideIcons.scissors,
+      'in_progress' => LucideIcons.banknote,
+      _ => LucideIcons.arrowRight,
     };
   }
 
@@ -82,6 +121,69 @@ class _BarberActiveOrderScreenState
       if (i > 0 && i % 3 == 0) b.write('.');
     }
     return b.toString();
+  }
+
+  String? _cleanPhoneNumber(String phone) {
+    var digits = phone.replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('0')) {
+      digits = '62${digits.substring(1)}';
+    } else if (digits.startsWith('8')) {
+      digits = '62$digits';
+    }
+    return digits.length >= 8 ? digits : null;
+  }
+
+  Future<void> _openWhatsApp() async {
+    final phone = _cleanPhoneNumber(_customerPhone);
+    if (phone == null) {
+      _showActionError('Nomor WhatsApp pelanggan tidak valid.');
+      return;
+    }
+
+    final uri = Uri.https('wa.me', '/$phone', {
+      'text':
+          'Halo $_customerName, saya barber CUKON sedang menuju lokasi Anda.',
+    });
+    await _launchExternalUri(uri, 'Tidak dapat membuka WhatsApp.');
+  }
+
+  Future<void> _openCustomerRoute() async {
+    final location = _customerLocation;
+    if (location == null) {
+      _showActionError('Koordinat lokasi pelanggan tidak tersedia.');
+      return;
+    }
+
+    final uri = Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': '${location.latitude},${location.longitude}',
+    });
+    await _launchExternalUri(uri, 'Tidak dapat membuka peta rute.');
+  }
+
+  Future<void> _launchExternalUri(Uri uri, String errorMessage) async {
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) _showActionError(errorMessage);
+    } catch (error) {
+      debugPrint('Gagal membuka tautan pesanan: $error');
+      _showActionError(errorMessage);
+    }
+  }
+
+  void _showActionError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: AppColors.statusDanger),
+    );
+  }
+
+  void _returnToHome() {
+    ref.read(barberDispatchProvider.notifier).clearActiveOrder();
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   bool _isCancelling = false;
@@ -118,12 +220,7 @@ class _BarberActiveOrderScreenState
       final repo = ref.read(barberRepositoryProvider);
       await repo.cancelOrder(_orderId, reason);
       if (mounted) {
-        ref.read(barberDispatchProvider.notifier).clearActiveOrder();
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          '/dispatch',
-          (route) => false,
-        );
+        _returnToHome();
       }
     } catch (e) {
       if (mounted) {
@@ -220,12 +317,108 @@ class _BarberActiveOrderScreenState
     };
   }
 
+  Widget _buildCustomerCard() {
+    final locationAvailable = _customerLocation != null;
+    final phoneAvailable = _cleanPhoneNumber(_customerPhone) != null;
+    final initial = _customerName.substring(0, 1).toUpperCase();
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.gray200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Pelanggan',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.gold500,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: AppColors.gold50,
+                child: Text(
+                  initial,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.gold700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _customerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.gray900,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _customerPhone.trim().isEmpty
+                          ? 'Pelanggan Cukon'
+                          : _customerPhone,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.gray500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: CukonButton(
+                  label: 'WhatsApp',
+                  icon: LucideIcons.messageSquare,
+                  customBackgroundColor: const Color(0xFF25D366),
+                  customForegroundColor: AppColors.white,
+                  onPressed: phoneAvailable ? _openWhatsApp : null,
+                ),
+              ),
+              if (locationAvailable) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CukonButton(
+                    label: 'Buka Rute',
+                    icon: LucideIcons.navigation,
+                    onPressed: _openCustomerRoute,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isCompleted) {
-      final platformFee = _totalPrice * 0.20;
-      final netBarber = _totalPrice - platformFee;
-
       return PopScope(
         canPop: true,
         child: Scaffold(
@@ -235,10 +428,13 @@ class _BarberActiveOrderScreenState
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 24,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.statusSuccess.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(16),
@@ -249,13 +445,13 @@ class _BarberActiveOrderScreenState
                     child: const Column(
                       children: [
                         Icon(
-                          LucideIcons.checkCircle,
+                          LucideIcons.checkCircle2,
                           size: 48,
                           color: AppColors.statusSuccess,
                         ),
                         SizedBox(height: 12),
                         Text(
-                          'Pekerjaan Selesai!',
+                          'Layanan Cukur Selesai!',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -265,95 +461,122 @@ class _BarberActiveOrderScreenState
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       color: AppColors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.gray200),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.gold200),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.charcoal950.withValues(alpha: 0.04),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Total Pendapatan',
-                              style: TextStyle(color: AppColors.gray500),
-                            ),
-                            Text(
-                              _formatPrice(_totalPrice),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.gray900,
-                              ),
-                            ),
-                          ],
+                        const Text(
+                          'Rincian Kas Tunai',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.gray900,
+                          ),
                         ),
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Potongan Platform (20%)',
-                              style: TextStyle(color: AppColors.statusDanger),
-                            ),
-                            Text(
-                              '-${_formatPrice(platformFee)}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.statusDanger,
-                              ),
-                            ),
-                          ],
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Total Kas Tunai Diterima',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.gray500,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _formatPrice(_totalPrice),
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.gold700,
+                          ),
                         ),
                         const Divider(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Net Barber',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.gray900,
-                              ),
-                            ),
-                            Text(
-                              _formatPrice(netBarber),
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.gold700,
-                              ),
-                            ),
-                          ],
+                        const Text(
+                          'Metode Pembayaran',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.gray500,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Tunai / Cash dari Pelanggan',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.gray900,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'Status Kas',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.gray500,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Kas Operasional Perusahaan (Wajib Disetor ke Kantor)',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.gray900,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    'Fee platform sebesar ${_formatPrice(platformFee)} telah dicatat sebagai tagihan ke dompet Anda.',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.gray500,
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.gold50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.gold300),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          LucideIcons.info,
+                          size: 18,
+                          color: AppColors.gold700,
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Semua pembayaran tunai yang diterima dari pelanggan adalah kas perusahaan CUKON. Kas ini telah otomatis tercatat pada buku Setoran Kas Anda.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.gold700,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
                   CukonButton(
                     label: 'Kembali ke Beranda',
-                    onPressed: () {
-                      ref
-                          .read(barberDispatchProvider.notifier)
-                          .clearActiveOrder();
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        '/dispatch',
-                        (route) => false,
-                      );
-                    },
+                    icon: LucideIcons.home,
+                    onPressed: _returnToHome,
                   ),
                 ],
               ),
@@ -401,6 +624,8 @@ class _BarberActiveOrderScreenState
                       label: _statusLabel,
                       color: _statusColor,
                     ),
+                    _buildCustomerCard(),
+                    const SizedBox(height: 12),
                     Container(
                       decoration: BoxDecoration(
                         color: AppColors.white,
@@ -607,7 +832,7 @@ class _BarberActiveOrderScreenState
                     CukonButton(
                       label: _buttonLabel,
                       isLoading: _isLoading,
-                      icon: LucideIcons.arrowRight,
+                      icon: _buttonIcon,
                       onPressed: _handleUpdateStatus,
                     ),
                     const SizedBox(height: 8),

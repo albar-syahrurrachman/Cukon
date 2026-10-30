@@ -16,6 +16,7 @@ import 'features/auth/presentation/screens/reset_password_phone_screen.dart';
 import 'features/auth/presentation/screens/splash_screen.dart';
 import 'features/auth/presentation/screens/terms_conditions_screen.dart';
 import 'features/auth/presentation/screens/otp_screen.dart';
+import 'features/barber/presentation/screens/barber_main_shell.dart';
 import 'features/customer/presentation/screens/booking_location_screen.dart';
 import 'features/customer/presentation/screens/booking_summary_screen.dart';
 import 'features/customer/presentation/screens/customer_main_shell.dart';
@@ -160,9 +161,10 @@ class _CukonAppState extends ConsumerState<CukonApp>
           key: const ValueKey('enforce-password-change-screen'),
           email: email,
         ),
-      AuthSuccess() => const CustomerMainShell(
-        key: ValueKey('customer-main-shell'),
-      ),
+      AuthSuccess(:final user) =>
+        user['role'] == 'barber'
+            ? const BarberMainShell(key: ValueKey('barber-main-shell'))
+            : const CustomerMainShell(key: ValueKey('customer-main-shell')),
       _ => const LoginScreen(key: ValueKey('login-screen')),
     };
 
