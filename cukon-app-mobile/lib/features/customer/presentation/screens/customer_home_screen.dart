@@ -75,8 +75,12 @@ class CustomerHomeScreen extends ConsumerWidget {
     final activeOrders = historyAsync.maybeWhen(
       data: (orders) => orders.where((order) {
         if (order is! Map) return false;
-        final status = order['status']?.toString().toLowerCase() ?? '';
-        return status != 'completed' && status != 'cancelled';
+        final rawStatus =
+            order['status']?.toString().toLowerCase().trim() ?? '';
+        return rawStatus != 'completed' &&
+            rawStatus != 'canceled' &&
+            rawStatus != 'cancelled' &&
+            rawStatus != 'expired';
       }).toList(),
       orElse: () => const <dynamic>[],
     );
@@ -92,7 +96,7 @@ class CustomerHomeScreen extends ConsumerWidget {
         ? Map<String, dynamic>.from(sortedActiveOrders.first as Map)
         : null;
     final latestOrderStatus =
-        latestOrder?['status']?.toString().toLowerCase() ?? '';
+        latestOrder?['status']?.toString().toLowerCase().trim() ?? '';
     final myMembershipState = ref.watch(myMembershipProvider);
     final isVipActive = myMembershipState.isActive;
 
@@ -442,7 +446,8 @@ class CustomerHomeScreen extends ConsumerWidget {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                if (latestOrder != null) {
+                                if (activeOrdersCount > 0 &&
+                                    latestOrder != null) {
                                   Navigator.pushNamed(
                                     context,
                                     '/order-tracking',
@@ -495,11 +500,12 @@ class CustomerHomeScreen extends ConsumerWidget {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      activeOrdersCount == 0
-                                          ? 'Pesan Cukur >'
-                                          : latestOrderStatus == 'on_the_way'
-                                          ? 'Lacak Barber >'
-                                          : 'Cek Status >',
+                                      activeOrdersCount > 0 &&
+                                              latestOrder != null
+                                          ? latestOrderStatus == 'on_the_way'
+                                                ? 'Lacak Barber >'
+                                                : 'Cek Status >'
+                                          : 'Pesan Cukur >',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
