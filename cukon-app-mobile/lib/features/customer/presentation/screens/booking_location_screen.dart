@@ -290,7 +290,10 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
   Future<void> _selectSavedAddress() async {
     final selected = await Navigator.of(context).push<Map<String, dynamic>>(
       MaterialPageRoute(
-        builder: (_) => const CustomerAddressListScreen(isSelectMode: true),
+        builder: (_) => CustomerAddressListScreen(
+          isSelectMode: true,
+          currentAddressDetail: _addressController.text.trim(),
+        ),
       ),
     );
     if (!mounted || selected == null) return;

@@ -1,19 +1,25 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
+import 'cukon_location_picker_screen.dart';
 
 class CustomerAddressListScreen extends StatefulWidget {
   const CustomerAddressListScreen({
     super.key,
     this.isSelectMode = false,
+    this.currentAddressDetail,
   });
 
   final bool isSelectMode;
+  final String? currentAddressDetail;
 
   @override
   State<CustomerAddressListScreen> createState() =>
@@ -71,6 +77,14 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
   }
 
   Future<void> _addAddress() async {
+    final selectedLocation = await Navigator.push<LatLng>(
+      context,
+      MaterialPageRoute<LatLng>(
+        builder: (_) => const CukonLocationPickerScreen(),
+      ),
+    );
+    if (selectedLocation == null || !mounted) return;
+
     final address = await showModalBottomSheet<_SavedAddress>(
       context: context,
       isScrollControlled: true,
@@ -78,7 +92,7 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      builder: (_) => const _AddAddressSheet(),
+      builder: (_) => _AddAddressSheet(initialLocation: selectedLocation),
     );
     if (address == null || !mounted) return;
 
@@ -206,19 +220,28 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
                 if (_addresses.isEmpty) return _buildEmptyState();
 
                 final addressIndex = index - 1;
+                final address = _addresses[addressIndex];
+                final currentAddressDetail = widget.currentAddressDetail;
+                final isSelected =
+                    widget.isSelectMode &&
+                    currentAddressDetail != null &&
+                    currentAddressDetail.isNotEmpty &&
+                    address.detail.trim().toLowerCase() ==
+                        currentAddressDetail.trim().toLowerCase();
                 return _AddressCard(
-                  address: _addresses[addressIndex],
+                  address: address,
                   isPrimary: addressIndex == 0,
+                  showSelection: widget.isSelectMode,
+                  isSelected: isSelected,
                   onSelect: widget.isSelectMode
                       ? () {
-                          final address = _addresses[addressIndex];
                           Navigator.of(context).pop({
                             'label': address.label,
                             'address': address.detail,
                             'landmark': address.landmark,
                             'phone': '',
-                            'lat': null,
-                            'lng': null,
+                            'lat': address.latitude,
+                            'lng': address.longitude,
                           });
                         }
                       : null,
@@ -305,6 +328,8 @@ class _AddressCard extends StatelessWidget {
   const _AddressCard({
     required this.address,
     required this.isPrimary,
+    required this.showSelection,
+    required this.isSelected,
     required this.onSelect,
     required this.onMakePrimary,
     required this.onDelete,
@@ -312,6 +337,8 @@ class _AddressCard extends StatelessWidget {
 
   final _SavedAddress address;
   final bool isPrimary;
+  final bool showSelection;
+  final bool isSelected;
   final VoidCallback? onSelect;
   final VoidCallback? onMakePrimary;
   final VoidCallback? onDelete;
@@ -339,9 +366,12 @@ class _AddressCard extends StatelessWidget {
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: isPrimary
+              color: isSelected
+                  ? AppColors.gold500
+                  : isPrimary
                   ? AppColors.gold500.withValues(alpha: 0.45)
                   : AppColors.gray200,
+              width: isSelected ? 1.8 : 1,
             ),
             boxShadow: [
               BoxShadow(
@@ -426,8 +456,39 @@ class _AddressCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (showSelection) ...[
+                    const SizedBox(width: 8),
+                    Icon(
+                      isSelected
+                          ? LucideIcons.checkCircle2
+                          : LucideIcons.circle,
+                      color: isSelected ? AppColors.gold500 : AppColors.gray300,
+                      size: 21,
+                    ),
+                  ],
                 ],
               ),
+              if (isSelected) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.gold50,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    '✓ Dipakai Saat Ini',
+                    style: TextStyle(
+                      color: AppColors.gold700,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
               if (address.landmark.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Container(
@@ -466,56 +527,86 @@ class _AddressCard extends StatelessWidget {
                   ),
                 ),
               ],
-              if (onSelect == null) ...[
-                const SizedBox(height: 14),
-                const Divider(height: 1, color: AppColors.gray100),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    if (!isPrimary)
-                      TextButton.icon(
-                        onPressed: onMakePrimary,
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.gold700,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        icon: const Icon(LucideIcons.star, size: 16),
-                        label: const Text(
-                          'Jadikan Alamat Utama',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
-                        ),
-                      )
-                    else
-                      const Expanded(
-                        child: Text(
-                          'Digunakan sebagai alamat utama',
-                          style: TextStyle(
-                            color: AppColors.gray500,
-                            fontSize: 12,
-                          ),
+              if (address.latitude != null && address.longitude != null) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.statusSuccess.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        LucideIcons.mapPin,
+                        size: 13,
+                        color: AppColors.statusSuccess,
+                      ),
+                      SizedBox(width: 5),
+                      Text(
+                        'Titik Peta Tersedia',
+                        style: TextStyle(
+                          color: AppColors.statusSuccess,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    if (!isPrimary) const Spacer(),
-                    IconButton(
-                      tooltip: 'Hapus alamat',
-                      onPressed: onDelete,
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.statusDanger.withValues(
-                          alpha: 0.08,
-                        ),
-                        foregroundColor: AppColors.statusDanger,
-                        minimumSize: const Size(38, 38),
-                        fixedSize: const Size(38, 38),
-                      ),
-                      icon: const Icon(LucideIcons.trash2, size: 17),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
+              const SizedBox(height: 14),
+              const Divider(height: 1, color: AppColors.gray100),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  if (!isPrimary)
+                    TextButton.icon(
+                      onPressed: onMakePrimary,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.gold700,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(LucideIcons.star, size: 16),
+                      label: const Text(
+                        'Jadikan Alamat Utama',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                    )
+                  else
+                    const Expanded(
+                      child: Text(
+                        'Digunakan sebagai alamat utama',
+                        style: TextStyle(
+                          color: AppColors.gray500,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  if (!isPrimary) const Spacer(),
+                  IconButton(
+                    tooltip: 'Hapus alamat',
+                    onPressed: onDelete,
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.statusDanger.withValues(
+                        alpha: 0.08,
+                      ),
+                      foregroundColor: AppColors.statusDanger,
+                      minimumSize: const Size(38, 38),
+                      fixedSize: const Size(38, 38),
+                    ),
+                    icon: const Icon(LucideIcons.trash2, size: 17),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -592,7 +683,9 @@ class _ServiceAddressHeroCard extends StatelessWidget {
 }
 
 class _AddAddressSheet extends StatefulWidget {
-  const _AddAddressSheet();
+  const _AddAddressSheet({required this.initialLocation});
+
+  final LatLng? initialLocation;
 
   @override
   State<_AddAddressSheet> createState() => _AddAddressSheetState();
@@ -603,6 +696,23 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
   final _labelController = TextEditingController();
   final _detailController = TextEditingController();
   final _landmarkController = TextEditingController();
+  LatLng? _selectedLocation;
+  String? _resolvedAddress;
+  bool _isLoadingAddress = false;
+  bool _hasManuallyEditedDetail = false;
+  int _addressRequestId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedLocation = widget.initialLocation;
+    final location = _selectedLocation;
+    if (location != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(_fetchAddress(location));
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -614,11 +724,216 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final location = _selectedLocation;
+    if (location == null) return;
     Navigator.of(context).pop(
       _SavedAddress(
         label: _labelController.text.trim(),
         detail: _detailController.text.trim(),
         landmark: _landmarkController.text.trim(),
+        latitude: location.latitude,
+        longitude: location.longitude,
+      ),
+    );
+  }
+
+  String _formatPlacemarkAddress(Placemark place) {
+    bool isPlusCode(String? value) {
+      if (value == null || value.trim().isEmpty) return false;
+      return RegExp(r'^[A-Z0-9]{2,8}\+[A-Z0-9]{2,8}').hasMatch(value.trim());
+    }
+
+    var street = place.street?.trim();
+    if (street != null) {
+      street = street
+          .replaceAll(RegExp(r'^[A-Z0-9]{2,8}\+[A-Z0-9]{2,8}\s*,?\s*'), '')
+          .trim();
+      if (street.isEmpty || isPlusCode(street)) {
+        street = null;
+      }
+    }
+
+    if (street != null && street.contains(',')) {
+      final lowerStreet = street.toLowerCase();
+      final hasArea =
+          [
+            place.locality,
+            place.subAdministrativeArea,
+            place.administrativeArea,
+            place.country,
+          ].any(
+            (area) =>
+                area != null &&
+                area.trim().isNotEmpty &&
+                lowerStreet.contains(area.toLowerCase().trim()),
+          );
+
+      if (hasArea) {
+        return street;
+      }
+    }
+
+    final parts = <String>[];
+    for (final raw in [
+      street,
+      place.subLocality,
+      place.locality,
+      place.subAdministrativeArea,
+      place.administrativeArea,
+    ]) {
+      final part = raw?.trim();
+      if (part != null && part.isNotEmpty && !parts.contains(part)) {
+        parts.add(part);
+      }
+    }
+    return parts.join(', ');
+  }
+
+  Future<void> _fetchAddress(LatLng location) async {
+    if (!mounted) return;
+    final requestId = ++_addressRequestId;
+    setState(() {
+      _isLoadingAddress = true;
+      _resolvedAddress = null;
+    });
+
+    try {
+      final placemarks = await Geocoding().placemarkFromCoordinates(
+        location.latitude,
+        location.longitude,
+      );
+      if (!mounted || requestId != _addressRequestId) return;
+      final address = placemarks.isEmpty
+          ? ''
+          : _formatPlacemarkAddress(placemarks.first);
+      setState(() {
+        _resolvedAddress = address.isEmpty ? null : address;
+        if (address.isNotEmpty && !_hasManuallyEditedDetail) {
+          _detailController.text = address;
+        }
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Gagal mencari alamat titik tersimpan: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      if (mounted && requestId == _addressRequestId) {
+        setState(() => _isLoadingAddress = false);
+      }
+    }
+  }
+
+  Future<void> _changeLocation() async {
+    final selectedLocation = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute<LatLng>(
+        builder: (_) =>
+            CukonLocationPickerScreen(initialLocation: _selectedLocation),
+      ),
+    );
+    if (!mounted || selectedLocation == null) return;
+
+    setState(() {
+      _selectedLocation = selectedLocation;
+      _resolvedAddress = null;
+      _hasManuallyEditedDetail = false;
+    });
+    unawaited(_fetchAddress(selectedLocation));
+  }
+
+  Widget _buildLocationPreview() {
+    final location = _selectedLocation;
+    final coordinates = location == null
+        ? 'Titik lokasi belum dipilih'
+        : '${location.latitude.toStringAsFixed(6)}, '
+              '${location.longitude.toStringAsFixed(6)}';
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.gold50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gold200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                LucideIcons.mapPin,
+                color: AppColors.gold700,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Titik Lokasi Alamat',
+                      style: TextStyle(
+                        color: AppColors.gray900,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    if (_isLoadingAddress)
+                      const Row(
+                        children: [
+                          SizedBox(
+                            width: 13,
+                            height: 13,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 1.8,
+                              color: AppColors.gold500,
+                            ),
+                          ),
+                          SizedBox(width: 7),
+                          Expanded(
+                            child: Text(
+                              'Mencari nama jalan dan wilayah...',
+                              style: TextStyle(
+                                color: AppColors.gray600,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Text(
+                        _resolvedAddress ?? coordinates,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.gray600,
+                          fontSize: 11,
+                          height: 1.4,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _changeLocation,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.gold700,
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: const Text(
+                'Ubah di Peta',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -660,6 +975,8 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                const SizedBox(height: 16),
+                _buildLocationPreview(),
                 const SizedBox(height: 16),
                 const Text(
                   'Pilih label cepat',
@@ -727,6 +1044,7 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
                     ),
                     alignLabelWithHint: true,
                   ),
+                  onChanged: (_) => _hasManuallyEditedDetail = true,
                   validator: (value) => value == null || value.trim().isEmpty
                       ? 'Detail alamat wajib diisi.'
                       : null,
@@ -772,16 +1090,22 @@ class _SavedAddress {
     required this.label,
     required this.detail,
     required this.landmark,
+    this.latitude,
+    this.longitude,
   });
 
   final String label;
   final String detail;
   final String landmark;
+  final double? latitude;
+  final double? longitude;
 
-  Map<String, String> toJson() => {
+  Map<String, dynamic> toJson() => {
     'label': label,
     'detail': detail,
     'landmark': landmark,
+    'latitude': latitude,
+    'longitude': longitude,
   };
 
   factory _SavedAddress.fromJson(Map<String, dynamic> json) {
@@ -789,7 +1113,14 @@ class _SavedAddress {
       label: _readRequiredString(json, 'label'),
       detail: _readRequiredString(json, 'detail'),
       landmark: json['landmark'] is String ? json['landmark'] as String : '',
+      latitude: _readCoordinate(json['latitude']),
+      longitude: _readCoordinate(json['longitude']),
     );
+  }
+
+  static double? _readCoordinate(dynamic value) {
+    if (value is num) return value.toDouble();
+    return value is String ? double.tryParse(value) : null;
   }
 
   static String _readRequiredString(Map<String, dynamic> json, String key) {

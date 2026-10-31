@@ -32,15 +32,23 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
   String? _resolvedAddress;
   Timer? _addressDebounce;
   int _addressRequestId = 0;
+  bool _isMapReady = false;
+  LatLng? _pendingMapLocation;
 
   @override
   void initState() {
     super.initState();
     _selectedLocation = widget.initialLocation ?? _fallbackCenter;
+    _isLoadingLocation = widget.initialLocation == null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(
-        _fetchAddress(_selectedLocation.latitude, _selectedLocation.longitude),
-      );
+      final initialLocation = widget.initialLocation;
+      if (initialLocation != null) {
+        unawaited(
+          _fetchAddress(initialLocation.latitude, initialLocation.longitude),
+        );
+      } else {
+        unawaited(_initializeCurrentLocation());
+      }
     });
   }
 
@@ -115,6 +123,94 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
     });
   }
 
+  Future<void> _initializeCurrentLocation() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        _showMessage(
+          'Aktifkan layanan lokasi perangkat untuk menemukan lokasi Anda.',
+        );
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        _showMessage(
+          'Izin lokasi belum tersedia. Periksa pengaturan perangkat untuk menemukan lokasi Anda.',
+        );
+        return;
+      }
+
+      Position? lastKnownPosition;
+      try {
+        lastKnownPosition = await Geolocator.getLastKnownPosition();
+      } catch (error, stackTrace) {
+        debugPrint('Gagal mendapatkan lokasi terakhir: $error');
+        debugPrintStack(stackTrace: stackTrace);
+      }
+      if (!mounted) return;
+      if (lastKnownPosition != null) {
+        _moveToLocation(
+          LatLng(lastKnownPosition.latitude, lastKnownPosition.longitude),
+          17,
+        );
+      }
+
+      try {
+        final position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+          timeLimit: const Duration(seconds: 15),
+        );
+        if (!mounted) return;
+        _moveToLocation(LatLng(position.latitude, position.longitude), 17);
+      } on TimeoutException {
+        if (lastKnownPosition == null) {
+          _showMessage('GPS belum mendapatkan titik. Silakan coba lagi.');
+        }
+      } on LocationServiceDisabledException {
+        _showMessage('Layanan lokasi perangkat tidak aktif.');
+      } on PermissionDeniedException {
+        _showMessage(
+          'Izin lokasi belum tersedia. Periksa pengaturan perangkat.',
+        );
+      } catch (error, stackTrace) {
+        debugPrint('Gagal mendapatkan lokasi presisi: $error');
+        debugPrintStack(stackTrace: stackTrace);
+        if (lastKnownPosition == null) {
+          _showMessage('Lokasi belum berhasil didapatkan. Silakan coba lagi.');
+        }
+      }
+    } on LocationServiceDisabledException {
+      _showMessage(
+        'Aktifkan layanan lokasi perangkat untuk menemukan lokasi Anda.',
+      );
+    } on PermissionDeniedException {
+      _showMessage(
+        'Izin lokasi belum tersedia. Periksa pengaturan perangkat untuk menemukan lokasi Anda.',
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Gagal menginisialisasi lokasi peta: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      _showMessage('Lokasi belum berhasil didapatkan. Silakan coba lagi.');
+    } finally {
+      if (mounted) setState(() => _isLoadingLocation = false);
+    }
+  }
+
+  void _moveToLocation(LatLng location, double zoom) {
+    if (!mounted) return;
+    setState(() => _selectedLocation = location);
+    if (_isMapReady) {
+      _mapController.move(location, zoom);
+    } else {
+      _pendingMapLocation = location;
+    }
+    unawaited(_fetchAddress(location.latitude, location.longitude));
+  }
+
   Future<void> _fetchAddress(double lat, double lng) async {
     if (!mounted) return;
     final requestId = ++_addressRequestId;
@@ -169,9 +265,7 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
       );
       if (!mounted) return;
       final location = LatLng(position.latitude, position.longitude);
-      setState(() => _selectedLocation = location);
-      _mapController.move(location, 16);
-      unawaited(_fetchAddress(location.latitude, location.longitude));
+      _moveToLocation(location, 16);
     } on LocationServiceDisabledException {
       _showMessage('Aktifkan layanan lokasi perangkat untuk melanjutkan.');
     } on PermissionDeniedException {
@@ -224,6 +318,14 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
               options: MapOptions(
                 initialCenter: _selectedLocation,
                 initialZoom: widget.initialLocation == null ? 5 : 16,
+                onMapReady: () {
+                  _isMapReady = true;
+                  final pendingLocation = _pendingMapLocation;
+                  if (pendingLocation != null) {
+                    _pendingMapLocation = null;
+                    _mapController.move(pendingLocation, 17);
+                  }
+                },
                 onPositionChanged: (camera, hasGesture) {
                   final center = camera.center;
                   if (hasGesture && center != null) {
