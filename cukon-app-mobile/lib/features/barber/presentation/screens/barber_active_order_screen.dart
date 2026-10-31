@@ -429,7 +429,9 @@ class _BarberActiveOrderScreenState
         canPop: true,
         child: Scaffold(
           backgroundColor: AppColors.gray50,
-          appBar: AppBar(title: const Text('Ringkasan Order')),
+          appBar: AppBar(
+            title: Text('Pesanan #${_orderId.toString().padLeft(7, '0')}'),
+          ),
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -599,7 +601,9 @@ class _BarberActiveOrderScreenState
       },
       child: Scaffold(
         backgroundColor: AppColors.gray50,
-        appBar: AppBar(title: const Text('Pesanan Aktif')),
+        appBar: AppBar(
+          title: Text('Pesanan #${_orderId.toString().padLeft(7, '0')}'),
+        ),
         body: Column(
           children: [
             SizedBox(

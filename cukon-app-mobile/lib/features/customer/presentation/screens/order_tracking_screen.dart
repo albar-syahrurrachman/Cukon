@@ -15,6 +15,7 @@ import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../order_provider.dart';
+import 'customer_order_history_screen.dart';
 
 class OrderTrackingScreen extends ConsumerStatefulWidget {
   const OrderTrackingScreen({super.key});
@@ -247,6 +248,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   void dispose() {
     _pollTimer?.cancel();
     _radarController.dispose();
+    ref.invalidate(customerOrderHistoryProvider);
     final orderId = int.tryParse(_orderId) ?? 0;
     if (orderId != 0) {
       ref.read(webSocketServiceProvider).leaveOrder(orderId);
@@ -379,12 +381,15 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
         backgroundColor: AppColors.gray50,
         appBar: AppBar(
           leading: IconButton(
-            onPressed: _confirmExitTracking,
+            onPressed: () {
+              ref.invalidate(customerOrderHistoryProvider);
+              _confirmExitTracking();
+            },
             icon: const Icon(Icons.arrow_back, color: AppColors.white),
             tooltip: 'Kembali',
           ),
           title: Text(
-            'Status Pesanan #${_orderId.isNotEmpty ? _orderId : ""}',
+            'Status Pesanan #${_orderId.toString().padLeft(7, '0')}',
             style: const TextStyle(
               color: AppColors.white,
               fontWeight: FontWeight.w700,

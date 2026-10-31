@@ -1222,7 +1222,7 @@ class _ActiveOrderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pesanan Aktif #$orderId'
+                      'Pesanan Aktif #${orderId.toString().padLeft(7, '0')}'
                       '${activeOrdersCount > 1 ? ' • total $activeOrdersCount pesanan' : ''}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

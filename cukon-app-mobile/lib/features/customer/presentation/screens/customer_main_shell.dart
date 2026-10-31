@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,14 +11,14 @@ import 'customer_home_screen.dart';
 import 'customer_order_history_screen.dart';
 import 'customer_profile_screen.dart';
 
-class CustomerMainShell extends StatefulWidget {
+class CustomerMainShell extends ConsumerStatefulWidget {
   const CustomerMainShell({super.key});
 
   @override
-  State<CustomerMainShell> createState() => _CustomerMainShellState();
+  ConsumerState<CustomerMainShell> createState() => _CustomerMainShellState();
 }
 
-class _CustomerMainShellState extends State<CustomerMainShell> {
+class _CustomerMainShellState extends ConsumerState<CustomerMainShell> {
   int _currentIndex = 0;
 
   @override
@@ -102,7 +103,10 @@ class _CustomerMainShellState extends State<CustomerMainShell> {
           body: IndexedStack(index: _currentIndex, children: pages),
           bottomNavigationBar: BottomNavigationBar(
             currentIndex: _currentIndex,
-            onTap: (index) => setState(() => _currentIndex = index),
+            onTap: (index) {
+              if (index == 0) ref.invalidate(customerOrderHistoryProvider);
+              setState(() => _currentIndex = index);
+            },
             selectedItemColor: AppColors.gold500,
             unselectedItemColor: AppColors.gray400,
             backgroundColor: AppColors.white,

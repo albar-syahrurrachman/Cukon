@@ -88,7 +88,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(24),
                             ),
                             child: Text(
-                              'Nomor Pesanan #$orderId',
+                              'Nomor Pesanan #${orderId.toString().padLeft(7, '0')}',
                               style: const TextStyle(
                                 color: AppColors.charcoal950,
                                 fontWeight: FontWeight.w600,
@@ -226,6 +226,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                     width: double.infinity,
                     child: OutlinedButton(
                       onPressed: () {
+                        ref.invalidate(customerOrderHistoryProvider);
                         Navigator.pushNamed(
                           context,
                           '/order-tracking',

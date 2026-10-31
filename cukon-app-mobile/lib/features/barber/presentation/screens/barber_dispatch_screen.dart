@@ -74,7 +74,7 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
     BuildContext context,
     Map<String, dynamic> order,
   ) {
-    final orderId = (order['id'] ?? 0).toString().padLeft(7, '0');
+    final orderId = (order['id'] ?? 0).toString();
     final customer = order['customer'] is Map
         ? order['customer'] as Map
         : const {};
@@ -112,7 +112,7 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Pesanan #$orderId',
+            'Pesanan #${orderId.toString().padLeft(7, '0')}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(

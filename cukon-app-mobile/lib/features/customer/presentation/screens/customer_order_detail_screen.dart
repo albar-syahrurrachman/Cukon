@@ -320,10 +320,7 @@ class _CustomerOrderDetailScreenState
     );
   }
 
-  String _itemSubtitle(
-    Map<String, dynamic> item, {
-    required bool product,
-  }) {
+  String _itemSubtitle(Map<String, dynamic> item, {required bool product}) {
     final qty = _quantity(item);
     final unitPrice = _unitPrice(item, product: product);
     final String subtitle;

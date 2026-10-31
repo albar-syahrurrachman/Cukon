@@ -15,6 +15,7 @@ import '../../domain/catalog_state.dart';
 import '../order_provider.dart';
 import '../../domain/order_state.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
+import 'customer_order_history_screen.dart';
 
 class BookingSummaryScreen extends ConsumerStatefulWidget {
   const BookingSummaryScreen({super.key});
@@ -209,6 +210,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
       if (next is OrderError) {
         CukonNotification.showError(context, message: next.message);
       } else if (next is OrderCreated) {
+        ref.invalidate(customerOrderHistoryProvider);
         if (_isNavigatingToSuccess) return;
         _isNavigatingToSuccess = true;
         ref.read(bookingCartProvider.notifier).clearCart();
