@@ -22,13 +22,10 @@ class _BarberActiveOrderScreenState
   bool _isLoading = false;
   String? _error;
   final MapController _mapController = MapController();
-  late String _status;
+  String? _statusOverride;
 
-  @override
-  void initState() {
-    super.initState();
-    _status = _orderData['status'] as String? ?? 'accepted';
-  }
+  String get _status =>
+      _statusOverride ?? (_orderData['status'] as String? ?? 'accepted');
 
   Map<String, dynamic> get _orderData =>
       (ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?) ??
@@ -36,7 +33,11 @@ class _BarberActiveOrderScreenState
 
   String get _address =>
       _orderData['address_detail'] as String? ?? 'Alamat tidak tersedia';
-  int get _orderId => _orderData['id'] as int? ?? 0;
+  int get _orderId {
+    final id = _orderData['id'];
+    return id is num ? id.toInt() : (int.tryParse(id?.toString() ?? '') ?? 0);
+  }
+
   Map<String, dynamic> get _customerData =>
       _orderData['customer'] is Map<String, dynamic>
       ? _orderData['customer'] as Map<String, dynamic>
@@ -74,6 +75,14 @@ class _BarberActiveOrderScreenState
       [];
   double get _totalPrice {
     final val = _orderData['total_price'];
+    return (val is num
+            ? val.toDouble()
+            : double.tryParse(val?.toString() ?? '')) ??
+        0.0;
+  }
+
+  double get _travelFee {
+    final val = _orderData['travel_fee'];
     return (val is num
             ? val.toDouble()
             : double.tryParse(val?.toString() ?? '')) ??
@@ -278,7 +287,7 @@ class _BarberActiveOrderScreenState
       );
 
       if (mounted) {
-        setState(() => _status = _nextStatus);
+        setState(() => _statusOverride = _nextStatus);
       }
     } catch (e) {
       if (mounted) {
@@ -602,7 +611,8 @@ class _BarberActiveOrderScreenState
               child: FlutterMap(
                 mapController: _mapController,
                 options: MapOptions(
-                  initialCenter: const LatLng(-6.200000, 106.816666),
+                  initialCenter:
+                      _customerLocation ?? const LatLng(-7.1352, 108.2831),
                   initialZoom: 15.0,
                 ),
                 children: [
@@ -611,6 +621,38 @@ class _BarberActiveOrderScreenState
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.cukon.app',
                   ),
+                  if (_customerLocation != null)
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: _customerLocation!,
+                          width: 44,
+                          height: 44,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.gold500,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.white,
+                                width: 2,
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black26,
+                                  blurRadius: 6,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              LucideIcons.mapPin,
+                              color: AppColors.white,
+                              size: 24,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -715,7 +757,7 @@ class _BarberActiveOrderScreenState
                                           ),
                                         Expanded(
                                           child: Text(
-                                            name as String,
+                                            name.toString(),
                                             style: const TextStyle(
                                               fontSize: 14,
                                               color: AppColors.gray900,
@@ -728,9 +770,7 @@ class _BarberActiveOrderScreenState
                                     ),
                                   ),
                                   Text(
-                                    _formatPrice(
-                                      item['price_at_order'] as num? ?? 0,
-                                    ),
+                                    _formatPrice(item['price_at_order']),
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
@@ -741,6 +781,31 @@ class _BarberActiveOrderScreenState
                               ),
                             );
                           }),
+                          if (_travelFee > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Biaya Perjalanan (Ongkir)',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColors.gray600,
+                                    ),
+                                  ),
+                                  Text(
+                                    _formatPrice(_travelFee),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.gray900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           const Divider(color: AppColors.gray200),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,

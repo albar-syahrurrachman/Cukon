@@ -16,6 +16,7 @@ import 'features/auth/presentation/screens/reset_password_phone_screen.dart';
 import 'features/auth/presentation/screens/splash_screen.dart';
 import 'features/auth/presentation/screens/terms_conditions_screen.dart';
 import 'features/auth/presentation/screens/otp_screen.dart';
+import 'features/barber/presentation/screens/barber_active_order_screen.dart';
 import 'features/barber/presentation/screens/barber_main_shell.dart';
 import 'features/customer/presentation/screens/booking_location_screen.dart';
 import 'features/customer/presentation/screens/booking_summary_screen.dart';
@@ -137,6 +138,7 @@ class _CukonAppState extends ConsumerState<CukonApp>
         '/booking-summary': (_) => const BookingSummaryScreen(),
         '/order-success': (_) => const OrderSuccessScreen(),
         '/order-tracking': (_) => const OrderTrackingScreen(),
+        '/barber-active-order': (_) => const BarberActiveOrderScreen(),
         '/customer-order-detail': (context) {
           final args =
               ModalRoute.of(context)?.settings.arguments

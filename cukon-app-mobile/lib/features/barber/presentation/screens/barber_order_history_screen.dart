@@ -301,6 +301,8 @@ class _BarberOrderHistoryScreenState
   Widget _buildOrderCard(Map<String, dynamic> order) {
     final orderId = (order['id'] ?? 0).toString().padLeft(7, '0');
     final status = order['status']?.toString() ?? 'completed';
+    final isActiveOrder = const {'accepted', 'on_the_way', 'in_progress'}
+        .contains(status.toLowerCase().trim());
     final customer = order['customer'] is Map
         ? order['customer'] as Map
         : const {};
@@ -514,6 +516,32 @@ class _BarberOrderHistoryScreenState
                 ),
               ],
             ),
+            if (isActiveOrder) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/barber-active-order',
+                      arguments: order,
+                    );
+                  },
+                  icon: const Icon(LucideIcons.play, size: 18),
+                  label: const Text('Lanjutkan Eksekusi Pesanan'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.gold500,
+                    foregroundColor: AppColors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    elevation: 0,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

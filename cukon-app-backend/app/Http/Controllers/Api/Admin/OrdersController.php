@@ -178,14 +178,18 @@ class OrdersController extends Controller
 
         $barber = User::where('role', 'barber')->findOrFail($request->barber_id);
 
+        $fromStatus = $order->status;
         $order->update([
             'barber_id' => $barber->id,
             'status' => 'accepted',
+            'accepted_at' => now(),
         ]);
 
         $order->statusLogs()->create([
-            'status' => 'accepted',
-            'notes' => 'Di-reassign oleh Admin ke '.$barber->name,
+            'from_status' => $fromStatus,
+            'to_status' => 'accepted',
+            'changed_by' => auth()->id(),
+            'note' => 'Di-reassign oleh Admin ke '.$barber->name,
         ]);
 
         return response()->json([
