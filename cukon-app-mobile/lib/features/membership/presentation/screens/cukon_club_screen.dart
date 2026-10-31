@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_button.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../data/models/membership_model.dart';
 import '../providers/membership_provider.dart';
 
@@ -176,14 +177,9 @@ class _CukonClubScreenState extends ConsumerState<CukonClubScreen>
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e.toString().replaceAll('Exception: ', ''),
-            style: const TextStyle(color: AppColors.white),
-          ),
-          backgroundColor: AppColors.statusDanger,
-        ),
+      CukonNotification.showInfo(
+        context,
+        message: 'Pendaftaran membership belum berhasil. Silakan coba kembali.',
       );
     } finally {
       if (mounted) {

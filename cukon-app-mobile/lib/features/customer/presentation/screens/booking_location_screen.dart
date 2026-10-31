@@ -16,6 +16,7 @@ import '../catalog_provider.dart';
 import '../../domain/catalog_state.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import 'cukon_location_picker_screen.dart';
 import 'customer_address_list_screen.dart';
 
@@ -351,14 +352,9 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final position = _currentPosition;
     if (position == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _gpsError ??
-                'Titik GPS belum tersedia. Perbarui titik lokasi sebelum melanjutkan.',
-          ),
-          backgroundColor: AppColors.statusDanger,
-        ),
+      CukonNotification.showError(
+        context,
+        message: 'Titik lokasi pada peta wajib dipilih sebelum melanjutkan.',
       );
       return;
     }

@@ -68,9 +68,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         _isLoadingProfile = false;
       });
       if (!refreshed) {
-        NotificationHelper.showErrorBanner(
+        CukonNotification.showError(
           context,
-          'Profil CUKON tidak dapat diperbarui. Data tersimpan tetap ditampilkan.',
+          message:
+              'Profil CUKON tidak dapat diperbarui. Data tersimpan tetap ditampilkan.',
         );
       }
     } catch (error, stackTrace) {
@@ -79,9 +80,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (!mounted) return;
 
       setState(() => _isLoadingProfile = false);
-      NotificationHelper.showErrorBanner(
+      CukonNotification.showError(
         context,
-        'Gagal memuat profil. Silakan coba lagi.',
+        message: 'Gagal memuat profil. Silakan coba lagi.',
       );
     }
   }
@@ -297,7 +298,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     if (!mounted) return;
     CukonNotification.showSuccess(
       context,
-      message: 'Profil berhasil diperbarui.',
+      message: 'Profil Anda berhasil diperbarui.',
     );
     Navigator.pop(context, _user);
   }
@@ -344,9 +345,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     required String email,
   }) async {
     if (type == ContactChangeType.phone && email.trim().isEmpty) {
-      NotificationHelper.showErrorBanner(
+      CukonNotification.showError(
         context,
-        'Email akun tidak ditemukan. Silakan masuk kembali.',
+        message: 'Email akun tidak ditemukan. Silakan masuk kembali.',
       );
       return;
     }
@@ -431,12 +432,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       response['message']?.toString() ?? 'Permintaan gagal. Silakan coba lagi.';
 
   void _showMessage(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? AppColors.statusDanger : null,
-      ),
-    );
+    if (isError) {
+      CukonNotification.showError(context, message: message);
+    } else {
+      CukonNotification.showSuccess(context, message: message);
+    }
   }
 
   @override

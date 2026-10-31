@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_button.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../barber_dispatch_provider.dart';
 import '../wallet_provider.dart';
 import 'barber_order_history_screen.dart' show barberOrderHistoryProvider;
@@ -187,9 +188,7 @@ class _BarberActiveOrderScreenState
 
   void _showActionError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: AppColors.statusDanger),
-    );
+    CukonNotification.showError(context, message: message);
   }
 
   void _returnToHome() {
@@ -237,12 +236,7 @@ class _BarberActiveOrderScreenState
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString()),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+        CukonNotification.showError(context, message: e.toString());
       }
     } finally {
       if (mounted) setState(() => _isCancelling = false);
@@ -292,16 +286,15 @@ class _BarberActiveOrderScreenState
 
       if (mounted) {
         setState(() => _statusOverride = _nextStatus);
+        CukonNotification.showSuccess(
+          context,
+          message: 'Status pesanan berhasil diperbarui.',
+        );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _error = e.toString());
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(_error ?? 'Gagal'),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+        CukonNotification.showError(context, message: _error);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

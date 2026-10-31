@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_button.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import 'barber_wallet_screen.dart';
@@ -614,13 +615,11 @@ class BarberProfileScreen extends ConsumerWidget {
                     confirmPasswordCtrl.text,
                   );
               if (context.mounted) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Kata sandi berhasil diperbarui!'),
-                    backgroundColor: AppColors.statusSuccess,
-                  ),
+                CukonNotification.showSuccess(
+                  context,
+                  message: 'Kata sandi berhasil diperbarui!',
                 );
+                Navigator.pop(context);
               }
             } catch (e) {
               if (context.mounted) {

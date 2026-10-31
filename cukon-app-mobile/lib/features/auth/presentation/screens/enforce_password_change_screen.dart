@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../auth_provider.dart';
 import '../../domain/auth_state.dart';
 
@@ -65,18 +66,11 @@ class _EnforcePasswordChangeScreenState
 
     ref.listen<AuthState>(authProvider, (previous, next) {
       if (next is AuthError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.message),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+        CukonNotification.showError(context, message: next.message);
       } else if (next is AuthSuccess) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Kata sandi berhasil diperbarui! Selamat bekerja.'),
-            backgroundColor: AppColors.statusSuccess,
-          ),
+        CukonNotification.showSuccess(
+          context,
+          message: 'Kata sandi berhasil diperbarui! Selamat bekerja.',
         );
         // Routing ditangani declaratively oleh _buildHome di app.dart
         // Tidak perlu Navigator di sini untuk menghindari konflik navigasi

@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/app_colors.dart';
 import '../../features/customer/presentation/order_provider.dart';
 import 'cukon_button.dart';
+import 'cukon_top_notification.dart';
 
 class ReviewBottomSheet extends ConsumerStatefulWidget {
   final int orderId;
@@ -31,7 +32,7 @@ class ReviewBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _ReviewBottomSheetState extends ConsumerState<ReviewBottomSheet> {
-  int _rating = 5;
+  int _rating = 0;
   final TextEditingController _commentController = TextEditingController();
   bool _isSubmitting = false;
   String? _error;
@@ -43,6 +44,14 @@ class _ReviewBottomSheetState extends ConsumerState<ReviewBottomSheet> {
   }
 
   Future<void> _submit() async {
+    if (_rating == 0) {
+      CukonNotification.showError(
+        context,
+        message: 'Silakan pilih rating bintang terlebih dahulu.',
+      );
+      return;
+    }
+
     setState(() {
       _isSubmitting = true;
       _error = null;
@@ -57,11 +66,9 @@ class _ReviewBottomSheetState extends ConsumerState<ReviewBottomSheet> {
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Ulasan berhasil dikirim! Terima kasih.'),
-            backgroundColor: AppColors.statusSuccess,
-          ),
+        CukonNotification.showSuccess(
+          context,
+          message: 'Ulasan berhasil dikirim! Terima kasih.',
         );
         Navigator.pop(context, true);
       }

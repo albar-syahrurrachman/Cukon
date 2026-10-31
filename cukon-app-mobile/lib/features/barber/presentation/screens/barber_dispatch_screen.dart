@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../services/websocket_provider.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../barber_dispatch_provider.dart';
@@ -262,16 +263,7 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
 
     ref.listen<BarberDispatchState>(barberDispatchProvider, (prev, next) {
       if (next.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.error!),
-            backgroundColor: AppColors.statusDanger,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-        );
+        CukonNotification.showError(context, message: next.error!);
         ref.read(barberDispatchProvider.notifier).clearError();
       }
 

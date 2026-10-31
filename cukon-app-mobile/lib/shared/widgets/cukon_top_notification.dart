@@ -23,10 +23,14 @@ class CukonNotification {
 
   static void showError(
     BuildContext context, {
-    required String message,
+    required String? message,
     String? title,
   }) {
-    _show(context, type: _NotificationType.error, message: message);
+    _show(
+      context,
+      type: _NotificationType.error,
+      message: _sanitizeErrorMessage(message),
+    );
   }
 
   static void showInfo(
@@ -35,6 +39,41 @@ class CukonNotification {
     String? title,
   }) {
     _show(context, type: _NotificationType.info, message: message);
+  }
+
+  static String _sanitizeErrorMessage(String? message) {
+    final trimmedMessage = message?.trim() ?? '';
+    if (trimmedMessage.isEmpty) {
+      return 'Terjadi kendala. Silakan coba beberapa saat lagi.';
+    }
+
+    final normalizedMessage = trimmedMessage.toLowerCase();
+    final isConnectionError = RegExp(
+      r'dioexception|socketexception|failed host lookup|'
+      r'network|connection (?:error|failed|timed out|refused|reset)|'
+      r'timed out|timeout|no internet|internet connection',
+    ).hasMatch(normalizedMessage);
+    if (isConnectionError) {
+      return 'Koneksi internet terputus. Silakan periksa jaringan Anda.';
+    }
+
+    if (RegExp(r'\b500\b|\bnull\b').hasMatch(normalizedMessage)) {
+      return 'Terjadi kendala. Silakan coba beberapa saat lagi.';
+    }
+
+    final cleanMessage = trimmedMessage
+        .replaceFirst(
+          RegExp(r'^(?:\w*Exception):\s*', caseSensitive: false),
+          '',
+        )
+        .trim();
+    if (cleanMessage.isEmpty ||
+        RegExp(
+          r'\b(?:dioexception|socketexception|failed host lookup)\b',
+        ).hasMatch(cleanMessage.toLowerCase())) {
+      return 'Terjadi kendala. Silakan coba beberapa saat lagi.';
+    }
+    return cleanMessage;
   }
 
   static void _show(

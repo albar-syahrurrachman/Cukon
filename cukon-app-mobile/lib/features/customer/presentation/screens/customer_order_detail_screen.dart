@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/review_bottom_sheet.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../order_provider.dart';
 
 class CustomerOrderDetailScreen extends ConsumerStatefulWidget {
@@ -37,10 +38,7 @@ class _CustomerOrderDetailScreenState
       (_order['status']?.toString().trim().isNotEmpty ?? false) ||
       (_order['items'] is List && (_order['items'] as List).isNotEmpty);
 
-  Future<void> _loadOrder(
-    dynamic rawId, {
-    bool showLoading = true,
-  }) async {
+  Future<void> _loadOrder(dynamic rawId, {bool showLoading = true}) async {
     final orderId = int.tryParse(rawId.toString());
     if (orderId == null || orderId <= 0) {
       setState(() {
@@ -389,11 +387,9 @@ class _CustomerOrderDetailScreenState
         ? '62$digits'
         : '';
     if (internationalPhone.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Nomor WhatsApp barber tidak valid.'),
-          backgroundColor: AppColors.statusDanger,
-        ),
+      CukonNotification.showError(
+        context,
+        message: 'Nomor WhatsApp barber tidak valid.',
       );
       return;
     }
@@ -409,21 +405,17 @@ class _CustomerOrderDetailScreenState
         mode: LaunchMode.externalApplication,
       );
       if (!launched && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tidak dapat membuka WhatsApp.'),
-            backgroundColor: AppColors.statusDanger,
-          ),
+        CukonNotification.showError(
+          context,
+          message: 'Tidak dapat membuka WhatsApp.',
         );
       }
     } catch (error) {
       debugPrint('Gagal membuka WhatsApp barber: $error');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tidak dapat membuka WhatsApp.'),
-            backgroundColor: AppColors.statusDanger,
-          ),
+        CukonNotification.showError(
+          context,
+          message: 'Tidak dapat membuka WhatsApp.',
         );
       }
     }

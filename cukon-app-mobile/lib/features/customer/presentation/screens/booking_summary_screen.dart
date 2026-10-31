@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/type_cast.dart';
 import '../../../../shared/widgets/cukon_button.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../booking_cart_provider.dart';
@@ -206,12 +207,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
 
     ref.listen<OrderState>(orderProvider, (previous, next) {
       if (next is OrderError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.message),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+        CukonNotification.showError(context, message: next.message);
       } else if (next is OrderCreated) {
         if (_isNavigatingToSuccess) return;
         _isNavigatingToSuccess = true;

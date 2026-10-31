@@ -11,6 +11,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../services/websocket_provider.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/review_bottom_sheet.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../order_provider.dart';
@@ -168,11 +169,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
         ? '62$phone'
         : '';
     if (internationalPhone.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Nomor WhatsApp barber tidak valid.'),
-          backgroundColor: AppColors.statusDanger,
-        ),
+      CukonNotification.showError(
+        context,
+        message: 'Nomor WhatsApp barber tidak valid.',
       );
       return;
     }
@@ -188,21 +187,17 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
         mode: LaunchMode.externalApplication,
       );
       if (!launched && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tidak dapat membuka WhatsApp.'),
-            backgroundColor: AppColors.statusDanger,
-          ),
+        CukonNotification.showError(
+          context,
+          message: 'Tidak dapat membuka WhatsApp.',
         );
       }
     } catch (error) {
       debugPrint('Gagal membuka WhatsApp barber: $error');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tidak dapat membuka WhatsApp.'),
-            backgroundColor: AppColors.statusDanger,
-          ),
+        CukonNotification.showError(
+          context,
+          message: 'Tidak dapat membuka WhatsApp.',
         );
       }
     }
@@ -219,7 +214,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           await ws.connect(token: authState.token, appKey: 'reverb-dev-key');
         }
         if (!ws.isConnected) {
-          if (mounted) setState(() => _wsError = true);
+          if (mounted) {
+            setState(() => _wsError = true);
+            CukonNotification.showError(
+              context,
+              message:
+                  'Koneksi real-time gagal. Status pesanan tetap diperbarui berkala.',
+            );
+          }
           return;
         }
         if (mounted) setState(() => _wsError = false);
@@ -247,7 +249,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           }
         });
       } catch (_) {
-        if (mounted) setState(() => _wsError = true);
+        if (mounted) {
+          setState(() => _wsError = true);
+          CukonNotification.showError(
+            context,
+            message:
+                'Koneksi real-time gagal. Status pesanan tetap diperbarui berkala.',
+          );
+        }
       }
     }
   }
@@ -328,22 +337,15 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           _status = 'cancelled';
           _isCancelling = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Pesanan berhasil dibatalkan.'),
-            backgroundColor: AppColors.statusSuccess,
-          ),
+        CukonNotification.showSuccess(
+          context,
+          message: 'Pesanan berhasil dibatalkan.',
         );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isCancelling = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString()),
-            backgroundColor: AppColors.statusDanger,
-          ),
-        );
+        CukonNotification.showError(context, message: e.toString());
       }
     }
   }

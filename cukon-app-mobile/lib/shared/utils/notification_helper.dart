@@ -19,23 +19,4 @@ class NotificationHelper {
       ),
     );
   }
-
-  static void showErrorBanner(BuildContext context, String message) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentMaterialBanner()
-      ..showMaterialBanner(
-        MaterialBanner(
-          content: Text(message),
-          backgroundColor: errorColor,
-          leading: const Icon(Icons.error_outline, color: Colors.white),
-          actions: [
-            TextButton(
-              onPressed: messenger.hideCurrentMaterialBanner,
-              child: const Text('Tutup', style: TextStyle(color: Colors.white)),
-            ),
-          ],
-        ),
-      );
-  }
 }

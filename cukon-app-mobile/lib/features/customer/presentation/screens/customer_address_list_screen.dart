@@ -185,9 +185,7 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: AppColors.statusDanger),
-    );
+    CukonNotification.showError(context, message: message);
   }
 
   @override

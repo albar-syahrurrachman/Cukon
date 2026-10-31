@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../services/profile_service.dart';
-import '../../../../shared/utils/notification_helper.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 
@@ -102,7 +102,7 @@ class _ContactChangeOtpScreenState
     if (response['success'] != true) {
       final message = _responseMessage(response);
       if (widget.type == ContactChangeType.phone) {
-        NotificationHelper.showErrorBanner(context, message);
+        CukonNotification.showError(context, message: message);
       } else {
         _showMessage(message, isError: true);
       }
@@ -204,7 +204,7 @@ class _ContactChangeOtpScreenState
     } else {
       final message = _responseMessage(response);
       if (widget.type == ContactChangeType.phone) {
-        NotificationHelper.showErrorBanner(context, message);
+        CukonNotification.showError(context, message: message);
       } else {
         _showMessage(message, isError: true);
       }
@@ -221,12 +221,11 @@ class _ContactChangeOtpScreenState
   }
 
   void _showMessage(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? AppColors.statusDanger : null,
-      ),
-    );
+    if (isError) {
+      CukonNotification.showError(context, message: message);
+    } else {
+      CukonNotification.showSuccess(context, message: message);
+    }
   }
 
   @override

@@ -416,9 +416,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
         _profileOverrides = {..._profileOverrides, ...updatedUser};
         _advancePhotoCacheBuster();
       });
-      _showPhotoMessage(
-        response['message']?.toString() ?? 'Foto profil berhasil diperbarui.',
-      );
+      _showPhotoMessage('Profil Anda berhasil diperbarui.');
     } catch (error) {
       if (!mounted) return;
       setState(() => _isUploadingPhoto = false);
@@ -441,12 +439,11 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
   }
 
   void _showPhotoMessage(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? AppColors.statusDanger : null,
-      ),
-    );
+    if (isError) {
+      CukonNotification.showError(context, message: message);
+    } else {
+      CukonNotification.showSuccess(context, message: message);
+    }
   }
 
   Widget _initialAvatar(String name) {

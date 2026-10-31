@@ -10,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_button.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 
 class CukonLocationPickerScreen extends StatefulWidget {
   const CukonLocationPickerScreen({super.key, this.initialLocation});
@@ -283,9 +284,7 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    CukonNotification.showError(context, message: message);
   }
 
   @override
