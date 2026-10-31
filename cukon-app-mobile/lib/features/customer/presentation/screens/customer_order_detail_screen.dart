@@ -295,7 +295,7 @@ class _CustomerOrderDetailScreenState
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${_quantity(items[index])}x ${product ? 'Produk' : 'Layanan'} · ${_currency(_unitPrice(items[index], product: product))} / item',
+                      _itemSubtitle(items[index], product: product),
                       style: const TextStyle(
                         color: AppColors.gray500,
                         fontSize: 12,
@@ -318,6 +318,31 @@ class _CustomerOrderDetailScreenState
         ],
       ],
     );
+  }
+
+  String _itemSubtitle(
+    Map<String, dynamic> item, {
+    required bool product,
+  }) {
+    final qty = _quantity(item);
+    final unitPrice = _unitPrice(item, product: product);
+    final String subtitle;
+
+    if (!product) {
+      if (qty <= 1) {
+        subtitle = '1x Layanan Cukur';
+      } else {
+        subtitle = '$qty Orang · ${_currency(unitPrice)} / orang';
+      }
+    } else {
+      if (qty <= 1) {
+        subtitle = '1 pcs';
+      } else {
+        subtitle = '$qty pcs · ${_currency(unitPrice)} / pcs';
+      }
+    }
+
+    return subtitle;
   }
 
   Widget _amountRow(String label, num amount, {bool emphasized = false}) {
