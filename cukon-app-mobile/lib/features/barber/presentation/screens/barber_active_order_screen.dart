@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../barber_dispatch_provider.dart';
+import '../wallet_provider.dart';
+import 'barber_order_history_screen.dart' show barberOrderHistoryProvider;
 
 class BarberActiveOrderScreen extends ConsumerStatefulWidget {
   const BarberActiveOrderScreen({super.key});
@@ -192,6 +194,8 @@ class _BarberActiveOrderScreenState
 
   void _returnToHome() {
     ref.read(barberDispatchProvider.notifier).clearActiveOrder();
+    ref.invalidate(walletProvider);
+    ref.invalidate(barberOrderHistoryProvider);
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 

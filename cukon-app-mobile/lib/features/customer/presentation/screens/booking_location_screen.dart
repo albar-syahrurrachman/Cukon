@@ -11,12 +11,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
-import 'cukon_location_picker_screen.dart';
 import '../booking_cart_provider.dart';
 import '../catalog_provider.dart';
 import '../../domain/catalog_state.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_text_field.dart';
+import 'cukon_location_picker_screen.dart';
+import 'customer_address_list_screen.dart';
 
 class BookingLocationScreen extends ConsumerStatefulWidget {
   const BookingLocationScreen({super.key});
@@ -286,6 +287,63 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
     await _fetchAddress(selectedLocation.latitude, selectedLocation.longitude);
   }
 
+  Future<void> _selectSavedAddress() async {
+    final selected = await Navigator.of(context).push<Map<String, dynamic>>(
+      MaterialPageRoute(
+        builder: (_) => const CustomerAddressListScreen(isSelectMode: true),
+      ),
+    );
+    if (!mounted || selected == null) return;
+
+    final address = selected['address'];
+    final landmark = selected['landmark'];
+    final phone = selected['phone'];
+    final latitude = selected['lat'];
+    final longitude = selected['lng'];
+    final hasCoordinates =
+        latitude is num &&
+        longitude is num &&
+        latitude.isFinite &&
+        longitude.isFinite &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180;
+
+    setState(() {
+      _addressController.text = address is String ? address : '';
+      _landmarkController.text = landmark is String ? landmark : '';
+      if (phone is String && phone.isNotEmpty) {
+        _phoneController.text = phone;
+      }
+      if (hasCoordinates) {
+        _currentPosition = Position(
+          latitude: latitude.toDouble(),
+          longitude: longitude.toDouble(),
+          timestamp: DateTime.now(),
+          accuracy: 0,
+          altitude: 0,
+          altitudeAccuracy: 0,
+          heading: 0,
+          headingAccuracy: 0,
+          speed: 0,
+          speedAccuracy: 0,
+        );
+        _isMapSelected = true;
+        _gpsError = null;
+      } else {
+        _currentPosition = null;
+        _isMapSelected = false;
+        _gpsError =
+            'Alamat ini belum memiliki titik lokasi. Pilih titik di peta sebelum melanjutkan.';
+      }
+      _resolvedAddress =
+          hasCoordinates && address is String && address.isNotEmpty
+          ? address
+          : null;
+    });
+  }
+
   void _handleNext() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final position = _currentPosition;
@@ -410,6 +468,43 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
                           title: 'Alamat Anda',
                           subtitle:
                               'Bantu barber menemukan rumah Anda dengan mudah',
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: _selectSavedAddress,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.gold700,
+                              backgroundColor: AppColors.gold50,
+                              side: const BorderSide(color: AppColors.gold200),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Row(
+                              children: [
+                                Icon(LucideIcons.mapPin, size: 18),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Pilih dari Alamat Tersimpan',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Icon(LucideIcons.chevronRight, size: 18),
+                              ],
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 12),
                         CukonTextField(

@@ -8,7 +8,12 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 
 class CustomerAddressListScreen extends StatefulWidget {
-  const CustomerAddressListScreen({super.key});
+  const CustomerAddressListScreen({
+    super.key,
+    this.isSelectMode = false,
+  });
+
+  final bool isSelectMode;
 
   @override
   State<CustomerAddressListScreen> createState() =>
@@ -179,9 +184,12 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
         backgroundColor: AppColors.gold500,
         foregroundColor: AppColors.white,
         elevation: 0,
-        title: const Text(
-          'Daftar Alamat',
-          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.white),
+        title: Text(
+          widget.isSelectMode ? 'Pilih Alamat Cukur' : 'Daftar Alamat',
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            color: AppColors.white,
+          ),
         ),
         iconTheme: const IconThemeData(color: AppColors.white),
       ),
@@ -201,6 +209,19 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
                 return _AddressCard(
                   address: _addresses[addressIndex],
                   isPrimary: addressIndex == 0,
+                  onSelect: widget.isSelectMode
+                      ? () {
+                          final address = _addresses[addressIndex];
+                          Navigator.of(context).pop({
+                            'label': address.label,
+                            'address': address.detail,
+                            'landmark': address.landmark,
+                            'phone': '',
+                            'lat': null,
+                            'lng': null,
+                          });
+                        }
+                      : null,
                   onMakePrimary: _isSaving || addressIndex == 0
                       ? null
                       : () => _makePrimary(addressIndex),
@@ -284,12 +305,14 @@ class _AddressCard extends StatelessWidget {
   const _AddressCard({
     required this.address,
     required this.isPrimary,
+    required this.onSelect,
     required this.onMakePrimary,
     required this.onDelete,
   });
 
   final _SavedAddress address;
   final bool isPrimary;
+  final VoidCallback? onSelect;
   final VoidCallback? onMakePrimary;
   final VoidCallback? onDelete;
 
@@ -304,175 +327,198 @@ class _AddressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onSelect,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isPrimary
-              ? AppColors.gold500.withValues(alpha: 0.45)
-              : AppColors.gray200,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.035),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: AppColors.gold50,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(_addressIcon, color: AppColors.gold700, size: 21),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          address.label,
-                          style: const TextStyle(
-                            color: AppColors.gray900,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (isPrimary)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.gold50,
-                              border: Border.all(
-                                color: AppColors.gold500.withValues(
-                                  alpha: 0.25,
-                                ),
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: const Text(
-                              'Alamat Utama',
-                              style: TextStyle(
-                                color: AppColors.gold700,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      address.detail,
-                      style: const TextStyle(
-                        color: AppColors.gray700,
-                        fontSize: 14,
-                        height: 1.55,
-                      ),
-                    ),
-                  ],
-                ),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: isPrimary
+                  ? AppColors.gold500.withValues(alpha: 0.45)
+                  : AppColors.gray200,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.035),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
               ),
             ],
           ),
-          if (address.landmark.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.gray50,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: AppColors.gold50,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: Icon(
-                      LucideIcons.compass,
-                      color: AppColors.gray500,
-                      size: 15,
+                      _addressIcon,
+                      color: AppColors.gold700,
+                      size: 21,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 14),
                   Expanded(
-                    child: Text(
-                      address.landmark,
-                      style: const TextStyle(
-                        color: AppColors.gray600,
-                        fontSize: 12,
-                        height: 1.45,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              address.label,
+                              style: const TextStyle(
+                                color: AppColors.gray900,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (isPrimary)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.gold50,
+                                  border: Border.all(
+                                    color: AppColors.gold500.withValues(
+                                      alpha: 0.25,
+                                    ),
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: const Text(
+                                  'Alamat Utama',
+                                  style: TextStyle(
+                                    color: AppColors.gold700,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          address.detail,
+                          style: const TextStyle(
+                            color: AppColors.gray700,
+                            fontSize: 14,
+                            height: 1.55,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColors.gray100),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              if (!isPrimary)
-                TextButton.icon(
-                  onPressed: onMakePrimary,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.gold700,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    visualDensity: VisualDensity.compact,
+              if (address.landmark.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
                   ),
-                  icon: const Icon(LucideIcons.star, size: 16),
-                  label: const Text(
-                    'Jadikan Alamat Utama',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.gray50,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                )
-              else
-                const Expanded(
-                  child: Text(
-                    'Digunakan sebagai alamat utama',
-                    style: TextStyle(color: AppColors.gray500, fontSize: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: 2),
+                        child: Icon(
+                          LucideIcons.compass,
+                          color: AppColors.gray500,
+                          size: 15,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          address.landmark,
+                          style: const TextStyle(
+                            color: AppColors.gray600,
+                            fontSize: 12,
+                            height: 1.45,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              if (!isPrimary) const Spacer(),
-              IconButton(
-                tooltip: 'Hapus alamat',
-                onPressed: onDelete,
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.statusDanger.withValues(
-                    alpha: 0.08,
-                  ),
-                  foregroundColor: AppColors.statusDanger,
-                  minimumSize: const Size(38, 38),
-                  fixedSize: const Size(38, 38),
+              ],
+              if (onSelect == null) ...[
+                const SizedBox(height: 14),
+                const Divider(height: 1, color: AppColors.gray100),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    if (!isPrimary)
+                      TextButton.icon(
+                        onPressed: onMakePrimary,
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.gold700,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        icon: const Icon(LucideIcons.star, size: 16),
+                        label: const Text(
+                          'Jadikan Alamat Utama',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      )
+                    else
+                      const Expanded(
+                        child: Text(
+                          'Digunakan sebagai alamat utama',
+                          style: TextStyle(
+                            color: AppColors.gray500,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    if (!isPrimary) const Spacer(),
+                    IconButton(
+                      tooltip: 'Hapus alamat',
+                      onPressed: onDelete,
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.statusDanger.withValues(
+                          alpha: 0.08,
+                        ),
+                        foregroundColor: AppColors.statusDanger,
+                        minimumSize: const Size(38, 38),
+                        fixedSize: const Size(38, 38),
+                      ),
+                      icon: const Icon(LucideIcons.trash2, size: 17),
+                    ),
+                  ],
                 ),
-                icon: const Icon(LucideIcons.trash2, size: 17),
-              ),
+              ],
             ],
           ),
-        ],
+        ),
       ),
     );
   }

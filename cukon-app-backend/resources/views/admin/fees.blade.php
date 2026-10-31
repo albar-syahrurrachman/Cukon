@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
-@section('title', 'Platform Fee — CUKON Admin')
-@section('page-title', 'Manajemen Platform Fee')
+@section('title', 'Setoran Kas Kantor — CUKON Admin')
+@section('page-title', 'Manajemen Setoran Kas Kantor')
 
 @section('content')
     <!-- Summary -->
@@ -9,7 +9,7 @@
         <div class="kpi-card">
             <div>
                 <div class="kpi-value" style="color:#D64545;" id="totalOutstanding">Rp 0</div>
-                <div class="kpi-label">Total Fee Belum Disetor</div>
+                <div class="kpi-label">Total Kas Belum Disetor</div>
             </div>
             <div class="kpi-icon" style="background:rgba(214,69,69,0.12);">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D64545" stroke-width="1.75"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -18,7 +18,7 @@
         <div class="kpi-card">
             <div>
                 <div class="kpi-value" style="color:#2E9E5B;" id="totalSettled">Rp 0</div>
-                <div class="kpi-label">Total Sudah Disetor</div>
+                <div class="kpi-label">Total Kas Sudah Disetor</div>
             </div>
             <div class="kpi-icon" style="background:rgba(46,158,91,0.12);">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9E5B" stroke-width="1.75"><polyline points="20 6 9 17 4 12"/></svg>
@@ -48,7 +48,7 @@
                             <tr>
                                 <th>Pegawai</th>
                                 <th>Rate</th>
-                                <th>Utang</th>
+                                <th>Kas Dipegang</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -63,7 +63,7 @@
         <!-- Catat Setoran -->
         <div class="card">
             <div class="card-header">
-                <h3>Catat Setoran Fee</h3>
+                <h3>Penerimaan Kas dari Pegawai</h3>
             </div>
             <div class="card-body">
                 <form id="settlementForm" onsubmit="recordSettlement(event)">
@@ -85,7 +85,7 @@
                         </select>
                     </div>
                     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
-                        <button type="submit" class="btn btn-primary">Catat Setoran</button>
+                        <button type="submit" class="btn btn-primary">Konfirmasi Terima Kas</button>
                     </div>
                 </form>
             </div>
