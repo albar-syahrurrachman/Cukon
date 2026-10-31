@@ -32,9 +32,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   String? _customerAddress;
   bool _isCancelling = false;
   bool _isReviewed = false;
-  bool _wsError = false;
   bool _pollError = false;
-  bool _pollSucceeded = false;
   bool _isFetchingOrder = false;
   LatLng _customerLocation = const LatLng(-7.327, 108.353);
   LatLng? _barberLocation;
@@ -132,7 +130,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
         if (barberLocation != null) _barberLocation = barberLocation;
         if (order['is_reviewed'] == true) _isReviewed = true;
         _pollError = false;
-        _pollSucceeded = true;
       });
       if (locationChanged) _moveMapToLocations();
     } catch (error) {
@@ -214,17 +211,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           await ws.connect(token: authState.token, appKey: 'reverb-dev-key');
         }
         if (!ws.isConnected) {
-          if (mounted) {
-            setState(() => _wsError = true);
-            CukonNotification.showError(
-              context,
-              message:
-                  'Koneksi real-time gagal. Status pesanan tetap diperbarui berkala.',
-            );
-          }
           return;
         }
-        if (mounted) setState(() => _wsError = false);
         ws.listenOrder(orderId, (data) {
           final d = data as Map<String, dynamic>;
           if (mounted) {
@@ -248,15 +236,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
             _moveMapToLocations();
           }
         });
-      } catch (_) {
-        if (mounted) {
-          setState(() => _wsError = true);
-          CukonNotification.showError(
-            context,
-            message:
-                'Koneksi real-time gagal. Status pesanan tetap diperbarui berkala.',
-          );
-        }
+      } catch (error, stackTrace) {
+        debugPrint('WebSocket order tracking connection failed: $error');
+        debugPrintStack(stackTrace: stackTrace);
       }
     }
   }
@@ -419,7 +401,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    if (_pollError || (_wsError && !_pollSucceeded)) ...[
+                    if (_pollError) ...[
                       Container(
                         margin: const EdgeInsets.only(bottom: 16),
                         padding: const EdgeInsets.all(16),
@@ -437,10 +419,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                _pollError
-                                    ? 'Status pesanan belum dapat diperbarui. Periksa koneksi Anda.'
-                                    : 'Koneksi real-time gagal. Status diperbarui berkala.',
-                                style: TextStyle(
+                                'Status pesanan belum dapat diperbarui. Periksa koneksi Anda.',
+                                style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.statusDanger,
@@ -450,7 +430,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                             TextButton(
                               onPressed: () {
                                 setState(() {
-                                  _wsError = false;
                                   _pollError = false;
                                 });
                                 _fetchOrderStatus();
