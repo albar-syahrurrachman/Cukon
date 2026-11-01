@@ -38,7 +38,7 @@
                     <tbody>
                         <template x-for="o in filteredOrders" :key="o.id">
                             <tr>
-                                <td style="font-weight:600;" x-text="'#' + o.id"></td>
+                                <td style="font-weight:600;" x-text="'#' + String(o.id).padStart(7, '0')"></td>
                                 <td x-text="o.customer"></td>
                                 <td x-html="o.barber || '<span style=\'color:#9A9CA3;\'>—</span>'"></td>
                                 <td x-text="o.services"></td>
@@ -68,7 +68,7 @@
     <div x-show="detailModal.show" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:100;align-items:center;justify-content:center;" @click="detailModal.show = false">
         <div style="background:#FFFFFF;border-radius:12px;padding:24px;width:600px;max-width:95vw;max-height:90vh;overflow-y:auto;" @click.stop>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;" x-text="'Detail Pesanan #' + (detailModal.order?.id || '')"></h3>
+                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;" x-text="'Detail Pesanan #' + String(detailModal.order?.id || '').padStart(7, '0')"></h3>
                 <button @click="detailModal.show = false" style="background:none;border:none;cursor:pointer;color:#9A9CA3;display:flex;align-items:center;justify-content:center;padding:4px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
@@ -119,8 +119,11 @@
                             <template x-for="log in detailModal.order.status_logs" :key="log.id">
                                 <div style="margin-bottom:12px;position:relative;">
                                     <div style="position:absolute;left:-23px;top:2px;width:12px;height:12px;border-radius:50%;background:#B8862E;border:2px solid #FFFFFF;"></div>
-                                    <div style="font-size:13px;font-weight:600;" x-text="log.from_status + ' → ' + log.to_status"></div>
-                                    <div style="font-size:11px;color:#9A9CA3;" x-text="formatDate(log.created_at)"></div>
+                                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                        <span x-html="getStatusBadge(log.to_status || log.from_status)"></span>
+                                        <span style="font-size:13px;font-weight:600;" x-text="getStatusDescription(log.to_status || log.from_status)"></span>
+                                    </div>
+                                    <div style="font-size:11px;color:#9A9CA3;margin-top:4px;" x-text="formatDate(log.created_at)"></div>
                                     <div style="font-size:12px;margin-top:2px;" x-text="log.note || ''"></div>
                                 </div>
                             </template>
@@ -133,7 +136,7 @@
                     <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #E5E5E7;padding-top:16px;">
                         <button type="button" class="btn btn-secondary" @click="detailModal.show = false">Tutup</button>
                         <template x-if="['searching', 'accepted'].includes(detailModal.order.status)">
-                            <button type="button" class="btn btn-primary" @click="openReassignModal()">Reassign Barber</button>
+                            <button type="button" class="btn btn-primary" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;" @click="openReassignModal()">Reassign Barber</button>
                         </template>
                         <template x-if="!['completed', 'canceled', 'expired'].includes(detailModal.order.status)">
                             <button type="button" class="btn btn-danger" @click="cancelOrder(detailModal.order.id)">Batalkan Pesanan</button>
@@ -228,7 +231,7 @@ document.addEventListener('alpine:init', () => {
                 services: (o.items || []).map(i => i.service_name || '').join(', '),
                 total: o.total_price || 0,
                 status: o.status,
-                time: o.created_at ? new Date(o.created_at).toLocaleString('id-ID') : '-',
+                time: this.formatDate(o.created_at) || '-',
             };
         },
 
@@ -258,14 +261,30 @@ document.addEventListener('alpine:init', () => {
 
         getStatusBadge(status) {
             const map = {
+                'created': '<span class="badge badge-neutral">Dibuat</span>',
                 'searching': '<span class="badge badge-warning">Mencari</span>',
                 'accepted': '<span class="badge badge-progress">Diterima</span>',
                 'on_the_way': '<span class="badge badge-progress">Menuju</span>',
+                'arrived': '<span class="badge badge-progress">Tiba</span>',
                 'in_progress': '<span class="badge badge-progress">Cukur</span>',
                 'completed': '<span class="badge badge-success">Selesai</span>',
                 'canceled': '<span class="badge badge-danger">Dibatalkan</span>',
             };
             return map[status] || '<span class="badge badge-neutral">' + status + '</span>';
+        },
+
+        getStatusDescription(status) {
+            const map = {
+                'created': 'Pesanan Dibuat oleh Pelanggan',
+                'searching': 'Menunggu Penugasan Barber',
+                'accepted': 'Barber Ditugaskan',
+                'on_the_way': 'Barber Menuju Lokasi',
+                'arrived': 'Barber Tiba di Lokasi',
+                'in_progress': 'Layanan Cukur Berlangsung',
+                'completed': 'Selesai & Kas Tunai Diterima',
+                'canceled': 'Pesanan Dibatalkan',
+            };
+            return map[status] || 'Status pesanan diperbarui';
         },
         
         async viewOrder(id) {
@@ -349,7 +368,17 @@ document.addEventListener('alpine:init', () => {
         
         formatDate(dateStr) {
             if(!dateStr) return '';
-            return new Date(dateStr).toLocaleString('id-ID');
+            const date = new Date(dateStr);
+            if (Number.isNaN(date.getTime())) return '';
+            return date.toLocaleString('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23'
+            }) + ' WIB';
         }
     }));
 });

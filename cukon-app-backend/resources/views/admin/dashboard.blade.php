@@ -49,11 +49,11 @@
 
         <div class="kpi-card">
             <div>
-                <div class="kpi-value" style="color:#D64545;" x-text="formatMoney(kpi.unsettled_fee)">Rp 0</div>
-                <div class="kpi-label">Fee Belum Disetor</div>
+                <div class="kpi-value" style="color:#B8862E;" x-text="formatMoney(kpi.unsettled_fee)">Rp 0</div>
+                <div class="kpi-label">Kas Dipegang Pegawai</div>
             </div>
-            <div class="kpi-icon" style="background: rgba(214,69,69,0.12);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D64545" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <div class="kpi-icon" style="background: rgba(184,134,46,0.12);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
         </div>
     </div>
@@ -135,7 +135,7 @@
                     <tbody>
                         <template x-for="o in recentOrders.slice(0, 5)" :key="o.id">
                             <tr>
-                                <td style="font-weight:600;" x-text="'#' + o.id"></td>
+                                <td style="font-weight:600;" x-text="'#' + String(o.id).padStart(7, '0')"></td>
                                 <td x-text="o.customer?.name || '-'"></td>
                                 <td x-text="(o.items || []).map(i => i.service_name).join(', ').slice(0, 30)"></td>
                                 <td style="font-weight:600;" x-text="formatMoney(o.total_price)"></td>
@@ -196,9 +196,8 @@ document.addEventListener('alpine:init', () => {
         initMap() {
             if (!window.L || document.getElementById('barberMap')._leaflet_id) return;
 
-            // Default center on Jakarta (-6.2088, 106.8456)
             this.map = L.map('barberMap', {
-                center: [-6.2088, 106.8456],
+                center: [-7.1350, 108.2750],
                 zoom: 12,
                 zoomControl: true
             });
@@ -217,13 +216,6 @@ document.addEventListener('alpine:init', () => {
         renderMapMarkers() {
             if (!this.map || !this.markersGroup) return;
             this.markersGroup.clearLayers();
-
-            // Mock/sample barber locations around Jakarta for live dispatch demonstration
-            const sampleBarbers = [
-                { name: 'Budi Santoso', status: 'online', lat: -6.2088, lng: 106.8456, phone: '08123456789', orderId: '#102' },
-                { name: 'Ahmad Syarif', status: 'in_progress', lat: -6.2250, lng: 106.8000, phone: '08234567890', orderId: '#105' },
-                { name: 'Charlie Putra', status: 'online', lat: -6.1850, lng: 106.8300, phone: '08345678901', orderId: null }
-            ];
 
             // Custom Gold Barber Marker Icon
             const barberIcon = L.divIcon({
@@ -246,39 +238,58 @@ document.addEventListener('alpine:init', () => {
             });
 
             const bounds = L.latLngBounds();
+            const activeStatuses = ['created', 'searching', 'accepted', 'on_the_way', 'arrived', 'in_progress'];
+            const activeOrders = this.recentOrders.filter(ord => activeStatuses.includes(ord.status));
+            const hasCoordinates = (lat, lng) => {
+                const latitude = Number(lat);
+                const longitude = Number(lng);
+                return lat !== null && lat !== '' && lng !== null && lng !== ''
+                    && Number.isFinite(latitude) && Number.isFinite(longitude)
+                    && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+                    && (latitude !== 0 || longitude !== 0);
+            };
+            const escapeHtml = value => String(value || '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
+            const plottedBarbers = new Set();
 
-            sampleBarbers.forEach(b => {
-                const marker = L.marker([b.lat, b.lng], { icon: barberIcon });
-                const popupContent = `
+            activeOrders.forEach(ord => {
+                const barber = ord.barber;
+                if (!barber || plottedBarbers.has(barber.id)
+                    || !hasCoordinates(barber.last_lat, barber.last_lng)) return;
+
+                const lat = Number(barber.last_lat);
+                const lng = Number(barber.last_lng);
+                plottedBarbers.add(barber.id);
+                const marker = L.marker([lat, lng], { icon: barberIcon });
+                marker.bindPopup(`
                     <div style="font-family:'Manrope',sans-serif;padding:4px;">
-                        <strong style="font-size:14px;color:#1A1A1D;">${b.name}</strong>
-                        <div style="font-size:12px;color:#6B6E76;margin-top:2px;">📱 ${b.phone}</div>
-                        <div style="margin-top:6px;display:flex;align-items:center;gap:6px;">
-                            <span class="badge ${b.status === 'in_progress' ? 'badge-progress' : 'badge-success'}">
-                                ${b.status === 'in_progress' ? 'Sedang Melayani (' + b.orderId + ')' : 'Online & Siap'}
-                            </span>
-                        </div>
+                        <strong style="font-size:14px;color:#1A1A1D;">${escapeHtml(barber.name || 'Pegawai Barber')}</strong>
+                        <div style="font-size:12px;color:#6B6E76;margin-top:4px;">Barber aktif</div>
                     </div>
-                `;
-                marker.bindPopup(popupContent);
+                `);
                 this.markersGroup.addLayer(marker);
-                bounds.extend([b.lat, b.lng]);
+                bounds.extend([lat, lng]);
             });
 
-            // Plot recent order customer locations if available
-            this.recentOrders.forEach((ord, i) => {
-                // Generate slight offsets around Jakarta center for visual representation if lat/lng null
-                const lat = ord.lat || (-6.2000 - (i * 0.015));
-                const lng = ord.lng || (106.8200 + (i * 0.018));
-                const m = L.marker([lat, lng], { icon: customerIcon });
-                m.bindPopup(`
+            activeOrders.forEach(ord => {
+                if (!hasCoordinates(ord.address_lat, ord.address_lng)) return;
+
+                const lat = Number(ord.address_lat);
+                const lng = Number(ord.address_lng);
+                const marker = L.marker([lat, lng], { icon: customerIcon });
+                marker.bindPopup(`
                     <div style="font-family:'Manrope',sans-serif;padding:4px;">
-                        <strong style="font-size:13px;color:#1A1A1D;">Pesanan #${ord.id}</strong>
-                        <div style="font-size:12px;color:#6B6E76;">👤 ${ord.customer?.name || 'Pelanggan'}</div>
+                        <strong style="font-size:13px;color:#1A1A1D;">Pesanan #${String(ord.id).padStart(7, '0')}</strong>
+                        <div style="font-size:12px;color:#6B6E76;">👤 ${escapeHtml(ord.customer?.name || 'Pelanggan')}</div>
                         <div style="font-size:12px;font-weight:600;color:#B8862E;margin-top:4px;">Rp ${Number(ord.total_price || 0).toLocaleString('id-ID')}</div>
                     </div>
                 `);
-                this.markersGroup.addLayer(m);
+                this.markersGroup.addLayer(marker);
                 bounds.extend([lat, lng]);
             });
 
@@ -337,7 +348,17 @@ document.addEventListener('alpine:init', () => {
 
         formatDate(dateStr) {
             if (!dateStr) return '-';
-            return new Date(dateStr).toLocaleString('id-ID');
+            const date = new Date(dateStr);
+            if (Number.isNaN(date.getTime())) return '-';
+            return date.toLocaleString('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23'
+            }) + ' WIB';
         },
 
         getStatusBadge(status) {
