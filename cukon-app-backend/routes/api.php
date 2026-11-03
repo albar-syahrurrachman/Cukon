@@ -145,12 +145,12 @@ Route::prefix('v1')->group(function () {
         Route::put('products/{product}', [ProductsController::class, 'update']);
         Route::delete('products/{product}', [ProductsController::class, 'destroy']);
 
-        // Orders monitoring — {order} parameter routes HARUS setelah static routes
+        // Orders monitoring
         Route::get('orders/dashboard', [OrdersController::class, 'dashboard']);
         Route::get('orders', [OrdersController::class, 'index']);
-        Route::get('orders/{order}', [OrdersController::class, 'show']);
-        Route::post('orders/{order}/cancel', [OrdersController::class, 'cancelOrder']);
-        Route::post('orders/{order}/reassign', [OrdersController::class, 'reassign']);
+        Route::get('orders/{id}', [OrdersController::class, 'show'])->whereNumber('id');
+        Route::post('orders/{id}/cancel', [OrdersController::class, 'cancelOrder'])->whereNumber('id');
+        Route::post('orders/{id}/reassign', [OrdersController::class, 'reassign'])->whereNumber('id');
 
         // Disputes
         Route::get('disputes', [DisputeController::class, 'index']);

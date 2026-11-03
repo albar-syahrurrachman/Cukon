@@ -170,11 +170,17 @@ document.addEventListener('alpine:init', () => {
         recentOrders: [],
         map: null,
         markersGroup: null,
+        mapMarkers: new Map(),
+        dashboardSyncTimer: null,
+        dashboardSyncInFlight: false,
 
         async init() {
             await this.fetchDashboard();
             this.initMap();
             this.listenEcho();
+            this.dashboardSyncTimer = window.setInterval(() => {
+                this.fetchDashboard({ silent: true });
+            }, 12000);
 
             // Listen for fullscreen change to toggle button and invalidate map size
             document.addEventListener('fullscreenchange', () => {
@@ -191,6 +197,10 @@ document.addEventListener('alpine:init', () => {
                     }, 200);
                 }
             });
+        },
+
+        destroy() {
+            window.clearInterval(this.dashboardSyncTimer);
         },
 
         initMap() {
@@ -213,9 +223,9 @@ document.addEventListener('alpine:init', () => {
             this.renderMapMarkers();
         },
 
-        renderMapMarkers() {
+        renderMapMarkers(fitBounds = true) {
             if (!this.map || !this.markersGroup) return;
-            this.markersGroup.clearLayers();
+            const activeMarkerIds = new Set();
 
             // Custom Gold Barber Marker Icon
             const barberIcon = L.divIcon({
@@ -255,6 +265,21 @@ document.addEventListener('alpine:init', () => {
                 '"': '&quot;',
                 "'": '&#39;'
             })[character]);
+            const upsertMarker = (id, coordinates, icon, popup) => {
+                const markerId = String(id);
+                activeMarkerIds.add(markerId);
+                let marker = this.mapMarkers.get(markerId);
+                if (!marker) {
+                    marker = L.marker(coordinates, { icon }).addTo(this.markersGroup);
+                    marker.bindPopup(popup);
+                    this.mapMarkers.set(markerId, marker);
+                } else {
+                    marker.setLatLng(coordinates);
+                    marker.setIcon(icon);
+                    marker.setPopupContent(popup);
+                }
+                bounds.extend(coordinates);
+            };
             const plottedBarbers = new Set();
 
             activeOrders.forEach(ord => {
@@ -265,15 +290,12 @@ document.addEventListener('alpine:init', () => {
                 const lat = Number(barber.last_lat);
                 const lng = Number(barber.last_lng);
                 plottedBarbers.add(barber.id);
-                const marker = L.marker([lat, lng], { icon: barberIcon });
-                marker.bindPopup(`
+                upsertMarker(`barber-${barber.id}`, [lat, lng], barberIcon, `
                     <div style="font-family:'Manrope',sans-serif;padding:4px;">
                         <strong style="font-size:14px;color:#1A1A1D;">${escapeHtml(barber.name || 'Pegawai Barber')}</strong>
                         <div style="font-size:12px;color:#6B6E76;margin-top:4px;">Barber aktif</div>
                     </div>
                 `);
-                this.markersGroup.addLayer(marker);
-                bounds.extend([lat, lng]);
             });
 
             activeOrders.forEach(ord => {
@@ -281,41 +303,63 @@ document.addEventListener('alpine:init', () => {
 
                 const lat = Number(ord.address_lat);
                 const lng = Number(ord.address_lng);
-                const marker = L.marker([lat, lng], { icon: customerIcon });
-                marker.bindPopup(`
+                upsertMarker(`order-${ord.id}`, [lat, lng], customerIcon, `
                     <div style="font-family:'Manrope',sans-serif;padding:4px;">
                         <strong style="font-size:13px;color:#1A1A1D;">Pesanan #${String(ord.id).padStart(7, '0')}</strong>
                         <div style="font-size:12px;color:#6B6E76;">👤 ${escapeHtml(ord.customer?.name || 'Pelanggan')}</div>
                         <div style="font-size:12px;font-weight:600;color:#B8862E;margin-top:4px;">Rp ${Number(ord.total_price || 0).toLocaleString('id-ID')}</div>
                     </div>
                 `);
-                this.markersGroup.addLayer(marker);
-                bounds.extend([lat, lng]);
             });
 
-            if (bounds.isValid()) {
+            this.mapMarkers.forEach((marker, id) => {
+                if (!activeMarkerIds.has(id)) {
+                    this.markersGroup.removeLayer(marker);
+                    this.mapMarkers.delete(id);
+                }
+            });
+
+            if (fitBounds && bounds.isValid()) {
                 this.map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
             }
         },
 
-        async fetchDashboard() {
+        async fetchDashboard({ silent = false } = {}) {
+            if (this.dashboardSyncInFlight) return;
             const token = localStorage.getItem('admin_token');
-            if (!token) { window.location.href = '/admin/login'; return; }
+            if (!token) {
+                if (!silent) window.location.href = '/admin/login';
+                return;
+            }
+            this.dashboardSyncInFlight = true;
             try {
                 const res = await fetch('/api/v1/admin/orders/dashboard', {
                     headers: { 'Authorization': `Bearer ${token}` },
                 });
-                if (res.status === 401) { window.location.href = '/admin/login'; return; }
+                if (res.status === 401) {
+                    if (!silent) window.location.href = '/admin/login';
+                    return;
+                }
                 const data = await res.json();
                 if (data.success) {
-                    this.kpi = data.data.kpi;
-                    this.statusSummary = data.data.status_summary;
+                    Object.assign(this.kpi, data.data.kpi);
+                    Object.assign(this.statusSummary, data.data.status_summary);
                     this.barbersOnline = data.data.barbers_online;
-                    this.recentOrders = data.data.recent_orders || [];
-                    this.renderMapMarkers();
+                    this.recentOrders.splice(
+                        0,
+                        this.recentOrders.length,
+                        ...(data.data.recent_orders || [])
+                    );
+                    this.renderMapMarkers(!silent);
                 }
             } catch (e) {
-                console.error('Dashboard API error:', e);
+                if (silent) {
+                    console.debug('Silent dashboard sync failed:', e);
+                } else {
+                    console.error('Dashboard API error:', e);
+                }
+            } finally {
+                this.dashboardSyncInFlight = false;
             }
         },
 
@@ -323,10 +367,10 @@ document.addEventListener('alpine:init', () => {
             if (window.Echo) {
                 window.Echo.private('admin.dashboard')
                     .listen('OrderCreated', () => {
-                        this.fetchDashboard();
+                        this.fetchDashboard({ silent: true });
                     })
                     .listen('OrderStatusUpdated', () => {
-                        this.fetchDashboard();
+                        this.fetchDashboard({ silent: true });
                     });
             }
         },

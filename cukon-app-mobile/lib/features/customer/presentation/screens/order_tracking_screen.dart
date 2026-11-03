@@ -30,11 +30,13 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   String _status = 'searching';
   String? _barberName;
   String? _barberPhone;
+  int? _estimatedArrivalMinutes;
   String? _customerAddress;
   bool _isCancelling = false;
   bool _isReviewed = false;
   bool _pollError = false;
   bool _isFetchingOrder = false;
+  bool _hasLoadedOrder = false;
   LatLng _customerLocation = const LatLng(-7.327, 108.353);
   LatLng? _barberLocation;
   final MapController _mapController = MapController();
@@ -111,34 +113,75 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
       final nextBarberName = barber?['name'] as String?;
       final nextBarberPhone = barber?['phone'] as String?;
       final nextAddress = order['address_detail'] as String?;
-      final locationChanged =
-          (customerLocation != null && customerLocation != _customerLocation) ||
-          barberLocation != _barberLocation ||
-          (nextStatus != null && nextStatus != _status);
+      final nextEstimatedArrival = barberLocation == null
+          ? _estimatedArrivalMinutes
+          : _estimateArrivalMinutes(
+              barberLocation,
+              customerLocation ?? _customerLocation,
+            );
+      final statusChanged = nextStatus != null && nextStatus != _status;
+      final customerLocationChanged =
+          customerLocation != null &&
+          _distanceInMeters(_customerLocation, customerLocation) >= 15;
+      final barberLocationChanged =
+          barberLocation != null &&
+          (_barberLocation == null ||
+              _distanceInMeters(_barberLocation!, barberLocation) >= 15);
+      final dataChanged =
+          statusChanged ||
+          customerLocation != null && customerLocation != _customerLocation ||
+          barberLocation != null && barberLocation != _barberLocation ||
+          nextBarberName != null && nextBarberName != _barberName ||
+          nextBarberPhone != null && nextBarberPhone != _barberPhone ||
+          nextEstimatedArrival != _estimatedArrivalMinutes ||
+          nextAddress != null && nextAddress != _customerAddress ||
+          order['is_reviewed'] == true && !_isReviewed ||
+          _pollError;
 
-      setState(() {
-        if (nextStatus != null) _status = nextStatus;
-        if (nextBarberName != null && nextBarberName.isNotEmpty) {
-          _barberName = nextBarberName;
-        }
-        if (nextBarberPhone != null && nextBarberPhone.isNotEmpty) {
-          _barberPhone = nextBarberPhone;
-        }
-        if (nextAddress != null && nextAddress.isNotEmpty) {
-          _customerAddress = nextAddress;
-        }
-        if (customerLocation != null) _customerLocation = customerLocation;
-        if (barberLocation != null) _barberLocation = barberLocation;
-        if (order['is_reviewed'] == true) _isReviewed = true;
-        _pollError = false;
-      });
-      if (locationChanged) _moveMapToLocations();
+      if (dataChanged && mounted) {
+        setState(() {
+          if (nextStatus != null) _status = nextStatus;
+          if (nextBarberName != null && nextBarberName.isNotEmpty) {
+            _barberName = nextBarberName;
+          }
+          if (nextBarberPhone != null && nextBarberPhone.isNotEmpty) {
+            _barberPhone = nextBarberPhone;
+          }
+          _estimatedArrivalMinutes = nextEstimatedArrival;
+          if (nextAddress != null && nextAddress.isNotEmpty) {
+            _customerAddress = nextAddress;
+          }
+          if (customerLocation != null) _customerLocation = customerLocation;
+          if (barberLocation != null) _barberLocation = barberLocation;
+          if (order['is_reviewed'] == true) _isReviewed = true;
+          _pollError = false;
+        });
+      }
+      _hasLoadedOrder = true;
+      if (statusChanged || customerLocationChanged || barberLocationChanged) {
+        _moveMapToLocations();
+      }
     } catch (error) {
       debugPrint('Gagal memperbarui status pesanan: $error');
-      if (mounted) setState(() => _pollError = true);
+      if (mounted && !_hasLoadedOrder && !_pollError) {
+        setState(() => _pollError = true);
+      }
     } finally {
       _isFetchingOrder = false;
     }
+  }
+
+  double _distanceInMeters(LatLng first, LatLng second) {
+    return const Distance().as(LengthUnit.Meter, first, second);
+  }
+
+  int _estimateArrivalMinutes(LatLng barber, LatLng customer) {
+    final distanceInKilometers = const Distance().as(
+      LengthUnit.Kilometer,
+      barber,
+      customer,
+    );
+    return (distanceInKilometers * 4 + 10).round();
   }
 
   void _moveMapToLocations() {
@@ -217,24 +260,41 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
         ws.listenOrder(orderId, (data) {
           final d = data as Map<String, dynamic>;
           if (mounted) {
-            setState(() {
-              _status = d['status'] as String? ?? _status;
-              _barberName = d['barber_name'] as String? ?? _barberName;
-              if (d['is_reviewed'] == true) {
-                _isReviewed = true;
-              }
-            });
-            _moveMapToLocations();
+            final nextStatus = d['status'] as String?;
+            final nextBarberName = d['barber_name'] as String?;
+            final statusChanged = nextStatus != null && nextStatus != _status;
+            final changed =
+                statusChanged ||
+                nextBarberName != null && nextBarberName != _barberName ||
+                d['is_reviewed'] == true && !_isReviewed;
+            if (changed) {
+              setState(() {
+                if (nextStatus != null) _status = nextStatus;
+                if (nextBarberName != null) _barberName = nextBarberName;
+                if (d['is_reviewed'] == true) _isReviewed = true;
+              });
+            }
+            if (statusChanged) _moveMapToLocations();
           }
         });
         ws.listenBarberLocation(orderId, (data) {
           final d = data as Map<String, dynamic>;
           if (mounted) {
-            setState(() {
-              final location = _parseLocation(d['latitude'], d['longitude']);
-              if (location != null) _barberLocation = location;
-            });
-            _moveMapToLocations();
+            final location = _parseLocation(d['latitude'], d['longitude']);
+            if (location != null) {
+              final shouldMove =
+                  _barberLocation == null ||
+                  _distanceInMeters(_barberLocation!, location) >= 15;
+              final eta = _estimateArrivalMinutes(location, _customerLocation);
+              if (location != _barberLocation ||
+                  eta != _estimatedArrivalMinutes) {
+                setState(() {
+                  _barberLocation = location;
+                  _estimatedArrivalMinutes = eta;
+                });
+              }
+              if (shouldMove) _moveMapToLocations();
+            }
           }
         });
       } catch (error, stackTrace) {
@@ -475,6 +535,28 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                               color: AppColors.gray500,
                             ),
                           ),
+                          if (_estimatedArrivalMinutes != null) ...[
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  LucideIcons.clock,
+                                  size: 15,
+                                  color: AppColors.gold600,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Estimasi tiba ± $_estimatedArrivalMinutes mnt',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.gold700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                           if (_barberName != null &&
                               _barberName!.isNotEmpty) ...[
                             const SizedBox(height: 16),

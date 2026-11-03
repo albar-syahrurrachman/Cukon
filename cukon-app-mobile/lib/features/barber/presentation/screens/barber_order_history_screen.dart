@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -14,7 +17,15 @@ final barberOrderHistoryProvider = FutureProvider.autoDispose<List<dynamic>>((
   ref,
 ) async {
   final repo = ref.watch(barberRepositoryProvider);
-  return repo.getOrderHistory();
+  final results = await repo.getOrderHistory();
+  return results
+      .whereType<Map>()
+      .map((order) => Map<String, dynamic>.from(order))
+      .where((order) {
+        final status = order['status']?.toString().toLowerCase().trim() ?? '';
+        return status != 'searching';
+      })
+      .toList();
 });
 
 class BarberOrderHistoryScreen extends ConsumerStatefulWidget {
@@ -26,8 +37,35 @@ class BarberOrderHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _BarberOrderHistoryScreenState
-    extends ConsumerState<BarberOrderHistoryScreen> {
+    extends ConsumerState<BarberOrderHistoryScreen>
+    with WidgetsBindingObserver {
   String _selectedFilter = 'all';
+  Timer? _silentSyncTimer;
+  bool _isScreenActive = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _silentSyncTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted && _isScreenActive) {
+        ref.invalidate(barberOrderHistoryProvider);
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isScreenActive = state == AppLifecycleState.resumed;
+    if (_isScreenActive) ref.invalidate(barberOrderHistoryProvider);
+  }
+
+  @override
+  void dispose() {
+    _silentSyncTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   static const _filters = [
     (key: 'all', label: 'Semua'),
@@ -91,6 +129,7 @@ class _BarberOrderHistoryScreenState
       'in_progress' => 'Sedang Cukur',
       'accepted' => 'Diterima',
       'on_the_way' => 'Menuju Lokasi',
+      'searching' => 'Menunggu Diterima',
       'pending' => 'Menunggu',
       _ => status,
     };
@@ -101,7 +140,8 @@ class _BarberOrderHistoryScreenState
       'completed' => AppColors.statusSuccess,
       'canceled' || 'cancelled' => AppColors.statusDanger,
       'in_progress' => AppColors.statusProgress,
-      'accepted' || 'on_the_way' => AppColors.statusSearching,
+      'accepted' || 'on_the_way' => AppColors.gold600,
+      'searching' => AppColors.gold500,
       _ => AppColors.gray500,
     };
   }
@@ -125,13 +165,6 @@ class _BarberOrderHistoryScreenState
 
   Widget _buildHeader() {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.gold500, AppColors.gold600],
-        ),
-      ),
       padding: const EdgeInsets.fromLTRB(20, 16, 16, 20),
       child: Row(
         children: [
@@ -162,7 +195,7 @@ class _BarberOrderHistoryScreenState
             ),
           ),
           Material(
-            color: AppColors.white.withValues(alpha: 0.18),
+            color: AppColors.white.withOpacity(0.18),
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
@@ -226,7 +259,7 @@ class _BarberOrderHistoryScreenState
                       ),
                       decoration: BoxDecoration(
                         color: selected
-                            ? AppColors.white.withValues(alpha: 0.2)
+                            ? AppColors.white.withOpacity(0.2)
                             : AppColors.gray100,
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -301,8 +334,11 @@ class _BarberOrderHistoryScreenState
   Widget _buildOrderCard(Map<String, dynamic> order) {
     final orderId = (order['id'] ?? 0).toString().padLeft(7, '0');
     final status = order['status']?.toString() ?? 'completed';
-    final isActiveOrder = const {'accepted', 'on_the_way', 'in_progress'}
-        .contains(status.toLowerCase().trim());
+    final isActiveOrder = const {
+      'accepted',
+      'on_the_way',
+      'in_progress',
+    }.contains(status.toLowerCase().trim());
     final customer = order['customer'] is Map
         ? order['customer'] as Map
         : const {};
@@ -325,224 +361,251 @@ class _BarberOrderHistoryScreenState
       }
     }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.gold200),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.charcoal950.withValues(alpha: 0.035),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: Ink(
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.gold200),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.charcoal950.withOpacity(0.035),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Pesanan #$orderId',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.gray900,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    _statusLabel(status),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: statusColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Icon(
-                  LucideIcons.calendar,
-                  size: 12,
-                  color: AppColors.gray400,
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  _formatDate(order['created_at']),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.gray500,
-                  ),
-                ),
-              ],
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Divider(height: 1, color: AppColors.gray100),
-            ),
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.gold100,
-                  child: Text(
-                    customerInitial,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.gold700,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () {
+              Navigator.pushNamed(
+                context,
+                '/barber-order-detail',
+                arguments: order,
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        customerName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        'Pesanan #$orderId',
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: AppColors.gray900,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Pelanggan Cukon',
-                        style: TextStyle(
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: statusColor.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              _statusLabel(status),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: statusColor,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            LucideIcons.chevronRight,
+                            size: 16,
+                            color: AppColors.gray400,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(
+                        LucideIcons.calendar,
+                        size: 12,
+                        color: AppColors.gray400,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        _formatDate(order['created_at']),
+                        style: const TextStyle(
                           fontSize: 11,
-                          color: AppColors.gray400,
+                          color: AppColors.gray500,
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(
-                  LucideIcons.scissors,
-                  size: 13,
-                  color: AppColors.gold500,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    serviceName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.gray800,
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Divider(height: 1, color: AppColors.gray100),
+                  ),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: AppColors.gold100,
+                        child: Text(
+                          customerInitial,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.gold700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              customerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.gray900,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            const Text(
+                              'Pelanggan Cukon',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.gray400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(
+                        LucideIcons.scissors,
+                        size: 13,
+                        color: AppColors.gold500,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          serviceName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.gray800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (address.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          LucideIcons.mapPin,
+                          size: 13,
+                          color: AppColors.gray400,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            address,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.gray500,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                  ],
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Divider(height: 1, color: AppColors.gray100),
                   ),
-                ),
-              ],
-            ),
-            if (address.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    LucideIcons.mapPin,
-                    size: 13,
-                    color: AppColors.gray400,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Kas Tunai Diterima (Tunai/Cash)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.gray600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _formatPrice(order['total_price']),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.gold700,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      address,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.gray500,
-                        height: 1.3,
+                  if (isActiveOrder) ...[
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.pushNamed(
+                            context,
+                            '/barber-active-order',
+                            arguments: order,
+                          );
+                        },
+                        icon: const Icon(LucideIcons.play, size: 18),
+                        label: const Text('Lanjutkan Eksekusi Pesanan'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.gold500,
+                          foregroundColor: AppColors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          elevation: 0,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
-            ],
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Divider(height: 1, color: AppColors.gray100),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Kas Tunai Diterima (Tunai/Cash)',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.gray600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  _formatPrice(order['total_price']),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.gold700,
-                  ),
-                ),
-              ],
-            ),
-            if (isActiveOrder) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pushNamed(
-                      context,
-                      '/barber-active-order',
-                      arguments: order,
-                    );
-                  },
-                  icon: const Icon(LucideIcons.play, size: 18),
-                  label: const Text('Lanjutkan Eksekusi Pesanan'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.gold500,
-                    foregroundColor: AppColors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    elevation: 0,
-                  ),
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -551,52 +614,58 @@ class _BarberOrderHistoryScreenState
   @override
   Widget build(BuildContext context) {
     final historyAsync = ref.watch(barberOrderHistoryProvider);
+    final orders = historyAsync.asData?.value ?? const <dynamic>[];
 
-    return Scaffold(
-      backgroundColor: AppColors.gray50,
-      body: SafeArea(
-        child: Column(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.gray50,
+        body: Column(
           children: [
-            _buildHeader(),
+            Container(
+              decoration: const BoxDecoration(
+                gradient: AppColors.royalGoldGradient,
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [_buildHeader(), _buildFilterChips(orders)],
+                ),
+              ),
+            ),
             Expanded(
               child: historyAsync.when(
-                data: (orders) {
-                  final filteredOrders = _filterOrders(orders);
-                  return Column(
-                    children: [
-                      _buildFilterChips(orders),
-                      Expanded(
-                        child: RefreshIndicator(
-                          color: AppColors.gold500,
-                          onRefresh: () async {
-                            ref.invalidate(barberOrderHistoryProvider);
-                            await ref.read(barberOrderHistoryProvider.future);
-                          },
-                          child: filteredOrders.isEmpty
-                              ? _buildEmptyState()
-                              : ListView.builder(
-                                  physics:
-                                      const AlwaysScrollableScrollPhysics(),
-                                  padding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    8,
-                                    16,
-                                    24,
-                                  ),
-                                  itemCount: filteredOrders.length,
-                                  itemBuilder: (context, index) {
-                                    final order = filteredOrders[index];
-                                    if (order is! Map) {
-                                      return const SizedBox.shrink();
-                                    }
-                                    return _buildOrderCard(
-                                      Map<String, dynamic>.from(order),
-                                    );
-                                  },
-                                ),
-                        ),
-                      ),
-                    ],
+                skipLoadingOnRefresh: true,
+                skipLoadingOnReload: true,
+                data: (loadedOrders) {
+                  final filteredOrders = _filterOrders(loadedOrders);
+                  return RefreshIndicator(
+                    color: AppColors.gold500,
+                    onRefresh: () async {
+                      ref.invalidate(barberOrderHistoryProvider);
+                      await ref.read(barberOrderHistoryProvider.future);
+                    },
+                    child: filteredOrders.isEmpty
+                        ? _buildEmptyState()
+                        : ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                            itemCount: filteredOrders.length,
+                            itemBuilder: (context, index) {
+                              final order = filteredOrders[index];
+                              if (order is! Map) {
+                                return const SizedBox.shrink();
+                              }
+                              return _buildOrderCard(
+                                Map<String, dynamic>.from(order),
+                              );
+                            },
+                          ),
                   );
                 },
                 loading: () => const Center(

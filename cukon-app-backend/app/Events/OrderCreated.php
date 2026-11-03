@@ -36,6 +36,9 @@ class OrderCreated implements ShouldBroadcastNow
     {
         return [
             'order_id' => $this->order->id,
+            'customer' => [
+                'name' => $this->order->customer?->name,
+            ],
             'address_detail' => $this->order->address_detail,
             'address_lat' => $this->order->address_lat,
             'address_lng' => $this->order->address_lng,

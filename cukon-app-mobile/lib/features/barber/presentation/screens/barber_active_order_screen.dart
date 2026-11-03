@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -51,6 +52,17 @@ class _BarberActiveOrderScreenState
   }
 
   String get _customerPhone => _customerData['phone']?.toString() ?? '';
+  String _formatCustomerPhone(String phone) {
+    final trimmedPhone = phone.trim();
+    if (trimmedPhone.startsWith('+62')) {
+      return '0${trimmedPhone.substring(3)}';
+    }
+    if (trimmedPhone.startsWith('62')) {
+      return '0${trimmedPhone.substring(2)}';
+    }
+    return trimmedPhone;
+  }
+
   LatLng? get _customerLocation {
     final latitude = _orderData['address_lat'];
     final longitude = _orderData['address_lng'];
@@ -95,7 +107,7 @@ class _BarberActiveOrderScreenState
   String get _buttonLabel {
     return switch (_status) {
       'accepted' => 'Menuju Lokasi Pelanggan',
-      'arrived' || 'on_the_way' => 'Mulai Layanan Cukur',
+      'arrived' || 'on_the_way' => 'Mulai Cukur',
       'in_progress' => 'Selesai & Terima Pembayaran Tunai',
       _ => 'Lanjutkan',
     };
@@ -199,6 +211,57 @@ class _BarberActiveOrderScreenState
   }
 
   bool _isCancelling = false;
+
+  AppBar _buildAppBar() {
+    return AppBar(
+      backgroundColor: AppColors.gold500,
+      foregroundColor: AppColors.white,
+      systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      title: Text(
+        'Pesanan #${_orderId.toString().padLeft(7, '0')}',
+        style: const TextStyle(
+          color: AppColors.white,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      actions: _isCompleted || _status != 'accepted'
+          ? null
+          : [
+              if (_isCancelling)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.white,
+                    ),
+                  ),
+                )
+              else
+                PopupMenuButton<String>(
+                  icon: const Icon(LucideIcons.ellipsis),
+                  onSelected: (value) {
+                    if (value == 'emergency_cancel') _handleCancel();
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'emergency_cancel',
+                      child: Text(
+                        'Batalkan Pesanan Darurat',
+                        style: TextStyle(color: AppColors.statusDanger),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+    );
+  }
 
   Future<void> _handleCancel() async {
     final reason = await showDialog<String>(
@@ -314,7 +377,7 @@ class _BarberActiveOrderScreenState
 
   String get _statusLabel {
     return switch (_status) {
-      'accepted' => 'Order Diterima',
+      'accepted' => 'Pesanan Diterima',
       'arrived' => 'Sampai di Lokasi',
       'on_the_way' => 'Menuju Lokasi',
       'in_progress' => 'Sedang Cukur',
@@ -380,7 +443,7 @@ class _BarberActiveOrderScreenState
                     Text(
                       _customerPhone.trim().isEmpty
                           ? 'Pelanggan Cukon'
-                          : _customerPhone,
+                          : _formatCustomerPhone(_customerPhone),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -429,9 +492,7 @@ class _BarberActiveOrderScreenState
         canPop: true,
         child: Scaffold(
           backgroundColor: AppColors.gray50,
-          appBar: AppBar(
-            title: Text('Pesanan #${_orderId.toString().padLeft(7, '0')}'),
-          ),
+          appBar: _buildAppBar(),
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -488,7 +549,7 @@ class _BarberActiveOrderScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Rincian Kas Tunai',
+                          'Rincian Pembayaran',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -497,7 +558,7 @@ class _BarberActiveOrderScreenState
                         ),
                         const SizedBox(height: 16),
                         const Text(
-                          'Total Kas Tunai Diterima',
+                          'Uang Tunai Diterima',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.gray500,
@@ -522,7 +583,7 @@ class _BarberActiveOrderScreenState
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Tunai / Cash dari Pelanggan',
+                          'Tunai (Cash)',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -531,7 +592,7 @@ class _BarberActiveOrderScreenState
                         ),
                         const SizedBox(height: 14),
                         const Text(
-                          'Status Kas',
+                          'Status Pembukuan',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.gray500,
@@ -539,7 +600,7 @@ class _BarberActiveOrderScreenState
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Kas Operasional Perusahaan (Wajib Disetor ke Kantor)',
+                          'Masuk ke Setoran Kas',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -568,7 +629,7 @@ class _BarberActiveOrderScreenState
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Semua pembayaran tunai yang diterima dari pelanggan adalah kas perusahaan CUKON. Kas ini telah otomatis tercatat pada buku Setoran Kas Anda.',
+                            'Uang tunai ini sudah otomatis tercatat di menu Setoran Kas Anda. Silakan setorkan ke kantor sesuai jadwal.',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -601,9 +662,7 @@ class _BarberActiveOrderScreenState
       },
       child: Scaffold(
         backgroundColor: AppColors.gray50,
-        appBar: AppBar(
-          title: Text('Pesanan #${_orderId.toString().padLeft(7, '0')}'),
-        ),
+        appBar: _buildAppBar(),
         body: Column(
           children: [
             SizedBox(
@@ -907,22 +966,6 @@ class _BarberActiveOrderScreenState
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    if (_status == 'accepted' && !_isCancelling) ...[
-                      const SizedBox(height: 12),
-                      CukonButton(
-                        label: 'Batalkan Pesanan',
-                        variant: CukonButtonVariant.danger,
-                        onPressed: _handleCancel,
-                      ),
-                    ],
-                    if (_isCancelling) ...[
-                      const SizedBox(height: 12),
-                      const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.gold500,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),

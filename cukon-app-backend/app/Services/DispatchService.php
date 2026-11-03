@@ -54,7 +54,7 @@ class DispatchService
 
         if (! empty($barberIds)) {
             try {
-                $orderWithItems = $order->fresh(['items.service']);
+                $orderWithItems = $order->fresh(['items.service', 'customer']);
                 broadcast(new OrderCreated($orderWithItems, $barberIds));
             } catch (\Throwable $e) {
                 Log::warning('Broadcast OrderCreated failed: '.$e->getMessage());
@@ -73,37 +73,37 @@ class DispatchService
         }
 
         try {
-            $order = Order::with(['items.service', 'customer', 'barber'])->findOrFail($orderId);
+            $order = DB::transaction(function () use ($orderId, $barber) {
+                $order = Order::with(['items.service', 'customer', 'barber'])
+                    ->whereKey($orderId)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $updated = Order::whereKey($order->id)
-                ->where('status', 'searching')
-                ->update([
+                if ($order->status !== 'searching') {
+                    throw new RuntimeException('Order sudah diambil barber lain atau status berubah.', 409);
+                }
+                if ($order->barber_id !== null && (int) $order->barber_id !== (int) $barber->id) {
+                    throw new RuntimeException('Order ini ditugaskan kepada barber lain.', 409);
+                }
+
+                $order->update([
                     'status' => 'accepted',
                     'barber_id' => $barber->id,
                     'accepted_at' => now(),
                 ]);
+                OrderStatusLog::create([
+                    'order_id' => $order->id,
+                    'from_status' => 'searching',
+                    'to_status' => 'accepted',
+                    'changed_by' => $barber->id,
+                    'note' => null,
+                ]);
 
-            if ($updated === 0) {
-                throw new RuntimeException('Order sudah diambil barber lain atau status berubah.', 409);
-            }
+                return $order->fresh(['items.service', 'customer', 'barber']);
+            });
 
-            $order->refresh();
-
-            OrderStatusLog::create([
-                'order_id' => $order->id,
-                'from_status' => 'searching',
-                'to_status' => 'accepted',
-                'changed_by' => $barber->id,
-                'note' => null,
-            ]);
-
-            $order->load('barber');
             try {
-                try {
-                    broadcast(new OrderStatusUpdated($order->fresh(['items', 'barber'])));
-                } catch (\Throwable) {
-                    // broadcast failure doesn't block accept
-                }
+                broadcast(new OrderStatusUpdated($order->fresh(['items', 'barber'])));
             } catch (\Throwable $e) {
                 Log::warning('Broadcast OrderStatusUpdated failed: '.$e->getMessage());
             }

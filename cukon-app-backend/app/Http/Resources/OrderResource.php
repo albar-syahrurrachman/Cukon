@@ -12,8 +12,10 @@ class OrderResource extends JsonResource
         return [
             'id' => $this->id,
             'status' => $this->status,
+            'barber_id' => $this->barber_id,
             'customer' => new UserResource($this->whenLoaded('customer')),
             'barber' => new BarberResource($this->whenLoaded('barber')),
+            'review' => new BarberReviewResource($this->whenLoaded('review')),
             'is_reviewed' => $this->relationLoaded('review') ? $this->review !== null : $this->review()->exists(),
             'items' => OrderItemResource::collection($this->whenLoaded('items')),
             'products' => OrderProductResource::collection($this->whenLoaded('products')),

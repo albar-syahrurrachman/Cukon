@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +26,35 @@ class CustomerOrderHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _CustomerOrderHistoryScreenState
-    extends ConsumerState<CustomerOrderHistoryScreen> {
+    extends ConsumerState<CustomerOrderHistoryScreen>
+    with WidgetsBindingObserver {
+  Timer? _silentSyncTimer;
+  bool _isScreenActive = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _silentSyncTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (mounted && _isScreenActive) {
+        ref.invalidate(customerOrderHistoryProvider);
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isScreenActive = state == AppLifecycleState.resumed;
+    if (_isScreenActive) ref.invalidate(customerOrderHistoryProvider);
+  }
+
+  @override
+  void dispose() {
+    _silentSyncTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   static const _filters = [
     (key: 'all', label: 'Semua'),
     (key: 'in_progress', label: 'Berlangsung'),
@@ -819,6 +849,8 @@ class _CustomerOrderHistoryScreenState
 
   Widget _buildHistoryContent(AsyncValue<List<dynamic>> historyAsync) {
     return historyAsync.when(
+      skipLoadingOnRefresh: true,
+      skipLoadingOnReload: true,
       data: (orders) {
         final filteredOrders = orders
             .map(_asOrderMap)

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/dio_client.dart';
+import '../domain/barber_state.dart';
 
 class BarberRepository {
   final DioClient _client;
@@ -22,6 +23,47 @@ class BarberRepository {
       requestOptions: RequestOptions(path: ApiEndpoints.barberAccept),
       message: data['message'] ?? 'Gagal menerima order.',
     );
+  }
+
+  Future<void> rejectOrder(int orderId) async {
+    await _client.dio.post('${ApiEndpoints.barberAccept}/$orderId/reject');
+  }
+
+  Future<List<IncomingOrder>> getPendingOrders() async {
+    final response = await _client.dio.get(
+      '${ApiEndpoints.barberAccept}/pending',
+    );
+    final responseData = response.data;
+    if (responseData is! Map) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        message: 'Respons daftar order pending tidak valid.',
+      );
+    }
+
+    final data = Map<String, dynamic>.from(responseData);
+    if (data['success'] != true) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        message: data['message']?.toString() ?? 'Gagal mengambil order pending.',
+      );
+    }
+
+    final pendingData = data['data'];
+    if (pendingData == null) return [];
+    if (pendingData is! List) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        message: 'Format daftar order pending tidak valid.',
+      );
+    }
+
+    return pendingData.map((item) {
+      if (item is! Map) {
+        throw FormatException('Item order pending tidak valid.');
+      }
+      return IncomingOrder.fromJson(Map<String, dynamic>.from(item));
+    }).toList();
   }
 
   Future<Map<String, dynamic>> toggleAvailability(String status) async {

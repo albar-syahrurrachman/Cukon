@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -40,56 +41,73 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
     final walletData = walletState.walletData;
 
     if (walletState.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.gold500),
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+        child: const Center(
+          child: CircularProgressIndicator(color: AppColors.gold500),
+        ),
       );
     }
 
     if (walletState.error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.statusDanger.withValues(alpha: 0.10),
-                  shape: BoxShape.circle,
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.statusDanger.withValues(alpha: 0.10),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    LucideIcons.wifiOff,
+                    size: 32,
+                    color: AppColors.statusDanger,
+                  ),
                 ),
-                child: const Icon(
-                  LucideIcons.wifiOff,
-                  size: 32,
-                  color: AppColors.statusDanger,
+                const SizedBox(height: 16),
+                const Text(
+                  'Gagal memuat data',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.gray900,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Gagal memuat data',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.gray900,
+                const SizedBox(height: 8),
+                Text(
+                  walletState.error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.gray500,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                walletState.error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: AppColors.gray500),
-              ),
-              const SizedBox(height: 24),
-              TextButton(
-                onPressed: () {
-                  ref.read(walletProvider.notifier).fetchWallet();
-                },
-                child: const Text(
-                  'Coba Lagi',
-                  style: TextStyle(color: AppColors.gold500),
+                const SizedBox(height: 24),
+                TextButton(
+                  onPressed: () {
+                    ref.read(walletProvider.notifier).fetchWallet();
+                  },
+                  child: const Text(
+                    'Coba Lagi',
+                    style: TextStyle(color: AppColors.gold500),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
@@ -116,340 +134,431 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
 
     final isSettled = balanceNum <= 0;
 
-    return Scaffold(
-      backgroundColor: AppColors.gray50,
-      body: RefreshIndicator(
-        color: AppColors.gold500,
-        onRefresh: () async {
-          await ref.read(walletProvider.notifier).fetchWallet();
-        },
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // === OUTSTANDING BALANCE CARD ===
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.gray200, width: 1),
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.gold50,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      LucideIcons.banknote,
-                      size: 28,
-                      color: AppColors.gold500,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Total Kas Tunai Dipegang',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.gray500,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _formatPrice(balanceNum),
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.gray900,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSettled
-                          ? AppColors.statusSuccess.withValues(alpha: 0.10)
-                          : AppColors.statusSearching.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isSettled
-                              ? LucideIcons.checkCircle
-                              : LucideIcons.clock,
-                          size: 12,
-                          color: isSettled
-                              ? AppColors.statusSuccess
-                              : AppColors.statusSearching,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          isSettled ? 'Kas Bersih' : 'Perlu Disetor ke Kantor',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: isSettled
-                                ? AppColors.statusSuccess
-                                : AppColors.statusSearching,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // === RINGKASAN ===
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.gray200, width: 1),
-                    ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.gray50,
+        body: RefreshIndicator(
+          color: AppColors.gold500,
+          onRefresh: () async {
+            await ref.read(walletProvider.notifier).fetchWallet();
+          },
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: AppColors.royalGoldGradient,
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 46),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Total Diterima Pelanggan',
+                      children: const [
+                        Text(
+                          'Setoran Kas Tunai',
                           style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.gray500,
+                            color: AppColors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 7),
                         Text(
-                          _formatPrice(totalFees),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.gray900,
+                          'Pantau penerimaan kas tunai & setoran platform',
+                          style: TextStyle(
+                            color: AppColors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.gray200, width: 1),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Sudah Setor',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.gray500,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _formatPrice(totalSettled),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.statusSuccess,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // === RIWAYAT PENERIMAAN KAS TUNAI ===
-            Row(
-              children: [
-                Container(
-                  width: 3,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: AppColors.gold500,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Riwayat Penerimaan Kas Tunai',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.gray900,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            if (platformFeesList.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.gray200, width: 1),
-                ),
-                child: const Center(
-                  child: Text(
-                    'Belum ada riwayat penerimaan kas',
-                    style: TextStyle(fontSize: 13, color: AppColors.gray500),
-                  ),
-                ),
-              )
-            else
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.gray200, width: 1),
-                ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: platformFeesList.length,
-                  separatorBuilder: (_, _) => const Divider(
-                    color: AppColors.gray200,
-                    height: 1,
-                    indent: 16,
-                    endIndent: 16,
-                  ),
-                  itemBuilder: (context, index) {
-                    final fee = platformFeesList[index];
-                    final isSettledFee = fee['status'] == 'settled';
-                    final feeAmount = fee['fee_amount'] ?? 0;
-                    final orderData = fee['order'];
-                    final orderId = orderData?['id'] ?? fee['order_id'];
-
-                    return ListTile(
-                      dense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 4,
-                      ),
-                      leading: Container(
-                        padding: const EdgeInsets.all(8),
+              ),
+              Transform.translate(
+                offset: const Offset(0, -26),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(
+                    children: [
+                      // === OUTSTANDING BALANCE CARD ===
+                      Container(
+                        padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: isSettledFee
-                              ? AppColors.statusSuccess.withValues(alpha: 0.10)
-                              : AppColors.statusSearching.withValues(
-                                  alpha: 0.10,
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.gray200,
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.charcoal950.withOpacity(0.06),
+                              blurRadius: 16,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppColors.gold50,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(
+                                LucideIcons.banknote,
+                                size: 28,
+                                color: AppColors.gold500,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Total Kas Tunai Dipegang',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.gray500,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _formatPrice(balanceNum),
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.gray900,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSettled
+                                    ? AppColors.statusSuccess.withValues(
+                                        alpha: 0.10,
+                                      )
+                                    : AppColors.statusSearching.withValues(
+                                        alpha: 0.10,
+                                      ),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isSettled
+                                        ? LucideIcons.checkCircle
+                                        : LucideIcons.clock,
+                                    size: 12,
+                                    color: isSettled
+                                        ? AppColors.statusSuccess
+                                        : AppColors.statusSearching,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    isSettled
+                                        ? 'Kas Bersih'
+                                        : 'Perlu Disetor ke Kantor',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: isSettled
+                                          ? AppColors.statusSuccess
+                                          : AppColors.statusSearching,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // === RINGKASAN ===
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: AppColors.gray200,
+                                  width: 1,
                                 ),
-                          borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Total Diterima Pelanggan',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.gray500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _formatPrice(totalFees),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.gray900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: AppColors.gray200,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Sudah Setor',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.gray500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _formatPrice(totalSettled),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.statusSuccess,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+
+                      // === RIWAYAT PENERIMAAN KAS TUNAI ===
+                      Row(
+                        children: [
+                          Container(
+                            width: 3,
+                            height: 14,
+                            decoration: BoxDecoration(
+                              color: AppColors.gold500,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Riwayat Penerimaan Kas Tunai',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.gray900,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+
+                      if (platformFeesList.isEmpty)
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.gray200,
+                              width: 1,
+                            ),
+                          ),
+                          child: const Center(
+                            child: Text(
+                              'Belum ada riwayat penerimaan kas',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppColors.gray500,
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.gray200,
+                              width: 1,
+                            ),
+                          ),
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: platformFeesList.length,
+                            separatorBuilder: (_, _) => const Divider(
+                              color: AppColors.gray200,
+                              height: 1,
+                              indent: 16,
+                              endIndent: 16,
+                            ),
+                            itemBuilder: (context, index) {
+                              final fee = platformFeesList[index];
+                              final isSettledFee = fee['status'] == 'settled';
+                              final feeAmount = fee['fee_amount'] ?? 0;
+                              final orderData = fee['order'];
+                              final orderId =
+                                  orderData?['id'] ?? fee['order_id'];
+
+                              return ListTile(
+                                dense: true,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 4,
+                                ),
+                                leading: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: isSettledFee
+                                        ? AppColors.statusSuccess.withValues(
+                                            alpha: 0.10,
+                                          )
+                                        : AppColors.statusSearching.withValues(
+                                            alpha: 0.10,
+                                          ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Icon(
+                                    isSettledFee
+                                        ? LucideIcons.checkCircle
+                                        : LucideIcons.clock,
+                                    size: 16,
+                                    color: isSettledFee
+                                        ? AppColors.statusSuccess
+                                        : AppColors.statusSearching,
+                                  ),
+                                ),
+                                title: Text(
+                                  'Kas Order #${orderId ?? "?"}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.gray900,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  'Pembayaran Tunai',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.gray500,
+                                  ),
+                                ),
+                                trailing: Text(
+                                  _formatPrice(
+                                    (feeAmount is num) ? feeAmount : 0,
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: isSettledFee
+                                        ? AppColors.statusSuccess
+                                        : AppColors.statusSearching,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                        child: Icon(
-                          isSettledFee
-                              ? LucideIcons.checkCircle
-                              : LucideIcons.clock,
-                          size: 16,
-                          color: isSettledFee
-                              ? AppColors.statusSuccess
-                              : AppColors.statusSearching,
+
+                      const SizedBox(height: 16),
+
+                      // === INFO ===
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.gold50,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.gold300,
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              LucideIcons.info,
+                              size: 16,
+                              color: AppColors.gold500,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'SOP Setoran Kas Kantor',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.gold700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Semua uang tunai yang diterima langsung dari pelanggan merupakan kas milik perusahaan CUKON. '
+                                    'Harap setorkan kas tunai ini ke kasir / kantor manajemen CUKON sesuai jadwal shift kerja Anda.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.gold700.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      title: Text(
-                        'Kas Order #${orderId ?? "?"}',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.gray900,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Pembayaran Tunai',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.gray500,
-                        ),
-                      ),
-                      trailing: Text(
-                        _formatPrice((feeAmount is num) ? feeAmount : 0),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: isSettledFee
-                              ? AppColors.statusSuccess
-                              : AppColors.statusSearching,
-                        ),
-                      ),
-                    );
-                  },
+                    ],
+                  ),
                 ),
               ),
-
-            const SizedBox(height: 16),
-
-            // === INFO ===
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.gold50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.gold300, width: 1),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    LucideIcons.info,
-                    size: 16,
-                    color: AppColors.gold500,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'SOP Setoran Kas Kantor',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.gold700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Semua uang tunai yang diterima langsung dari pelanggan merupakan kas milik perusahaan CUKON. '
-                          'Harap setorkan kas tunai ini ke kasir / kantor manajemen CUKON sesuai jadwal shift kerja Anda.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.gold700.withValues(alpha: 0.7),
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

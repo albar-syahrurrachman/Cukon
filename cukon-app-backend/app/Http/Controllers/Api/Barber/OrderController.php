@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Barber;
 
 use App\Events\BarberLocationUpdated;
+use App\Events\OrderStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CancelOrderRequest;
 use App\Http\Requests\ReportNoShowRequest;
@@ -14,6 +15,7 @@ use App\Services\SettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
@@ -28,6 +30,7 @@ class OrderController extends Controller
     {
         $orders = Order::with(['items.service', 'products.product', 'customer', 'review'])
             ->where('barber_id', $request->user()->id)
+            ->where('status', '!=', 'searching')
             ->latest()
             ->get();
 
@@ -62,8 +65,21 @@ class OrderController extends Controller
 
     public function pending(Request $request): JsonResponse
     {
-        $orders = Order::with(['items', 'customer'])
+        $user = $request->user();
+
+        // 1. Jika barber offline, tidak boleh menerima pesanan pending
+        if ($user->barberProfile?->availability_status !== 'online') {
+            return response()->json([
+                'success' => true,
+                'data' => [],
+                'message' => 'Barber sedang offline.',
+            ]);
+        }
+
+        // 2. Hanya ambil pesanan searching yang sedang ditugaskan kepada barber ini
+        $orders = Order::with(['items.service', 'customer'])
             ->where('status', 'searching')
+            ->where('barber_id', $user->id)
             ->latest()
             ->take(20)
             ->get();
@@ -124,19 +140,53 @@ class OrderController extends Controller
 
     public function reject(int $orderId, Request $request): JsonResponse
     {
-        $order = Order::findOrFail($orderId);
+        $result = DB::transaction(function () use ($orderId, $request) {
+            $order = Order::whereKey($orderId)->lockForUpdate()->firstOrFail();
 
-        if ($order->status !== 'searching') {
+            if ($order->status !== 'searching') {
+                return ['error' => 'status'];
+            }
+            if ((int) $order->barber_id !== (int) $request->user()->id) {
+                return ['error' => 'assignment'];
+            }
+
+            $barberName = $request->user()->name;
+            $order->update(['barber_id' => null]);
+            $order->statusLogs()->create([
+                'from_status' => 'searching',
+                'to_status' => 'searching',
+                'changed_by' => $request->user()->id,
+                'note' => "Penugasan ditolak oleh Barber {$barberName}",
+            ]);
+
+            return ['order_id' => $order->id];
+        });
+
+        if (isset($result['error']) && $result['error'] === 'status') {
             return response()->json([
                 'success' => false,
-                'message' => 'Order sudah diambil atau status berubah.',
+                'message' => 'Order sudah diproses atau status telah berubah.',
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if (isset($result['error']) && $result['error'] === 'assignment') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan ini tidak ditugaskan kepada Anda.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        $order = Order::with(['customer', 'items.service', 'statusLogs'])->findOrFail($result['order_id']);
+        try {
+            broadcast(new OrderStatusUpdated($order->fresh(['items', 'barber'])));
+        } catch (\Throwable $e) {
+            Log::warning('Broadcast OrderStatusUpdated after barber rejection failed: '.$e->getMessage());
         }
 
         return response()->json([
             'success' => true,
             'data' => new OrderResource($order),
-            'message' => 'Order ditolak.',
+            'message' => 'Pesanan telah ditolak dan dikembalikan ke antrean admin.',
         ]);
     }
 

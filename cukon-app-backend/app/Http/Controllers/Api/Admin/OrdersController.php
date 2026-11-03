@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Events\OrderCreated;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\Models\PlatformFee;
@@ -10,6 +11,8 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class OrdersController extends Controller
 {
@@ -161,41 +164,77 @@ class OrdersController extends Controller
         ]);
     }
 
-    public function reassign(int $id, Request $request): JsonResponse
+    public function reassign(Request $request, $id): JsonResponse
     {
         $request->validate([
             'barber_id' => 'required|exists:users,id',
         ]);
 
-        $order = Order::findOrFail($id);
+        $orderId = is_numeric($id) ? (int) $id : (int) $request->route('id', $request->route('order', $id));
+        $barber = User::where('role', 'barber')
+            ->with('barberProfile')
+            ->findOrFail((int) $request->barber_id);
 
-        if (in_array($order->status, ['completed', 'canceled', 'expired'])) {
+        if ($barber->barberProfile?->availability_status !== 'online') {
+            $totalBarbers = User::where('role', 'barber')->count();
+            $message = $totalBarbers > 1
+                ? "Barber {$barber->name} sedang offline dan tidak dapat ditugaskan, Silahkan pilh Barber lain yang sedang Online."
+                : "Barber {$barber->name} sedang offline dan tidak dapat ditugaskan.";
+
             return response()->json([
                 'success' => false,
-                'message' => "Tidak bisa reassign order dengan status '{$order->status}'.",
+                'message' => $message,
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $barber = User::where('role', 'barber')->findOrFail($request->barber_id);
+        $assignment = DB::transaction(function () use ($orderId, $barber, $request) {
+            $order = Order::whereKey($orderId)->lockForUpdate()->firstOrFail();
 
-        $fromStatus = $order->status;
-        $order->update([
-            'barber_id' => $barber->id,
-            'status' => 'accepted',
-            'accepted_at' => now(),
-        ]);
+            if ($order->status !== 'searching' || $order->barber_id !== null) {
+                return [
+                    'status' => $order->status,
+                    'barber_id' => $order->barber_id,
+                ];
+            }
 
-        $order->statusLogs()->create([
-            'from_status' => $fromStatus,
-            'to_status' => 'accepted',
-            'changed_by' => auth()->id(),
-            'note' => 'Di-reassign oleh Admin ke '.$barber->name,
-        ]);
+            $order->update([
+                'barber_id' => $barber->id,
+            ]);
+
+            $order->statusLogs()->create([
+                'from_status' => 'searching',
+                'to_status' => 'searching',
+                'changed_by' => auth()->id() ?? $request->user()?->id,
+                'note' => 'Ditugaskan oleh Admin ke '.$barber->name.' (Menunggu Konfirmasi)',
+            ]);
+
+            return true;
+        });
+
+        if ($assignment !== true) {
+            if ($assignment['status'] !== 'searching') {
+                $message = "Pesanan tidak dapat ditugaskan karena statusnya sudah '{$assignment['status']}'.";
+            } else {
+                $message = 'Pesanan sudah ditugaskan dan sedang menunggu konfirmasi barber.';
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        try {
+            $orderWithItems = Order::with(['items.service', 'customer', 'barber'])->findOrFail($orderId);
+            broadcast(new OrderCreated($orderWithItems, [$barber->id]));
+        } catch (\Throwable $e) {
+            Log::warning('Broadcast OrderCreated failed: '.$e->getMessage());
+        }
 
         return response()->json([
             'success' => true,
-            'data' => new OrderResource($order->fresh()),
-            'message' => 'Pesanan berhasil di-reassign.',
+            'data' => new OrderResource(Order::with(['customer', 'barber', 'items.service', 'statusLogs'])->findOrFail($orderId)),
+            'message' => "Pesanan berhasil ditugaskan ke {$barber->name}. Menunggu konfirmasi barber.",
         ]);
     }
 }
