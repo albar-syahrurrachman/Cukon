@@ -526,13 +526,27 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                                     color: AppColors.gray900,
                                   ),
                                 ),
-                                subtitle: Text(
-                                  'Pembayaran Tunai • $timeStr',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.gray500,
-                                  ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: 2),
+                                    const Text(
+                                      'Pembayaran Tunai',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.gray600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      timeStr,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppColors.gray400,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 trailing: Text(
                                   _formatPrice(feeAmountNum),
