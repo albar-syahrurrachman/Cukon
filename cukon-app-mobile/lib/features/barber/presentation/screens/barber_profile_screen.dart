@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/utils/customer_support_helper.dart';
-import '../../../../shared/widgets/cukon_button.dart';
-import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../../../auth/presentation/screens/terms_conditions_screen.dart';
-import '../barber_dispatch_provider.dart';
+import '../../../customer/presentation/screens/change_password_screen.dart';
 import '../../../customer/presentation/screens/edit_profile_screen.dart';
+import '../barber_dispatch_provider.dart';
+import 'barber_account_info_screen.dart';
+import 'barber_support_screen.dart';
 
 class BarberProfileScreen extends ConsumerWidget {
   const BarberProfileScreen({super.key});
@@ -348,7 +349,11 @@ class BarberProfileScreen extends ConsumerWidget {
                         LucideIcons.chevronRight,
                         color: AppColors.gray400,
                       ),
-                      onTap: () => _showAccountDetailModal(context, user),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const BarberAccountInfoScreen(),
+                        ),
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                         side: const BorderSide(color: AppColors.gray200),
@@ -390,7 +395,11 @@ class BarberProfileScreen extends ConsumerWidget {
                         LucideIcons.chevronRight,
                         color: AppColors.gray400,
                       ),
-                      onTap: () => _showChangePasswordModal(context, ref, user),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ChangePasswordScreen(),
+                        ),
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                         side: const BorderSide(color: AppColors.gray200),
@@ -483,7 +492,11 @@ class BarberProfileScreen extends ConsumerWidget {
                         LucideIcons.chevronRight,
                         color: AppColors.gray400,
                       ),
-                      onTap: () => _showHelpDialog(context),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const BarberSupportScreen(),
+                        ),
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                         side: const BorderSide(color: AppColors.gray200),
@@ -569,335 +582,5 @@ class BarberProfileScreen extends ConsumerWidget {
     if (confirmed == true) {
       await ref.read(authProvider.notifier).logout();
     }
-  }
-
-  void _showHelpDialog(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Bantuan & Hubungi Kantor'),
-        content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Hubungi tim kantor Cukon untuk bantuan operasional barber.'),
-            SizedBox(height: 14),
-            Text(
-              'WhatsApp: 0819 9060 8817\nEmail: coglinetech@gmail.com',
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.gray600,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Tutup'),
-          ),
-          FilledButton.icon(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              CustomerSupportHelper.openWhatsAppSupport(
-                context: context,
-                customTopic: 'operasional barber',
-              );
-            },
-            icon: const Icon(LucideIcons.messageCircle, size: 16),
-            label: const Text('Hubungi'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.gold500,
-              foregroundColor: AppColors.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showAccountDetailModal(
-    BuildContext context,
-    Map<String, dynamic>? user,
-  ) {
-    final name = user?['name'] as String? ?? 'Pegawai Barber';
-    final email = user?['email'] as String? ?? 'Belum diatur';
-    final phone = user?['phone'] as String? ?? 'Belum diatur';
-    final id = user?['id']?.toString() ?? '-';
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.gray200,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Detail Informasi Akun Pegawai',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.gray900,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Data resmi akun yang terdaftar pada platform CUKON',
-                style: TextStyle(fontSize: 12, color: AppColors.gray500),
-              ),
-              const SizedBox(height: 20),
-
-              _buildInfoRow('ID Pegawai', '#$id', LucideIcons.badgeCheck),
-              _buildInfoRow('Nama Lengkap', name, LucideIcons.user),
-              _buildInfoRow('Nomor Telepon', phone, LucideIcons.phone),
-              _buildInfoRow('Email', email, LucideIcons.mail),
-              _buildInfoRow(
-                'Status Pegawai',
-                'Karyawan Kantor Cukon',
-                LucideIcons.briefcase,
-              ),
-              _buildInfoRow(
-                'Sistem Pendapatan',
-                'Gaji Resmi Kantor',
-                LucideIcons.badgeCheck,
-              ),
-              _buildInfoRow(
-                'Status Akun',
-                'Aktif & Terverifikasi',
-                LucideIcons.checkCircle,
-                color: AppColors.statusSuccess,
-              ),
-
-              const SizedBox(height: 20),
-              CukonButton(
-                label: 'Tutup',
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(
-    String label,
-    String value,
-    IconData icon, {
-    Color? color,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.gray50,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.gray200),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: color ?? AppColors.gray500),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.gray400,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: color ?? AppColors.gray900,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showChangePasswordModal(
-    BuildContext context,
-    WidgetRef ref,
-    Map<String, dynamic>? user,
-  ) {
-    final oldPasswordCtrl = TextEditingController();
-    final newPasswordCtrl = TextEditingController();
-    final confirmPasswordCtrl = TextEditingController();
-    bool isLoading = false;
-    String? errorMessage;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setStateModal) {
-          final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-          final email = user?['email'] as String? ?? '';
-
-          Future<void> submitChange() async {
-            if (oldPasswordCtrl.text.isEmpty || newPasswordCtrl.text.isEmpty) {
-              setStateModal(() => errorMessage = 'Semua bidang wajib diisi.');
-              return;
-            }
-            if (newPasswordCtrl.text != confirmPasswordCtrl.text) {
-              setStateModal(
-                () => errorMessage = 'Konfirmasi kata sandi tidak cocok.',
-              );
-              return;
-            }
-            setStateModal(() {
-              isLoading = true;
-              errorMessage = null;
-            });
-
-            try {
-              await ref
-                  .read(authProvider.notifier)
-                  .enforceChangePassword(
-                    email,
-                    oldPasswordCtrl.text,
-                    newPasswordCtrl.text,
-                    confirmPasswordCtrl.text,
-                  );
-              if (context.mounted) {
-                CukonNotification.showSuccess(
-                  context,
-                  message: 'Kata sandi berhasil diperbarui!',
-                );
-                Navigator.pop(context);
-              }
-            } catch (e) {
-              if (context.mounted) {
-                setStateModal(() {
-                  isLoading = false;
-                  errorMessage = e.toString();
-                });
-              }
-            }
-          }
-
-          return Container(
-            decoration: const BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.gray200,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Ubah Kata Sandi',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.gray900,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Masukkan kata sandi lama dan baru untuk mengamankan akun pegawai Anda',
-                    style: TextStyle(fontSize: 12, color: AppColors.gray500),
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextField(
-                    controller: oldPasswordCtrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Kata Sandi Lama',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: newPasswordCtrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Kata Sandi Baru',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: confirmPasswordCtrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Konfirmasi Kata Sandi Baru',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-
-                  if (errorMessage != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      errorMessage!,
-                      style: const TextStyle(
-                        color: AppColors.statusDanger,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-
-                  const SizedBox(height: 20),
-                  CukonButton(
-                    label: 'Simpan Perubahan Kata Sandi',
-                    isLoading: isLoading,
-                    onPressed: isLoading ? null : submitChange,
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
   }
 }

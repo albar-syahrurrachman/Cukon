@@ -526,7 +526,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: 18),
                 _fieldLabel('Jenis Kelamin'),
                 DropdownButtonFormField<String>(
-                  key: ValueKey(_gender),
+                  key: ValueKey('gender_field_${_gender ?? "none"}'),
                   initialValue: _gender,
                   decoration: _inputDecoration(hintText: 'Pilih jenis kelamin'),
                   hint: const Text('Pilih jenis kelamin'),
@@ -539,7 +539,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: 18),
                 _fieldLabel('Status Pernikahan'),
                 DropdownButtonFormField<String>(
-                  key: ValueKey(_maritalStatus),
+                  key: ValueKey(
+                    'marital_status_field_${_maritalStatus ?? "none"}',
+                  ),
                   initialValue: _maritalStatus,
                   decoration: _inputDecoration(
                     hintText: 'Pilih status pernikahan',
