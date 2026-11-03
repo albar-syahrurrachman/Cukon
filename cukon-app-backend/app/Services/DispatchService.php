@@ -156,7 +156,7 @@ class DispatchService
         });
 
         if ($newStatus === 'completed') {
-            CalculatePlatformFeeJob::dispatch($order);
+            CalculatePlatformFeeJob::dispatchSync($order);
         }
 
         $order->load('barber');

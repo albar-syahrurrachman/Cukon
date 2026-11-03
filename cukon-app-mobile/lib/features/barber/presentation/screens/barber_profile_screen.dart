@@ -4,13 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/customer_support_helper.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../../../auth/presentation/screens/terms_conditions_screen.dart';
+import '../barber_dispatch_provider.dart';
 import '../../../customer/presentation/screens/edit_profile_screen.dart';
-import 'barber_wallet_screen.dart';
 
 class BarberProfileScreen extends ConsumerWidget {
   const BarberProfileScreen({super.key});
@@ -18,9 +19,9 @@ class BarberProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
+    final isOnline = ref.watch(barberDispatchProvider).isOnline;
     final user = authState is AuthSuccess ? authState.user : null;
     final name = user?['name'] as String? ?? 'Pegawai Barber';
-    final email = user?['email'] as String? ?? '';
     final phone = user?['phone'] as String? ?? '';
     final displayPhone = phone.startsWith('+62')
         ? '0${phone.substring(3)}'
@@ -86,134 +87,109 @@ class BarberProfileScreen extends ConsumerWidget {
                   children: [
                     // Header Profile Card
                     Container(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: AppColors.gray200),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.charcoal950.withOpacity(0.12),
+                            color: AppColors.charcoal950.withValues(
+                              alpha: 0.12,
+                            ),
                             blurRadius: 16,
                             offset: const Offset(0, 6),
                           ),
                         ],
                       ),
-                      child: Column(
+                      child: Row(
                         children: [
-                          Stack(
-                            alignment: Alignment.bottomRight,
-                            children: [
-                              Container(
-                                width: 88,
-                                height: 88,
-                                padding: const EdgeInsets.all(3),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: AppColors.gold300,
-                                    width: 2,
-                                  ),
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFFD4AF37),
-                                      AppColors.gold500,
-                                    ],
-                                  ),
-                                ),
-                                child: ClipOval(
-                                  child: photoUrl.isNotEmpty
-                                      ? Image.network(
-                                          photoUrl,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) =>
-                                              _profileInitial(name),
-                                        )
-                                      : _profileInitial(name),
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: const BoxDecoration(
-                                  color: AppColors.statusSuccess,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  LucideIcons.check,
-                                  size: 14,
-                                  color: AppColors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            name,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.gray900,
+                          ClipOval(
+                            child: SizedBox(
+                              width: 60,
+                              height: 60,
+                              child: photoUrl.isNotEmpty
+                                  ? Image.network(
+                                      photoUrl,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) =>
+                                          _profileInitial(name, fontSize: 24),
+                                    )
+                                  : _profileInitial(name, fontSize: 24),
                             ),
                           ),
-                          if (email.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              email,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.gray500,
-                              ),
-                            ),
-                          ],
-                          if (displayPhone.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              displayPhone,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.gray500,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 10),
-
-                          // Status Badge Terverifikasi
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.statusSuccess.withValues(
-                                alpha: 0.1,
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: AppColors.statusSuccess.withValues(
-                                  alpha: 0.3,
-                                ),
-                              ),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(
-                                  LucideIcons.shieldCheck,
-                                  size: 14,
-                                  color: AppColors.statusSuccess,
-                                ),
-                                SizedBox(width: 6),
                                 Text(
-                                  'Pegawai Barber',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.statusSuccess,
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.gray900,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  displayPhone.isEmpty
+                                      ? 'Nomor HP belum diatur'
+                                      : displayPhone,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.gray500,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.statusSuccess.withValues(
+                                      alpha: 0.1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: const Text(
+                                    'Pegawai Barber',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.statusSuccess,
+                                    ),
                                   ),
                                 ),
                               ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          TextButton.icon(
+                            onPressed: () => Navigator.of(context)
+                                .push<void>(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const EditProfileScreen(),
+                                  ),
+                                )
+                                .then((_) {
+                                  ref
+                                      .read(authProvider.notifier)
+                                      .refreshProfile();
+                                }),
+                            icon: const Icon(LucideIcons.pencil, size: 15),
+                            label: const Text('Ubah'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.gold700,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              visualDensity: VisualDensity.compact,
                             ),
                           ),
                         ],
@@ -289,7 +265,7 @@ class BarberProfileScreen extends ConsumerWidget {
                                     ),
                                     SizedBox(width: 4),
                                     Text(
-                                      'Status Mitra',
+                                      'Status Akun',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppColors.gray500,
@@ -298,18 +274,22 @@ class BarberProfileScreen extends ConsumerWidget {
                                   ],
                                 ),
                                 const SizedBox(height: 6),
-                                const Text(
-                                  'Aktif',
+                                Text(
+                                  isOnline ? 'Online' : 'Offline',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.statusSuccess,
+                                    color: isOnline
+                                        ? AppColors.statusSuccess
+                                        : AppColors.gray500,
                                   ),
                                 ),
-                                const Text(
-                                  'Karyawan Kantor',
-                                  style: TextStyle(
-                                    fontSize: 11,
+                                Text(
+                                  isOnline
+                                      ? 'Siap Menerima Order'
+                                      : 'Tidak Menerima Order',
+                                  style: const TextStyle(
+                                    fontSize: 10,
                                     color: AppColors.gray500,
                                   ),
                                 ),
@@ -321,68 +301,21 @@ class BarberProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 20),
 
-                    const Padding(
-                      padding: EdgeInsets.only(left: 4, bottom: 8),
-                      child: Text(
-                        'Pengaturan & Layanan',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.gold500,
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 4, bottom: 8),
+                        child: Text(
+                          'Akun & Keamanan',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.gold700,
+                          ),
                         ),
                       ),
                     ),
 
-                    ListTile(
-                      leading: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.gold50,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(
-                          LucideIcons.userRoundPen,
-                          size: 20,
-                          color: AppColors.gold500,
-                        ),
-                      ),
-                      title: const Text(
-                        'Edit Profil',
-                        style: TextStyle(
-                          color: AppColors.gray900,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Perbarui identitas akun pegawai',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.gray500,
-                        ),
-                      ),
-                      trailing: const Icon(
-                        LucideIcons.chevronRight,
-                        color: AppColors.gray400,
-                      ),
-                      onTap: () => Navigator.of(context)
-                          .push<void>(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const EditProfileScreen(),
-                            ),
-                          )
-                          .then((_) {
-                            ref.read(authProvider.notifier).refreshProfile();
-                          }),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: AppColors.gray200),
-                      ),
-                      tileColor: AppColors.white,
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Menu Kelola Akun & Profil
                     ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
@@ -397,7 +330,7 @@ class BarberProfileScreen extends ConsumerWidget {
                         ),
                       ),
                       title: const Text(
-                        'Informasi & Kelola Akun',
+                        'Informasi Akun Pegawai',
                         style: TextStyle(
                           color: AppColors.gray900,
                           fontWeight: FontWeight.w600,
@@ -424,7 +357,7 @@ class BarberProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 10),
 
-                    // Menu Rekap Setoran Kas
+                    // Menu Keamanan / Ubah Password
                     ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
@@ -433,58 +366,9 @@ class BarberProfileScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
-                          LucideIcons.banknote,
-                          size: 20,
-                          color: AppColors.gold500,
-                        ),
-                      ),
-                      title: const Text(
-                        'Rekap Setoran Kas',
-                        style: TextStyle(
-                          color: AppColors.gray900,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Catatan kas tunai pelanggan & setoran ke kantor',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.gray500,
-                        ),
-                      ),
-                      trailing: const Icon(
-                        LucideIcons.chevronRight,
-                        color: AppColors.gray400,
-                      ),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const BarberWalletScreen(),
-                          ),
-                        );
-                      },
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: AppColors.gray200),
-                      ),
-                      tileColor: AppColors.white,
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Menu Keamanan / Ubah Password
-                    ListTile(
-                      leading: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.gray50,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(
                           LucideIcons.lock,
                           size: 20,
-                          color: AppColors.gray500,
+                          color: AppColors.gold500,
                         ),
                       ),
                       title: const Text(
@@ -515,6 +399,20 @@ class BarberProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 20),
 
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 4, bottom: 8),
+                        child: Text(
+                          'Informasi & Bantuan',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.gold700,
+                          ),
+                        ),
+                      ),
+                    ),
                     ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
@@ -553,62 +451,70 @@ class BarberProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 10),
 
-                    // Menu Keluar
                     ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.statusDanger.withValues(alpha: 0.1),
+                          color: AppColors.gold50,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
-                          LucideIcons.logOut,
+                          LucideIcons.headset,
                           size: 20,
-                          color: AppColors.statusDanger,
+                          color: AppColors.gold500,
                         ),
                       ),
                       title: const Text(
-                        'Keluar dari Akun',
+                        'Bantuan & Hubungi Kantor',
                         style: TextStyle(
-                          color: AppColors.statusDanger,
+                          color: AppColors.gray900,
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),
                       ),
-                      onTap: () async {
-                        final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: const Text('Konfirmasi Keluar'),
-                            content: const Text(
-                              'Apakah Anda yakin ingin keluar dari akun pegawai ini?',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx, false),
-                                child: const Text('Batal'),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx, true),
-                                child: const Text(
-                                  'Ya, Keluar',
-                                  style: TextStyle(
-                                    color: AppColors.statusDanger,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (confirm == true) {
-                          ref.read(authProvider.notifier).logout();
-                        }
-                      },
+                      subtitle: const Text(
+                        'Informasi kontak layanan Cukon',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.gray500,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        LucideIcons.chevronRight,
+                        color: AppColors.gray400,
+                      ),
+                      onTap: () => _showHelpDialog(context),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                         side: const BorderSide(color: AppColors.gray200),
                       ),
                       tileColor: AppColors.white,
+                    ),
+                    const SizedBox(height: 20),
+
+                    Padding(
+                      padding: const EdgeInsets.only(top: 20, bottom: 24),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _confirmLogout(context, ref),
+                          icon: const Icon(LucideIcons.logOut, size: 16),
+                          label: const Text('Keluar'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.statusDanger,
+                            side: BorderSide(
+                              color: AppColors.statusDanger.withValues(
+                                alpha: 0.45,
+                              ),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            backgroundColor: AppColors.white,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -620,17 +526,93 @@ class BarberProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _profileInitial(String name) {
+  Widget _profileInitial(String name, {double fontSize = 32}) {
     return Container(
       color: AppColors.gold50,
       alignment: Alignment.center,
       child: Text(
         name.isNotEmpty ? name[0].toUpperCase() : 'B',
-        style: const TextStyle(
-          fontSize: 32,
+        style: TextStyle(
+          fontSize: fontSize,
           fontWeight: FontWeight.w700,
           color: AppColors.gold700,
         ),
+      ),
+    );
+  }
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar dari Akun?'),
+        content: const Text(
+          'Apakah Anda yakin ingin keluar dari akun barber ini?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.statusDanger,
+              foregroundColor: AppColors.white,
+            ),
+            child: const Text('Ya, Keluar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref.read(authProvider.notifier).logout();
+    }
+  }
+
+  void _showHelpDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Bantuan & Hubungi Kantor'),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Hubungi tim kantor Cukon untuk bantuan operasional barber.'),
+            SizedBox(height: 14),
+            Text(
+              'WhatsApp: 0819 9060 8817\nEmail: coglinetech@gmail.com',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.gray600,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Tutup'),
+          ),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              CustomerSupportHelper.openWhatsAppSupport(
+                context: context,
+                customTopic: 'operasional barber',
+              );
+            },
+            icon: const Icon(LucideIcons.messageCircle, size: 16),
+            label: const Text('Hubungi'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.gold500,
+              foregroundColor: AppColors.white,
+            ),
+          ),
+        ],
       ),
     );
   }

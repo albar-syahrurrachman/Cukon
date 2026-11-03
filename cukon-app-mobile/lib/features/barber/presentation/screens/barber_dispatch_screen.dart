@@ -307,8 +307,37 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
     ref.watch(locationProvider);
     final state = ref.watch(barberDispatchProvider);
     final orderHistory = ref.watch(barberOrderHistoryProvider);
+    final historyOrders = orderHistory.asData?.value ?? [];
+    final now = DateTime.now();
+    final todayCompletedOrders = historyOrders.where((order) {
+      if (order is! Map) return false;
+      if (order['status']?.toString() != 'completed') return false;
+      final timeStr =
+          order['completed_at']?.toString() ?? order['created_at']?.toString();
+      if (timeStr == null) return false;
+      final dt = DateTime.tryParse(timeStr);
+      if (dt == null) return false;
+      final localDt = dt.toLocal();
+      return localDt.year == now.year &&
+          localDt.month == now.month &&
+          localDt.day == now.day;
+    }).toList();
+
+    final todayOrderCount = todayCompletedOrders.length;
+    final todayCash = todayCompletedOrders.fold<num>(0, (sum, order) {
+      final isCash = order['payment_method']?.toString() == 'cash';
+      if (isCash) {
+        final rawPrice = order['total_price'];
+        final num price = (rawPrice is num)
+            ? rawPrice
+            : (num.tryParse(rawPrice?.toString() ?? '') ?? 0);
+        return sum + price;
+      }
+      return sum;
+    });
+
     Map<String, dynamic>? activeOngoingOrder;
-    for (final order in orderHistory.asData?.value ?? const <dynamic>[]) {
+    for (final order in historyOrders) {
       if (order is Map &&
           const {
             'accepted',
@@ -724,8 +753,8 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 10),
-                                const Text(
-                                  '0',
+                                Text(
+                                  '$todayOrderCount',
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w700,
@@ -773,7 +802,7 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
                                 ),
                                 const SizedBox(height: 10),
                                 Text(
-                                  _formatPrice(0),
+                                  _formatPrice(todayCash),
                                   style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w700,

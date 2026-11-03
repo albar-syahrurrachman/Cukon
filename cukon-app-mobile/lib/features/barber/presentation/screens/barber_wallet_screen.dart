@@ -35,6 +35,42 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
     return b.toString();
   }
 
+  String _formatOrderId(dynamic id) {
+    if (id == null) return '#0000000';
+    final intId = id is int ? id : int.tryParse(id.toString()) ?? 0;
+    return '#${intId.toString().padLeft(7, '0')}';
+  }
+
+  String _formatDateTime(dynamic value) {
+    final raw = value?.toString().trim() ?? '';
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return raw.isEmpty ? '-' : raw;
+
+    final date = parsed.toLocal();
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+    final timezone = switch (date.timeZoneOffset.inHours) {
+      7 => 'WIB',
+      8 => 'WITA',
+      9 => 'WIT',
+      _ => 'WIB',
+    };
+
+    return '${date.day.toString().padLeft(2, '0')} ${months[date.month - 1]} ${date.year}, ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} $timezone';
+  }
+
   @override
   Widget build(BuildContext context) {
     final walletState = ref.watch(walletProvider);
@@ -201,7 +237,9 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.charcoal950.withOpacity(0.06),
+                              color: AppColors.charcoal950.withValues(
+                                alpha: 0.06,
+                              ),
                               blurRadius: 16,
                               offset: const Offset(0, 5),
                             ),
@@ -424,6 +462,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                           child: ListView.separated(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
+                            padding: EdgeInsets.zero,
                             itemCount: platformFeesList.length,
                             separatorBuilder: (_, _) => const Divider(
                               color: AppColors.gray200,
@@ -434,16 +473,28 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                             itemBuilder: (context, index) {
                               final fee = platformFeesList[index];
                               final isSettledFee = fee['status'] == 'settled';
-                              final feeAmount = fee['fee_amount'] ?? 0;
+                              final rawFeeAmount = fee['fee_amount'];
+                              final num feeAmountNum = (rawFeeAmount is num)
+                                  ? rawFeeAmount
+                                  : (num.tryParse(
+                                          rawFeeAmount?.toString() ?? '',
+                                        ) ??
+                                        0);
                               final orderData = fee['order'];
                               final orderId =
                                   orderData?['id'] ?? fee['order_id'];
+                              final timeStr = _formatDateTime(
+                                fee['created_at'] ??
+                                    orderData?['completed_at'] ??
+                                    orderData?['created_at'],
+                              );
 
                               return ListTile(
                                 dense: true,
+                                visualDensity: VisualDensity.compact,
                                 contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 4,
+                                  horizontal: 14,
+                                  vertical: 2,
                                 ),
                                 leading: Container(
                                   padding: const EdgeInsets.all(8),
@@ -468,7 +519,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                                   ),
                                 ),
                                 title: Text(
-                                  'Kas Order #${orderId ?? "?"}',
+                                  'Kas Order ${_formatOrderId(orderId)}',
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -476,7 +527,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  'Pembayaran Tunai',
+                                  'Pembayaran Tunai • $timeStr',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -484,9 +535,7 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                                   ),
                                 ),
                                 trailing: Text(
-                                  _formatPrice(
-                                    (feeAmount is num) ? feeAmount : 0,
-                                  ),
+                                  _formatPrice(feeAmountNum),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,

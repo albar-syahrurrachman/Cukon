@@ -5,21 +5,13 @@ namespace App\Jobs;
 use App\Models\Order;
 use App\Models\PlatformFee;
 use App\Services\LoyaltyService;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class CalculatePlatformFeeJob implements ShouldQueue
+class CalculatePlatformFeeJob
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-
-    public int $timeout = 15;
-
-    public int $tries = 3;
+    use Dispatchable;
 
     public function __construct(
         public Order $order,
@@ -34,7 +26,9 @@ class CalculatePlatformFeeJob implements ShouldQueue
         $feeRate = $barberProfile?->platform_fee_rate ?? 0.20;
 
         $servicePriceBase = (float) $this->order->service_price_subtotal;
-        $feeAmount = $servicePriceBase * $feeRate;
+        $feeAmount = $this->order->payment_method === 'cash'
+            ? (float) $this->order->total_price
+            : $servicePriceBase * $feeRate;
 
         DB::transaction(function () use ($servicePriceBase, $feeRate, $feeAmount, $barberProfile) {
             PlatformFee::create([
