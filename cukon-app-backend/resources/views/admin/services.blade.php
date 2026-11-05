@@ -217,6 +217,43 @@
     .status-toggle-pill:hover {
         transform: scale(1.03);
     }
+    /* Modern Category Badges */
+    .category-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.25px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .category-pill:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .category-pill-haircut {
+        background: linear-gradient(180deg, #FEFBF4 0%, #FDF5E3 100%);
+        border: 1px solid #ECCB87;
+        color: #8C5E14;
+    }
+    .category-pill-shaving {
+        background: linear-gradient(180deg, #F4F8FF 0%, #E8F2FE 100%);
+        border: 1px solid #BFDBFE;
+        color: #1D4ED8;
+    }
+    .category-pill-styling {
+        background: linear-gradient(180deg, #FAF7FF 0%, #F3EBFF 100%);
+        border: 1px solid #E9D5FF;
+        color: #6D28D9;
+    }
+    .category-pill-lainnya {
+        background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+        border: 1px solid #CBD5E1;
+        color: #334155;
+    }
     @keyframes modalPop {
         from { opacity: 0; transform: scale(0.95); }
         to { opacity: 1; transform: scale(1); }
@@ -376,18 +413,53 @@
                         <template x-for="s in filteredServices" :key="s.id">
                             <tr>
                                 <td>
-                                    <div style="display:flex;align-items:center;gap:12px;">
-                                        <div style="width:38px;height:38px;border-radius:10px;background:#FDF8ED;color:#B8862E;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:1px solid rgba(184,134,46,0.25);">
-                                            <span x-text="getCategoryIconText(s.category)"></span>
+                                    <div style="display:flex;align-items:center;gap:14px;">
+                                        <div 
+                                            style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,0.03);"
+                                            :style="getCategoryAvatarStyle(s.category)"
+                                        >
+                                            <template x-if="s.category === 'Haircut'">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                                            </template>
+                                            <template x-if="s.category === 'Shaving'">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 12-8.5 8.5a2.12 2.12 0 1 1-3-3L11 9"/><path d="M16 16l4-4"/><path d="m18 8 2-2a2.83 2.83 0 1 0-4-4l-2 2"/></svg>
+                                            </template>
+                                            <template x-if="s.category === 'Styling'">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                                            </template>
+                                            <template x-if="s.category !== 'Haircut' && s.category !== 'Shaving' && s.category !== 'Styling'">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                                            </template>
                                         </div>
                                         <div>
                                             <div style="font-weight:600;color:#1A1A1D;font-size:14px;" x-text="s.name"></div>
-                                            <div style="font-size:11px;color:#9A9CA3;margin-top:2px;" x-text="'ID: #' + s.id"></div>
+                                            <div style="font-size:12px;color:#6B6E76;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                                <span x-text="getServiceSubtitle(s)"></span>
+                                                <template x-if="(s.orders_count || 0) > 0">
+                                                    <span style="font-size:10.5px;font-weight:700;color:#B8862E;background:#FDF8ED;padding:1px 6px;border-radius:4px;border:1px solid rgba(184,134,46,0.25);">
+                                                        Populer
+                                                    </span>
+                                                </template>
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span :style="getCategoryBadgeStyle(s.category)" style="padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600;display:inline-block;" x-text="s.category"></span>
+                                    <span class="category-pill" :class="'category-pill-' + s.category.toLowerCase()">
+                                        <template x-if="s.category === 'Haircut'">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                                        </template>
+                                        <template x-if="s.category === 'Shaving'">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14 12-8.5 8.5a2.12 2.12 0 1 1-3-3L11 9"/><path d="M16 16l4-4"/><path d="m18 8 2-2a2.83 2.83 0 1 0-4-4l-2 2"/></svg>
+                                        </template>
+                                        <template x-if="s.category === 'Styling'">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                                        </template>
+                                        <template x-if="s.category !== 'Haircut' && s.category !== 'Shaving' && s.category !== 'Styling'">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                                        </template>
+                                        <span x-text="s.category"></span>
+                                    </span>
                                 </td>
                                 <td>
                                     <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:#1A1A1D;font-size:14px;" x-text="formatMoney(s.price)"></span>
@@ -750,26 +822,33 @@
                 return list;
             },
 
-            getCategoryIconText(category) {
+            getCategoryAvatarStyle(category) {
                 switch (category) {
-                    case 'Haircut': return 'HC';
-                    case 'Shaving': return 'SH';
-                    case 'Styling': return 'ST';
-                    default: return 'LN';
+                    case 'Haircut':
+                        return 'background:linear-gradient(135deg, #FEFBF4 0%, #FDF4DF 100%);color:#B8862E;border:1px solid #ECCB87;';
+                    case 'Shaving':
+                        return 'background:linear-gradient(135deg, #F4F8FF 0%, #E6F1FE 100%);color:#2563EB;border:1px solid #BFDBFE;';
+                    case 'Styling':
+                        return 'background:linear-gradient(135deg, #FAF7FF 0%, #F2E8FE 100%);color:#7C3AED;border:1px solid #E9D5FF;';
+                    default:
+                        return 'background:linear-gradient(135deg, #F8FAFC 0%, #EEF2F6 100%);color:#475569;border:1px solid #CBD5E1;';
                 }
             },
 
-            getCategoryBadgeStyle(category) {
-                switch (category) {
-                    case 'Haircut':
-                        return 'background:#FDF8ED;color:#B8862E;border:1px solid rgba(184,134,46,0.25);';
-                    case 'Shaving':
-                        return 'background:#EFF6FF;color:#2563EB;border:1px solid rgba(37,99,235,0.25);';
-                    case 'Styling':
-                        return 'background:#FAF5FF;color:#7C3AED;border:1px solid rgba(124,58,237,0.25);';
-                    default:
-                        return 'background:#F3F4F6;color:#4B5563;border:1px solid #E5E7EB;';
+            getServiceSubtitle(s) {
+                const nameLower = (s.name || '').toLowerCase();
+                if (nameLower.includes('cuci') || nameLower.includes('wash')) {
+                    return 'Paket cuci & potong rambut bersih';
+                } else if (nameLower.includes('anak')) {
+                    return 'Khusus balita & anak-anak rapi';
+                } else if (nameLower.includes('jenggot') || nameLower.includes('kumis')) {
+                    return 'Perapian kumis, jenggot & jambang';
+                } else if (nameLower.includes('reguler') || nameLower.includes('biasa')) {
+                    return 'Potongan rambut standar presisi';
+                } else if (nameLower.includes('pomade') || nameLower.includes('styling')) {
+                    return 'Penataan gaya rambut & pomade';
                 }
+                return `Layanan ${s.category} • ~${s.estimated_duration_minutes} mnt`;
             },
 
             formatMoney(amount) {
