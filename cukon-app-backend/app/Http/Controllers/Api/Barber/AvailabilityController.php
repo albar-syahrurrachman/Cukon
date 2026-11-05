@@ -40,6 +40,17 @@ class AvailabilityController extends Controller
         }
 
         $profile->update(['availability_status' => $request->status]);
+        try {
+            broadcast(new \App\Events\BarberAvailabilityUpdated(
+                $user->id,
+                $user->name,
+                $request->status,
+                $profile->last_lat,
+                $profile->last_lng,
+            ));
+        } catch (\Throwable $e) {
+            // Broadcasting is best-effort; availability is already saved.
+        }
 
         try {
             if ($request->status === 'online') {

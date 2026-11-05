@@ -45,7 +45,8 @@ class BarberRepository {
     if (data['success'] != true) {
       throw DioException(
         requestOptions: response.requestOptions,
-        message: data['message']?.toString() ?? 'Gagal mengambil order pending.',
+        message:
+            data['message']?.toString() ?? 'Gagal mengambil order pending.',
       );
     }
 
@@ -72,15 +73,42 @@ class BarberRepository {
       data: {'status': status},
     );
 
-    final data = response.data;
-    if (data['success'] != true) {
+    final responseData = response.data;
+    if (responseData is! Map || responseData['success'] != true) {
       throw DioException(
         requestOptions: RequestOptions(path: ApiEndpoints.barberAvailability),
-        message: data['message'] ?? 'Gagal mengubah status.',
+        message: responseData is Map
+            ? responseData['message']?.toString() ?? 'Gagal mengubah status.'
+            : 'Respons perubahan status tidak valid.',
       );
     }
 
-    return data['data'] ?? {};
+    return Map<String, dynamic>.from(responseData);
+  }
+
+  Future<String> getCurrentAvailability() async {
+    final response = await _client.dio.get(ApiEndpoints.barberProfile);
+    final responseData = response.data;
+    if (responseData is! Map || responseData['success'] != true) {
+      throw DioException(
+        requestOptions: RequestOptions(path: ApiEndpoints.barberProfile),
+        message: responseData is Map
+            ? responseData['message']?.toString() ??
+                  'Gagal mengambil status availability.'
+            : 'Respons profil barber tidak valid.',
+      );
+    }
+
+    final data = responseData['data'];
+    final profile = data is Map ? data['barber_profile'] : null;
+    final status = profile is Map
+        ? profile['availability_status']?.toString()
+        : null;
+    if (status != 'online' && status != 'offline') {
+      throw FormatException('Status availability pada profil tidak valid.');
+    }
+
+    return status!;
   }
 
   Future<Map<String, dynamic>> updateOrderStatus(

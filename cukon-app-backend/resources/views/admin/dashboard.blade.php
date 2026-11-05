@@ -23,7 +23,11 @@
                 <div class="kpi-label">Pendapatan Hari Ini</div>
             </div>
             <div class="kpi-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="12" x="2" y="6" rx="2"/>
+                    <circle cx="12" cy="12" r="2"/>
+                    <path d="M6 12h.01M18 12h.01"/>
+                </svg>
             </div>
         </div>
 
@@ -33,7 +37,11 @@
                 <div class="kpi-label">Pesanan Hari Ini</div>
             </div>
             <div class="kpi-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                    <path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"/>
+                    <path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>
+                </svg>
             </div>
         </div>
 
@@ -43,7 +51,9 @@
                 <div class="kpi-label">Pesanan Aktif</div>
             </div>
             <div class="kpi-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
             </div>
         </div>
 
@@ -53,7 +63,10 @@
                 <div class="kpi-label">Kas Dipegang Pegawai</div>
             </div>
             <div class="kpi-icon" style="background: rgba(184,134,46,0.12);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+                </svg>
             </div>
         </div>
     </div>
@@ -64,7 +77,8 @@
             <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
                 <div style="display:flex;align-items:center;gap:12px;">
                     <h3>Pegawai Online (Live Maps)</h3>
-                    <span class="badge badge-success" x-text="barbersOnline + ' Online'">0 Online</span>
+                    <span :class="barbersOnline > 0 ? 'badge badge-success' : 'badge badge-neutral'"
+                          x-text="barbersOnline + ' Online'">0 Online</span>
                 </div>
                 <button type="button" class="btn btn-secondary btn-sm" @click="toggleFullscreen()" style="display:flex;align-items:center;gap:6px;padding:10px 14px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
@@ -97,7 +111,7 @@
                         <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Mencari</div>
                     </div>
                     <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
-                        <div style="font-size:24px;font-weight:700;color:#3B7DDB;" x-text="statusSummary.in_progress + statusSummary.on_the_way">0</div>
+                        <div style="font-size:24px;font-weight:700;color:#3B7DDB;" x-text="(statusSummary.accepted || 0) + (statusSummary.in_progress || 0) + (statusSummary.on_the_way || 0)">0</div>
                         <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Berjalan</div>
                     </div>
                     <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
@@ -167,6 +181,7 @@ document.addEventListener('alpine:init', () => {
         kpi: { today_revenue: 0, today_orders: 0, active_orders: 0, unsettled_fee: 0 },
         statusSummary: { searching: 0, accepted: 0, on_the_way: 0, in_progress: 0, completed: 0, canceled: 0 },
         barbersOnline: 0,
+        onlineBarbers: [],
         recentOrders: [],
         map: null,
         markersGroup: null,
@@ -180,7 +195,7 @@ document.addEventListener('alpine:init', () => {
             this.listenEcho();
             this.dashboardSyncTimer = window.setInterval(() => {
                 this.fetchDashboard({ silent: true });
-            }, 12000);
+            }, 5000);
 
             // Listen for fullscreen change to toggle button and invalidate map size
             document.addEventListener('fullscreenchange', () => {
@@ -282,6 +297,19 @@ document.addEventListener('alpine:init', () => {
             };
             const plottedBarbers = new Set();
 
+            this.onlineBarbers.forEach(b => {
+                const lat = Number(b.lat);
+                const lng = Number(b.lng);
+                if (hasCoordinates(b.lat, b.lng)) {
+                    upsertMarker(`barber-online-${b.id}`, [lat, lng], barberIcon, `
+                        <div style="font-family:'Manrope',sans-serif;padding:4px;">
+                            <strong style="font-size:14px;color:#1A1A1D;">${escapeHtml(b.name)}</strong>
+                            <div style="font-size:12px;color:#2E9E5B;margin-top:2px;">● Online & Siap Tugas</div>
+                        </div>
+                    `);
+                }
+            });
+
             activeOrders.forEach(ord => {
                 const barber = ord.barber;
                 if (!barber || plottedBarbers.has(barber.id)
@@ -333,8 +361,13 @@ document.addEventListener('alpine:init', () => {
             }
             this.dashboardSyncInFlight = true;
             try {
-                const res = await fetch('/api/v1/admin/orders/dashboard', {
-                    headers: { 'Authorization': `Bearer ${token}` },
+                const res = await fetch(`/api/v1/admin/orders/dashboard?_t=${Date.now()}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Cache-Control': 'no-cache',
+                        'Pragma': 'no-cache'
+                    },
+                    cache: 'no-store'
                 });
                 if (res.status === 401) {
                     if (!silent) window.location.href = '/admin/login';
@@ -345,6 +378,7 @@ document.addEventListener('alpine:init', () => {
                     Object.assign(this.kpi, data.data.kpi);
                     Object.assign(this.statusSummary, data.data.status_summary);
                     this.barbersOnline = data.data.barbers_online;
+                    this.onlineBarbers = data.data.online_barbers || [];
                     this.recentOrders.splice(
                         0,
                         this.recentOrders.length,
@@ -370,6 +404,9 @@ document.addEventListener('alpine:init', () => {
                         this.fetchDashboard({ silent: true });
                     })
                     .listen('OrderStatusUpdated', () => {
+                        this.fetchDashboard({ silent: true });
+                    })
+                    .listen('BarberAvailabilityUpdated', () => {
                         this.fetchDashboard({ silent: true });
                     });
             }

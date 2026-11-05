@@ -73,6 +73,44 @@ Route::prefix('admin')->name('admin.')->middleware('admin.token')->group(functio
         return view('admin.dashboard');
     })->name('dashboard');
 
+    Route::get('/clear-cache', function (\Illuminate\Http\Request $request) {
+        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+        if (function_exists('opcache_reset')) {
+            @opcache_reset();
+        }
+
+        if ($request->has('reset')) {
+            \App\Models\BarberProfile::query()->update(['availability_status' => 'offline']);
+        }
+
+        $allBarbers = \App\Models\User::where('role', 'barber')
+            ->with('barberProfile')
+            ->get()
+            ->map(function ($u) {
+                return [
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'status' => $u->status,
+                    'availability_status' => $u->barberProfile?->availability_status,
+                    'last_lat' => $u->barberProfile?->last_lat,
+                    'last_lng' => $u->barberProfile?->last_lng,
+                ];
+            });
+
+        $onlineCount = \App\Models\User::where('role', 'barber')
+            ->whereHas('barberProfile', fn ($q) => $q->where('availability_status', 'online'))
+            ->count();
+
+        $activeOrders = \App\Models\Order::whereNotIn('status', ['completed', 'canceled', 'expired'])->count();
+
+        return response()->json([
+            'status' => 'Cache server dibersihkan!',
+            'barber_online_terhitung' => $onlineCount,
+            'pesanan_aktif' => $activeOrders,
+            'daftar_pegawai_barber' => $allBarbers,
+        ]);
+    })->name('clear.cache');
+
     Route::get('/services', function () {
         return view('admin.services');
     })->name('services');

@@ -17,6 +17,14 @@ class BarberLocationController extends Controller
 
         Redis::geoadd('barbers:locations', $request->lng, $request->lat, auth()->id());
 
+        $user = auth()->user();
+        if ($user && $user->barberProfile) {
+            $user->barberProfile->update([
+                'last_lat' => $request->lat,
+                'last_lng' => $request->lng,
+            ]);
+        }
+
         return response()->json(['message' => 'Location synced successfully']);
     }
 }

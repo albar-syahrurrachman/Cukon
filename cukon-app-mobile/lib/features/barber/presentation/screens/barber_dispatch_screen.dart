@@ -32,7 +32,9 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
     super.initState();
     Future.microtask(() {
       unawaited(_connectIfNeeded());
-      unawaited(ref.read(barberDispatchProvider.notifier).fetchPendingOrders());
+      unawaited(
+        ref.read(barberDispatchProvider.notifier).syncCurrentAvailability(),
+      );
     });
     _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (mounted && ref.read(barberDispatchProvider).isOnline) {
@@ -357,7 +359,7 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
       } else if (next is AuthSuccess && !_wsConnected) {
         unawaited(_connectIfNeeded());
         unawaited(
-          ref.read(barberDispatchProvider.notifier).fetchPendingOrders(),
+          ref.read(barberDispatchProvider.notifier).syncCurrentAvailability(),
         );
       }
     });

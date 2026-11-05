@@ -89,7 +89,10 @@ class OrdersController extends Controller
             ->sum('total_price');
 
         // KPI: Jumlah pesanan hari ini
-        $todayOrders = Order::whereDate('created_at', $today)->count();
+        $todayOrders = Order::where(function ($q) use ($today) {
+            $q->whereDate('created_at', $today)
+                ->orWhereDate('completed_at', $today);
+        })->count();
 
         // KPI: Pesanan aktif (tidak completed/canceled/expired)
         $activeOrders = Order::whereNotIn('status', ['completed', 'canceled', 'expired'])->count();
@@ -108,6 +111,21 @@ class OrdersController extends Controller
                 $q->where('availability_status', 'online');
             })
             ->count();
+
+        $onlineBarbers = User::where('role', 'barber')
+            ->whereHas('barberProfile', function ($q) {
+                $q->where('availability_status', 'online');
+            })
+            ->with('barberProfile')
+            ->get()
+            ->map(function ($b) {
+                return [
+                    'id' => $b->id,
+                    'name' => $b->name,
+                    'lat' => $b->barberProfile?->last_lat,
+                    'lng' => $b->barberProfile?->last_lng,
+                ];
+            });
 
         return response()->json([
             'success' => true,
@@ -128,6 +146,7 @@ class OrdersController extends Controller
                     'expired' => (int) ($statusCounts['expired'] ?? 0),
                 ],
                 'barbers_online' => $barbersOnline,
+                'online_barbers' => $onlineBarbers,
                 'recent_orders' => OrderResource::collection(
                     Order::with(['customer', 'barber', 'items.service'])
                         ->orderBy('created_at', 'desc')

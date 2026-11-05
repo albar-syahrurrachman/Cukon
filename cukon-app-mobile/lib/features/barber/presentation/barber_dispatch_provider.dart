@@ -63,6 +63,7 @@ class BarberDispatchNotifier extends Notifier<BarberDispatchState> {
   BarberRepository get _repository => ref.read(barberRepositoryProvider);
   WebSocketService get _wsService => ref.read(webSocketServiceProvider);
   Future<void>? _pendingOrdersFetch;
+  Future<void>? _availabilitySync;
   bool _hasReportedPendingFetchError = false;
 
   @override
@@ -105,6 +106,42 @@ class BarberDispatchNotifier extends Notifier<BarberDispatchState> {
 
   void stopListening(int barberId) {
     _wsService.leaveBarber(barberId);
+  }
+
+  Future<void> syncCurrentAvailability() async {
+    final inFlight = _availabilitySync;
+    if (inFlight != null) {
+      await inFlight;
+      return;
+    }
+
+    final request = _loadCurrentAvailability();
+    _availabilitySync = request;
+    try {
+      await request;
+    } finally {
+      if (identical(_availabilitySync, request)) {
+        _availabilitySync = null;
+      }
+    }
+  }
+
+  Future<void> _loadCurrentAvailability() async {
+    state = state.copyWith(isToggling: true, clearError: true);
+    try {
+      final status = await _repository.getCurrentAvailability();
+      final isOnline = status == 'online';
+      state = state.copyWith(
+        isOnline: isOnline,
+        isToggling: false,
+        orders: isOnline ? null : const [],
+      );
+      if (isOnline) {
+        await fetchPendingOrders();
+      }
+    } catch (error) {
+      state = state.copyWith(isToggling: false, error: error.toString());
+    }
   }
 
   Future<void> fetchPendingOrders({bool silent = false}) async {
@@ -262,7 +299,14 @@ class BarberDispatchNotifier extends Notifier<BarberDispatchState> {
     final newStatus = state.isOnline ? 'offline' : 'online';
     state = state.copyWith(isToggling: true, clearError: true);
     try {
-      await _repository.toggleAvailability(newStatus);
+      final response = await _repository.toggleAvailability(newStatus);
+      if (response['success'] != true) {
+        throw StateError('API gagal mengubah status availability.');
+      }
+      final data = response['data'];
+      if (data is! Map || data['availability_status'] != newStatus) {
+        throw StateError('Respons status availability tidak valid.');
+      }
       final isOnline = newStatus == 'online';
       state = state.copyWith(
         isOnline: isOnline,

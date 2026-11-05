@@ -1,10 +1,19 @@
 @extends('admin.layout')
 
 @section('title', 'Pesanan — CUKON Admin')
-@section('page-title', 'Monitoring Pesanan')
+@section('page-title', 'Manajemen Pesanan')
 
 @section('content')
 <style>
+    .filter-select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B6E76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 38px !important;
+        cursor: pointer;
+    }
     .cukon-modal-backdrop {
         position: fixed;
         inset: 0;
@@ -89,16 +98,17 @@
 
     <!-- Filter -->
     <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
-        <select class="form-select" x-model="statusFilter" style="width:auto;min-width:160px;">
+        <select class="form-select filter-select" x-model="statusFilter" style="width:auto;min-width:160px;">
             <option value="">Semua Status</option>
-            <option value="searching">Mencari</option>
-            <option value="accepted">Diterima</option>
+            <option value="searching">Mencari Barber</option>
+            <option value="accepted">Barber Ditugaskan</option>
             <option value="on_the_way">Menuju Lokasi</option>
-            <option value="in_progress">Sedang Cukur</option>
+            <option value="arrived">Tiba di Lokasi</option>
+            <option value="in_progress">Sedang Dicukur</option>
             <option value="completed">Selesai</option>
             <option value="canceled">Dibatalkan</option>
         </select>
-        <input type="text" class="form-input" x-model="searchQuery" placeholder="Cari pelanggan/barber..." style="width:auto;min-width:240px;">
+        <input type="text" class="form-input" x-model="searchQuery" placeholder="Cari ID, nama, atau layanan..." style="width:300px;max-width:100%;min-width:280px;">
     </div>
 
     <div class="card">
@@ -175,12 +185,31 @@
                         </div>
                     </div>
 
+                    <div x-show="detailModal.order.address_detail" style="margin-bottom:20px;">
+                        <div style="font-size:12px;color:#9A9CA3;margin-bottom:4px;">Alamat / Catatan Pesanan</div>
+                        <div style="font-size:13px;white-space:pre-line;" x-text="detailModal.order.address_detail"></div>
+                    </div>
+
                     <div style="margin-bottom:20px;">
-                        <div style="font-size:12px;color:#9A9CA3;margin-bottom:4px;">Alamat</div>
-                        <div style="font-size:13px;" x-text="detailModal.order.address_detail"></div>
+                        <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;">Layanan Dipesan</h4>
+                        <div style="border:1px solid #E5E5E7;border-radius:8px;padding:12px;">
+                            <template x-for="item in (detailModal.order.items || [])" :key="item.id">
+                                <div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;">
+                                    <span style="font-size:13px;" x-text="item.service_name || 'Layanan'"></span>
+                                    <span style="font-size:13px;font-weight:600;white-space:nowrap;" x-text="formatMoney(item.price_at_order)"></span>
+                                </div>
+                            </template>
+                            <template x-if="!detailModal.order.items || detailModal.order.items.length === 0">
+                                <div style="font-size:13px;color:#9A9CA3;">Tidak ada rincian layanan.</div>
+                            </template>
+                        </div>
                     </div>
 
                     <div style="margin-bottom:20px;background:#F7F7F8;padding:12px;border-radius:8px;">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                            <span style="font-size:13px;">Metode Pembayaran</span>
+                            <span style="font-weight:600;" x-text="getPaymentMethodLabel(detailModal.order.payment_method)"></span>
+                        </div>
                         <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
                             <span style="font-size:13px;">Subtotal Layanan</span>
                             <span style="font-weight:600;" x-text="formatMoney(detailModal.order.service_price_subtotal)"></span>
@@ -196,7 +225,7 @@
                     </div>
 
                     <div style="margin-bottom:20px;">
-                        <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;">Timeline Status</h4>
+                        <h4 style="font-size:14px;font-weight:600;margin-bottom:8px;">Riwayat Status Pesanan</h4>
                         <div style="border-left:2px solid #E5E5E7;margin-left:8px;padding-left:16px;">
                             <template x-for="log in detailModal.order.status_logs" :key="log.id">
                                 <div style="margin-bottom:12px;position:relative;">
@@ -210,7 +239,7 @@
                                 </div>
                             </template>
                             <template x-if="!detailModal.order.status_logs || detailModal.order.status_logs.length === 0">
-                                <div style="font-size:13px;color:#9A9CA3;">Belum ada log.</div>
+                                <div style="font-size:13px;color:#9A9CA3;">Belum ada riwayat status.</div>
                             </template>
                         </div>
                     </div>
@@ -395,8 +424,15 @@ document.addEventListener('alpine:init', () => {
             return this.orders.filter(o => {
                 if (this.statusFilter && o.status !== this.statusFilter) return false;
                 if (this.searchQuery) {
-                    const search = this.searchQuery.toLowerCase();
-                    const match = (o.customer + ' ' + (o.barber || '')).toLowerCase().includes(search);
+                    const search = this.searchQuery.trim().toLowerCase();
+                    const paddedId = '#' + String(o.id).padStart(7, '0');
+                    const match = [
+                        String(o.id),
+                        paddedId,
+                        o.customer,
+                        o.barber || '',
+                        o.services || '',
+                    ].some(value => String(value).toLowerCase().includes(search));
                     if (!match) return false;
                 }
                 return true;
@@ -429,6 +465,15 @@ document.addEventListener('alpine:init', () => {
                 'canceled': 'Pesanan Dibatalkan',
             };
             return map[status] || 'Status pesanan diperbarui';
+        },
+
+        getPaymentMethodLabel(method) {
+            const labels = {
+                cash: 'Tunai (Cash)',
+                transfer: 'Transfer',
+                wallet: 'CUKON Wallet',
+            };
+            return labels[method] || method || '-';
         },
         
         async viewOrder(id) {
