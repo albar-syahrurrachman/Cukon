@@ -2,16 +2,19 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/api_endpoints.dart';
+import '../../../auth/presentation/auth_provider.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import 'cukon_location_picker_screen.dart';
 
-class CustomerAddressListScreen extends StatefulWidget {
+class CustomerAddressListScreen extends ConsumerStatefulWidget {
   const CustomerAddressListScreen({
     super.key,
     this.isSelectMode = false,
@@ -22,11 +25,12 @@ class CustomerAddressListScreen extends StatefulWidget {
   final String? currentAddressDetail;
 
   @override
-  State<CustomerAddressListScreen> createState() =>
+  ConsumerState<CustomerAddressListScreen> createState() =>
       _CustomerAddressListScreenState();
 }
 
-class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
+class _CustomerAddressListScreenState
+    extends ConsumerState<CustomerAddressListScreen> {
   static const _storageKey = 'customer_saved_addresses';
 
   List<_SavedAddress> _addresses = [];
@@ -40,20 +44,18 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
   }
 
   Future<void> _loadAddresses() async {
+    late final List<_SavedAddress> addresses;
     try {
-      final preferences = await SharedPreferences.getInstance();
-      final storedAddresses = preferences.getString(_storageKey);
-      if (storedAddresses == null) {
-        if (mounted) setState(() => _isLoading = false);
-        return;
-      }
-
-      final decoded = jsonDecode(storedAddresses);
-      if (decoded is! List) {
+      final response = await ref
+          .read(dioClientProvider)
+          .dio
+          .get(ApiEndpoints.customerAddresses);
+      final responseData = response.data;
+      final data = responseData is Map ? responseData['data'] : null;
+      if (data is! List) {
         throw const FormatException('Format daftar alamat tidak valid.');
       }
-
-      final addresses = decoded
+      addresses = data
           .map((item) {
             if (item is! Map) {
               throw const FormatException('Data alamat tidak valid.');
@@ -61,18 +63,42 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
             return _SavedAddress.fromJson(Map<String, dynamic>.from(item));
           })
           .toList(growable: true);
-
-      if (!mounted) return;
-      setState(() {
-        _addresses = addresses;
-        _isLoading = false;
-      });
     } catch (error, stackTrace) {
-      debugPrint('Unable to load saved addresses: $error');
+      debugPrint('Unable to load addresses from server: $error');
       debugPrintStack(stackTrace: stackTrace);
-      if (!mounted) return;
-      setState(() => _isLoading = false);
-      _showMessage('Daftar alamat gagal dimuat. Silakan coba lagi.');
+      try {
+        final addresses = await _readCachedAddresses();
+        if (!mounted) return;
+        setState(() {
+          _addresses = addresses;
+          _isLoading = false;
+        });
+        if (addresses.isEmpty) {
+          _showMessage('Daftar alamat gagal dimuat. Silakan coba lagi.');
+        }
+      } catch (cacheError, cacheStackTrace) {
+        debugPrint('Unable to load cached addresses: $cacheError');
+        debugPrintStack(stackTrace: cacheStackTrace);
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+        _showMessage('Daftar alamat gagal dimuat. Silakan coba lagi.');
+      }
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _addresses = addresses;
+      _isLoading = false;
+    });
+    try {
+      await _cacheAddresses(addresses);
+    } catch (error, stackTrace) {
+      debugPrint('Unable to cache addresses: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        _showMessage('Alamat dimuat, tetapi cadangan offline gagal disimpan.');
+      }
     }
   }
 
@@ -96,12 +122,36 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
     );
     if (address == null || !mounted) return;
 
-    final saved = await _saveAddresses([..._addresses, address]);
-    if (saved && mounted) {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await ref
+          .read(dioClientProvider)
+          .dio
+          .post(
+            ApiEndpoints.customerAddresses,
+            data: {
+              'label': address.label,
+              'detail': address.detail,
+              'lat': address.latitude,
+              'lng': address.longitude,
+              'landmark': address.landmark,
+            },
+          );
+      await _loadAddresses();
+      if (!mounted) return;
       CukonNotification.showSuccess(
         context,
         message: 'Alamat baru berhasil disimpan.',
       );
+    } catch (error, stackTrace) {
+      debugPrint('Unable to save address to server: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        _showMessage('Alamat gagal disimpan. Silakan coba lagi.');
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
@@ -133,13 +183,29 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
     );
     if (confirmed != true || !mounted) return;
 
-    final updatedAddresses = [..._addresses]..removeAt(index);
-    final saved = await _saveAddresses(updatedAddresses);
-    if (saved && mounted) {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      if (address.id != null) {
+        await ref
+            .read(dioClientProvider)
+            .dio
+            .delete(ApiEndpoints.customerAddress(address.id!));
+      }
+      final updatedAddresses = [..._addresses]..removeAt(index);
+      await _cacheAddresses(updatedAddresses);
+      if (!mounted) return;
+      setState(() => _addresses = updatedAddresses);
       CukonNotification.showSuccess(
         context,
         message: 'Alamat berhasil dihapus.',
       );
+    } catch (error, stackTrace) {
+      debugPrint('Unable to delete address: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) _showMessage('Alamat gagal dihapus. Silakan coba lagi.');
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
@@ -162,14 +228,7 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
     if (_isSaving) return false;
     setState(() => _isSaving = true);
     try {
-      final preferences = await SharedPreferences.getInstance();
-      final saved = await preferences.setString(
-        _storageKey,
-        jsonEncode(addresses.map((address) => address.toJson()).toList()),
-      );
-      if (!saved) {
-        throw StateError('Alamat tidak dapat disimpan ke perangkat.');
-      }
+      await _cacheAddresses(addresses);
       if (!mounted) return false;
       setState(() => _addresses = addresses);
       return true;
@@ -181,6 +240,36 @@ class _CustomerAddressListScreenState extends State<CustomerAddressListScreen> {
       return false;
     } finally {
       if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<List<_SavedAddress>> _readCachedAddresses() async {
+    final preferences = await SharedPreferences.getInstance();
+    final storedAddresses = preferences.getString(_storageKey);
+    if (storedAddresses == null) return [];
+
+    final decoded = jsonDecode(storedAddresses);
+    if (decoded is! List) {
+      throw const FormatException('Format daftar alamat tidak valid.');
+    }
+    return decoded
+        .map((item) {
+          if (item is! Map) {
+            throw const FormatException('Data alamat tidak valid.');
+          }
+          return _SavedAddress.fromJson(Map<String, dynamic>.from(item));
+        })
+        .toList(growable: true);
+  }
+
+  Future<void> _cacheAddresses(List<_SavedAddress> addresses) async {
+    final preferences = await SharedPreferences.getInstance();
+    final saved = await preferences.setString(
+      _storageKey,
+      jsonEncode(addresses.map((address) => address.toJson()).toList()),
+    );
+    if (!saved) {
+      throw StateError('Alamat tidak dapat disimpan ke perangkat.');
     }
   }
 
@@ -1085,6 +1174,7 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
 
 class _SavedAddress {
   const _SavedAddress({
+    this.id,
     required this.label,
     required this.detail,
     required this.landmark,
@@ -1092,6 +1182,7 @@ class _SavedAddress {
     this.longitude,
   });
 
+  final int? id;
   final String label;
   final String detail;
   final String landmark;
@@ -1099,21 +1190,28 @@ class _SavedAddress {
   final double? longitude;
 
   Map<String, dynamic> toJson() => {
+    'id': id,
     'label': label,
     'detail': detail,
     'landmark': landmark,
-    'latitude': latitude,
-    'longitude': longitude,
+    'lat': latitude,
+    'lng': longitude,
   };
 
   factory _SavedAddress.fromJson(Map<String, dynamic> json) {
     return _SavedAddress(
+      id: _readId(json['id']),
       label: _readRequiredString(json, 'label'),
       detail: _readRequiredString(json, 'detail'),
       landmark: json['landmark'] is String ? json['landmark'] as String : '',
-      latitude: _readCoordinate(json['latitude']),
-      longitude: _readCoordinate(json['longitude']),
+      latitude: _readCoordinate(json['lat'] ?? json['latitude']),
+      longitude: _readCoordinate(json['lng'] ?? json['longitude']),
     );
+  }
+
+  static int? _readId(dynamic value) {
+    if (value is int) return value;
+    return value is String ? int.tryParse(value) : null;
   }
 
   static double? _readCoordinate(dynamic value) {

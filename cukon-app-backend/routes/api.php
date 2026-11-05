@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\Barber\BarberLocationController;
 use App\Http\Controllers\Api\Barber\OrderController as BarberOrderController;
 use App\Http\Controllers\Api\Barber\WalletController;
 use App\Http\Controllers\Api\BarberReviewPublicController;
+use App\Http\Controllers\Api\Customer\AddressController;
 use App\Http\Controllers\Api\Customer\CatalogController;
 use App\Http\Controllers\Api\Customer\LoyaltyController;
 use App\Http\Controllers\Api\Customer\MembershipController;
@@ -60,6 +61,10 @@ Route::prefix('v1')->group(function () {
     Route::post('customer/profile/change-password', [ProfileController::class, 'changePasswordViaHubAuth']);
 
     Route::prefix('customer')->middleware('auth:sanctum')->group(function () {
+        Route::get('addresses', [AddressController::class, 'index']);
+        Route::post('addresses', [AddressController::class, 'store']);
+        Route::delete('addresses/{id}', [AddressController::class, 'destroy'])->whereNumber('id');
+
         Route::get('devices', [ProfileController::class, 'getDevices']);
         Route::delete('devices/{id}', [ProfileController::class, 'revokeDevice'])->whereNumber('id');
 
