@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BarberReview;
 use App\Models\CancellationDebt;
 use App\Models\FeeSettlement;
+use App\Models\Order;
 use App\Models\PlatformFee;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -48,21 +49,45 @@ class BarbersController extends Controller
         $barber = User::where('role', 'barber')
             ->with('barberProfile')
             ->findOrFail($id);
+        $orders = Order::where('barber_id', $barber->id)
+            ->with(['customer:id,name', 'items.service:id,name'])
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get()
+            ->map(function (Order $order) {
+                return [
+                    'id' => $order->id,
+                    'customer' => $order->customer?->name ?? '—',
+                    'items_summary' => $order->items
+                        ->map(fn ($item) => $item->service?->name ?? 'Layanan')
+                        ->implode(', ') ?: 'Layanan Cukur',
+                    'total_price' => (float) $order->total_price,
+                    'created_at' => $order->created_at,
+                    'status' => $order->status,
+                ];
+            });
+        $completedOrdersCount = Order::where('barber_id', $barber->id)
+            ->where('status', 'completed')
+            ->count();
 
         return response()->json([
             'success' => true,
             'data' => [
-                'id' => $barber->id,
-                'name' => $barber->name,
-                'email' => $barber->email,
-                'phone' => $barber->phone,
-                'status' => $barber->status,
-                'availability_status' => $barber->barberProfile?->availability_status ?? 'offline',
-                'platform_fee_rate' => $barber->barberProfile?->platform_fee_rate,
-                'outstanding_balance' => $barber->barberProfile?->outstanding_balance ?? 0,
-                'photo_url' => $barber->photo_url,
-                'must_change_password' => $barber->must_change_password,
-                'created_at' => $barber->created_at,
+                'barber' => [
+                    'id' => $barber->id,
+                    'name' => $barber->name,
+                    'email' => $barber->email,
+                    'phone' => $barber->phone,
+                    'status' => $barber->status,
+                    'availability_status' => $barber->barberProfile?->availability_status ?? 'offline',
+                    'platform_fee_rate' => $barber->barberProfile?->platform_fee_rate,
+                    'outstanding_balance' => $barber->barberProfile?->outstanding_balance ?? 0,
+                    'orders_count_completed' => $completedOrdersCount,
+                    'photo_url' => $barber->photo_url,
+                    'must_change_password' => $barber->must_change_password,
+                    'created_at' => $barber->created_at,
+                ],
+                'orders' => $orders,
             ],
             'message' => 'Detail pegawai barber.',
         ]);

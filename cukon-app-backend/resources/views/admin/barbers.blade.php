@@ -62,6 +62,7 @@
         width: 40px;
         height: 40px;
         border-radius: 50%;
+        object-fit: cover;
         flex: 0 0 40px;
         display: flex;
         align-items: center;
@@ -71,6 +72,96 @@
         background: #FDF8ED;
         font-weight: 700;
     }
+    .barber-detail-btn {
+        padding: 7px 11px;
+        border: 1px solid rgba(184, 134, 46, 0.3);
+        border-radius: 8px;
+        background: #FDF8ED;
+        color: #B8862E;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .barber-detail-btn:hover { background: #FBF3E3; }
+    .barber-detail-layout {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+    .barber-profile-column {
+        flex: 0 0 320px;
+        display: grid;
+        gap: 16px;
+    }
+    .barber-orders-column {
+        flex: 1;
+        min-width: 320px;
+    }
+    .barber-detail-card {
+        padding: 20px;
+        background: #FFFFFF;
+        border: 1px solid #E5E5E7;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    .barber-profile-card { text-align: center; }
+    .barber-profile-avatar {
+        width: 96px;
+        height: 96px;
+        margin: 0 auto 14px;
+        border: 2px solid #E0BB6E;
+        border-radius: 50%;
+        background: #FBF3E3;
+        color: #B8862E;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-weight: 700;
+        overflow: hidden;
+    }
+    .barber-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .barber-back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: #FFFFFF;
+        border: 1px solid #E5E5E7;
+        border-radius: 8px;
+        color: #1A1A1D;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .barber-back-button:hover { background: #F8F9FA; }
+    .barber-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .barber-stat-card {
+        padding: 16px;
+        border: 1px solid rgba(184, 134, 46, 0.2);
+        border-radius: 12px;
+        background: #FBF3E3;
+        text-align: center;
+    }
+    .barber-stat-value {
+        color: #B8862E;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+    }
+    .barber-stat-label {
+        margin-top: 4px;
+        color: #6B6E76;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .barber-detail-header { margin-bottom: 24px; }
     .barber-action-item {
         width: 100%;
         border: 0;
@@ -107,6 +198,15 @@
     @media (max-width: 600px) {
         .toast-banner { top: 16px; right: 16px; left: 16px; max-width: none; }
     }
+    @media (max-width: 700px) {
+        .barber-profile-column,
+        .barber-orders-column { flex: 1 1 100%; min-width: 0; }
+        .barber-detail-header { align-items: flex-start !important; flex-direction: column; }
+        .barber-detail-actions { width: 100%; flex-wrap: wrap; }
+    }
+    @media (max-width: 480px) {
+        .barber-stat-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    }
 </style>
 <div x-data="barberManager()" x-init="init()">
     <div
@@ -138,6 +238,7 @@
         <span x-text="toast.message"></span>
     </div>
 
+    <div x-show="currentView === 'list'">
     <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
         <button class="btn btn-primary" @click="showInviteModal()">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
@@ -170,7 +271,7 @@
                     </thead>
                     <tbody>
                         <template x-for="b in filteredBarbers" :key="b.id">
-                            <tr>
+                            <tr @click="openBarberDetail(b)" style="cursor:pointer;">
                                 <td>
                                     <div style="display:flex;align-items:center;gap:12px;">
                                         <template x-if="b.photo_url">
@@ -198,8 +299,10 @@
                                 </td>
                                 <td :style="'font-weight:600;color:' + (b.outstanding_balance > 0 ? '#D64545' : '#2E9E5B')" 
                                     x-text="formatMoney(b.outstanding_balance)"></td>
-                                <td x-data="{ openMenu: false, mx: 0, my: 0 }">
-                                    <button class="btn btn-secondary btn-sm" @click="const r=$event.currentTarget.getBoundingClientRect(); mx=r.right-200; my=r.bottom+4; openMenu=!openMenu" @click.outside="openMenu = false" style="padding:5px 8px;display:inline-flex;align-items:center;justify-content:center;">
+                                <td @click.stop x-data="{ openMenu: false, mx: 0, my: 0 }">
+                                    <div style="display:flex;align-items:center;gap:6px;">
+                                        <button type="button" class="barber-detail-btn" @click="openBarberDetail(b)" title="Lihat detail barber">Detail</button>
+                                        <button class="btn btn-secondary btn-sm" @click="const r=$event.currentTarget.getBoundingClientRect(); mx=r.right-200; my=r.bottom+4; openMenu=!openMenu" @click.outside="openMenu = false" style="padding:5px 8px;display:inline-flex;align-items:center;justify-content:center;">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                                     </button>
                                     <div x-show="openMenu" 
@@ -232,6 +335,7 @@
                                             <span>Hapus Pegawai</span>
                                         </button>
                                     </div>
+                                    </div>
                                 </td>
                             </tr>
                         </template>
@@ -246,6 +350,92 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div x-show="currentView === 'detail'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" style="display:none;">
+        <div class="barber-detail-header" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                <button class="barber-back-button" @click="backToList()">← Kembali ke Daftar Pegawai Barber</button>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <h2 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:700;color:#1A1A1D;" x-text="selectedBarber?.name || 'Detail Barber'"></h2>
+                    <span :class="'badge ' + (selectedBarber?.status === 'suspended' ? 'badge-danger' : (selectedBarber?.availability_status === 'online' ? 'badge-success' : 'badge-neutral'))" 
+                          x-text="selectedBarber?.status === 'suspended' ? 'Suspended' : (selectedBarber?.availability_status === 'online' ? 'Online' : 'Offline')"></span>
+                </div>
+            </div>
+            <div class="barber-detail-actions" style="display:flex;align-items:center;gap:8px;">
+                <button class="btn btn-secondary" @click="showSettleModal(selectedBarber)" :disabled="Number(selectedBarber?.outstanding_balance || 0) <= 0">Catat Setoran Kas</button>
+                <button class="btn btn-secondary" @click="showAccountModal(selectedBarber)">Edit Akun</button>
+                <button class="btn" :class="selectedBarber?.status === 'suspended' ? 'btn-primary' : 'btn-danger'" @click="toggleStatus(selectedBarber.id)" x-text="selectedBarber?.status === 'suspended' ? 'Aktifkan Barber' : 'Nonaktifkan Barber'"></button>
+            </div>
+        </div>
+
+        <div x-show="loadingDetail" style="text-align:center;padding:48px;color:#9A9CA3;">Memuat detail barber...</div>
+        <div x-show="!loadingDetail && selectedBarber" class="barber-detail-layout">
+            <div class="barber-profile-column">
+                <div class="barber-detail-card barber-profile-card">
+                    <div class="barber-profile-avatar">
+                        <template x-if="selectedBarber?.photo_url">
+                            <img :src="selectedBarber.photo_url" :alt="'Foto ' + selectedBarber.name">
+                        </template>
+                        <span x-show="!selectedBarber?.photo_url" x-text="getInitials(selectedBarber?.name)"></span>
+                    </div>
+                    <h3 style="margin:0 0 6px;font-size:18px;font-weight:700;color:#1A1A1D;" x-text="selectedBarber?.name"></h3>
+                    <div style="font-size:13px;color:#6B6E76;margin-top:4px;" x-text="formatPhoneLocal(selectedBarber?.phone)"></div>
+                    <div style="font-size:13px;color:#6B6E76;overflow-wrap:anywhere;margin-top:4px;" x-text="selectedBarber?.email || 'Email belum diatur'"></div>
+                    <div style="font-size:11px;color:#9A9CA3;margin-top:10px;" x-text="'Terdaftar sejak ' + formatDate(selectedBarber?.created_at)"></div>
+                </div>
+            </div>
+            <div class="barber-orders-column">
+                <div class="barber-stat-grid">
+                    <div class="barber-stat-card" style="background:#FFF5F5;border-color:rgba(214,69,69,0.2);">
+                        <div class="barber-stat-value" style="color:#D64545;" x-text="formatMoney(selectedBarber?.outstanding_balance)"></div>
+                        <div class="barber-stat-label">Kas Dipegang (Kewajiban Setor)</div>
+                    </div>
+                    <div class="barber-stat-card" style="background:#F4F9F6;border-color:rgba(46,158,91,0.2);">
+                        <div class="barber-stat-value" style="color:#2E9E5B;" x-text="Number(selectedBarber?.orders_count_completed || 0).toLocaleString('id-ID')"></div>
+                        <div class="barber-stat-label">Total Pesanan Cukur Selesai</div>
+                    </div>
+                </div>
+                <div class="barber-detail-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+                        <h3 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:#1A1A1D;">Riwayat Pesanan Cukur yang Ditangani</h3>
+                        <span class="badge badge-neutral" x-text="barberOrders.length + ' pesanan'"></span>
+                    </div>
+                    <template x-if="barberOrders.length > 0">
+                        <div class="table-container" style="border:1px solid #E5E5E7;border-radius:10px;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID Pesanan</th>
+                                        <th>Pelanggan</th>
+                                        <th>Layanan</th>
+                                        <th>Total Biaya</th>
+                                        <th>Tanggal &amp; Jam</th>
+                                        <th>Status Pesanan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="order in barberOrders" :key="order.id">
+                                        <tr>
+                                            <td style="font-weight:600;" x-text="'#' + String(order.id).padStart(7, '0')"></td>
+                                            <td x-text="order.customer || '—'"></td>
+                                            <td style="font-size:13px;" x-text="order.items_summary || 'Layanan Cukur'"></td>
+                                            <td style="font-weight:600;" x-text="formatMoney(order.total_price)"></td>
+                                            <td style="font-size:12px;color:#6B6E76;" x-text="formatDateTime(order.created_at)"></td>
+                                            <td>
+                                                <span :class="'badge ' + orderStatusClass(order.status)" x-text="orderStatusLabel(order.status)"></span>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <div x-show="barberOrders.length === 0" style="text-align:center;padding:32px 12px;color:#9A9CA3;font-size:13px;">Belum ada riwayat pesanan cukur.</div>
+                </div>
             </div>
         </div>
     </div>
@@ -390,8 +580,19 @@
             </div>
             <form @submit.prevent="submitSettlement">
                 <div class="form-group">
-                    <label class="form-label">Nominal Setoran (Rp)</label>
-                    <input type="number" class="form-input" x-model.number="settleForm.amount" min="1" :max="settleModal.barber ? settleModal.barber.outstanding_balance : 0" required>
+                    <label class="form-label">Nominal Setoran</label>
+                    <div style="position:relative;display:flex;align-items:center;">
+                        <span style="position:absolute;left:14px;font-weight:700;color:#6B6E76;font-size:14px;pointer-events:none;">Rp</span>
+                        <input type="text" 
+                               inputmode="numeric" 
+                               class="form-input" 
+                               style="padding-left:42px;font-weight:600;font-size:15px;color:#1A1A1D;"
+                               :value="formatInputRupiah(settleForm.amount)" 
+                               @input="handleAmountInput($event)"
+                               placeholder="0" 
+                               required>
+                    </div>
+                    <div style="font-size:12px;color:#9A9CA3;margin-top:6px;">Maksimal setoran: <span style="font-weight:600;color:#D64545;" x-text="formatMoney(settleModal.barber?.outstanding_balance)"></span></div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Metode Pembayaran</label>
@@ -420,6 +621,10 @@
             loading: false,
             searchQuery: '',
             statusFilter: '',
+            currentView: 'list',
+            selectedBarber: null,
+            barberOrders: [],
+            loadingDetail: false,
             toast: { show: false, message: '', type: 'success' },
             toastTimeout: null,
             inviteModal: { show: false },
@@ -449,6 +654,12 @@
 
             async init() {
                 await this.fetchBarbers();
+                if (!localStorage.getItem('admin_token')) return;
+                const barberId = new URLSearchParams(window.location.search).get('id');
+                if (barberId) {
+                    const barber = this.barbers.find((item) => String(item.id) === barberId) || { id: barberId };
+                    await this.openBarberDetail(barber);
+                }
             },
 
             async fetchBarbers() {
@@ -470,8 +681,58 @@
                 }
             },
 
+            async openBarberDetail(barber) {
+                const token = localStorage.getItem('admin_token');
+                if (!token) {
+                    window.location.href = '/admin/login';
+                    return;
+                }
+
+                this.selectedBarber = barber;
+                this.currentView = 'detail';
+                this.loadingDetail = true;
+                this.barberOrders = [];
+                const url = new URL(window.location.href);
+                url.searchParams.set('id', barber.id);
+                window.history.replaceState({}, '', url);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                try {
+                    const res = await fetch(`/api/v1/admin/barbers/${barber.id}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (res.status === 401) {
+                        window.location.href = '/admin/login';
+                        return;
+                    }
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        this.selectedBarber = data.data.barber;
+                        this.barberOrders = data.data.orders || [];
+                    } else {
+                        this.showToast(data.message || 'Gagal memuat detail barber.', 'error');
+                    }
+                } catch (e) {
+                    console.error('Fetch barber detail error:', e);
+                    this.showToast('Terjadi kesalahan saat memuat detail barber.', 'error');
+                } finally {
+                    this.loadingDetail = false;
+                }
+            },
+
+            backToList() {
+                this.currentView = 'list';
+                const url = new URL(window.location.href);
+                url.searchParams.delete('id');
+                window.history.replaceState({}, '', url);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
             async toggleStatus(id) {
-                if (!confirm('Yakin ingin mengubah status suspend pegawai ini?')) return;
+                const barber = this.barbers.find((item) => String(item.id) === String(id))
+                    || (this.selectedBarber && String(this.selectedBarber.id) === String(id) ? this.selectedBarber : null);
+                const action = barber?.status === 'suspended' ? 'mengaktifkan kembali' : 'menonaktifkan';
+                if (!confirm(`Yakin ingin ${action} barber ini?`)) return;
                 const token = localStorage.getItem('admin_token');
                 try {
                     const res = await fetch(`/api/v1/admin/barbers/${id}/toggle-status`, {
@@ -483,6 +744,9 @@
                     if (res.ok && data.success) {
                         this.showToast(data.message || 'Status barber berhasil diperbarui.', 'success');
                         await this.fetchBarbers();
+                        if (this.currentView === 'detail' && String(this.selectedBarber?.id) === String(id)) {
+                            await this.openBarberDetail(this.selectedBarber);
+                        }
                     } else {
                         this.showToast(data.message || 'Gagal mengubah status.', 'error');
                     }
@@ -592,6 +856,9 @@
                         this.showToast(data.message || 'Akun mobile barber berhasil diperbarui.', 'success');
                         this.accountModal.show = false;
                         await this.fetchBarbers();
+                        if (this.currentView === 'detail' && String(this.selectedBarber?.id) === String(this.accountForm.id)) {
+                            await this.openBarberDetail(this.selectedBarber);
+                        }
                     } else {
                         this.showToast(data.message || 'Gagal memperbarui akun.', 'error');
                     }
@@ -651,6 +918,9 @@
                         this.showToast(data.message || 'Setoran berhasil dicatat.', 'success');
                         this.settleModal.show = false;
                         await this.fetchBarbers();
+                        if (this.currentView === 'detail' && String(this.selectedBarber?.id) === String(this.settleModal.barber.id)) {
+                            await this.openBarberDetail(this.selectedBarber);
+                        }
                     } else {
                         this.showToast(data.message || 'Gagal mencatat setoran.', 'error');
                     }
@@ -688,8 +958,60 @@
                 return str;
             },
 
+            formatInputRupiah(val) {
+                if (val === null || val === undefined || val === '') return '';
+                const num = typeof val === 'number' ? Math.round(val) : parseInt(String(val).replace(/\D/g, ''), 10);
+                return isNaN(num) ? '' : num.toLocaleString('id-ID');
+            },
+
+            handleAmountInput(e) {
+                const raw = e.target.value.replace(/\D/g, '');
+                const num = raw === '' ? 0 : parseInt(raw, 10);
+                this.settleForm.amount = num;
+                e.target.value = this.formatInputRupiah(num);
+            },
+
             formatMoney(amount) {
                 return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+            },
+
+            formatDate(dateString) {
+                if (!dateString) return '-';
+                return new Date(dateString).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            },
+
+            formatDateTime(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                return `${date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} ${date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+            },
+
+            orderStatusLabel(status) {
+                const labels = {
+                    searching: 'Mencari Barber',
+                    accepted: 'Diterima',
+                    on_the_way: 'Menuju Lokasi',
+                    in_progress: 'Sedang Cukur',
+                    completed: 'Selesai',
+                    canceled: 'Dibatalkan'
+                };
+                return labels[status] || String(status || 'Tidak diketahui');
+            },
+
+            orderStatusClass(status) {
+                const classes = {
+                    searching: 'badge-neutral',
+                    accepted: 'badge-neutral',
+                    on_the_way: 'badge-neutral',
+                    in_progress: 'badge-neutral',
+                    completed: 'badge-success',
+                    canceled: 'badge-danger'
+                };
+                return classes[status] || 'badge-neutral';
             }
         }));
     });
