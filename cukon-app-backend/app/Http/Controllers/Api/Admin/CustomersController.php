@@ -9,6 +9,8 @@ use App\Models\CustomerProfile;
 use App\Models\LoyaltyTransaction;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\HubAuthService;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +18,9 @@ use Illuminate\Support\Facades\Hash;
 
 class CustomersController extends Controller
 {
+    public function __construct(
+        private readonly HubAuthService $hubAuthService
+    ) {}
     /**
      * Mengambil daftar pelanggan beserta jumlah order dan total pengeluaran mereka.
      */
