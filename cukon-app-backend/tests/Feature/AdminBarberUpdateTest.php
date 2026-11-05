@@ -50,9 +50,8 @@ class AdminBarberUpdateTest extends TestCase
         $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->putJson("/api/v1/admin/barbers/{$this->barber->id}", [
                 'name' => 'Barber Updated',
-                'email' => 'barber_updated@test.com',
-                'phone' => '628888888999',
-                'platform_fee_rate' => 0.15,
+                'email' => null,
+                'phone' => '08 888-888-899',
                 'new_password' => 'newpassword123',
             ]);
 
@@ -62,9 +61,9 @@ class AdminBarberUpdateTest extends TestCase
                 'data' => [
                     'id' => $this->barber->id,
                     'name' => 'Barber Updated',
-                    'email' => 'barber_updated@test.com',
-                    'phone' => '628888888999',
-                    'platform_fee_rate' => '0.1500',
+                    'email' => null,
+                    'phone' => '628888888899',
+                    'platform_fee_rate' => '0.2000',
                     'must_change_password' => true,
                 ],
                 'message' => 'Akun mobile barber berhasil diperbarui.',
@@ -73,13 +72,14 @@ class AdminBarberUpdateTest extends TestCase
         $this->assertDatabaseHas('users', [
             'id' => $this->barber->id,
             'name' => 'Barber Updated',
-            'email' => 'barber_updated@test.com',
+            'email' => null,
+            'phone' => '628888888899',
             'must_change_password' => 1,
         ]);
 
         $this->assertDatabaseHas('barber_profiles', [
             'user_id' => $this->barber->id,
-            'platform_fee_rate' => 0.15,
+            'platform_fee_rate' => 0.20,
         ]);
     }
 

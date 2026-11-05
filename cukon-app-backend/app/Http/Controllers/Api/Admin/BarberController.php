@@ -22,9 +22,12 @@ class BarberController extends Controller
             'success' => true,
             'data' => [
                 'user_id' => $user->id,
-                'temp_password' => $user->temp_password ?? null,
+                'name' => $user->name,
+                'phone' => $user->phone,
+                'email' => $user->email,
+                'temp_password' => $user->temp_password,
             ],
-            'message' => 'Akun barber berhasil dibuat. Password sementara: '.($user->temp_password ?? ''),
+            'message' => 'Akun barber berhasil dibuat.',
         ], Response::HTTP_CREATED);
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class BarberInviteAndEnforcePasswordTest extends TestCase
@@ -36,6 +37,7 @@ class BarberInviteAndEnforcePasswordTest extends TestCase
                 'email' => 'budi.barber@test.com',
                 'phone' => '628123999888',
                 'platform_fee_rate' => 0.20,
+                'must_change_password' => true,
             ]);
 
         $inviteResponse->assertStatus(201)
@@ -43,11 +45,12 @@ class BarberInviteAndEnforcePasswordTest extends TestCase
                 'success' => true,
             ])
             ->assertJsonStructure([
-                'data' => ['user_id', 'temp_password'],
+                'data' => ['user_id', 'name', 'phone', 'email', 'temp_password'],
             ]);
 
         $tempPassword = $inviteResponse->json('data.temp_password');
         $this->assertNotEmpty($tempPassword);
+        $this->assertSame(8, strlen($tempPassword));
 
         // 2. Barber logs in using phone & temporary password -> must_change_password is true
         $loginResponse = $this->postJson('/api/v1/auth/login', [
@@ -96,5 +99,39 @@ class BarberInviteAndEnforcePasswordTest extends TestCase
             ->assertJsonStructure([
                 'data' => ['token', 'user'],
             ]);
+    }
+
+    public function test_invite_normalizes_phone_and_uses_custom_password_without_forcing_password_change(): void
+    {
+        $adminToken = $this->admin->createToken('admin-token')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', 'Bearer '.$adminToken)
+            ->postJson('/api/v1/admin/barbers/invite', [
+                'name' => 'Barber Sari',
+                'phone' => '08 123-999-888',
+                'email' => null,
+                'password' => 'SariPass123',
+                'platform_fee_rate' => 0.20,
+            ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.name', 'Barber Sari')
+            ->assertJsonPath('data.phone', '628123999888')
+            ->assertJsonPath('data.email', null)
+            ->assertJsonPath('data.temp_password', 'SariPass123');
+
+        $barber = User::where('phone', '628123999888')->firstOrFail();
+        $this->assertTrue(Hash::check('SariPass123', $barber->password));
+        $this->assertFalse((bool) $barber->must_change_password);
+
+        $legacyPhoneResponse = $this->withHeader('Authorization', 'Bearer '.$adminToken)
+            ->postJson('/api/v1/admin/barbers/invite', [
+                'name' => 'Barber Bima',
+                'phone' => '8 123-999-887',
+                'password' => 'BimaPass123',
+            ]);
+
+        $legacyPhoneResponse->assertCreated()
+            ->assertJsonPath('data.phone', '628123999887');
     }
 }

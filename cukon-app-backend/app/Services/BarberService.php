@@ -4,23 +4,22 @@ namespace App\Services;
 
 use App\Models\BarberProfile;
 use App\Models\User;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class BarberService
 {
     public function invite(array $data): User
     {
-        $tempPassword = Str::random(12);
+        $password = filled($data['password'] ?? null) ? $data['password'] : Str::random(8);
 
         $user = User::create([
             'name' => $data['name'],
             'phone' => $data['phone'],
             'email' => $data['email'] ?? null,
-            'password' => $tempPassword,
+            'password' => $password,
             'role' => 'barber',
             'status' => 'active',
-            'must_change_password' => true,
+            'must_change_password' => (bool) ($data['must_change_password'] ?? false),
         ]);
 
         BarberProfile::create([
@@ -30,9 +29,7 @@ class BarberService
             'outstanding_balance' => 0,
         ]);
 
-        Log::info("Barber {$user->name} created. Temporary password: {$tempPassword}");
-
-        $user->temp_password = $tempPassword;
+        $user->temp_password = $password;
 
         return $user;
     }

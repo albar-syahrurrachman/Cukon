@@ -91,11 +91,20 @@ class BarbersController extends Controller
     {
         $barber = User::where('role', 'barber')->findOrFail($id);
 
+        $phone = preg_replace('/[\s\-\(\)]+/', '', (string) $request->input('phone', ''));
+
+        if (str_starts_with($phone, '08')) {
+            $phone = '628'.substr($phone, 2);
+        } elseif (str_starts_with($phone, '8')) {
+            $phone = '628'.substr($phone, 1);
+        }
+
+        $request->merge(['phone' => $phone]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$id],
+            'email' => ['nullable', 'email', 'max:255', 'unique:users,email,'.$id],
             'phone' => ['required', 'string', 'max:50', 'unique:users,phone,'.$id],
-            'platform_fee_rate' => ['nullable', 'numeric', 'min:0', 'max:1'],
             'new_password' => ['nullable', 'string', 'min:6'],
         ]);
 
@@ -111,13 +120,6 @@ class BarbersController extends Controller
         }
 
         $barber->update($userData);
-
-        if (isset($validated['platform_fee_rate'])) {
-            $profile = $barber->barberProfile;
-            if ($profile) {
-                $profile->update(['platform_fee_rate' => (float) $validated['platform_fee_rate']]);
-            }
-        }
 
         $barber->load('barberProfile');
 
