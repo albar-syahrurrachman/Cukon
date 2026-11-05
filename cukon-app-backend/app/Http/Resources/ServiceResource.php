@@ -13,8 +13,10 @@ class ServiceResource extends JsonResource
             'id' => $this->id,
             'category' => $this->category,
             'name' => $this->name,
-            'price' => $this->price,
-            'estimated_duration_minutes' => $this->estimated_duration_minutes,
+            'price' => (float) $this->price,
+            'estimated_duration_minutes' => (int) $this->estimated_duration_minutes,
+            'is_active' => (bool) $this->is_active,
+            'orders_count' => (int) ($this->order_items_count ?? 0),
         ];
     }
 }

@@ -14,7 +14,7 @@ class ServicesController extends Controller
 {
     public function index(): JsonResponse
     {
-        $services = Service::orderBy('category')->orderBy('name')->get();
+        $services = Service::withCount('orderItems')->orderBy('category')->orderBy('name')->get();
 
         return response()->json([
             'success' => true,
