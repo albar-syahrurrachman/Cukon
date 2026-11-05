@@ -129,32 +129,6 @@
     .table-hover tbody tr:hover {
         background-color: #FBF3E3 !important;
     }
-    .modal-backdrop-anim {
-        transition: opacity 0.25s ease-out;
-    }
-    .modal-content-anim {
-        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out;
-    }
-    .tab-btn {
-        padding: 10px 18px;
-        font-family: 'Manrope', sans-serif;
-        font-size: 14px;
-        font-weight: 600;
-        color: #9A9CA3;
-        background: none;
-        border: none;
-        border-bottom: 2px solid transparent;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        white-space: nowrap;
-    }
-    .tab-btn:hover {
-        color: #1A1A1D;
-    }
-    .tab-btn.active {
-        color: #B8862E;
-        border-bottom-color: #B8862E;
-    }
     .stat-card-mini {
         background: #FBF3E3;
         border: 1px solid rgba(184, 134, 46, 0.2);
@@ -176,31 +150,99 @@
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
-    .action-btn-anim {
-        transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-    .action-btn-anim:hover {
-        transform: scale(1.08);
-    }
-    .modal-tabs {
-        display: flex;
-        border-bottom: 1px solid #E5E5E7;
-        background: #F7F7F8;
-        padding: 0 24px;
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        -webkit-overflow-scrolling: touch;
-    }
     .stat-grid-2 {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 16px;
         margin-bottom: 24px;
     }
+    .customer-detail-layout {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+    .customer-profile-column {
+        flex: 0 0 340px;
+        display: grid;
+        gap: 16px;
+    }
+    .customer-orders-column {
+        flex: 1;
+        min-width: 320px;
+    }
+    .customer-back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: #FFFFFF;
+        border: 1px solid #E5E5E7;
+        border-radius: 8px;
+        color: #1A1A1D;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .customer-back-button:hover {
+        background: #F8F9FA;
+        border-color: #D5D5D8;
+    }
+    .customer-profile-card,
+    .customer-address-card,
+    .customer-orders-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E5E7;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    .customer-profile-card,
+    .customer-address-card,
+    .customer-orders-card {
+        padding: 20px;
+    }
+    .customer-profile-card {
+        text-align: center;
+    }
+    .customer-profile-avatar {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 14px;
+        border: 2px solid #E0BB6E;
+        border-radius: 50%;
+        background: #FBF3E3;
+        color: #B8862E;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 700;
+        overflow: hidden;
+    }
+    .customer-profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
     @media (max-width: 480px) {
         .stat-grid-2 {
             grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
             gap: 10px;
+        }
+    }
+    @media (max-width: 700px) {
+        .customer-profile-column,
+        .customer-orders-column {
+            flex: 1 1 100%;
+            min-width: 0;
+        }
+        .customer-detail-header {
+            align-items: flex-start !important;
+            flex-direction: column;
+        }
+        .customer-detail-actions {
+            width: 100%;
+            flex-wrap: wrap;
         }
     }
 </style>
@@ -235,6 +277,7 @@
         <span x-text="toast.message"></span>
     </div>
 
+    <div x-show="currentView === 'list'">
     <!-- Top Filter Bar -->
     <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
         <div style="display:flex;gap:12px;flex-wrap:wrap;flex:1;">
@@ -278,7 +321,7 @@
                     </thead>
                     <tbody>
                         <template x-for="c in filteredCustomers" :key="c.id">
-                            <tr @click="openDetailModal(c)" style="cursor:pointer;">
+                            <tr @click="openCustomerDetail(c)" style="cursor:pointer;">
                                 <td>
                                     <div style="display:flex;align-items:center;gap:12px;">
                                         <div style="width:36px;height:36px;border-radius:50%;background:#FBF3E3;color:#B8862E;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:1px solid rgba(184,134,46,0.3);overflow:hidden;">
@@ -305,7 +348,7 @@
                                 <td style="font-weight:700;color:#2E9E5B;" x-text="formatMoney(c.total_spent)"></td>
                                 <td @click.stop x-data="{ openMenu: false, mx: 0, my: 0 }">
                                     <div style="display:flex;gap:6px;align-items:center;">
-                                        <button class="customer-detail-btn" @click="openDetailModal(c)" title="Lihat detail pelanggan">
+                                        <button class="customer-detail-btn" @click="openCustomerDetail(c)" title="Lihat detail pelanggan">
                                             Detail
                                         </button>
 
@@ -322,7 +365,7 @@
                                          x-transition:enter-end="transform opacity-100 scale-100"
                                          :style="{ position: 'fixed', left: mx + 'px', top: my + 'px', background: '#FFFFFF', border: '1px solid #E5E5E7', borderRadius: '10px', boxShadow: '0 6px 20px rgba(0,0,0,0.14)', zIndex: 9999, minWidth: '210px', padding: '6px 0' }">
                                         
-                                        <button @click="openMenu = false; openDetailModal(c)">
+                                        <button @click="openMenu = false; openCustomerDetail(c)">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                                             <span>Lihat Detail & Riwayat</span>
                                         </button>
@@ -366,138 +409,108 @@
         </div>
     </div>
 
-    <!-- 1. MODAL DETAIL PELANGGAN & HISTORI PESANAN/POIN -->
-    <div x-show="detailModal.show"
-         class="cukon-modal-backdrop"
-         x-transition:enter="transition ease-out duration-250"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         style="display:none;"
-         @click.self="detailModal.show = false">
-        
-        <div class="cukon-modal-card" style="width:820px;max-width:95vw;max-height:90vh;display:flex;flex-direction:column;" @click.stop
-             x-transition:enter="transition ease-out duration-250"
-             x-transition:enter-start="transform scale-95 opacity-0"
-             x-transition:enter-end="transform scale-100 opacity-100">
-            
-            <!-- Modal Header -->
-            <div style="padding:20px 24px;border-bottom:1px solid #E5E5E7;display:flex;justify-content:space-between;align-items:center;background:#FBF3E3;">
-                <div style="display:flex;align-items:center;gap:14px;">
-                    <div style="width:44px;height:44px;border-radius:50%;background:#E0BB6E;color:#FFFFFF;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 10px rgba(184,134,46,0.3);overflow:hidden;flex-shrink:0;">
-                        <img x-show="detailModal.customer && detailModal.customer.photo_url" :src="detailModal.customer ? detailModal.customer.photo_url : ''" :alt="detailModal.customer ? detailModal.customer.name : 'Foto pelanggan'" style="width:100%;height:100%;object-fit:cover;">
-                        <span x-show="!detailModal.customer || !detailModal.customer.photo_url" x-text="detailModal.customer ? getInitials(detailModal.customer.name) : 'C'"></span>
-                    </div>
-                    <div>
-                        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#1A1A1D;display:flex;align-items:center;gap:8px;">
-                            <span x-text="detailModal.customer ? detailModal.customer.name : ''"></span>
-                            <span :class="'badge ' + (detailModal.customer && detailModal.customer.status === 'suspended' ? 'badge-danger' : 'badge-success')" 
-                                  x-text="detailModal.customer && detailModal.customer.status === 'suspended' ? 'Suspended' : 'Aktif'" style="font-size:11px;"></span>
-                        </h3>
-                        <div style="font-size:13px;color:#6B6E76;margin-top:2px;" x-text="detailModal.customer ? (detailModal.customer.email || '-') + ' • ' + formatPhoneLocal(detailModal.customer.phone) : ''"></div>
-                    </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <button @click="detailModal.show = false" style="background:none;border:none;cursor:pointer;color:#9A9CA3;display:flex;align-items:center;justify-content:center;padding:6px;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                    </button>
+    </div>
+
+    <!-- Customer Full-Page Detail -->
+    <div x-show="currentView === 'detail'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" style="display:none;">
+        <div class="customer-detail-header" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px;">
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                <button class="customer-back-button" @click="backToList()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Kembali ke Daftar Pelanggan
+                </button>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <h2 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:700;color:#1A1A1D;" x-text="'Profil Pelanggan — ' + (selectedCustomer?.name || '')"></h2>
+                    <span :class="'badge ' + (selectedCustomer?.status === 'suspended' ? 'badge-danger' : 'badge-success')" x-text="selectedCustomer?.status === 'suspended' ? 'Suspended' : 'Aktif'"></span>
                 </div>
             </div>
-
-            <!-- Tabs Header -->
-            <div class="modal-tabs">
-                <button class="tab-btn" :class="{ 'active': detailModal.tab === 'stats' }" @click="detailModal.tab = 'stats'">
-                    📊 Ringkasan & Alamat
-                </button>
-                <button class="tab-btn" :class="{ 'active': detailModal.tab === 'orders' }" @click="detailModal.tab = 'orders'">
-                    ✂️ Riwayat Pesanan (<span x-text="detailModal.orders.length"></span>)
-                </button>
+            <div class="customer-detail-actions" style="display:flex;align-items:center;gap:10px;">
+                <button class="btn btn-secondary" @click="openEditModal(selectedCustomer)">Edit Profil</button>
+                <button class="btn" :class="selectedCustomer?.status === 'suspended' ? 'btn-primary' : 'btn-danger'" @click="toggleStatus(selectedCustomer.id)" x-text="selectedCustomer?.status === 'suspended' ? 'Aktifkan Akun' : 'Suspend Akun'"></button>
             </div>
+        </div>
 
-            <!-- Modal Body (Scrollable) -->
-            <div style="padding:24px;overflow-y:auto;flex:1;">
-                <div x-show="detailModal.loading" style="text-align:center;padding:40px;color:#9A9CA3;">
-                    Memuat data detail pelanggan...
+        <div x-show="loadingDetail" style="text-align:center;padding:48px;color:#9A9CA3;">Memuat detail pelanggan...</div>
+        <div x-show="!loadingDetail && selectedCustomer" class="customer-detail-layout">
+            <div class="customer-profile-column">
+                <div class="customer-profile-card">
+                    <div class="customer-profile-avatar">
+                        <img x-show="selectedCustomer?.photo_url" :src="selectedCustomer?.photo_url || ''" :alt="selectedCustomer?.name || 'Foto pelanggan'">
+                        <span x-show="!selectedCustomer?.photo_url" x-text="getInitials(selectedCustomer?.name)"></span>
+                    </div>
+                    <h3 style="margin:0 0 6px;font-size:18px;font-weight:700;color:#1A1A1D;" x-text="selectedCustomer?.name"></h3>
+                    <div style="font-size:13px;color:#6B6E76;overflow-wrap:anywhere;" x-text="selectedCustomer?.email || '-'"></div>
+                    <div style="font-size:13px;color:#6B6E76;margin-top:4px;" x-text="formatPhoneLocal(selectedCustomer?.phone)"></div>
+                    <div style="font-size:11px;color:#9A9CA3;margin-top:10px;" x-text="'Terdaftar sejak ' + formatDate(selectedCustomer?.created_at)"></div>
                 </div>
 
-                <!-- TAB 1: STATS & INFO -->
-                <div x-show="!detailModal.loading && detailModal.tab === 'stats'">
-                    <div class="stat-grid-2">
-                        <div class="stat-card-mini" style="background:#F4F9F6;border-color:rgba(46,158,91,0.2);">
-                            <div class="val" style="color:#2E9E5B;" x-text="detailModal.customer ? formatMoney(detailModal.customer.total_spent) : 'Rp 0'"></div>
-                            <div class="lbl">Total Pengeluaran Selesai</div>
-                        </div>
-                        <div class="stat-card-mini" style="background:#F5F5F7;border-color:#E5E5E7;">
-                            <div class="val" style="color:#1A1A1D;" x-text="detailModal.customer ? detailModal.customer.orders_count + ' Kali' : '0 Kali'"></div>
-                            <div class="lbl">Total Pesanan Dibuat</div>
-                        </div>
-                    </div>
-
-                    <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;margin-bottom:12px;color:#1A1A1D;">Alamat Tersimpan</h4>
-                    <template x-if="detailModal.customer && detailModal.customer.addresses && detailModal.customer.addresses.length > 0">
+                <div class="customer-address-card">
+                    <h3 style="margin:0 0 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;color:#1A1A1D;">Alamat Tersimpan</h3>
+                    <template x-if="selectedCustomer?.addresses?.length">
                         <div style="display:grid;gap:10px;">
-                            <template x-for="addr in detailModal.customer.addresses" :key="addr.id">
-                                <div style="padding:14px;border:1px solid #E5E5E7;border-radius:10px;background:#FAFAFB;display:flex;align-items:flex-start;justify-content:space-between;">
-                                    <div>
-                                        <div style="font-weight:600;color:#1A1A1D;display:flex;align-items:center;gap:6px;">
-                                            <span x-text="addr.label || 'Alamat'"></span>
-                                            <span x-show="addr.is_default" style="font-size:10px;background:#E0BB6E;color:#FFF;padding:2px 6px;border-radius:6px;font-weight:700;">Utama</span>
-                                        </div>
-                                        <div style="font-size:13px;color:#6B6E76;margin-top:4px;" x-text="addr.detail"></div>
+                            <template x-for="address in selectedCustomer.addresses" :key="address.id">
+                                <div style="padding:12px;border:1px solid #E5E5E7;border-radius:10px;background:#FAFAFB;">
+                                    <div style="display:flex;align-items:center;gap:6px;font-weight:600;color:#1A1A1D;">
+                                        <span x-text="address.label || 'Alamat'"></span>
+                                        <span x-show="address.is_default" style="font-size:10px;background:#E0BB6E;color:#FFF;padding:2px 6px;border-radius:6px;font-weight:700;">Utama</span>
                                     </div>
-                                    <div style="font-size:12px;color:#9A9CA3;text-align:right;" x-text="addr.recipient_phone || ''"></div>
+                                    <div style="font-size:13px;color:#6B6E76;margin-top:5px;" x-text="address.detail"></div>
+                                    <div x-show="address.recipient_phone" style="font-size:12px;color:#9A9CA3;margin-top:5px;" x-text="formatPhoneLocal(address.recipient_phone)"></div>
                                 </div>
                             </template>
                         </div>
                     </template>
-                    <template x-if="!detailModal.customer || !detailModal.customer.addresses || detailModal.customer.addresses.length === 0">
-                        <div style="text-align:center;padding:24px;border:1px dashed #E5E5E7;border-radius:10px;color:#9A9CA3;font-size:13px;">
-                            Belum ada alamat tersimpan untuk pelanggan ini.
-                        </div>
-                    </template>
+                    <div x-show="!selectedCustomer?.addresses?.length" style="text-align:center;padding:20px 8px;color:#9A9CA3;font-size:13px;">Belum ada alamat tersimpan.</div>
+                </div>
+            </div>
+
+            <div class="customer-orders-column">
+                <div class="stat-grid-2">
+                    <div class="stat-card-mini" style="background:#F4F9F6;border-color:rgba(46,158,91,0.2);">
+                        <div class="val" style="color:#2E9E5B;" x-text="formatMoney(selectedCustomer?.total_spent)"></div>
+                        <div class="lbl">Total Pengeluaran</div>
+                    </div>
+                    <div class="stat-card-mini" style="background:#F5F5F7;border-color:#E5E5E7;">
+                        <div class="val" style="color:#1A1A1D;" x-text="Number(selectedCustomer?.orders_count || 0).toLocaleString('id-ID') + ' Kali'"></div>
+                        <div class="lbl">Total Pesanan Cukur</div>
+                    </div>
                 </div>
 
-                <!-- TAB 2: ORDERS HISTORY -->
-                <div x-show="!detailModal.loading && detailModal.tab === 'orders'">
-                    <template x-if="detailModal.orders.length > 0">
+                <div class="customer-orders-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+                        <h3 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:#1A1A1D;">Riwayat Pesanan Cukur</h3>
+                        <span class="badge badge-neutral" x-text="customerOrders.length + ' pesanan'"></span>
+                    </div>
+                    <template x-if="customerOrders.length > 0">
                         <div class="table-container" style="border:1px solid #E5E5E7;border-radius:10px;">
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>ID Order</th>
-                                        <th>Layanan & Produk</th>
-                                        <th>Barber</th>
-                                        <th>Total Bayar</th>
+                                        <th>ID Pesanan</th>
+                                        <th>Layanan</th>
+                                        <th>Pegawai Barber</th>
+                                        <th>Total Biaya</th>
+                                        <th>Tanggal & Jam</th>
                                         <th>Status</th>
-                                        <th>Waktu</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <template x-for="o in detailModal.orders" :key="o.id">
+                                    <template x-for="order in customerOrders" :key="order.id">
                                         <tr>
-                                            <td style="font-weight:600;" x-text="'#' + o.id"></td>
-                                            <td style="font-size:13px;font-weight:500;" x-text="o.items_summary"></td>
-                                            <td x-text="o.barber"></td>
-                                            <td style="font-weight:600;" x-text="formatMoney(o.total_price)"></td>
-                                            <td x-html="getStatusBadge(o.status)"></td>
-                                            <td style="font-size:12px;color:#6B6E76;" x-text="formatDateTime(o.created_at)"></td>
+                                            <td style="font-weight:600;" x-text="'#' + String(order.id).padStart(7, '0')"></td>
+                                            <td style="font-size:13px;" x-text="order.items_summary || 'Layanan Cukur'"></td>
+                                            <td x-text="order.barber || '—'"></td>
+                                            <td style="font-weight:600;" x-text="formatMoney(order.total_price)"></td>
+                                            <td style="font-size:12px;color:#6B6E76;" x-text="formatDateTime(order.created_at)"></td>
+                                            <td x-html="getStatusBadge(order.status)"></td>
                                         </tr>
                                     </template>
                                 </tbody>
                             </table>
                         </div>
                     </template>
-                    <template x-if="detailModal.orders.length === 0">
-                        <div style="text-align:center;padding:40px;color:#9A9CA3;">
-                            Pelanggan ini belum memiliki riwayat pesanan.
-                        </div>
-                    </template>
+                    <div x-show="customerOrders.length === 0" style="text-align:center;padding:40px 16px;color:#9A9CA3;">Belum ada riwayat pesanan cukur.</div>
                 </div>
-
-            </div>
-
-            <!-- Modal Footer -->
-            <div style="padding:16px 24px;border-top:1px solid #E5E5E7;display:flex;justify-content:flex-end;background:#FAFAFB;">
-                <button type="button" class="btn btn-secondary" @click="detailModal.show = false">Tutup</button>
             </div>
         </div>
     </div>
@@ -564,13 +577,10 @@ document.addEventListener('alpine:init', () => {
         },
         toastTimeout: null,
 
-        detailModal: {
-            show: false,
-            loading: false,
-            tab: 'stats',
-            customer: null,
-            orders: []
-        },
+        currentView: 'list',
+        selectedCustomer: null,
+        customerOrders: [],
+        loadingDetail: false,
 
         editModal: {
             show: false,
@@ -585,6 +595,12 @@ document.addEventListener('alpine:init', () => {
 
         async init() {
             await this.fetchCustomers();
+            if (!localStorage.getItem('admin_token')) return;
+            const customerId = new URLSearchParams(window.location.search).get('id');
+            if (customerId) {
+                const customer = this.customers.find(item => String(item.id) === customerId) || { id: customerId };
+                await this.openCustomerDetail(customer);
+            }
         },
 
         showToast(message, type = 'success') {
@@ -649,28 +665,45 @@ document.addEventListener('alpine:init', () => {
             return list;
         },
 
-        async openDetailModal(customer) {
-            this.detailModal.customer = customer;
-            this.detailModal.tab = 'stats';
-            this.detailModal.show = true;
-            this.detailModal.loading = true;
-
+        async openCustomerDetail(customer) {
             const token = localStorage.getItem('admin_token');
+            if (!token) {
+                window.location.href = '/admin/login';
+                return;
+            }
+
+            this.selectedCustomer = customer;
+            this.currentView = 'detail';
+            this.loadingDetail = true;
+            this.customerOrders = [];
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
             try {
                 const res = await fetch(`/api/v1/admin/customers/${customer.id}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.status === 401) { window.location.href = '/admin/login'; return; }
                 const data = await res.json();
-                if (data.success) {
-                    this.detailModal.customer = data.data.customer;
-                    this.detailModal.orders = data.data.orders || [];
+                if (res.ok && data.success) {
+                    this.selectedCustomer = data.data.customer;
+                    this.customerOrders = data.data.orders || [];
+                } else {
+                    this.showToast(data.message || 'Gagal memuat detail pelanggan.', 'error');
                 }
             } catch (e) {
                 console.error('Fetch customer detail error:', e);
+                this.showToast('Terjadi kesalahan saat memuat detail pelanggan.', 'error');
             } finally {
-                this.detailModal.loading = false;
+                this.loadingDetail = false;
             }
+        },
+
+        backToList() {
+            this.currentView = 'list';
+            const url = new URL(window.location.href);
+            url.searchParams.delete('id');
+            window.history.replaceState({}, '', url);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         },
 
         openEditModal(customer) {
@@ -702,8 +735,9 @@ document.addEventListener('alpine:init', () => {
                     this.showToast('Profil pelanggan berhasil diperbarui!', 'success');
                     this.editModal.show = false;
                     await this.fetchCustomers();
-                    if (this.detailModal.show && this.detailModal.customer?.id === this.editModal.customer.id) {
-                        await this.openDetailModal(this.editModal.customer);
+                    if (this.currentView === 'detail' && this.selectedCustomer?.id === this.editModal.customer.id) {
+                        this.selectedCustomer = this.customers.find(customer => customer.id === this.editModal.customer.id) || this.selectedCustomer;
+                        await this.openCustomerDetail(this.selectedCustomer);
                     }
                 } else {
                     this.showToast(data.message || 'Gagal memperbarui profil.', 'error');
@@ -717,7 +751,8 @@ document.addEventListener('alpine:init', () => {
         },
 
         async toggleStatus(id) {
-            const customer = this.customers.find(c => c.id === id);
+            const customer = this.customers.find(c => String(c.id) === String(id))
+                || (this.selectedCustomer && String(this.selectedCustomer.id) === String(id) ? this.selectedCustomer : null);
             const actionText = customer && customer.status === 'suspended' ? 'mengaktifkan kembali' : 'menonaktifkan (suspend)';
             if (!confirm(`Yakin ingin ${actionText} akun pelanggan ini?`)) return;
 
@@ -731,8 +766,8 @@ document.addEventListener('alpine:init', () => {
                 if (res.ok && data.success) {
                     this.showToast(data.message || 'Status pelanggan berhasil diperbarui.', 'success');
                     await this.fetchCustomers();
-                    if (this.detailModal.show && this.detailModal.customer?.id === id) {
-                        this.detailModal.customer.status = data.data.status;
+                    if (this.currentView === 'detail' && this.selectedCustomer?.id === id) {
+                        this.selectedCustomer.status = data.data.status;
                     }
                 } else {
                     this.showToast(data.message || 'Gagal mengubah status.', 'error');
@@ -754,8 +789,8 @@ document.addEventListener('alpine:init', () => {
                 const data = await res.json();
                 if (res.ok && data.success) {
                     this.showToast('Pelanggan berhasil dihapus.', 'success');
-                    if (this.detailModal.show && this.detailModal.customer?.id === customer.id) {
-                        this.detailModal.show = false;
+                    if (this.currentView === 'detail' && this.selectedCustomer?.id === customer.id) {
+                        this.backToList();
                     }
                     await this.fetchCustomers();
                 } else {
