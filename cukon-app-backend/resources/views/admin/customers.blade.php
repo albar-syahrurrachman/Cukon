@@ -123,27 +123,6 @@
     @media (max-width: 600px) {
         .toast-banner { top: 16px; right: 16px; left: 16px; max-width: none; }
     }
-    .badge-loyalty {
-        background: linear-gradient(135deg, #FBF3E3 0%, #F5E6CA 100%);
-        color: #B8862E;
-        border: 1px solid rgba(184, 134, 46, 0.3);
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 12px;
-        border-radius: 20px;
-        box-shadow: 0 2px 6px rgba(184, 134, 46, 0.08);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .badge-loyalty:hover {
-        transform: scale(1.05);
-        box-shadow: 0 4px 10px rgba(184, 134, 46, 0.15);
-    }
-    .badge-loyalty svg {
-        color: #E0BB6E;
-        flex-shrink: 0;
-    }
     .table-hover tbody tr {
         transition: background-color 0.15s ease;
     }
@@ -155,28 +134,6 @@
     }
     .modal-content-anim {
         transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out;
-    }
-    .preset-btn {
-        background: #F0F0F2;
-        border: 1px solid #E5E5E7;
-        color: #1A1A1D;
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    .preset-btn:hover {
-        background: #FBF3E3;
-        border-color: #B8862E;
-        color: #B8862E;
-        transform: translateY(-1px);
-    }
-    .preset-btn.active {
-        background: #B8862E;
-        border-color: #B8862E;
-        color: #FFFFFF;
     }
     .tab-btn {
         padding: 10px 18px;
@@ -234,14 +191,14 @@
         flex-wrap: nowrap;
         -webkit-overflow-scrolling: touch;
     }
-    .stat-grid-3 {
+    .stat-grid-2 {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 16px;
         margin-bottom: 24px;
     }
     @media (max-width: 480px) {
-        .stat-grid-3 {
+        .stat-grid-2 {
             grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
             gap: 10px;
         }
@@ -293,7 +250,6 @@
             <select class="form-select filter-select" x-model="sortBy" style="width:auto;min-width:200px;">
                 <option value="name">Urutkan: Nama (A-Z)</option>
                 <option value="spent_desc">Total Belanja Terbanyak</option>
-                <option value="points_desc">Poin Loyalitas Terbanyak</option>
                 <option value="orders_desc">Jumlah Order Terbanyak</option>
                 <option value="newest">Terdaftar Baru</option>
             </select>
@@ -315,7 +271,6 @@
                             <th>Pelanggan</th>
                             <th>Kontak</th>
                             <th>Status</th>
-                            <th>Poin Loyalitas</th>
                             <th>Order Selesai</th>
                             <th>Total Pengeluaran</th>
                             <th>Aksi</th>
@@ -326,10 +281,13 @@
                             <tr @click="openDetailModal(c)" style="cursor:pointer;">
                                 <td>
                                     <div style="display:flex;align-items:center;gap:12px;">
-                                        <div style="width:36px;height:36px;border-radius:50%;background:#FBF3E3;color:#B8862E;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:1px solid rgba(184,134,46,0.3);" x-text="getInitials(c.name)"></div>
+                                        <div style="width:36px;height:36px;border-radius:50%;background:#FBF3E3;color:#B8862E;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:1px solid rgba(184,134,46,0.3);overflow:hidden;">
+                                            <img x-show="c.photo_url" :src="c.photo_url" :alt="c.name" style="width:100%;height:100%;object-fit:cover;">
+                                            <span x-show="!c.photo_url" x-text="getInitials(c.name)"></span>
+                                        </div>
                                         <div>
                                             <div style="font-weight:600;color:#1A1A1D;" x-text="c.name"></div>
-                                            <div style="font-size:11px;color:#9A9CA3;" x-text="'ID: #' + c.id + ' • ' + formatDate(c.created_at)"></div>
+                                            <div style="font-size:11px;color:#9A9CA3;margin-top:2px;" x-text="'Terdaftar sejak ' + formatDate(c.created_at)"></div>
                                         </div>
                                     </div>
                                 </td>
@@ -340,12 +298,6 @@
                                 <td>
                                     <span :class="'badge ' + (c.status === 'suspended' ? 'badge-danger' : 'badge-success')" 
                                           x-text="c.status === 'suspended' ? 'Suspended' : 'Aktif'"></span>
-                                </td>
-                                <td>
-                                    <span class="badge-loyalty">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                        <span x-text="Number(c.loyalty_points).toLocaleString('id-ID') + ' Pts'"></span>
-                                    </span>
                                 </td>
                                 <td>
                                     <span style="font-weight:600;color:#1A1A1D;background:#F0F0F2;padding:4px 10px;border-radius:8px;font-size:13px;" x-text="c.orders_count + ' kali'"></span>
@@ -375,11 +327,6 @@
                                             <span>Lihat Detail & Riwayat</span>
                                         </button>
 
-                                        <button @click="openMenu = false; openAdjustModal(c)" style="color:#B8862E;font-weight:600;">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                            <span>Sesuaikan Poin Loyalitas</span>
-                                        </button>
-
                                         <button @click="openMenu = false; openEditModal(c)">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                                             <span>Edit Profil Pelanggan</span>
@@ -405,7 +352,7 @@
                         </template>
 
                         <tr x-show="filteredCustomers.length === 0">
-                            <td colspan="7" style="text-align:center;color:#9A9CA3;padding:48px 20px;">
+                            <td colspan="6" style="text-align:center;color:#9A9CA3;padding:48px 20px;">
                                 <div class="empty-state">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                     <h4 style="margin-top:12px;font-size:18px;">Tidak ada data pelanggan yang cocok</h4>
@@ -436,7 +383,10 @@
             <!-- Modal Header -->
             <div style="padding:20px 24px;border-bottom:1px solid #E5E5E7;display:flex;justify-content:space-between;align-items:center;background:#FBF3E3;">
                 <div style="display:flex;align-items:center;gap:14px;">
-                    <div style="width:44px;height:44px;border-radius:50%;background:#E0BB6E;color:#FFFFFF;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 10px rgba(184,134,46,0.3);" x-text="detailModal.customer ? getInitials(detailModal.customer.name) : 'C'"></div>
+                    <div style="width:44px;height:44px;border-radius:50%;background:#E0BB6E;color:#FFFFFF;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 10px rgba(184,134,46,0.3);overflow:hidden;flex-shrink:0;">
+                        <img x-show="detailModal.customer && detailModal.customer.photo_url" :src="detailModal.customer ? detailModal.customer.photo_url : ''" :alt="detailModal.customer ? detailModal.customer.name : 'Foto pelanggan'" style="width:100%;height:100%;object-fit:cover;">
+                        <span x-show="!detailModal.customer || !detailModal.customer.photo_url" x-text="detailModal.customer ? getInitials(detailModal.customer.name) : 'C'"></span>
+                    </div>
                     <div>
                         <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#1A1A1D;display:flex;align-items:center;gap:8px;">
                             <span x-text="detailModal.customer ? detailModal.customer.name : ''"></span>
@@ -447,10 +397,6 @@
                     </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
-                    <button class="btn btn-secondary btn-sm" @click="detailModal.show = false; openAdjustModal(detailModal.customer)" style="background:#FFFFFF;border-color:#B8862E;color:#B8862E;font-weight:600;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        Sesuaikan Poin
-                    </button>
                     <button @click="detailModal.show = false" style="background:none;border:none;cursor:pointer;color:#9A9CA3;display:flex;align-items:center;justify-content:center;padding:6px;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
@@ -465,9 +411,6 @@
                 <button class="tab-btn" :class="{ 'active': detailModal.tab === 'orders' }" @click="detailModal.tab = 'orders'">
                     ✂️ Riwayat Pesanan (<span x-text="detailModal.orders.length"></span>)
                 </button>
-                <button class="tab-btn" :class="{ 'active': detailModal.tab === 'loyalty' }" @click="detailModal.tab = 'loyalty'">
-                    ⭐ Transaksi Poin (<span x-text="detailModal.loyaltyTransactions.length"></span>)
-                </button>
             </div>
 
             <!-- Modal Body (Scrollable) -->
@@ -478,11 +421,7 @@
 
                 <!-- TAB 1: STATS & INFO -->
                 <div x-show="!detailModal.loading && detailModal.tab === 'stats'">
-                    <div class="stat-grid-3">
-                        <div class="stat-card-mini">
-                            <div class="val" x-text="detailModal.customer ? Number(detailModal.customer.loyalty_points).toLocaleString('id-ID') + ' Pts' : '0 Pts'"></div>
-                            <div class="lbl">Total Poin Loyalitas</div>
-                        </div>
+                    <div class="stat-grid-2">
                         <div class="stat-card-mini" style="background:#F4F9F6;border-color:rgba(46,158,91,0.2);">
                             <div class="val" style="color:#2E9E5B;" x-text="detailModal.customer ? formatMoney(detailModal.customer.total_spent) : 'Rp 0'"></div>
                             <div class="lbl">Total Pengeluaran Selesai</div>
@@ -554,128 +493,12 @@
                     </template>
                 </div>
 
-                <!-- TAB 3: LOYALTY HISTORY -->
-                <div x-show="!detailModal.loading && detailModal.tab === 'loyalty'">
-                    <template x-if="detailModal.loyaltyTransactions.length > 0">
-                        <div class="table-container" style="border:1px solid #E5E5E7;border-radius:10px;">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Waktu</th>
-                                        <th>Tipe Transaksi</th>
-                                        <th>Keterangan</th>
-                                        <th>Ref. Order</th>
-                                        <th>Perubahan Poin</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template x-for="tx in detailModal.loyaltyTransactions" :key="tx.id">
-                                        <tr>
-                                            <td style="font-size:12px;color:#6B6E76;" x-text="formatDateTime(tx.created_at)"></td>
-                                            <td>
-                                                <span :style="'font-weight:600;padding:3px 8px;border-radius:6px;font-size:12px;' + getLoyaltyTypeStyle(tx.type)" x-text="formatLoyaltyType(tx.type)"></span>
-                                            </td>
-                                            <td style="font-size:13px;" x-text="tx.description || '-'"></td>
-                                            <td style="font-size:13px;font-weight:600;" x-text="tx.order_id ? '#' + tx.order_id : '—'"></td>
-                                            <td :style="'font-weight:700;font-size:14px;' + (tx.points >= 0 ? 'color:#2E9E5B;' : 'color:#D64545;')" 
-                                                x-text="(tx.points > 0 ? '+' : '') + tx.points + ' Pts'"></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                    </template>
-                    <template x-if="detailModal.loyaltyTransactions.length === 0">
-                        <div style="text-align:center;padding:40px;color:#9A9CA3;">
-                            Belum ada histori transaksi poin loyalitas.
-                        </div>
-                    </template>
-                </div>
             </div>
 
             <!-- Modal Footer -->
             <div style="padding:16px 24px;border-top:1px solid #E5E5E7;display:flex;justify-content:flex-end;background:#FAFAFB;">
                 <button type="button" class="btn btn-secondary" @click="detailModal.show = false">Tutup</button>
             </div>
-        </div>
-    </div>
-
-    <!-- 2. MODAL SESUAIKAN POIN (LOYALTY POINTS ADJUSTMENT) -->
-    <div x-show="adjustModal.show"
-         class="cukon-modal-backdrop"
-         x-transition:enter="transition ease-out duration-250"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         style="display:none;"
-         @click.self="adjustModal.show = false">
-        
-        <div class="cukon-modal-card" style="width:500px;max-width:95vw;" @click.stop
-             x-transition:enter="transition ease-out duration-250"
-             x-transition:enter-start="transform scale-95 opacity-0"
-             x-transition:enter-end="transform scale-100 opacity-100">
-            
-            <div style="padding:20px 24px;border-bottom:1px solid #E5E5E7;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg, #FBF3E3 0%, #F5E6CA 100%);">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:50%;background:#B8862E;color:#FFF;display:flex;align-items:center;justify-content:center;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    </div>
-                    <div>
-                        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:#1A1A1D;">Sesuaikan Poin Loyalitas</h3>
-                        <div style="font-size:12px;color:#6B6E76;" x-text="adjustModal.customer ? adjustModal.customer.name : ''"></div>
-                    </div>
-                </div>
-                <button @click="adjustModal.show = false" style="background:none;border:none;cursor:pointer;color:#9A9CA3;padding:4px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
-
-            <form @submit.prevent="submitPointsAdjustment" style="padding:24px;">
-                <div style="background:#FBF3E3;border:1px solid rgba(184,134,46,0.3);border-radius:12px;padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
-                    <div>
-                        <div style="font-size:12px;color:#6B6E76;font-weight:600;text-transform:uppercase;">Poin Saat Ini</div>
-                        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:#B8862E;margin-top:2px;" x-text="adjustModal.customer ? Number(adjustModal.customer.loyalty_points).toLocaleString('id-ID') + ' Pts' : '0 Pts'"></div>
-                    </div>
-                    <div style="text-align:right;">
-                        <div style="font-size:12px;color:#6B6E76;font-weight:600;text-transform:uppercase;">Setelah Penyesuaian</div>
-                        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:#1A1A1D;margin-top:2px;" x-text="calculateNewPoints() + ' Pts'"></div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Nominal Penyesuaian Poin (+ / -)</label>
-                    <input type="number" class="form-input" x-model.number="adjustForm.points" required placeholder="Contoh: 50 untuk bonus, -20 untuk kurangi">
-                    <small style="font-size:12px;color:#6B6E76;margin-top:6px;display:block;">Gunakan angka positif untuk menambah poin (bonus), atau angka negatif untuk mengurangi poin.</small>
-                </div>
-
-                <!-- Preset Buttons -->
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-                    <button type="button" class="preset-btn" :class="{ 'active': adjustForm.points === 10 }" @click="adjustForm.points = 10">+10 Poin</button>
-                    <button type="button" class="preset-btn" :class="{ 'active': adjustForm.points === 50 }" @click="adjustForm.points = 50">+50 Poin</button>
-                    <button type="button" class="preset-btn" :class="{ 'active': adjustForm.points === 100 }" @click="adjustForm.points = 100">+100 Poin</button>
-                    <button type="button" class="preset-btn" :class="{ 'active': adjustForm.points === -10 }" @click="adjustForm.points = -10">-10 Poin</button>
-                    <button type="button" class="preset-btn" :class="{ 'active': adjustForm.points === -50 }" @click="adjustForm.points = -50">-50 Poin</button>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Tipe Transaksi</label>
-                    <select class="form-select" x-model="adjustForm.type">
-                        <option value="bonus">Bonus / Hadiah Admin</option>
-                        <option value="adjustment">Penyesuaian Manual (Correction)</option>
-                        <option value="promo">Promo / Event Spesial</option>
-                        <option value="penalty">Pengurangan / Penalti</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Keterangan / Catatan</label>
-                    <input type="text" class="form-input" x-model="adjustForm.description" required placeholder="Contoh: Bonus kompensasi keterlambatan barber">
-                </div>
-
-                <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:24px;">
-                    <button type="button" class="btn btn-secondary" @click="adjustModal.show = false">Batal</button>
-                    <button type="submit" class="btn btn-primary" :disabled="loading || !adjustForm.points || adjustForm.points === 0" x-text="loading ? 'Memproses...' : 'Simpan Penyesuaian'"></button>
-                </div>
-            </form>
         </div>
     </div>
 
@@ -746,18 +569,7 @@ document.addEventListener('alpine:init', () => {
             loading: false,
             tab: 'stats',
             customer: null,
-            orders: [],
-            loyaltyTransactions: []
-        },
-
-        adjustModal: {
-            show: false,
-            customer: null
-        },
-        adjustForm: {
-            points: 50,
-            type: 'bonus',
-            description: 'Bonus poin loyalitas dari Admin'
+            orders: []
         },
 
         editModal: {
@@ -828,8 +640,6 @@ document.addEventListener('alpine:init', () => {
                 list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
             } else if (this.sortBy === 'spent_desc') {
                 list.sort((a, b) => Number(b.total_spent || 0) - Number(a.total_spent || 0));
-            } else if (this.sortBy === 'points_desc') {
-                list.sort((a, b) => Number(b.loyalty_points || 0) - Number(a.loyalty_points || 0));
             } else if (this.sortBy === 'orders_desc') {
                 list.sort((a, b) => Number(b.orders_count || 0) - Number(a.orders_count || 0));
             } else if (this.sortBy === 'newest') {
@@ -855,61 +665,11 @@ document.addEventListener('alpine:init', () => {
                 if (data.success) {
                     this.detailModal.customer = data.data.customer;
                     this.detailModal.orders = data.data.orders || [];
-                    this.detailModal.loyaltyTransactions = data.data.loyalty_transactions || [];
                 }
             } catch (e) {
                 console.error('Fetch customer detail error:', e);
             } finally {
                 this.detailModal.loading = false;
-            }
-        },
-
-        openAdjustModal(customer) {
-            this.adjustModal.customer = customer;
-            this.adjustForm = {
-                points: 50,
-                type: 'bonus',
-                description: 'Bonus poin loyalitas dari Admin'
-            };
-            this.adjustModal.show = true;
-        },
-
-        calculateNewPoints() {
-            if (!this.adjustModal.customer) return 0;
-            const current = Number(this.adjustModal.customer.loyalty_points || 0);
-            const adj = Number(this.adjustForm.points || 0);
-            return Math.max(0, current + adj).toLocaleString('id-ID');
-        },
-
-        async submitPointsAdjustment() {
-            if (!this.adjustModal.customer) return;
-            this.loading = true;
-            const token = localStorage.getItem('admin_token');
-            try {
-                const res = await fetch(`/api/v1/admin/customers/${this.adjustModal.customer.id}/adjust-points`, {
-                    method: 'POST',
-                    headers: { 
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(this.adjustForm)
-                });
-                const data = await res.json();
-                if (res.ok && data.success) {
-                    this.showToast(data.message || 'Poin berhasil disesuaikan!', 'success');
-                    this.adjustModal.show = false;
-                    await this.fetchCustomers();
-                    if (this.detailModal.show && this.detailModal.customer?.id === this.adjustModal.customer.id) {
-                        await this.openDetailModal(this.adjustModal.customer);
-                    }
-                } else {
-                    this.showToast(data.message || 'Gagal menyesuaikan poin.', 'error');
-                }
-            } catch (e) {
-                this.showToast('Terjadi kesalahan saat menyesuaikan poin.', 'error');
-                console.error(e);
-            } finally {
-                this.loading = false;
             }
         },
 
@@ -1050,27 +810,6 @@ document.addEventListener('alpine:init', () => {
             return badges[status] || `<span class="badge badge-neutral">${status}</span>`;
         },
 
-        formatLoyaltyType(type) {
-            const types = {
-                'bonus': '🎁 Bonus Admin',
-                'adjustment': '🔧 Penyesuaian',
-                'promo': '🎉 Promo Event',
-                'penalty': '⚠️ Pengurangan',
-                'earn': '➕ Dari Pesanan',
-                'redeem': '🛍️ Tukar Poin'
-            };
-            return types[type] || type;
-        },
-
-        getLoyaltyTypeStyle(type) {
-            if (type === 'bonus' || type === 'promo' || type === 'earn') {
-                return 'background:#E8F5E9;color:#2E9E5B;';
-            }
-            if (type === 'penalty' || type === 'redeem') {
-                return 'background:#FFEBEE;color:#D64545;';
-            }
-            return 'background:#F0F0F2;color:#6B6E76;';
-        }
     }));
 });
 </script>
