@@ -780,6 +780,8 @@ class HubAuthService
         $payload = $this->normalizeProfileFields($fields);
         $payload = array_intersect_key($payload, array_flip([
             'name',
+            'email',
+            'phone',
             'date_of_birth',
             'gender',
             'marital_status',
@@ -1229,5 +1231,79 @@ class HubAuthService
             'status' => $status,
             'response_message' => $responseMessage,
         ]);
+    }
+
+    public function updateCustomerPassword(string $uuid, string $newPassword): array
+    {
+        $secret = config('services.hub_auth.internal_secret');
+        if (! is_string($secret) || trim($secret) === '') {
+            Log::error('Hub Auth password update is not configured: internal secret is missing.');
+            return [
+                'success' => false,
+                'message' => 'Konfigurasi secret internal Hub Auth belum diatur.',
+            ];
+        }
+
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders([
+                    'X-Internal-Secret' => $secret,
+                ])
+                ->post($this->endpoint('/api/v1/internal/update-password'), [
+                    'user_uuid' => $uuid,
+                    'password' => $newPassword,
+                ]);
+
+            if ($response->successful()) {
+                return [
+                    'success' => true,
+                    'message' => $response->json('message') ?? 'Password berhasil diperbarui di Hub Auth.',
+                ];
+            }
+
+            return [
+                'success' => false,
+                'message' => $response->json('message') ?? 'Gagal memperbarui password di Hub Auth.',
+            ];
+        } catch (Throwable $e) {
+            Log::error('updateCustomerPassword exception: ' . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Layanan autentikasi terpusat tidak dapat dihubungi.',
+            ];
+        }
+    }
+
+    public function registerCustomer(array $data): array
+    {
+        $secret = config('services.hub_auth.internal_secret');
+        if (is_string($secret) && trim($secret) !== '') {
+            try {
+                $response = Http::timeout(10)
+                    ->withHeaders([
+                        'X-Internal-Secret' => $secret,
+                    ])
+                    ->post($this->endpoint('/api/v1/internal/register-existing'), [
+                        'name' => $data['name'],
+                        'email' => $data['email'],
+                        'phone' => $data['phone'],
+                        'password_hash' => Hash::make($data['password']),
+                        'app_code' => 'cukon',
+                    ]);
+
+                $userUuid = $response->json('user_uuid') ?? $response->json('data.user_uuid');
+                if ($response->successful() && $userUuid) {
+                    return [
+                        'success' => true,
+                        'uuid' => $userUuid,
+                        'message' => $response->json('message') ?? 'Registrasi Hub Auth berhasil.',
+                    ];
+                }
+            } catch (Throwable $e) {
+                Log::warning('register-existing via internal failed, falling back to standard register: ' . $e->getMessage());
+            }
+        }
+
+        return $this->register($data);
     }
 }

@@ -298,9 +298,15 @@
             </select>
         </div>
 
-        <div style="font-size:13px;font-weight:600;color:#6B6E76;background:#FFFFFF;border:1px solid #E5E5E7;padding:10px 16px;border-radius:10px;display:flex;align-items:center;gap:6px;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span>Total Pelanggan: <strong style="color:#1A1A1D;" x-text="filteredCustomers.length"></strong></span>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:13px;font-weight:600;color:#6B6E76;background:#FFFFFF;border:1px solid #E5E5E7;padding:10px 16px;border-radius:10px;display:flex;align-items:center;gap:6px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Total Pelanggan: <strong style="color:#1A1A1D;" x-text="filteredCustomers.length"></strong></span>
+            </div>
+            <button class="btn btn-primary" @click="showCreateModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Tambah Pelanggan
+            </button>
         </div>
     </div>
 
@@ -538,24 +544,114 @@
 
             <form @submit.prevent="submitProfileUpdate" style="padding:24px;">
                 <div class="form-group">
-                    <label class="form-label">Nama Lengkap</label>
+                    <label class="form-label">Nama Lengkap <span style="color:#D64545;">*</span></label>
                     <input type="text" class="form-input" x-model="editForm.name" required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Email</label>
-                    <input type="email" class="form-input" x-model="editForm.email">
+                    <label class="form-label">Email <span style="color:#D64545;">*</span></label>
+                    <input type="email" class="form-input" x-model="editForm.email" placeholder="nama@email.com (bisa dipakai login di Trolia & Cukon)" required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Nomor Telepon</label>
+                    <label class="form-label">Nomor Telepon (WhatsApp) <span style="color:#D64545;">*</span></label>
                     <input type="tel" class="form-input" x-model="editForm.phone" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Ganti Password (Opsional)</label>
-                    <input type="password" class="form-input" x-model="editForm.new_password" placeholder="Kosongkan jika tidak ingin ganti password (min 6 karakter)">
+                    <div style="position:relative;">
+                        <input :type="showEditPassword ? 'text' : 'password'" 
+                               class="form-input" 
+                               x-model="editForm.new_password" 
+                               minlength="6"
+                               placeholder="Kosongkan jika tidak ingin ganti password (min 6 karakter)" 
+                               autocomplete="new-password" 
+                               style="padding-right:42px;">
+                        <button type="button" 
+                                @click="showEditPassword = !showEditPassword" 
+                                :aria-label="showEditPassword ? 'Sembunyikan password' : 'Tampilkan password'" 
+                                style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#6B6E76;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;">
+                            <template x-if="!showEditPassword">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </template>
+                            <template x-if="showEditPassword">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9"></path><path d="M6.6 6.6C3.6 8.5 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3.4-.6"></path></svg>
+                            </template>
+                        </button>
+                    </div>
+                    <small style="font-size:11px;color:#9A9CA3;margin-top:4px;display:block;">Perubahan password otomatis disinkronkan ke Hub Auth (Trolia &amp; Cukon).</small>
                 </div>
                 <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:24px;">
                     <button type="button" class="btn btn-secondary" @click="editModal.show = false">Batal</button>
                     <button type="submit" class="btn btn-primary" :disabled="loading" x-text="loading ? 'Menyimpan...' : 'Simpan Perubahan'"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Pelanggan -->
+    <div x-show="createModal.show" 
+         class="cukon-modal-backdrop"
+         x-transition:enter="transition ease-out duration-250"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         style="display:none;"
+         @click.self="createModal.show = false">
+        
+        <div class="cukon-modal-card" style="width:480px;max-width:95vw;" @click.stop
+             x-transition:enter="transition ease-out duration-250"
+             x-transition:enter-start="transform scale-95 opacity-0"
+             x-transition:enter-end="transform scale-100 opacity-100">
+            
+            <div style="padding:20px 24px;border-bottom:1px solid #E5E5E7;display:flex;justify-content:space-between;align-items:center;background:#FBF3E3;">
+                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:#1A1A1D;">Tambah Pelanggan Baru</h3>
+                <button @click="createModal.show = false" style="background:none;border:none;cursor:pointer;color:#9A9CA3;padding:4px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <form @submit.prevent="submitCreateCustomer" style="padding:24px;">
+                <div class="form-group">
+                    <label class="form-label">Nama Lengkap <span style="color:#D64545;">*</span></label>
+                    <input type="text" class="form-input" x-model="createForm.name" placeholder="Nama lengkap pelanggan" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email <span style="color:#D64545;">*</span></label>
+                    <input type="email" class="form-input" x-model="createForm.email" placeholder="nama@email.com (bisa dipakai login di Trolia & Cukon)" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nomor Telepon (WhatsApp) <span style="color:#D64545;">*</span></label>
+                    <input type="tel" class="form-input" x-model="createForm.phone" placeholder="08xx / 628xx" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password Akun <span style="color:#D64545;">*</span></label>
+                    <div style="display:flex;gap:8px;">
+                        <div style="position:relative;flex:1;">
+                            <input :type="showCreatePassword ? 'text' : 'password'" 
+                                   class="form-input" 
+                                   x-model="createForm.password" 
+                                   minlength="6" 
+                                   placeholder="Minimal 6 karakter" 
+                                   autocomplete="new-password" 
+                                   style="padding-right:42px;"
+                                   required>
+                            <button type="button" 
+                                    @click="showCreatePassword = !showCreatePassword" 
+                                    :aria-label="showCreatePassword ? 'Sembunyikan password' : 'Tampilkan password'" 
+                                    style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#6B6E76;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;">
+                                <template x-if="!showCreatePassword">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                </template>
+                                <template x-if="showCreatePassword">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9"></path><path d="M6.6 6.6C3.6 8.5 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3.4-.6"></path></svg>
+                                </template>
+                            </button>
+                        </div>
+                        <button type="button" class="btn btn-secondary" @click="makeRandomCustomerPassword()" style="white-space:nowrap;">Buat Acak</button>
+                    </div>
+                    <small style="font-size:11px;color:#9A9CA3;margin-top:4px;display:block;">Akun otomatis tersinkronisasi ke ekosistem Hub Auth (Trolia &amp; Cukon).</small>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:24px;">
+                    <button type="button" class="btn btn-secondary" @click="createModal.show = false">Batal</button>
+                    <button type="submit" class="btn btn-primary" :disabled="loading" x-text="loading ? 'Mendaftarkan...' : 'Tambah Pelanggan'"></button>
                 </div>
             </form>
         </div>
@@ -581,6 +677,18 @@ document.addEventListener('alpine:init', () => {
         selectedCustomer: null,
         customerOrders: [],
         loadingDetail: false,
+
+        createModal: {
+            show: false
+        },
+        createForm: {
+            name: '',
+            email: '',
+            phone: '',
+            password: ''
+        },
+        showCreatePassword: false,
+        showEditPassword: false,
 
         editModal: {
             show: false,
@@ -706,6 +814,53 @@ document.addEventListener('alpine:init', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         },
 
+        
+        showCreateModal() {
+            this.createForm = {
+                name: '',
+                email: '',
+                phone: '',
+                password: ''
+            };
+            this.showCreatePassword = false;
+            this.createModal.show = true;
+        },
+
+        makeRandomCustomerPassword() {
+            const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+            const randomValues = new Uint32Array(8);
+            window.crypto.getRandomValues(randomValues);
+            this.createForm.password = Array.from(randomValues, (value) => characters[value % characters.length]).join('');
+            this.showCreatePassword = true;
+        },
+
+        async submitCreateCustomer() {
+            this.loading = true;
+            const token = localStorage.getItem('admin_token');
+            try {
+                const res = await fetch('/api/v1/admin/customers', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(this.createForm)
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    this.showToast(data.message || 'Pelanggan berhasil ditambahkan dan disinkronkan ke Hub Auth.', 'success');
+                    this.createModal.show = false;
+                    await this.fetchCustomers();
+                } else {
+                    this.showToast(data.message || 'Gagal menambahkan pelanggan.', 'error');
+                }
+            } catch (e) {
+                this.showToast('Terjadi kesalahan koneksi server.', 'error');
+            } finally {
+                this.loading = false;
+            }
+        },
+
         openEditModal(customer) {
             this.editModal.customer = customer;
             this.editForm = {
@@ -714,6 +869,7 @@ document.addEventListener('alpine:init', () => {
                 phone: this.formatPhoneLocal(customer.phone || ''),
                 new_password: ''
             };
+            this.showEditPassword = false;
             this.editModal.show = true;
         },
 

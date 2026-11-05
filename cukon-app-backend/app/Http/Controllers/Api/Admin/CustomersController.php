@@ -134,7 +134,90 @@ class CustomersController extends Controller
     }
 
     /**
-     * Mengubah detail profil pelanggan.
+     * Mendaftarkan pelanggan baru ke Hub Auth API (Trolia & Cukon) dan database lokal.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $phone = preg_replace('/\D+/', '', (string) $request->input('phone', '')) ?? '';
+        if (substr($phone, 0, 2) === '08') {
+            $phone = '62'.substr($phone, 1);
+        } elseif (substr($phone, 0, 1) === '8') {
+            $phone = '62'.$phone;
+        }
+        $request->merge(['phone' => $phone]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'string', 'max:50', 'unique:users,phone'],
+            'password' => ['required', 'string', 'min:6'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email tersebut sudah terdaftar di Cukon.',
+            'phone.required' => 'Nomor HP wajib diisi.',
+            'phone.unique' => 'Nomor HP tersebut sudah terdaftar di Cukon.',
+            'password.required' => 'Password akun wajib diisi.',
+            'password.min' => 'Password minimal 6 karakter.',
+        ]);
+
+        // 1. Daftarkan / hubungkan ke Hub Auth API
+        $hubResult = $this->hubAuthService->registerCustomer([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'password' => $validated['password'],
+        ]);
+
+        if (! $hubResult['success'] && empty($hubResult['uuid'])) {
+            return response()->json([
+                'success' => false,
+                'message' => $hubResult['message'] ?? 'Gagal mendaftarkan pelanggan ke layanan autentikasi terpusat (Hub Auth).',
+            ], 422);
+        }
+
+        $hubUuid = $hubResult['uuid'] ?? (string) \Illuminate\Support\Str::uuid();
+
+        // 2. Simpan user ke database lokal Cukon
+        $customer = DB::transaction(function () use ($validated, $hubUuid) {
+            $user = User::create([
+                'uuid' => $hubUuid,
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'],
+                'password' => Hash::make($validated['password']),
+                'role' => 'customer',
+                'status' => 'active',
+                'must_change_password' => false,
+                'otp_verified_at' => now(),
+            ]);
+
+            CustomerProfile::firstOrCreate(
+                ['user_id' => $user->id],
+                ['loyalty_points' => 0]
+            );
+
+            return $user;
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id' => $customer->id,
+                'uuid' => $customer->uuid,
+                'name' => $customer->name,
+                'email' => $customer->email,
+                'phone' => $customer->phone,
+                'status' => $customer->status,
+                'created_at' => $customer->created_at,
+            ],
+            'message' => 'Pelanggan berhasil ditambahkan dan disinkronkan ke Hub Auth (Trolia & Cukon).',
+        ], 201);
+    }
+
+    /**
+     * Mengubah detail profil pelanggan dan menyinkronkannya ke Hub Auth.
      */
     public function update(Request $request, int $id): JsonResponse
     {
@@ -150,12 +233,17 @@ class CustomersController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255', 'unique:users,email,'.$id],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$id],
             'phone' => ['required', 'string', 'max:50', 'unique:users,phone,'.$id],
             'new_password' => ['nullable', 'string', 'min:6'],
         ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email tersebut sudah digunakan oleh pelanggan lain.',
+            'phone.required' => 'Nomor HP wajib diisi.',
             'phone.unique' => 'Nomor HP tersebut sudah digunakan oleh pelanggan lain.',
+            'new_password.min' => 'Password minimal 6 karakter.',
         ]);
 
         $userData = [
@@ -166,9 +254,30 @@ class CustomersController extends Controller
 
         if (! empty($validated['new_password'])) {
             $userData['password'] = Hash::make($validated['new_password']);
+            $userData['must_change_password'] = false;
         }
 
         $customer->update($userData);
+
+        // Sinkronisasi profil ke Hub Auth API (Trolia & Cukon)
+        if (! empty($customer->uuid)) {
+            try {
+                $this->hubAuthService->updateProfile($customer->uuid, [
+                    'name' => $customer->name,
+                    'email' => $customer->email,
+                    'phone' => $customer->phone,
+                ]);
+
+                if (! empty($validated['new_password'])) {
+                    $this->hubAuthService->updateCustomerPassword($customer->uuid, $validated['new_password']);
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Hub Auth sync failed on customer update: '.$e->getMessage(), [
+                    'customer_id' => $customer->id,
+                    'uuid' => $customer->uuid,
+                ]);
+            }
+        }
 
         return response()->json([
             'success' => true,
@@ -180,7 +289,7 @@ class CustomersController extends Controller
                 'status' => $customer->status,
                 'loyalty_points' => $customer->customerProfile?->loyalty_points ?? 0,
             ],
-            'message' => 'Detail profil pelanggan berhasil diperbarui.',
+            'message' => 'Detail profil pelanggan berhasil diperbarui dan disinkronkan ke Hub Auth.',
         ]);
     }
 

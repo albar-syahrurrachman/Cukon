@@ -130,6 +130,7 @@ Route::prefix('v1')->group(function () {
 
         // Customers management
         Route::get('customers', [CustomersController::class, 'index']);
+        Route::post('customers', [CustomersController::class, 'store']);
         Route::get('customers/{id}', [CustomersController::class, 'show'])->whereNumber('id');
         Route::put('customers/{id}', [CustomersController::class, 'update'])->whereNumber('id');
         Route::post('customers/{id}/adjust-points', [CustomersController::class, 'adjustPoints'])->whereNumber('id');
