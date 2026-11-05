@@ -141,7 +141,7 @@ class BarbersController extends Controller
 
         if (! empty($validated['new_password'])) {
             $userData['password'] = Hash::make($validated['new_password']);
-            $userData['must_change_password'] = true;
+            $userData['must_change_password'] = false;
         }
 
         $barber->update($userData);

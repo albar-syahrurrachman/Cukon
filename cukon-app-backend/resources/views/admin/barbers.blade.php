@@ -479,10 +479,6 @@
                         <button type="button" class="btn btn-secondary" @click="makeRandomPassword()" style="white-space:nowrap;">Buat Acak</button>
                     </div>
                 </div>
-                <label style="display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#4B4B50;cursor:pointer;">
-                    <input type="checkbox" x-model="inviteForm.must_change_password" style="margin-top:3px;">
-                    <span>Wajibkan ganti password saat login pertama</span>
-                </label>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;">
                     <button type="button" class="btn btn-secondary" @click="inviteModal.show = false">Batal</button>
                     <button type="submit" class="btn btn-primary" :disabled="loading" x-text="loading ? 'Menambahkan...' : 'Tambah'"></button>
@@ -545,8 +541,27 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">Reset Password Akun Mobile (Opsional)</label>
-                    <input type="password" class="form-input" x-model="accountForm.new_password" placeholder="Kosongkan jika tidak diubah (min 6 karakter)">
-                    <small style="font-size:11px;color:#9A9CA3;margin-top:4px;display:block;">Jika diisi, pegawai akan diminta ganti password saat login di HP.</small>
+                    <div style="position:relative;">
+                        <input :type="showAccountPassword ? 'text' : 'password'" 
+                               class="form-input" 
+                               x-model="accountForm.new_password" 
+                               minlength="6"
+                               placeholder="Kosongkan jika tidak diubah (min 6 karakter)" 
+                               autocomplete="new-password" 
+                               style="padding-right:42px;">
+                        <button type="button" 
+                                @click="showAccountPassword = !showAccountPassword" 
+                                :aria-label="showAccountPassword ? 'Sembunyikan password' : 'Tampilkan password'" 
+                                style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#6B6E76;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;">
+                            <template x-if="!showAccountPassword">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </template>
+                            <template x-if="showAccountPassword">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9"></path><path d="M6.6 6.6C3.6 8.5 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3.4-.6"></path></svg>
+                            </template>
+                        </button>
+                    </div>
+                    <small style="font-size:11px;color:#9A9CA3;margin-top:4px;display:block;">Kosongkan jika tidak ingin mengubah password akun.</small>
                 </div>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;">
                     <button type="button" class="btn btn-secondary" @click="accountModal.show = false">Batal</button>
@@ -633,6 +648,7 @@
             credentialModal: { show: false, credentials: null },
             accountModal: { show: false, barber: null },
             accountForm: { id: null, name: '', email: '', phone: '', new_password: '' },
+            showAccountPassword: false,
             settleModal: { show: false, barber: null },
             settleForm: { amount: '', method: 'cash', note: '' },
 
@@ -828,6 +844,7 @@
 
             showAccountModal(barber) {
                 this.accountModal.barber = barber;
+                this.showAccountPassword = false;
                 this.accountForm = {
                     id: barber.id,
                     name: barber.name,

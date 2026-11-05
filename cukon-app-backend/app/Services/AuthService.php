@@ -165,11 +165,9 @@ class AuthService
             }
         }
 
+        // Reset flag jika sebelumnya ada sisa status must_change_password
         if ($user->must_change_password) {
-            return [
-                'must_change_password' => true,
-                'user' => $user->fresh(['customerProfile', 'barberProfile']),
-            ];
+            $user->update(['must_change_password' => false]);
         }
 
         $deviceName = $data['device_name'] ?? 'Perangkat Mobile';

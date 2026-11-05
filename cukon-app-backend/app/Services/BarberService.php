@@ -19,7 +19,7 @@ class BarberService
             'password' => $password,
             'role' => 'barber',
             'status' => 'active',
-            'must_change_password' => (bool) ($data['must_change_password'] ?? false),
+            'must_change_password' => false,
         ]);
 
         BarberProfile::create([
