@@ -140,11 +140,22 @@ class CustomersController extends Controller
     {
         $customer = User::where('role', 'customer')->findOrFail($id);
 
+        $phone = preg_replace('/\D+/', '', (string) $request->input('phone', '')) ?? '';
+        if (substr($phone, 0, 2) === '08') {
+            $phone = '62'.substr($phone, 1);
+        } elseif (substr($phone, 0, 1) === '8') {
+            $phone = '62'.$phone;
+        }
+        $request->merge(['phone' => $phone]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$id],
+            'email' => ['nullable', 'email', 'max:255', 'unique:users,email,'.$id],
             'phone' => ['required', 'string', 'max:50', 'unique:users,phone,'.$id],
             'new_password' => ['nullable', 'string', 'min:6'],
+        ], [
+            'email.unique' => 'Email tersebut sudah digunakan oleh pelanggan lain.',
+            'phone.unique' => 'Nomor HP tersebut sudah digunakan oleh pelanggan lain.',
         ]);
 
         $userData = [

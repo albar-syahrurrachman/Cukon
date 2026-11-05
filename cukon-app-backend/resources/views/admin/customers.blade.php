@@ -6,6 +6,123 @@
 @section('content')
 <style>
     /* Custom Animations & Styles for Customers Page */
+    .filter-select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B6E76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 38px !important;
+        cursor: pointer;
+    }
+    .cukon-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(18, 18, 18, 0.6);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 1050;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+    .cukon-modal-card {
+        background: #FFF;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast-banner {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 2000;
+        padding: 12px 20px;
+        border-radius: 10px;
+        color: #FFF;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        max-width: min(440px, calc(100vw - 32px));
+    }
+    .toast-success {
+        background: #10B981;
+        box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+    }
+    .toast-error {
+        background: #EF4444;
+        box-shadow: 0 10px 25px rgba(239, 68, 68, 0.35);
+    }
+    .customer-detail-btn {
+        padding: 7px 11px;
+        border: 1px solid rgba(184, 134, 46, 0.3);
+        border-radius: 8px;
+        background: #FDF8ED;
+        color: #B8862E;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .customer-detail-btn:hover {
+        background: #FBF3E3;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(184, 134, 46, 0.12);
+    }
+    .customer-action-toggle {
+        padding: 8px 10px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .customer-action-toggle:hover {
+        background: #F8F9FA;
+        transform: translateY(-1px);
+    }
+    .customer-action-menu button {
+        width: 100%;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        text-align: left;
+        padding: 9px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #1A1A1D;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .customer-action-menu button:hover {
+        background: #F8F9FA;
+    }
+    .customer-action-menu button.action-danger {
+        color: #D64545;
+    }
+    .customer-action-menu button.action-danger:hover {
+        background: #FFF1F1;
+    }
+    .customer-action-menu button.action-divider {
+        border-top: 1px solid #F0F0F2;
+        border-radius: 0 0 8px 8px;
+        margin-top: 4px;
+        padding-top: 12px;
+    }
+    @keyframes modalPop {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    @media (max-width: 600px) {
+        .toast-banner { top: 16px; right: 16px; left: 16px; max-width: none; }
+    }
     .badge-loyalty {
         background: linear-gradient(135deg, #FBF3E3 0%, #F5E6CA 100%);
         color: #B8862E;
@@ -132,6 +249,35 @@
 </style>
 
 <div x-data="customersManager()" x-init="init()">
+    <div
+        x-show="toast.show"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 transform translate-y--2 scale-95"
+        x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 transform translate-y-0 scale-100"
+        x-transition:leave-end="opacity-0 transform translate-y--2 scale-95"
+        class="toast-banner"
+        :class="toast.type === 'success' ? 'toast-success' : 'toast-error'"
+        role="status"
+        aria-live="polite"
+        style="display:none;"
+    >
+        <template x-if="toast.type === 'success'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        </template>
+        <template x-if="toast.type !== 'success'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        </template>
+        <span x-text="toast.message"></span>
+    </div>
+
     <!-- Top Filter Bar -->
     <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
         <div style="display:flex;gap:12px;flex-wrap:wrap;flex:1;">
@@ -139,12 +285,12 @@
                 <input type="text" class="form-input" x-model="searchQuery" placeholder="Cari nama, email, atau no HP..." style="padding-left:36px;">
                 <svg style="position:absolute;left:12px;top:12px;color:#9A9CA3;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </div>
-            <select class="form-select" x-model="statusFilter" style="width:auto;min-width:160px;">
+            <select class="form-select filter-select" x-model="statusFilter" style="width:auto;min-width:160px;">
                 <option value="">Semua Status</option>
                 <option value="active">Aktif</option>
                 <option value="suspended">Suspended</option>
             </select>
-            <select class="form-select" x-model="sortBy" style="width:auto;min-width:200px;">
+            <select class="form-select filter-select" x-model="sortBy" style="width:auto;min-width:200px;">
                 <option value="name">Urutkan: Nama (A-Z)</option>
                 <option value="spent_desc">Total Belanja Terbanyak</option>
                 <option value="points_desc">Poin Loyalitas Terbanyak</option>
@@ -189,7 +335,7 @@
                                 </td>
                                 <td>
                                     <div style="font-size:13px;color:#1A1A1D;" x-text="c.email"></div>
-                                    <div style="font-size:12px;color:#9A9CA3;" x-text="c.phone || '-'"></div>
+                                    <div style="font-size:12px;color:#9A9CA3;" x-text="formatPhoneLocal(c.phone)"></div>
                                 </td>
                                 <td>
                                     <span :class="'badge ' + (c.status === 'suspended' ? 'badge-danger' : 'badge-success')" 
@@ -207,44 +353,39 @@
                                 <td style="font-weight:700;color:#2E9E5B;" x-text="formatMoney(c.total_spent)"></td>
                                 <td @click.stop x-data="{ openMenu: false, mx: 0, my: 0 }">
                                     <div style="display:flex;gap:6px;align-items:center;">
-                                        <!-- Quick Adjust Points Button -->
-                                        <button class="btn btn-secondary btn-sm action-btn-anim" @click="openAdjustModal(c)" title="Sesuaikan Poin Loyalitas" style="padding:6px 10px;display:inline-flex;align-items:center;gap:4px;color:#B8862E;border-color:rgba(184,134,46,0.3);background:#FBF3E3;">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                                            <span>Poin</span>
+                                        <button class="customer-detail-btn" @click="openDetailModal(c)" title="Lihat detail pelanggan">
+                                            Detail
                                         </button>
 
                                         <!-- Dropdown Menu Button -->
-                                        <button class="btn btn-secondary btn-sm" @click="const r=$event.currentTarget.getBoundingClientRect(); mx=Math.max(8, Math.min(r.right-210, window.innerWidth-210-8)); my=Math.max(8, Math.min(r.bottom+4, window.innerHeight-220-8)); openMenu=!openMenu" @click.outside="openMenu = false" style="padding:6px 8px;display:inline-flex;align-items:center;justify-content:center;">
+                                        <button class="btn btn-secondary btn-sm customer-action-toggle" @click="const r=$event.currentTarget.getBoundingClientRect(); mx=Math.max(8, Math.min(r.right-210, window.innerWidth-210-8)); my=Math.max(8, Math.min(r.bottom+4, window.innerHeight-220-8)); openMenu=!openMenu" @click.outside="openMenu = false">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                                         </button>
                                     </div>
 
                                     <div x-show="openMenu" 
+                                         class="customer-action-menu"
                                          x-transition:enter="transition ease-out duration-100"
                                          x-transition:enter-start="transform opacity-0 scale-95"
                                          x-transition:enter-end="transform opacity-100 scale-100"
                                          :style="{ position: 'fixed', left: mx + 'px', top: my + 'px', background: '#FFFFFF', border: '1px solid #E5E5E7', borderRadius: '10px', boxShadow: '0 6px 20px rgba(0,0,0,0.14)', zIndex: 9999, minWidth: '210px', padding: '6px 0' }">
                                         
-                                        <button @click="openMenu = false; openDetailModal(c)" 
-                                                style="width:100%;background:none;border:none;text-align:left;padding:10px 16px;font-size:13px;color:#1A1A1D;cursor:pointer;display:flex;align-items:center;gap:10px;">
+                                        <button @click="openMenu = false; openDetailModal(c)">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                                             <span>Lihat Detail & Riwayat</span>
                                         </button>
 
-                                        <button @click="openMenu = false; openAdjustModal(c)" 
-                                                style="width:100%;background:none;border:none;text-align:left;padding:10px 16px;font-size:13px;color:#B8862E;cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:600;">
+                                        <button @click="openMenu = false; openAdjustModal(c)" style="color:#B8862E;font-weight:600;">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                                             <span>Sesuaikan Poin Loyalitas</span>
                                         </button>
 
-                                        <button @click="openMenu = false; openEditModal(c)" 
-                                                style="width:100%;background:none;border:none;text-align:left;padding:10px 16px;font-size:13px;color:#1A1A1D;cursor:pointer;display:flex;align-items:center;gap:10px;">
+                                        <button @click="openMenu = false; openEditModal(c)">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                                             <span>Edit Profil Pelanggan</span>
                                         </button>
 
-                                        <button @click="openMenu = false; toggleStatus(c.id)" 
-                                                style="width:100%;background:none;border:none;text-align:left;padding:10px 16px;font-size:13px;color:#1A1A1D;cursor:pointer;display:flex;align-items:center;gap:10px;">
+                                        <button @click="openMenu = false; toggleStatus(c.id)">
                                             <template x-if="c.status === 'suspended'">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2E9E5B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="10 15 15 12 10 9"/></svg>
                                             </template>
@@ -254,8 +395,7 @@
                                             <span x-text="c.status === 'suspended' ? 'Aktifkan Kembali Akun' : 'Nonaktifkan (Suspend)'" :style="c.status === 'suspended' ? 'color:#2E9E5B;font-weight:600;' : 'color:#D64545;'"></span>
                                         </button>
 
-                                        <button @click="openMenu = false; deleteCustomer(c)" 
-                                                style="width:100%;background:none;border:none;text-align:left;padding:10px 16px;font-size:13px;color:#D64545;cursor:pointer;display:flex;align-items:center;gap:10px;border-top:1px solid #F0F0F2;margin-top:4px;">
+                                        <button class="action-danger action-divider" @click="openMenu = false; deleteCustomer(c)">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
                                             <span>Hapus Pelanggan</span>
                                         </button>
@@ -280,14 +420,15 @@
     </div>
 
     <!-- 1. MODAL DETAIL PELANGGAN & HISTORI PESANAN/POIN -->
-    <div x-show="detailModal.show" 
+    <div x-show="detailModal.show"
+         class="cukon-modal-backdrop"
          x-transition:enter="transition ease-out duration-250"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
-         style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;padding:20px;" 
-         @click="detailModal.show = false">
+         style="display:none;"
+         @click.self="detailModal.show = false">
         
-        <div style="background:#FFFFFF;border-radius:16px;width:820px;max-width:95vw;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden;" @click.stop
+        <div class="cukon-modal-card" style="width:820px;max-width:95vw;max-height:90vh;display:flex;flex-direction:column;" @click.stop
              x-transition:enter="transition ease-out duration-250"
              x-transition:enter-start="transform scale-95 opacity-0"
              x-transition:enter-end="transform scale-100 opacity-100">
@@ -302,7 +443,7 @@
                             <span :class="'badge ' + (detailModal.customer && detailModal.customer.status === 'suspended' ? 'badge-danger' : 'badge-success')" 
                                   x-text="detailModal.customer && detailModal.customer.status === 'suspended' ? 'Suspended' : 'Aktif'" style="font-size:11px;"></span>
                         </h3>
-                        <div style="font-size:13px;color:#6B6E76;margin-top:2px;" x-text="detailModal.customer ? detailModal.customer.email + ' • ' + (detailModal.customer.phone || '-') : ''"></div>
+                        <div style="font-size:13px;color:#6B6E76;margin-top:2px;" x-text="detailModal.customer ? (detailModal.customer.email || '-') + ' • ' + formatPhoneLocal(detailModal.customer.phone) : ''"></div>
                     </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
@@ -460,14 +601,15 @@
     </div>
 
     <!-- 2. MODAL SESUAIKAN POIN (LOYALTY POINTS ADJUSTMENT) -->
-    <div x-show="adjustModal.show" 
+    <div x-show="adjustModal.show"
+         class="cukon-modal-backdrop"
          x-transition:enter="transition ease-out duration-250"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
-         style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);z-index:110;align-items:center;justify-content:center;padding:20px;" 
-         @click="adjustModal.show = false">
+         style="display:none;"
+         @click.self="adjustModal.show = false">
         
-        <div style="background:#FFFFFF;border-radius:16px;width:500px;max-width:95vw;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden;" @click.stop
+        <div class="cukon-modal-card" style="width:500px;max-width:95vw;" @click.stop
              x-transition:enter="transition ease-out duration-250"
              x-transition:enter-start="transform scale-95 opacity-0"
              x-transition:enter-end="transform scale-100 opacity-100">
@@ -538,14 +680,15 @@
     </div>
 
     <!-- 3. MODAL EDIT PROFIL PELANGGAN -->
-    <div x-show="editModal.show" 
+    <div x-show="editModal.show"
+         class="cukon-modal-backdrop"
          x-transition:enter="transition ease-out duration-250"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
-         style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);z-index:110;align-items:center;justify-content:center;padding:20px;" 
-         @click="editModal.show = false">
+         style="display:none;"
+         @click.self="editModal.show = false">
         
-        <div style="background:#FFFFFF;border-radius:16px;width:480px;max-width:95vw;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden;" @click.stop
+        <div class="cukon-modal-card" style="width:480px;max-width:95vw;" @click.stop
              x-transition:enter="transition ease-out duration-250"
              x-transition:enter-start="transform scale-95 opacity-0"
              x-transition:enter-end="transform scale-100 opacity-100">
@@ -564,7 +707,7 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">Email</label>
-                    <input type="email" class="form-input" x-model="editForm.email" required>
+                    <input type="email" class="form-input" x-model="editForm.email">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Nomor Telepon</label>
@@ -591,6 +734,12 @@ document.addEventListener('alpine:init', () => {
         statusFilter: '',
         sortBy: 'name',
         loading: false,
+        toast: {
+            show: false,
+            message: '',
+            type: 'success'
+        },
+        toastTimeout: null,
 
         detailModal: {
             show: false,
@@ -624,6 +773,16 @@ document.addEventListener('alpine:init', () => {
 
         async init() {
             await this.fetchCustomers();
+        },
+
+        showToast(message, type = 'success') {
+            this.toast.message = message;
+            this.toast.type = type;
+            this.toast.show = true;
+            clearTimeout(this.toastTimeout);
+            this.toastTimeout = setTimeout(() => {
+                this.toast.show = false;
+            }, 3500);
         },
 
         async fetchCustomers() {
@@ -737,17 +896,17 @@ document.addEventListener('alpine:init', () => {
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {
-                    alert(data.message || 'Poin berhasil disesuaikan!');
+                    this.showToast(data.message || 'Poin berhasil disesuaikan!', 'success');
                     this.adjustModal.show = false;
                     await this.fetchCustomers();
                     if (this.detailModal.show && this.detailModal.customer?.id === this.adjustModal.customer.id) {
                         await this.openDetailModal(this.adjustModal.customer);
                     }
                 } else {
-                    alert(data.message || 'Gagal menyesuaikan poin.');
+                    this.showToast(data.message || 'Gagal menyesuaikan poin.', 'error');
                 }
             } catch (e) {
-                alert('Terjadi kesalahan saat menyesuaikan poin.');
+                this.showToast('Terjadi kesalahan saat menyesuaikan poin.', 'error');
                 console.error(e);
             } finally {
                 this.loading = false;
@@ -759,7 +918,7 @@ document.addEventListener('alpine:init', () => {
             this.editForm = {
                 name: customer.name || '',
                 email: customer.email || '',
-                phone: customer.phone || '',
+                phone: this.formatPhoneLocal(customer.phone || ''),
                 new_password: ''
             };
             this.editModal.show = true;
@@ -780,17 +939,17 @@ document.addEventListener('alpine:init', () => {
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {
-                    alert('Profil pelanggan berhasil diperbarui!');
+                    this.showToast('Profil pelanggan berhasil diperbarui!', 'success');
                     this.editModal.show = false;
                     await this.fetchCustomers();
                     if (this.detailModal.show && this.detailModal.customer?.id === this.editModal.customer.id) {
                         await this.openDetailModal(this.editModal.customer);
                     }
                 } else {
-                    alert(data.message || 'Gagal memperbarui profil.');
+                    this.showToast(data.message || 'Gagal memperbarui profil.', 'error');
                 }
             } catch (e) {
-                alert('Terjadi kesalahan saat memperbarui profil.');
+                this.showToast('Terjadi kesalahan saat memperbarui profil.', 'error');
                 console.error(e);
             } finally {
                 this.loading = false;
@@ -810,16 +969,16 @@ document.addEventListener('alpine:init', () => {
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {
-                    alert(data.message);
+                    this.showToast(data.message || 'Status pelanggan berhasil diperbarui.', 'success');
                     await this.fetchCustomers();
                     if (this.detailModal.show && this.detailModal.customer?.id === id) {
                         this.detailModal.customer.status = data.data.status;
                     }
                 } else {
-                    alert(data.message || 'Gagal mengubah status.');
+                    this.showToast(data.message || 'Gagal mengubah status.', 'error');
                 }
             } catch (e) {
-                alert('Terjadi kesalahan.');
+                this.showToast('Terjadi kesalahan saat mengubah status.', 'error');
                 console.error(e);
             }
         },
@@ -834,16 +993,16 @@ document.addEventListener('alpine:init', () => {
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {
-                    alert('Pelanggan berhasil dihapus.');
+                    this.showToast('Pelanggan berhasil dihapus.', 'success');
                     if (this.detailModal.show && this.detailModal.customer?.id === customer.id) {
                         this.detailModal.show = false;
                     }
                     await this.fetchCustomers();
                 } else {
-                    alert(data.message || 'Gagal menghapus pelanggan.');
+                    this.showToast(data.message || 'Gagal menghapus pelanggan.', 'error');
                 }
             } catch (e) {
-                alert('Terjadi kesalahan saat menghapus pelanggan.');
+                this.showToast('Terjadi kesalahan saat menghapus pelanggan.', 'error');
                 console.error(e);
             }
         },
@@ -859,6 +1018,11 @@ document.addEventListener('alpine:init', () => {
 
         formatMoney(amount) {
             return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+        },
+
+        formatPhoneLocal(phone) {
+            const value = String(phone || '');
+            return value ? value.replace(/^\+?628/, '08') : '-';
         },
 
         formatDate(dateStr) {
