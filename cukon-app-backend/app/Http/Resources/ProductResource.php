@@ -12,9 +12,13 @@ class ProductResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'price' => $this->price,
-            'stock' => $this->stock,
+            'price' => (float) $this->price,
+            'stock' => (int) $this->stock,
             'photo_url' => $this->photo_url,
+            'is_active' => (bool) $this->is_active,
+            'orders_count' => (int) ($this->order_products_count ?? 0),
+            'created_at' => $this->created_at?->toISOString(),
+            'updated_at' => $this->updated_at?->toISOString(),
         ];
     }
 }

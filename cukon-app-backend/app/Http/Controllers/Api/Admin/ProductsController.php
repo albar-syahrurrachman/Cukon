@@ -14,7 +14,7 @@ class ProductsController extends Controller
 {
     public function index(): JsonResponse
     {
-        $products = Product::orderBy('name')->get();
+        $products = Product::withCount('orderProducts')->orderBy('name')->get();
 
         return response()->json([
             'success' => true,
