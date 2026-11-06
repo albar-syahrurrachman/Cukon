@@ -309,7 +309,11 @@
         </div>
         <div class="stat-card-mini">
             <div class="icon-box" style="background:#FAF5FF;color:#7C3AED;border-color:rgba(124,58,237,0.2);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="12" x="2" y="6" rx="2"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                    <path d="M6 12h.01M18 12h.01"/>
+                </svg>
             </div>
             <div>
                 <div class="val" style="color:#7C3AED;" x-text="formatMoney(totalInventoryValue)">Rp 0</div>
@@ -400,8 +404,7 @@
                                 <td>
                                     <div style="display:flex;align-items:center;gap:14px;">
                                         <div 
-                                            style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,0.03);"
-                                            :style="getProductAvatarStyle(p.name)"
+                                            style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,0.03);background:linear-gradient(135deg, #FEFBF4 0%, #FDF4DF 100%);color:#B8862E;border:1px solid #ECCB87;"
                                         >
                                             <template x-if="p.photo_url">
                                                 <img :src="p.photo_url" :alt="p.name" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">
@@ -413,10 +416,9 @@
                                         <div>
                                             <div style="font-weight:600;color:#1A1A1D;font-size:14px;" x-text="p.name"></div>
                                             <div style="font-size:12px;color:#6B6E76;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                                <span x-text="getProductSubtitle(p.name)"></span>
-                                                <template x-if="(p.orders_count || 0) > 0">
-                                                    <span style="font-size:10.5px;font-weight:700;color:#B8862E;background:#FDF8ED;padding:1px 6px;border-radius:4px;border:1px solid rgba(184,134,46,0.25);">
-                                                        Laris
+                                                <span x-text="'Terdaftar sejak ' + formatDate(p.created_at)"></span>
+                                                <template x-if="(p.total_sold || 0) > 0">
+                                                    <span style="font-size:11px;font-weight:700;color:#B8862E;background:#FDF8ED;padding:1px 6px;border-radius:4px;border:1px solid rgba(184,134,46,0.25);" x-text="p.total_sold + ' unit terjual'">
                                                     </span>
                                                 </template>
                                             </div>
@@ -436,7 +438,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span style="font-weight:600;color:#1A1A1D;background:#F0F0F2;padding:4px 10px;border-radius:8px;font-size:12px;" x-text="(p.orders_count || 0) + ' kali'"></span>
+                                    <span style="font-weight:600;color:#1A1A1D;background:#F0F0F2;padding:4px 10px;border-radius:8px;font-size:12px;" x-text="(p.total_sold || 0) + ' unit (' + (p.orders_count || 0) + ' order)'"></span>
                                 </td>
                                 <td>
                                     <div 
@@ -642,8 +644,7 @@
             <div style="padding:24px;">
                 <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:16px;background:#F8F9FA;border-radius:12px;border:1px solid #E5E5E7;">
                     <div 
-                        style="width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"
-                        :style="getProductAvatarStyle(detailData.name)"
+                        style="width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:linear-gradient(135deg, #FEFBF4 0%, #FDF4DF 100%);color:#B8862E;border:1px solid #ECCB87;"
                     >
                         <template x-if="detailData.photo_url">
                             <img :src="detailData.photo_url" :alt="detailData.name" style="width:100%;height:100%;object-fit:cover;border-radius:14px;">
@@ -654,7 +655,7 @@
                     </div>
                     <div>
                         <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:#1A1A1D;" x-text="detailData.name"></div>
-                        <div style="font-size:12px;color:#6B6E76;margin-top:3px;" x-text="getProductSubtitle(detailData.name)"></div>
+                        <div style="font-size:12px;color:#6B6E76;margin-top:3px;" x-text="'Terdaftar sejak ' + formatDate(detailData.created_at)"></div>
                     </div>
                 </div>
 
@@ -673,7 +674,7 @@
                     </div>
                     <div style="background:#FFFFFF;border:1px solid #E5E5E7;border-radius:10px;padding:12px 14px;">
                         <div style="font-size:11px;font-weight:600;color:#6B6E76;text-transform:uppercase;letter-spacing:0.5px;">Total Terjual</div>
-                        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:#1A1A1D;margin-top:4px;" x-text="(detailData.orders_count || 0) + ' kali'"></div>
+                        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:#1A1A1D;margin-top:4px;" x-text="(detailData.total_sold || 0) + ' unit (' + (detailData.orders_count || 0) + ' order)'"></div>
                     </div>
                 </div>
 
@@ -855,26 +856,19 @@
                 return list;
             },
 
-            getProductAvatarStyle(name) {
-                const lower = (name || '').toLowerCase();
-                if (lower.includes('pomade') || lower.includes('clay') || lower.includes('wax')) {
-                    return 'background:linear-gradient(135deg, #FEFBF4 0%, #FDF4DF 100%);color:#B8862E;border:1px solid #ECCB87;';
-                } else if (lower.includes('tonic') || lower.includes('oil') || lower.includes('minyak') || lower.includes('serum')) {
-                    return 'background:linear-gradient(135deg, #F4F8FF 0%, #E6F1FE 100%);color:#2563EB;border:1px solid #BFDBFE;';
+            formatDate(dateStr) {
+                if (!dateStr) return '-';
+                try {
+                    const d = new Date(dateStr);
+                    if (isNaN(d.getTime())) return '-';
+                    return d.toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+                } catch (e) {
+                    return '-';
                 }
-                return 'background:linear-gradient(135deg, #FAF7FF 0%, #F2E8FE 100%);color:#7C3AED;border:1px solid #E9D5FF;';
-            },
-
-            getProductSubtitle(name) {
-                const lower = (name || '').toLowerCase();
-                if (lower.includes('tonic') || lower.includes('minyak')) {
-                    return 'Nutrisi & perawatan kesegaran rambut';
-                } else if (lower.includes('pomade') || lower.includes('clay') || lower.includes('wax')) {
-                    return 'Styling rambut & daya tahan maksimal';
-                } else if (lower.includes('shampoo') || lower.includes('sabun')) {
-                    return 'Pembersih higienis & kulit kepala';
-                }
-                return 'Produk grooming barbershop • Tersedia di App';
             },
 
             showAddModal() {

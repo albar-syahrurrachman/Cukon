@@ -14,7 +14,10 @@ class ProductsController extends Controller
 {
     public function index(): JsonResponse
     {
-        $products = Product::withCount('orderProducts')->orderBy('name')->get();
+        $products = Product::withCount('orderProducts')
+            ->withSum('orderProducts as total_sold', 'qty')
+            ->orderBy('name')
+            ->get();
 
         return response()->json([
             'success' => true,
