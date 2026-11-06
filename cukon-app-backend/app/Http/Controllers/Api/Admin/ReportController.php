@@ -33,9 +33,21 @@ class ReportController extends Controller
         $report = $this->reportService->transactionReport(
             $request->validated()['start_date'] ?? null,
             $request->validated()['end_date'] ?? null,
+            true,
         );
 
         $pdf = Pdf::loadView('reports.transactions_pdf', ['report' => $report]);
+        $pdf->render();
+        $canvas = $pdf->getDomPDF()->getCanvas();
+        $font = $pdf->getDomPDF()->getFontMetrics()->getFont('Helvetica', 'normal');
+        $canvas->page_text(
+            38,
+            $canvas->get_height() - 24,
+            'Dokumen Sah Internal CUKON Barbershop - Halaman {PAGE_NUM} dari {PAGE_COUNT}',
+            $font,
+            7,
+            [0.55, 0.57, 0.60],
+        );
 
         return $pdf->download('laporan-transaksi.pdf');
     }

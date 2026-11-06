@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>Laporan Transaksi &amp; Pendapatan - CUKON</title>
     <style>
-        @page { margin: 34px 38px; }
+        @page { margin: 30px 34px 48px; }
         body {
             margin: 0;
             color: #25272C;
@@ -14,8 +14,12 @@
         }
         table { width: 100%; border-collapse: collapse; }
         .header-table { margin-bottom: 0; }
-        .header-left { width: 55%; vertical-align: top; }
-        .header-right { width: 45%; text-align: right; vertical-align: top; }
+        .header-left { width: 54%; vertical-align: top; }
+        .header-right { width: 46%; text-align: right; vertical-align: top; }
+        .brand-lockup { width: auto; }
+        .brand-logo-cell { width: 48px; padding-right: 10px; vertical-align: middle; }
+        .brand-logo { display: block; width: auto; height: 38px; }
+        .brand-copy { vertical-align: middle; }
         .brand-name {
             margin: 0;
             color: #B8862E;
@@ -34,6 +38,7 @@
             letter-spacing: 0.4px;
         }
         .report-meta { margin-top: 3px; color: #666971; font-size: 9px; }
+        .report-reference { margin-top: 5px; color: #777A82; font-size: 8px; }
         .gold-rule { height: 0; margin: 15px 0 18px; border: 0; border-top: 3px solid #B8862E; }
         .section-title {
             margin: 20px 0 9px;
@@ -46,10 +51,14 @@
             width: 25%;
             padding: 11px 10px;
             border: 1px solid #E5E7EB;
+            border-top: 3px solid #2563EB;
             border-radius: 6px;
             background: #F9FAFB;
             vertical-align: top;
         }
+        .kpi-gold { border-top-color: #B8862E; }
+        .kpi-red { border-top-color: #DC2626; }
+        .kpi-green { border-top-color: #10B981; }
         .kpi-label {
             min-height: 24px;
             color: #777A82;
@@ -82,6 +91,35 @@
         }
         .status-table td { padding: 8px 10px; border-bottom: 1px solid #E8E9EC; font-size: 9px; }
         .status-table .number, .status-table .percentage { text-align: right; }
+        .order-table { margin-top: 4px; table-layout: fixed; }
+        .order-table thead { display: table-header-group; }
+        .order-table tr { page-break-inside: avoid; }
+        .order-table th {
+            padding: 6px 5px;
+            border-top: 1px solid #E5E7EB;
+            border-bottom: 1px solid #D9DBDF;
+            background: #F9FAFB;
+            color: #555860;
+            font-size: 7px;
+            font-weight: bold;
+            text-align: left;
+        }
+        .order-table td {
+            padding: 6px 5px;
+            border-bottom: 1px solid #E8E9EC;
+            color: #45474D;
+            font-size: 7px;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+        .order-table .order-number { width: 9%; }
+        .order-table .order-time { width: 13%; }
+        .order-table .order-customer { width: 14%; }
+        .order-table .order-barber { width: 14%; }
+        .order-table .order-services { width: 22%; }
+        .order-table .order-amount { width: 15%; text-align: right; white-space: nowrap; }
+        .order-table .order-status { width: 13%; }
+        .order-table .status-badge { white-space: normal; }
         .status-badge {
             display: inline-block;
             padding: 3px 7px;
@@ -94,16 +132,27 @@
         .status-progress { background: #EFF6FF; color: #2563EB; }
         .status-neutral { background: #F3F4F6; color: #555860; }
         .empty-row { padding: 14px 10px !important; color: #8A8D95; text-align: center; }
-        .signature-wrap { margin-top: 34px; page-break-inside: avoid; }
+        .signature-wrap { margin-top: 30px; page-break-inside: avoid; }
         .signature-table { width: 100%; }
         .signature-spacer { width: 58%; }
         .signature-cell { width: 42%; text-align: center; }
         .signature-title { color: #45474D; font-size: 9px; }
         .signature-role { margin-top: 3px; color: #25272C; font-size: 10px; font-weight: bold; }
+        .digital-seal {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 9px;
+            border: 1px solid #B8862E;
+            border-radius: 4px;
+            color: #8C6A2B;
+            font-size: 7px;
+            font-weight: bold;
+            letter-spacing: 0.6px;
+        }
         .signature-line { height: 48px; border-bottom: 1px solid #777A82; }
         .signature-name { margin-top: 5px; color: #777A82; font-size: 8px; }
         .footer-note {
-            margin-top: 23px;
+            margin-top: 16px;
             padding-top: 8px;
             border-top: 1px solid #E5E7EB;
             color: #8A8D95;
@@ -116,8 +165,17 @@
     <table class="header-table">
         <tr>
             <td class="header-left">
-                <h1 class="brand-name">CUKON</h1>
-                <div class="brand-tagline">Executive Barbershop &amp; Grooming</div>
+                <table class="brand-lockup">
+                    <tr>
+                        @if(file_exists(public_path('assets/logo_cukon.png')))
+                            <td class="brand-logo-cell"><img class="brand-logo" src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('assets/logo_cukon.png'))) }}" alt="Logo CUKON"></td>
+                        @endif
+                        <td class="brand-copy">
+                            <h1 class="brand-name">CUKON</h1>
+                            <div class="brand-tagline">Executive Barbershop &amp; Grooming</div>
+                        </td>
+                    </tr>
+                </table>
                 <div class="office-info">Kantor Operasional CUKON<br>Laporan internal untuk administrasi dan keuangan</div>
             </td>
             <td class="header-right">
@@ -128,6 +186,7 @@
                     s/d
                     {{ \Carbon\Carbon::parse($report['period']['end'])->locale('id')->translatedFormat('d M Y') }}
                 </div>
+                <div class="report-reference">No. Referensi: CKN/FIN/{{ date('Ym') }}/{{ str_pad($report['total_orders'], 3, '0', STR_PAD_LEFT) }}</div>
                 <div class="report-meta">Dicetak: {{ now('Asia/Jakarta')->format('d M Y, H:i') }} WIB</div>
             </td>
         </tr>
@@ -140,15 +199,15 @@
                 <div class="kpi-label">Total Pesanan</div>
                 <div class="kpi-value" style="color:#2563EB;">{{ number_format($report['total_orders'], 0, ',', '.') }}</div>
             </td>
-            <td class="kpi-cell">
+            <td class="kpi-cell kpi-gold">
                 <div class="kpi-label">Total Omzet Transaksi</div>
                 <div class="kpi-value" style="color:#B8862E;">Rp {{ number_format($report['total_revenue'], 0, ',', '.') }}</div>
             </td>
-            <td class="kpi-cell">
+            <td class="kpi-cell kpi-red">
                 <div class="kpi-label">Kas Dipegang Pegawai</div>
                 <div class="kpi-value" style="color:#DC2626;">Rp {{ number_format($report['total_platform_fees'], 0, ',', '.') }}</div>
             </td>
-            <td class="kpi-cell">
+            <td class="kpi-cell kpi-green">
                 <div class="kpi-label">Kas Diterima Kantor</div>
                 <div class="kpi-value" style="color:#10B981;">Rp {{ number_format($report['total_settlement_amount'], 0, ',', '.') }}</div>
             </td>
@@ -221,6 +280,53 @@
         </tbody>
     </table>
 
+    <h2 class="section-title">Rincian Transaksi Pesanan</h2>
+    <table class="order-table">
+        <thead>
+            <tr>
+                <th class="order-number">No. Order</th>
+                <th class="order-time">Waktu</th>
+                <th class="order-customer">Pelanggan</th>
+                <th class="order-barber">Barber</th>
+                <th class="order-services">Layanan &amp; Produk</th>
+                <th class="order-amount">Nominal</th>
+                <th class="order-status">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($report['orders'] ?? [] as $order)
+                @php
+                    $orderLineItems = [];
+                    foreach ($order->items as $item) {
+                        if ($item->service) {
+                            $orderLineItems[] = $item->service->name;
+                        }
+                    }
+                    foreach ($order->products as $productItem) {
+                        if ($productItem->product) {
+                            $orderLineItems[] = $productItem->product->name . ' x' . $productItem->qty;
+                        }
+                    }
+                    $orderStatusLabel = $statusLabels[$order->status] ?? \Illuminate\Support\Str::headline($order->status);
+                    $orderStatusClass = $statusClasses[$order->status] ?? 'status-neutral';
+                @endphp
+                <tr>
+                    <td>#{{ $order->id }}</td>
+                    <td>{{ $order->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                    <td>{{ $order->customer?->name ?? '—' }}</td>
+                    <td>{{ $order->barber?->name ?? '—' }}</td>
+                    <td>{{ $orderLineItems ? implode(', ', $orderLineItems) : '—' }}</td>
+                    <td class="order-amount">Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</td>
+                    <td><span class="status-badge {{ $orderStatusClass }}">{{ $orderStatusLabel }}</span></td>
+                </tr>
+            @empty
+                <tr>
+                    <td class="empty-row" colspan="7">Tidak ada transaksi pesanan pada periode ini.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
     <div class="signature-wrap">
         <table class="signature-table">
             <tr>
@@ -228,6 +334,7 @@
                 <td class="signature-cell">
                     <div class="signature-title">Mengetahui,</div>
                     <div class="signature-role">Admin / Finance CUKON</div>
+                    <div class="digital-seal">DIBUAT OTOMATIS • SISTEM CUKON</div>
                     <div class="signature-line"></div>
                     <div class="signature-name">Nama &amp; tanda tangan</div>
                 </td>

@@ -9,7 +9,11 @@ use Carbon\Carbon;
 
 class ReportService
 {
-    public function transactionReport(?string $startDate = null, ?string $endDate = null): array
+    public function transactionReport(
+        ?string $startDate = null,
+        ?string $endDate = null,
+        bool $includeOrders = false,
+    ): array
     {
         $start = $startDate ? Carbon::parse($startDate)->startOfDay() : Carbon::now()->startOfMonth();
         $end = $endDate ? Carbon::parse($endDate)->endOfDay() : Carbon::now()->endOfDay();
@@ -35,7 +39,7 @@ class ReportService
 
         $totalSettlementAmount = FeeSettlement::whereBetween('settled_at', [$start, $end])->sum('amount');
 
-        return [
+        $report = [
             'period' => [
                 'start' => $start->toDateString(),
                 'end' => $end->toDateString(),
@@ -50,5 +54,19 @@ class ReportService
             'total_settlement_amount' => (float) $totalSettlementAmount,
             'orders_by_status' => $ordersByStatus,
         ];
+
+        if ($includeOrders) {
+            $report['orders'] = (clone $orders)
+                ->with([
+                    'customer:id,name',
+                    'barber:id,name',
+                    'items.service:id,name',
+                    'products.product:id,name',
+                ])
+                ->latest()
+                ->get();
+        }
+
+        return $report;
     }
 }
