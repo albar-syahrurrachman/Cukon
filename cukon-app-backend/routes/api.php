@@ -125,6 +125,7 @@ Route::prefix('v1')->group(function () {
         Route::delete('barbers/{user}', [BarbersController::class, 'destroy']);
 
         // Fee settlements
+        Route::get('fee-settlements', [FeeSettlementController::class, 'allSettlements']);
         Route::get('barbers/{barberId}/fee-settlements', [FeeSettlementController::class, 'index'])->whereNumber('barberId');
         Route::post('barbers/{barberId}/fee-settlements', [FeeSettlementController::class, 'store'])->whereNumber('barberId');
 
