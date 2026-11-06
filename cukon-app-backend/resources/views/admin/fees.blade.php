@@ -8,7 +8,7 @@
     .fee-page { display: grid; gap: 20px; }
     .fee-summary-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 16px;
     }
     .fee-summary-card {
@@ -47,13 +47,19 @@
         border: 1px solid rgba(184, 134, 46, 0.2);
         border-radius: 12px;
     }
+    .fee-summary-icon-red { border-color: rgba(239, 68, 68, 0.2); }
+    .fee-summary-icon-green { border-color: rgba(16, 185, 129, 0.2); }
+    .fee-summary-icon-blue { border-color: rgba(37, 99, 235, 0.2); }
+    .fee-summary-icon-purple { border-color: rgba(124, 58, 237, 0.2); }
     .fee-main-grid {
         display: grid;
         grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
-        align-items: start;
+        align-items: stretch;
         gap: 16px;
     }
     .fee-card {
+        display: flex;
+        flex-direction: column;
         min-width: 0;
         overflow: hidden;
         background: #FFFFFF;
@@ -76,7 +82,7 @@
         font-weight: 700;
     }
     .fee-card-body { padding: 20px; }
-    .fee-table-wrap { width: 100%; overflow-x: auto; }
+    .fee-table-wrap { flex: 1; width: 100%; min-height: 0; overflow-x: auto; }
     .fee-table { width: 100%; border-collapse: collapse; text-align: left; }
     .fee-table th {
         padding: 12px 14px;
@@ -132,10 +138,10 @@
         justify-content: center;
         gap: 6px;
         padding: 6px 12px;
-        border: 1px solid rgba(184, 134, 46, 0.35);
+        border: 1px solid #B8862E;
         border-radius: 8px;
         background: #FDF8ED;
-        color: #B8862E;
+        color: #8C5E14;
         font-family: 'Manrope', sans-serif;
         font-size: 12px;
         font-weight: 700;
@@ -165,40 +171,50 @@
         box-shadow: 0 0 0 3px rgba(184, 134, 46, 0.12);
     }
     .fee-textarea { min-height: 76px; resize: vertical; }
-    .fee-amount-row { display: flex; gap: 8px; }
-    .fee-amount-row .fee-input { flex: 1; min-width: 0; }
+    .fee-currency-input { position: relative; }
+    .fee-currency-prefix {
+        position: absolute;
+        top: 50%;
+        left: 13px;
+        color: #777A82;
+        font-size: 13px;
+        font-weight: 700;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+    .fee-currency-input .fee-input { padding-left: 42px; }
+    .fee-field-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
     .fee-shortcut {
-        padding: 0 12px;
-        border: 1px solid rgba(184, 134, 46, 0.35);
-        border-radius: 10px;
-        background: #FBF3E3;
-        color: #94681F;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #9B6D1F;
         font: 700 11px 'Manrope', sans-serif;
         cursor: pointer;
     }
-    .fee-shortcut:hover:not(:disabled) { background: #F7EBD1; }
-    .fee-shortcut:disabled { opacity: 0.5; cursor: not-allowed; }
-    .fee-selected-card {
-        display: flex;
+    .fee-shortcut:hover:not(:disabled) { color: #6F4A10; text-decoration: underline; }
+    .fee-shortcut:disabled { color: #A0A3AB; cursor: not-allowed; }
+    .fee-selected-info {
+        display: inline-flex;
         align-items: center;
-        gap: 12px;
-        padding: 12px;
-        border: 1px solid #F0F0F2;
-        border-radius: 12px;
-        background: #FCFCFD;
-    }
-    .fee-selected-card .fee-avatar { width: 42px; height: 42px; flex-basis: 42px; }
-    .fee-selected-info { flex: 1; min-width: 0; }
-    .fee-selected-name { color: #1A1A1D; font-size: 13px; font-weight: 700; }
-    .fee-selected-phone { margin-top: 3px; color: #8A8D95; font-size: 11px; }
-    .fee-outstanding-badge {
-        padding: 6px 9px;
-        border-radius: 999px;
-        background: #FEF2F2;
-        color: #DC2626;
+        flex-wrap: wrap;
+        gap: 4px;
+        color: #777A82;
         font-size: 11px;
+        line-height: 1.5;
+    }
+    .fee-selected-info strong { color: #DC2626; font-weight: 700; }
+    .fee-selected-info .fee-info-divider { color: #B7B9BF; padding: 0 2px; }
+    .fee-selected-phone { color: #555860; font-weight: 600; }
+    .fee-balance-amount {
+        color: #DC2626;
+        font-size: 14px;
         font-weight: 700;
-        white-space: nowrap;
     }
     .fee-submit {
         width: 100%;
@@ -210,6 +226,7 @@
         font-size: 13px;
     }
     .fee-submit:hover:not(:disabled) { background: #9B6D1F; color: #FFFFFF; }
+    .fee-main-grid > .fee-card .fee-card-body { flex: 1; }
     .fee-filter-row { display: flex; gap: 9px; width: min(100%, 440px); }
     .fee-search-wrap {
         position: relative;
@@ -309,13 +326,14 @@
         .fee-main-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 700px) {
-        .fee-summary-grid { grid-template-columns: 1fr; gap: 10px; }
+        .fee-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         .fee-summary-card { padding: 16px; }
         .fee-card-header { align-items: flex-start; flex-direction: column; }
         .fee-filter-row { width: 100%; }
         .fee-toast { top: 16px; right: 16px; left: 16px; max-width: none; }
     }
     @media (max-width: 480px) {
+        .fee-summary-grid { grid-template-columns: 1fr; }
         .fee-filter-row { flex-direction: column; }
         .fee-filter-row .fee-select { width: 100%; flex-basis: auto; }
     }
@@ -343,7 +361,7 @@
 
     <section class="fee-summary-grid" aria-label="Ringkasan setoran kas">
         <article class="fee-summary-card">
-            <div class="fee-summary-icon" style="background:rgba(239,68,68,0.11);color:#EF4444;">
+            <div class="fee-summary-icon fee-summary-icon-red" style="background:rgba(239,68,68,0.11);color:#EF4444;">
                 <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/><circle cx="16.5" cy="14.5" r="1.5"/>
                 </svg>
@@ -354,7 +372,7 @@
             </div>
         </article>
         <article class="fee-summary-card">
-            <div class="fee-summary-icon" style="background:rgba(16,185,129,0.11);color:#10B981;border-color:rgba(16,185,129,0.2);">
+            <div class="fee-summary-icon fee-summary-icon-green" style="background:rgba(16,185,129,0.11);color:#10B981;">
                 <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>
                 </svg>
@@ -365,13 +383,24 @@
             </div>
         </article>
         <article class="fee-summary-card">
-            <div class="fee-summary-icon" style="background:rgba(184,134,46,0.12);color:#B8862E;">
+            <div class="fee-summary-icon fee-summary-icon-blue" style="background:rgba(37,99,235,0.1);color:#2563EB;">
+                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>
+                </svg>
+            </div>
+            <div>
+                <div class="fee-summary-value" style="color:#2563EB;" x-text="pagination.total">0</div>
+                <div class="fee-summary-label">Total Transaksi Setoran</div>
+            </div>
+        </article>
+        <article class="fee-summary-card">
+            <div class="fee-summary-icon fee-summary-icon-purple" style="background:rgba(124,58,237,0.1);color:#7C3AED;">
                 <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6m3-3h-6"/>
                 </svg>
             </div>
             <div>
-                <div class="fee-summary-value" style="color:#B8862E;" x-text="summary.total_barbers">0</div>
+                <div class="fee-summary-value" style="color:#7C3AED;" x-text="summary.total_barbers">0</div>
                 <div class="fee-summary-label">Pegawai Barber Terdaftar</div>
             </div>
         </article>
@@ -416,7 +445,8 @@
                                 </td>
                                 <td><span class="fee-rate-badge" x-text="formatFeeRate(barber.platform_fee_rate)"></span></td>
                                 <td>
-                                    <strong :style="{color: Number(barber.outstanding_balance) > 0 ? '#EF4444' : '#10B981'}"
+                                    <strong class="fee-balance-amount"
+                                            :style="{color: Number(barber.outstanding_balance) > 0 ? '#DC2626' : '#10B981'}"
                                             x-text="formatRupiah(barber.outstanding_balance)"></strong>
                                 </td>
                                 <td>
@@ -443,39 +473,34 @@
             </header>
             <div class="fee-card-body">
                 <form class="fee-form" @submit.prevent="recordSettlement()">
-                    <div class="fee-selected-card" x-show="selectedBarber" x-transition x-cloak>
-                        <div class="fee-avatar">
-                            <template x-if="selectedBarber && selectedBarber.photo_url">
-                                <img :src="selectedBarber.photo_url" :alt="selectedBarber ? `Foto ${selectedBarber.name}` : ''">
-                            </template>
-                            <span x-show="selectedBarber && !selectedBarber.photo_url"
-                                  x-text="selectedBarber ? initials(selectedBarber.name) : ''"></span>
-                        </div>
-                        <div class="fee-selected-info">
-                            <div class="fee-selected-name" x-text="selectedBarber ? selectedBarber.name : ''"></div>
-                            <div class="fee-selected-phone" x-text="selectedBarber ? formatPhone(selectedBarber.phone) : ''"></div>
-                        </div>
-                        <span class="fee-outstanding-badge"
-                              x-text="selectedBarber ? `${formatRupiah(selectedBarber.outstanding_balance)} belum disetor` : ''"></span>
-                    </div>
                     <div class="fee-field">
                         <label for="fee-barber">Pegawai Barber</label>
-                        <select id="fee-barber" class="fee-select" x-model="form.barber_id" required>
+                        <select id="fee-barber" class="fee-select" x-model="form.barber_id" @change="onBarberChange($event.target.value)" required>
                             <option value="">Pilih pegawai barber</option>
                             <template x-for="barber in barbers" :key="barber.id">
                                 <option :value="String(barber.id)" x-text="barber.name"></option>
                             </template>
                         </select>
+                        <div class="fee-selected-info" x-show="selectedBarber" x-cloak>
+                            <span>Kas wajib disetor:</span>
+                            <strong x-text="formatRupiah(selectedBarber ? selectedBarber.outstanding_balance : 0)"></strong>
+                            <span class="fee-info-divider">•</span>
+                            <span>No. HP:</span>
+                            <span class="fee-selected-phone" x-text="selectedBarber ? formatPhone(selectedBarber.phone) : ''"></span>
+                        </div>
                     </div>
                     <div class="fee-field">
-                        <label for="fee-amount">Jumlah Setoran (Rp)</label>
-                        <div class="fee-amount-row">
-                            <input id="fee-amount" class="fee-input" type="number" min="0.01" step="0.01"
-                                   :max="selectedBarber ? selectedBarber.outstanding_balance : null"
-                                   placeholder="Contoh: 150000" x-model="form.amount" required>
+                        <div class="fee-field-label-row">
+                            <label for="fee-amount">Jumlah Setoran</label>
                             <button type="button" class="fee-shortcut"
                                     :disabled="!selectedBarber || Number(selectedBarber.outstanding_balance) <= 0"
                                     @click="fillFullAmount()">Setor Penuh</button>
+                        </div>
+                        <div class="fee-currency-input">
+                            <span class="fee-currency-prefix">Rp</span>
+                            <input id="fee-amount" class="fee-input" type="number" min="0.01" step="0.01"
+                                   :max="selectedBarber ? selectedBarber.outstanding_balance : null"
+                                   placeholder="0" x-model="form.amount" required>
                         </div>
                     </div>
                     <div class="fee-field">
@@ -662,10 +687,17 @@
 
             selectBarber(barber) {
                 this.form.barber_id = String(barber.id);
-                this.form.amount = Number(barber.outstanding_balance) > 0 ? String(barber.outstanding_balance) : '';
+                this.onBarberChange();
                 this.form.method = 'cash';
                 document.getElementById('fee-barber')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 document.getElementById('fee-amount')?.focus({ preventScroll: true });
+            },
+
+            onBarberChange(barberId = this.form.barber_id) {
+                this.form.barber_id = barberId;
+                this.form.amount = this.selectedBarber
+                    ? String(this.selectedBarber.outstanding_balance)
+                    : '';
             },
 
             fillFullAmount() {
