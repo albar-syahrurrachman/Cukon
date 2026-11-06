@@ -59,6 +59,30 @@
         border-color: #B8862E;
         box-shadow: 0 0 0 3px rgba(184, 134, 46, 0.12);
     }
+    .settings-password-wrap { position: relative; }
+    .settings-password-input { padding-right: 40px; }
+    .settings-password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #777A82;
+        cursor: pointer;
+        transform: translateY(-50%);
+    }
+    .settings-password-toggle:hover { color: #8C5E14; }
+    .settings-password-toggle:focus-visible {
+        border-radius: 4px;
+        outline: 2px solid rgba(184, 134, 46, 0.45);
+        outline-offset: 2px;
+    }
     .settings-input-group {
         display: flex;
         align-items: stretch;
@@ -225,19 +249,35 @@
                     </div>
                     <div class="settings-field">
                         <label for="admin-phone">Nomor Telepon/WhatsApp Admin</label>
-                        <input id="admin-phone" name="phone" type="tel" class="settings-input" value="{{ old('phone', auth()->user()->phone) }}" autocomplete="tel" maxlength="20" required>
+                        @php
+                            $rawPhone = old('phone', auth()->user()->phone ?? '');
+                            $displayPhone = preg_replace('/^\+?62/', '0', $rawPhone);
+                        @endphp
+                        <input id="admin-phone" name="phone" type="tel" class="settings-input" value="{{ $displayPhone }}" autocomplete="tel" maxlength="20" required>
                     </div>
                     <div class="settings-section">
                         <h4 class="settings-section-title">Ubah Password</h4>
                         <div class="settings-form">
                             <div class="settings-field">
                                 <label for="admin-password">Password Baru</label>
-                                <input id="admin-password" name="password" type="password" class="settings-input" autocomplete="new-password" minlength="6">
+                                <div class="settings-password-wrap" x-data="{ showNewPassword: false }">
+                                    <input id="admin-password" name="password" :type="showNewPassword ? 'text' : 'password'" class="settings-input settings-password-input" autocomplete="new-password" minlength="6">
+                                    <button type="button" class="settings-password-toggle" @click="showNewPassword = !showNewPassword" :aria-label="showNewPassword ? 'Sembunyikan password baru' : 'Tampilkan password baru'" :aria-pressed="showNewPassword">
+                                        <svg x-show="!showNewPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <svg x-show="showNewPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/></svg>
+                                    </button>
+                                </div>
                                 <span class="settings-help">Opsional. Kosongkan jika tidak ingin mengubah password (minimal 6 karakter).</span>
                             </div>
                             <div class="settings-field">
                                 <label for="admin-password-confirmation">Konfirmasi Password Baru</label>
-                                <input id="admin-password-confirmation" name="password_confirmation" type="password" class="settings-input" autocomplete="new-password" minlength="6">
+                                <div class="settings-password-wrap" x-data="{ showConfirmPassword: false }">
+                                    <input id="admin-password-confirmation" name="password_confirmation" :type="showConfirmPassword ? 'text' : 'password'" class="settings-input settings-password-input" autocomplete="new-password" minlength="6">
+                                    <button type="button" class="settings-password-toggle" @click="showConfirmPassword = !showConfirmPassword" :aria-label="showConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'" :aria-pressed="showConfirmPassword">
+                                        <svg x-show="!showConfirmPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <svg x-show="showConfirmPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/></svg>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -251,19 +291,20 @@
         <section class="settings-card">
             <header class="settings-card-header">
                 <h3>Konfigurasi Operasional CUKON</h3>
-                <p class="settings-card-description">Kelola jangkauan layanan, respons pesanan, kas barber, dan loyalitas.</p>
+                <p class="settings-card-description">Kelola tarif transportasi, jangkauan layanan, batas waktu pesanan, dan limit kas kantor.</p>
             </header>
             <div class="settings-card-body">
                 <form class="settings-form" @submit.prevent="saveSettings">
                     <div class="settings-section">
-                        <h4 class="settings-section-title">Jangkauan &amp; Transportasi</h4>
+                        <h4 class="settings-section-title">Tarif &amp; Jangkauan Layanan</h4>
                         <div class="settings-fields-grid">
                             <div class="settings-field">
-                                <label for="travel-fee">Travel Fee per KM</label>
+                                <label for="travel-fee">Biaya Transportasi per KM</label>
                                 <div class="settings-input-group">
                                     <span class="settings-input-affix">Rp</span>
-                                    <input id="travel-fee" type="number" class="settings-input" x-model.number="settings.travel_fee_per_km" min="0" step="500">
+                                    <input id="travel-fee" type="text" inputmode="numeric" class="settings-input" x-model="currencyInputs.travel_fee_per_km" @input="formatCurrencyInput('travel_fee_per_km', $event)" autocomplete="off">
                                 </div>
+                                <span class="settings-help">Tarif ongkos perjalanan barber ke lokasi pelanggan per kilometer</span>
                             </div>
                             <div class="settings-field">
                                 <label for="service-radius">Radius Layanan Maksimal</label>
@@ -271,6 +312,7 @@
                                     <input id="service-radius" type="number" class="settings-input" x-model.number="settings.max_service_radius_km" min="1" step="1">
                                     <span class="settings-input-affix">KM</span>
                                 </div>
+                                <span class="settings-help">Batas jarak maksimal pelanggan dapat memesan layanan cukur ke lokasi</span>
                             </div>
                         </div>
                     </div>
@@ -292,43 +334,19 @@
                                     <span class="settings-input-affix">detik</span>
                                 </div>
                             </div>
-                            <div class="settings-field">
-                                <label for="no-show-timeout">Waktu Tunggu Pelanggan No-Show</label>
-                                <div class="settings-input-group">
-                                    <input id="no-show-timeout" type="number" class="settings-input" x-model.number="settings.no_show_wait_seconds" min="60" step="1">
-                                    <span class="settings-input-affix">detik</span>
-                                </div>
-                            </div>
                         </div>
                     </div>
 
                     <div class="settings-section">
-                        <h4 class="settings-section-title">Kas Barber &amp; Poin Loyalitas</h4>
+                        <h4 class="settings-section-title">Limit Kas Pegawai Barber</h4>
                         <div class="settings-fields-grid">
-                            <div class="settings-field">
+                            <div class="settings-field" style="grid-column:1 / -1;">
                                 <label for="max-balance">Batas Maksimal Kas Dipegang Barber</label>
                                 <div class="settings-input-group">
                                     <span class="settings-input-affix">Rp</span>
-                                    <input id="max-balance" type="number" class="settings-input" x-model.number="settings.max_outstanding_balance" min="0" step="50000">
+                                    <input id="max-balance" type="text" inputmode="numeric" class="settings-input" x-model="currencyInputs.max_outstanding_balance" @input="formatCurrencyInput('max_outstanding_balance', $event)" autocomplete="off">
                                 </div>
-                            </div>
-                            <div class="settings-field">
-                                <label for="loyalty-points">Poin Loyalitas per Rp Transaksi</label>
-                                <input id="loyalty-points" type="number" class="settings-input" x-model.number="settings.loyalty_points_per_idr" min="0" step="0.001">
-                            </div>
-                            <div class="settings-field">
-                                <label for="loyalty-value">Nilai Tukar 1 Poin</label>
-                                <div class="settings-input-group">
-                                    <span class="settings-input-affix">Rp</span>
-                                    <input id="loyalty-value" type="number" class="settings-input" x-model.number="settings.loyalty_point_value_idr" min="1" step="1">
-                                </div>
-                            </div>
-                            <div class="settings-field">
-                                <label for="platform-fee">Platform Fee Rate Default</label>
-                                <div class="settings-input-group">
-                                    <input id="platform-fee" type="number" class="settings-input" x-model.number="displayPlatformFeeRate" min="0" max="100" step="1">
-                                    <span class="settings-input-affix">%</span>
-                                </div>
+                                <span class="settings-help">Jika kas tunai yang dipegang melewati batas ini, akun barber otomatis diblokir dari status Online sampai setoran diserahkan ke admin.</span>
                             </div>
                         </div>
                     </div>
@@ -346,25 +364,21 @@
     document.addEventListener('alpine:init', () => {
         Alpine.data('settingsManager', () => ({
             loading: false,
-            displayPlatformFeeRate: 20,
             toast: { show: false, message: '', type: 'success' },
             toastTimeout: null,
             settings: {
                 travel_fee_per_km: 3000,
                 max_service_radius_km: 15,
-                platform_fee_rate: 0.20,
                 order_accept_timeout_seconds: 30,
                 max_searching_wait_seconds: 900,
-                no_show_wait_seconds: 300,
-                max_outstanding_balance: 500000,
-                loyalty_points_per_idr: 0.001,
-                loyalty_point_value_idr: 100
+                max_outstanding_balance: 500000
+            },
+            currencyInputs: {
+                travel_fee_per_km: new Intl.NumberFormat('id-ID').format(3000),
+                max_outstanding_balance: new Intl.NumberFormat('id-ID').format(500000)
             },
 
             async init() {
-                this.$watch('displayPlatformFeeRate', (value) => {
-                    this.settings.platform_fee_rate = Number(value) / 100;
-                });
                 const profileSuccess = this.$root.dataset.profileSuccess;
                 const profileError = this.$root.dataset.profileError;
                 if (profileError || profileSuccess) {
@@ -391,12 +405,11 @@
                     if (!res.ok || !data.success || !data.data) {
                         throw new Error(data.message || 'Gagal memuat konfigurasi operasional.');
                     }
-                    for (const [key, value] of Object.entries(data.data)) {
-                        if (key in this.settings) {
-                            this.settings[key] = Number(value);
-                        }
+                    for (const key of Object.keys(this.settings)) {
+                        if (key in data.data) this.settings[key] = Number(data.data[key]);
                     }
-                    this.displayPlatformFeeRate = Math.round(this.settings.platform_fee_rate * 100);
+                    this.currencyInputs.travel_fee_per_km = this.formatCurrency(this.settings.travel_fee_per_km);
+                    this.currencyInputs.max_outstanding_balance = this.formatCurrency(this.settings.max_outstanding_balance);
                 } catch (error) {
                     if (error.message !== 'Unauthorized') {
                         console.error('Fetch settings error:', error);
@@ -413,6 +426,13 @@
                 }
                 this.loading = true;
                 try {
+                    const activeSettings = {
+                        travel_fee_per_km: this.parseCurrency(this.currencyInputs.travel_fee_per_km),
+                        max_service_radius_km: this.settings.max_service_radius_km,
+                        order_accept_timeout_seconds: this.settings.order_accept_timeout_seconds,
+                        max_searching_wait_seconds: this.settings.max_searching_wait_seconds,
+                        max_outstanding_balance: this.parseCurrency(this.currencyInputs.max_outstanding_balance)
+                    };
                     const res = await window.adminFetch('/api/v1/admin/settings', {
                         method: 'PUT',
                         headers: {
@@ -420,7 +440,7 @@
                             'Content-Type': 'application/json',
                             'Accept': 'application/json'
                         },
-                        body: JSON.stringify(this.settings)
+                        body: JSON.stringify(activeSettings)
                     });
                     const data = await res.json();
                     if (!res.ok || !data.success) {
@@ -435,6 +455,22 @@
                 } finally {
                     this.loading = false;
                 }
+            },
+
+            formatCurrencyInput(key, event) {
+                const digits = String(event.target.value).replace(/\D/g, '');
+                const formatted = digits ? this.formatCurrency(Number(digits)) : '';
+                this.currencyInputs[key] = formatted;
+                event.target.value = formatted;
+                event.target.setSelectionRange(formatted.length, formatted.length);
+            },
+
+            formatCurrency(value) {
+                return new Intl.NumberFormat('id-ID').format(Number(value) || 0);
+            },
+
+            parseCurrency(value) {
+                return Number(String(value).replace(/\D/g, ''));
             },
 
             showToast(message, type = 'success') {
