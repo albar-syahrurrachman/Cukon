@@ -1,78 +1,240 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Laporan Transaksi - CUKON</title>
+    <title>Laporan Transaksi &amp; Pendapatan - CUKON</title>
     <style>
-        body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 14px; color: #1B1D21; line-height: 1.5; }
-        h1 { font-size: 20px; font-weight: bold; margin-bottom: 5px; color: #B8862E; }
-        h2 { font-size: 16px; margin-bottom: 15px; color: #3B3E45; }
-        .period { font-size: 12px; color: #6B6E76; margin-bottom: 20px; }
-        .grid { display: block; width: 100%; margin-bottom: 20px; }
-        .card { display: inline-block; width: 48%; margin-bottom: 10px; padding: 10px; background: #F7F7F8; border-radius: 8px; vertical-align: top; }
-        .card-title { font-size: 12px; color: #6B6E76; margin-bottom: 5px; }
-        .card-value { font-size: 18px; font-weight: bold; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #E5E5E7; }
-        th { font-size: 12px; font-weight: bold; color: #3B3E45; background: #F7F7F8; }
-        td { font-size: 13px; }
+        @page { margin: 34px 38px; }
+        body {
+            margin: 0;
+            color: #25272C;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 10px;
+            line-height: 1.45;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        .header-table { margin-bottom: 0; }
+        .header-left { width: 55%; vertical-align: top; }
+        .header-right { width: 45%; text-align: right; vertical-align: top; }
+        .brand-name {
+            margin: 0;
+            color: #B8862E;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+        .brand-tagline { margin-top: 3px; color: #45474D; font-size: 10px; font-weight: bold; }
+        .office-info { margin-top: 7px; color: #777A82; font-size: 9px; }
+        .report-title {
+            margin: 2px 0 7px;
+            color: #25272C;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.4px;
+        }
+        .report-meta { margin-top: 3px; color: #666971; font-size: 9px; }
+        .gold-rule { height: 0; margin: 15px 0 18px; border: 0; border-top: 3px solid #B8862E; }
+        .section-title {
+            margin: 20px 0 9px;
+            color: #25272C;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .kpi-table { table-layout: fixed; border-spacing: 6px 0; }
+        .kpi-cell {
+            width: 25%;
+            padding: 11px 10px;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            background: #F9FAFB;
+            vertical-align: top;
+        }
+        .kpi-label {
+            min-height: 24px;
+            color: #777A82;
+            font-size: 8px;
+            font-weight: bold;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+        }
+        .kpi-value { margin-top: 6px; font-size: 15px; font-weight: bold; white-space: nowrap; }
+        .summary-table { margin-top: 4px; }
+        .summary-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #E8E9EC;
+            font-size: 10px;
+        }
+        .summary-table td:last-child { width: 34%; text-align: right; font-weight: bold; white-space: nowrap; }
+        .summary-table tr:last-child td { border-bottom: 0; }
+        .status-table { margin-top: 4px; }
+        .status-table th {
+            padding: 8px 10px;
+            border-top: 1px solid #E5E7EB;
+            border-bottom: 1px solid #D9DBDF;
+            background: #F9FAFB;
+            color: #555860;
+            font-size: 8px;
+            font-weight: bold;
+            letter-spacing: 0.35px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+        .status-table td { padding: 8px 10px; border-bottom: 1px solid #E8E9EC; font-size: 9px; }
+        .status-table .number, .status-table .percentage { text-align: right; }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 7px;
+            border-radius: 10px;
+            font-size: 8px;
+            font-weight: bold;
+        }
+        .status-completed { background: #ECFDF5; color: #07875E; }
+        .status-canceled { background: #FEF2F2; color: #DC2626; }
+        .status-progress { background: #EFF6FF; color: #2563EB; }
+        .status-neutral { background: #F3F4F6; color: #555860; }
+        .empty-row { padding: 14px 10px !important; color: #8A8D95; text-align: center; }
+        .signature-wrap { margin-top: 34px; page-break-inside: avoid; }
+        .signature-table { width: 100%; }
+        .signature-spacer { width: 58%; }
+        .signature-cell { width: 42%; text-align: center; }
+        .signature-title { color: #45474D; font-size: 9px; }
+        .signature-role { margin-top: 3px; color: #25272C; font-size: 10px; font-weight: bold; }
+        .signature-line { height: 48px; border-bottom: 1px solid #777A82; }
+        .signature-name { margin-top: 5px; color: #777A82; font-size: 8px; }
+        .footer-note {
+            margin-top: 23px;
+            padding-top: 8px;
+            border-top: 1px solid #E5E7EB;
+            color: #8A8D95;
+            font-size: 8px;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
-    <h1>CUKON - Executive Barbershop</h1>
-    <h2>Laporan Transaksi & Pendapatan</h2>
-    <div class="period">
-        Periode: {{ $report['period']['start'] }} s/d {{ $report['period']['end'] }}
-    </div>
+    <table class="header-table">
+        <tr>
+            <td class="header-left">
+                <h1 class="brand-name">CUKON</h1>
+                <div class="brand-tagline">Executive Barbershop &amp; Grooming</div>
+                <div class="office-info">Kantor Operasional CUKON<br>Laporan internal untuk administrasi dan keuangan</div>
+            </td>
+            <td class="header-right">
+                <div class="report-title">LAPORAN TRANSAKSI &amp; PENDAPATAN</div>
+                <div class="report-meta">
+                    Periode:
+                    {{ \Carbon\Carbon::parse($report['period']['start'])->locale('id')->translatedFormat('d M Y') }}
+                    s/d
+                    {{ \Carbon\Carbon::parse($report['period']['end'])->locale('id')->translatedFormat('d M Y') }}
+                </div>
+                <div class="report-meta">Dicetak: {{ now('Asia/Jakarta')->format('d M Y, H:i') }} WIB</div>
+            </td>
+        </tr>
+    </table>
+    <hr class="gold-rule">
 
-    <div class="grid">
-        <div class="card">
-            <div class="card-title">Total Pesanan</div>
-            <div class="card-value">{{ $report['total_orders'] }}</div>
-        </div>
-        <div class="card">
-            <div class="card-title">Total Pendapatan Transaksi</div>
-            <div class="card-value">Rp {{ number_format($report['total_revenue'], 0, ',', '.') }}</div>
-        </div>
-        <div class="card">
-            <div class="card-title">Pendapatan Platform Fee (Utang Pegawai)</div>
-            <div class="card-value">Rp {{ number_format($report['total_platform_fees'], 0, ',', '.') }}</div>
-        </div>
-        <div class="card">
-            <div class="card-title">Setoran Fee Diterima</div>
-            <div class="card-value" style="color: #2E9E5B;">Rp {{ number_format($report['total_settled'], 0, ',', '.') }}</div>
-        </div>
-        <div class="card">
-            <div class="card-title">Sisa Utang Fee Pegawai</div>
-            <div class="card-value" style="color: #D64545;">Rp {{ number_format($report['total_outstanding'], 0, ',', '.') }}</div>
-        </div>
-    </div>
+    <table class="kpi-table">
+        <tr>
+            <td class="kpi-cell">
+                <div class="kpi-label">Total Pesanan</div>
+                <div class="kpi-value" style="color:#2563EB;">{{ number_format($report['total_orders'], 0, ',', '.') }}</div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-label">Total Omzet Transaksi</div>
+                <div class="kpi-value" style="color:#B8862E;">Rp {{ number_format($report['total_revenue'], 0, ',', '.') }}</div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-label">Kas Dipegang Pegawai</div>
+                <div class="kpi-value" style="color:#DC2626;">Rp {{ number_format($report['total_platform_fees'], 0, ',', '.') }}</div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-label">Kas Diterima Kantor</div>
+                <div class="kpi-value" style="color:#10B981;">Rp {{ number_format($report['total_settlement_amount'], 0, ',', '.') }}</div>
+            </td>
+        </tr>
+    </table>
 
-    <h3>Rincian Pesanan Berdasarkan Status</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Status</th>
-                <th>Jumlah</th>
-            </tr>
-        </thead>
+    <h2 class="section-title">Komponen Pendapatan &amp; Kas Kantor</h2>
+    <table class="summary-table">
         <tbody>
-            @foreach($report['orders_by_status'] as $status => $count)
             <tr>
-                <td>{{ ucfirst(str_replace('_', ' ', $status)) }}</td>
-                <td>{{ $count }}</td>
+                <td>Subtotal Layanan &amp; Produk</td>
+                <td>Rp {{ number_format($report['total_service_revenue'], 0, ',', '.') }}</td>
             </tr>
-            @endforeach
-            @if(empty($report['orders_by_status']))
             <tr>
-                <td colspan="2" style="text-align: center; color: #9A9CA3;">Tidak ada data</td>
+                <td>Biaya Transportasi / Perjalanan</td>
+                <td>Rp {{ number_format($report['total_travel_fee'], 0, ',', '.') }}</td>
             </tr>
-            @endif
+            <tr>
+                <td>Kas Kantor Diterima (Disahkan)</td>
+                <td style="color:#10B981;">Rp {{ number_format($report['total_settlement_amount'], 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td>Sisa Kas Belum Disetor Pegawai</td>
+                <td style="color:#DC2626;">Rp {{ number_format($report['total_outstanding'], 0, ',', '.') }}</td>
+            </tr>
         </tbody>
     </table>
 
-    <div style="margin-top: 40px; font-size: 11px; color: #9A9CA3; text-align: center;">
-        Dicetak pada: {{ now()->format('Y-m-d H:i:s') }}
+    @php
+        $statusCounts = $report['orders_by_status'] ?? [];
+        $totalStatusOrders = array_sum($statusCounts);
+        $statusLabels = [
+            'completed' => 'Selesai',
+            'canceled' => 'Dibatalkan',
+            'in_progress' => 'Sedang Dikerjakan',
+            'accepted' => 'Menuju Lokasi',
+            'on_the_way' => 'Menuju Lokasi',
+            'searching' => 'Mencari Barber',
+            'expired' => 'Kedaluwarsa',
+        ];
+        $statusClasses = [
+            'completed' => 'status-completed',
+            'canceled' => 'status-canceled',
+            'in_progress' => 'status-progress',
+            'accepted' => 'status-progress',
+            'on_the_way' => 'status-progress',
+        ];
+    @endphp
+    <h2 class="section-title">Rincian Pesanan Berdasarkan Status</h2>
+    <table class="status-table">
+        <thead>
+            <tr>
+                <th>Status</th>
+                <th style="text-align:right;">Jumlah Pesanan</th>
+                <th style="text-align:right;">Persentase</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($statusCounts as $status => $count)
+                <tr>
+                    <td><span class="status-badge {{ $statusClasses[$status] ?? 'status-neutral' }}">{{ $statusLabels[$status] ?? \Illuminate\Support\Str::headline($status) }}</span></td>
+                    <td class="number">{{ number_format($count, 0, ',', '.') }}</td>
+                    <td class="percentage">{{ number_format($totalStatusOrders > 0 ? ($count / $totalStatusOrders) * 100 : 0, 1, ',', '.') }}%</td>
+                </tr>
+            @empty
+                <tr>
+                    <td class="empty-row" colspan="3">Tidak ada data pesanan pada periode ini.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <div class="signature-wrap">
+        <table class="signature-table">
+            <tr>
+                <td class="signature-spacer"></td>
+                <td class="signature-cell">
+                    <div class="signature-title">Mengetahui,</div>
+                    <div class="signature-role">Admin / Finance CUKON</div>
+                    <div class="signature-line"></div>
+                    <div class="signature-name">Nama &amp; tanda tangan</div>
+                </td>
+            </tr>
+        </table>
     </div>
+
+    <div class="footer-note">Dokumen ini dihasilkan secara otomatis oleh Sistem Manajemen CUKON.</div>
 </body>
 </html>
