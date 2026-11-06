@@ -138,27 +138,9 @@
         .signature-cell { width: 42%; text-align: center; }
         .signature-title { color: #45474D; font-size: 9px; }
         .signature-role { margin-top: 3px; color: #25272C; font-size: 10px; font-weight: bold; }
-        .digital-seal {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 6px 9px;
-            border: 1px solid #B8862E;
-            border-radius: 4px;
-            color: #8C6A2B;
-            font-size: 7px;
-            font-weight: bold;
-            letter-spacing: 0.6px;
-        }
-        .signature-line { height: 48px; border-bottom: 1px solid #777A82; }
-        .signature-name { margin-top: 5px; color: #777A82; font-size: 8px; }
-        .footer-note {
-            margin-top: 16px;
-            padding-top: 8px;
-            border-top: 1px solid #E5E7EB;
-            color: #8A8D95;
-            font-size: 8px;
-            text-align: center;
-        }
+        .signature-space { height: 55px; }
+        .signature-line { width: 180px; margin: 0 auto; border-bottom: 1px solid #333333; }
+        .signature-name { margin-top: 5px; color: #666666; font-size: 8px; }
     </style>
 </head>
 <body>
@@ -334,14 +316,12 @@
                 <td class="signature-cell">
                     <div class="signature-title">Mengetahui,</div>
                     <div class="signature-role">Admin / Finance CUKON</div>
-                    <div class="digital-seal">DIBUAT OTOMATIS • SISTEM CUKON</div>
-                    <div class="signature-line"></div>
-                    <div class="signature-name">Nama &amp; tanda tangan</div>
+                    <div class="signature-space" style="height: 55px;"></div>
+                    <div class="signature-line" style="border-bottom: 1px solid #333; width: 180px; margin: 0 auto;"></div>
+                    <div class="signature-name" style="margin-top: 5px; color: #666; font-size: 8px;">( Nama &amp; Tanda Tangan )</div>
                 </td>
             </tr>
         </table>
     </div>
-
-    <div class="footer-note">Dokumen ini dihasilkan secara otomatis oleh Sistem Manajemen CUKON.</div>
 </body>
 </html>
