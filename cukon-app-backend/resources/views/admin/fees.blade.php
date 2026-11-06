@@ -119,7 +119,7 @@
     .fee-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .fee-employee-name { color: #1A1A1D; font-weight: 700; }
     .fee-employee-phone { margin-top: 3px; color: #8A8D95; font-size: 11px; }
-    .fee-rate-badge, .fee-method-badge {
+    .fee-method-badge {
         display: inline-flex;
         align-items: center;
         gap: 5px;
@@ -129,9 +129,19 @@
         font-weight: 700;
         white-space: nowrap;
     }
-    .fee-rate-badge { background: #FBF3E3; color: #9B6D1F; }
     .fee-method-cash { background: #ECFDF5; color: #07875E; }
     .fee-method-transfer { background: #EFF6FF; color: #2563EB; }
+    .fee-status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .fee-status-pending { background: #FEF2F2; color: #DC2626; }
+    .fee-status-settled { background: #ECFDF5; color: #07875E; }
     .fee-action-button {
         display: inline-flex;
         align-items: center;
@@ -417,7 +427,7 @@
             <div class="fee-table-wrap">
                 <table class="fee-table">
                     <thead>
-                        <tr><th>Pegawai</th><th>Fee Rate</th><th>Kas Dipegang</th><th>Aksi</th></tr>
+                        <tr><th>Pegawai</th><th>Kas Dipegang</th><th>Status Kas</th><th>Aksi</th></tr>
                     </thead>
                     <tbody>
                         <template x-if="loadingBarbers">
@@ -443,11 +453,15 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td><span class="fee-rate-badge" x-text="formatFeeRate(barber.platform_fee_rate)"></span></td>
                                 <td>
                                     <strong class="fee-balance-amount"
                                             :style="{color: Number(barber.outstanding_balance) > 0 ? '#DC2626' : '#10B981'}"
                                             x-text="formatRupiah(barber.outstanding_balance)"></strong>
+                                </td>
+                                <td>
+                                    <span class="fee-status-badge"
+                                          :class="Number(barber.outstanding_balance) > 0 ? 'fee-status-pending' : 'fee-status-settled'"
+                                          x-text="Number(barber.outstanding_balance) > 0 ? 'Perlu Disetor' : 'Lunas'"></span>
                                 </td>
                                 <td>
                                     <button type="button" class="fee-action-button"
@@ -498,16 +512,15 @@
                         </div>
                         <div class="fee-currency-input">
                             <span class="fee-currency-prefix">Rp</span>
-                            <input id="fee-amount" class="fee-input" type="number" min="0.01" step="0.01"
-                                   :max="selectedBarber ? selectedBarber.outstanding_balance : null"
-                                   placeholder="0" x-model="form.amount" required>
+                            <input id="fee-amount" class="fee-input" type="text" inputmode="numeric"
+                                   placeholder="0" x-model="form.amount" @input="formatAmountInput()" required>
                         </div>
                     </div>
                     <div class="fee-field">
                         <label for="fee-method">Metode Pembayaran</label>
                         <select id="fee-method" class="fee-select" x-model="form.method" required>
-                            <option value="cash">Tunai</option>
-                            <option value="transfer">Transfer Bank</option>
+                            <option value="cash">Tunai (Cash)</option>
+                            <option value="transfer">Transfer Bank / E-Wallet</option>
                         </select>
                     </div>
                     <div class="fee-field">
@@ -539,8 +552,8 @@
                 </div>
                 <select class="fee-select" aria-label="Filter metode pembayaran" x-model="filters.method" @change="loadSettlements(1)">
                     <option value="">Semua metode</option>
-                    <option value="cash">Tunai</option>
-                    <option value="transfer">Transfer</option>
+                    <option value="cash">Tunai (Cash)</option>
+                    <option value="transfer">Transfer Bank / E-Wallet</option>
                 </select>
             </div>
         </header>
@@ -579,7 +592,7 @@
                             <td>
                                 <span class="fee-method-badge"
                                       :class="settlement.method === 'cash' ? 'fee-method-cash' : 'fee-method-transfer'"
-                                      x-text="settlement.method === 'cash' ? 'Tunai' : 'Transfer Bank'"></span>
+                                      x-text="settlement.method === 'cash' ? 'Tunai (Cash)' : 'Transfer Bank / E-Wallet'"></span>
                             </td>
                             <td x-text="settlement.confirmed_by ? settlement.confirmed_by.name : '—'"></td>
                             <td x-text="settlement.note || '—'"></td>
@@ -696,20 +709,20 @@
             onBarberChange(barberId = this.form.barber_id) {
                 this.form.barber_id = barberId;
                 this.form.amount = this.selectedBarber
-                    ? String(this.selectedBarber.outstanding_balance)
+                    ? this.formatAmount(this.selectedBarber.outstanding_balance)
                     : '';
             },
 
             fillFullAmount() {
                 if (this.selectedBarber) {
-                    this.form.amount = String(this.selectedBarber.outstanding_balance);
+                    this.form.amount = this.formatAmount(this.selectedBarber.outstanding_balance);
                 }
             },
 
             async recordSettlement() {
                 if (this.saving || !this.selectedBarber) return;
 
-                const amount = Number(this.form.amount);
+                const amount = Number(String(this.form.amount).replace(/\D/g, ''));
                 const outstanding = Number(this.selectedBarber.outstanding_balance);
                 if (!Number.isFinite(amount) || amount <= 0) {
                     this.showToast('Jumlah setoran harus lebih dari 0.', 'error');
@@ -747,9 +760,16 @@
                 return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(amount)}`;
             },
 
-            formatFeeRate(value) {
-                const rate = value === null || value === undefined || value === '' ? 0.2 : Number(value);
-                return `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(rate * 100)}%`;
+            formatAmount(value, fromInput = false) {
+                const amount = fromInput
+                    ? Number(String(value ?? '').replace(/\D/g, ''))
+                    : Math.round(Number(value));
+                if (!Number.isFinite(amount) || amount <= 0) return '';
+                return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(amount);
+            },
+
+            formatAmountInput() {
+                this.form.amount = this.formatAmount(this.form.amount, true);
             },
 
             formatPhone(phone) {
