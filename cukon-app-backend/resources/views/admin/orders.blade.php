@@ -5,15 +5,169 @@
 
 @section('content')
 <style>
+    .orders-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .orders-summary-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+        padding: 18px 20px;
+        background: #FFFFFF;
+        border: 1px solid #E5E5E7;
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .orders-summary-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        border: 1px solid;
+        border-radius: 12px;
+    }
+    .orders-summary-icon-blue { border-color: rgba(37, 99, 235, 0.2); background: rgba(37, 99, 235, 0.08); color: #2563EB; }
+    .orders-summary-icon-green { border-color: rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.08); color: #10B981; }
+    .orders-summary-icon-gold { border-color: rgba(184, 134, 46, 0.2); background: rgba(184, 134, 46, 0.1); color: #B8862E; }
+    .orders-summary-icon-red { border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.08); color: #EF4444; }
+    .orders-summary-value {
+        color: #1A1A1D;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+    .orders-summary-label {
+        margin-top: 3px;
+        color: #777A82;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .orders-filter-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .orders-search-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+    }
+    .orders-search-wrap svg {
+        position: absolute;
+        top: 50%;
+        left: 13px;
+        width: 17px;
+        height: 17px;
+        color: #8A8D95;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+    .orders-search-input {
+        width: 100%;
+        min-height: 42px;
+        padding-left: 40px !important;
+        border: 1px solid #E0E1E4 !important;
+        border-radius: 10px !important;
+    }
     .filter-select {
         appearance: none;
         -webkit-appearance: none;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B6E76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
         background-repeat: no-repeat;
         background-position: right 14px center;
+        border: 1px solid #E0E1E4 !important;
+        border-radius: 10px !important;
         padding-right: 38px !important;
         cursor: pointer;
     }
+    .orders-customer, .orders-barber {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 160px;
+    }
+    .orders-customer-avatar, .orders-barber-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        overflow: hidden;
+        border-radius: 50%;
+        background: #FBF3E3;
+        color: #B8862E;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .orders-customer-avatar img, .orders-barber-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .orders-customer-name, .orders-barber-name {
+        color: #1A1A1D;
+        font-weight: 700;
+    }
+    .orders-customer-phone {
+        margin-top: 3px;
+        color: #8A8D95;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+    .orders-unassigned {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border: 1px solid #E5E7EB;
+        border-radius: 999px;
+        background: #F3F4F6;
+        color: #6B7280;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .orders-id-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 7px;
+        background: #F3F4F6;
+        color: #3F4148;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .orders-total { color: #1A1A1D; font-weight: 700; white-space: nowrap; }
+    .orders-detail-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 12px;
+        border: 1px solid #B8862E;
+        border-radius: 8px;
+        background: #FDF8ED;
+        color: #8C5E14;
+        font-family: 'Manrope', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .orders-detail-button:hover { background: #B8862E; color: #FFFFFF; }
     .cukon-modal-backdrop {
         position: fixed;
         inset: 0;
@@ -65,6 +219,15 @@
     @media (max-width: 600px) {
         .toast-banner { top: 16px; right: 16px; left: 16px; max-width: none; }
     }
+    @media (max-width: 992px) {
+        .orders-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+        .orders-summary-grid { gap: 10px; }
+        .orders-summary-card { gap: 10px; padding: 14px; }
+        .orders-filter-row { align-items: stretch; flex-direction: column; }
+        .orders-filter-row .filter-select { width: 100% !important; }
+    }
 </style>
 <div x-data="ordersManager()" x-init="init()">
     <div
@@ -96,10 +259,53 @@
         <span x-text="toast.message"></span>
     </div>
 
+    <section class="orders-summary-grid" aria-label="Ringkasan operasional pesanan">
+        <article class="orders-summary-card">
+            <div class="orders-summary-icon orders-summary-icon-blue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1ZM9 10h6M9 14h6M9 18h3"/></svg>
+            </div>
+            <div>
+                <div class="orders-summary-value" x-text="orders.length"></div>
+                <div class="orders-summary-label">Total Pesanan</div>
+            </div>
+        </article>
+        <article class="orders-summary-card">
+            <div class="orders-summary-icon orders-summary-icon-green">
+                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            </div>
+            <div>
+                <div class="orders-summary-value" x-text="completedOrdersCount"></div>
+                <div class="orders-summary-label">Pesanan Selesai</div>
+            </div>
+        </article>
+        <article class="orders-summary-card">
+            <div class="orders-summary-icon orders-summary-icon-gold">
+                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div>
+                <div class="orders-summary-value" x-text="activeOrdersCount"></div>
+                <div class="orders-summary-label">Pesanan Aktif / Proses</div>
+            </div>
+        </article>
+        <article class="orders-summary-card">
+            <div class="orders-summary-icon orders-summary-icon-red">
+                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+            </div>
+            <div>
+                <div class="orders-summary-value" x-text="canceledOrdersCount"></div>
+                <div class="orders-summary-label">Pesanan Dibatalkan</div>
+            </div>
+        </article>
+    </section>
+
     <!-- Filter -->
-    <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+    <div class="orders-filter-row">
+        <label class="orders-search-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" class="form-input orders-search-input" x-model="searchQuery" placeholder="Cari ID pesanan, nama pelanggan, atau barber..." aria-label="Cari pesanan">
+        </label>
         <select class="form-select filter-select" x-model="statusFilter" style="width:auto;min-width:160px;">
-            <option value="">Semua Status</option>
+            <option value="">Filter Status</option>
             <option value="searching">Mencari Barber</option>
             <option value="accepted">Barber Ditugaskan</option>
             <option value="on_the_way">Menuju Lokasi</option>
@@ -108,7 +314,6 @@
             <option value="completed">Selesai</option>
             <option value="canceled">Dibatalkan</option>
         </select>
-        <input type="text" class="form-input" x-model="searchQuery" placeholder="Cari ID, nama, atau layanan..." style="width:300px;max-width:100%;min-width:280px;">
     </div>
 
     <div class="card">
@@ -130,15 +335,47 @@
                     <tbody>
                         <template x-for="o in filteredOrders" :key="o.id">
                             <tr>
-                                <td style="font-weight:600;" x-text="'#' + String(o.id).padStart(7, '0')"></td>
-                                <td x-text="o.customer"></td>
-                                <td x-html="o.barber || '<span style=\'color:#9A9CA3;\'>—</span>'"></td>
+                                <td><span class="orders-id-badge" x-text="'#' + String(o.id).padStart(7, '0')"></span></td>
+                                <td>
+                                    <div class="orders-customer">
+                                        <span class="orders-customer-avatar">
+                                            <template x-if="o.customerPhoto">
+                                                <img :src="o.customerPhoto" :alt="o.customer">
+                                            </template>
+                                            <template x-if="!o.customerPhoto">
+                                                <span x-text="o.customerInitials"></span>
+                                            </template>
+                                        </span>
+                                        <div>
+                                            <div class="orders-customer-name" x-text="o.customer"></div>
+                                            <div class="orders-customer-phone" x-text="formatPhone(o.customerPhone)"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <template x-if="o.barber">
+                                        <div class="orders-barber">
+                                            <span class="orders-barber-avatar">
+                                                <template x-if="o.barberPhoto">
+                                                    <img :src="o.barberPhoto" :alt="o.barber">
+                                                </template>
+                                                <template x-if="!o.barberPhoto">
+                                                    <span x-text="o.barberInitials"></span>
+                                                </template>
+                                            </span>
+                                            <span class="orders-barber-name" x-text="o.barber"></span>
+                                        </div>
+                                    </template>
+                                    <template x-if="!o.barber">
+                                        <span class="orders-unassigned">Belum Ditugaskan</span>
+                                    </template>
+                                </td>
                                 <td x-text="o.services"></td>
-                                <td style="font-weight:600;" x-text="'Rp ' + Number(o.total).toLocaleString('id-ID')"></td>
+                                <td class="orders-total" x-text="formatMoney(o.total)"></td>
                                 <td x-html="getStatusBadge(o.status)"></td>
                                 <td style="font-size:13px;color:#6B6E76;" x-text="o.time"></td>
                                 <td>
-                                    <button class="btn btn-secondary btn-sm" @click="viewOrder(o.id)">Detail</button>
+                                    <button class="orders-detail-button" @click="viewOrder(o.id)">Detail</button>
                                 </td>
                             </tr>
                         </template>
@@ -397,10 +634,17 @@ document.addEventListener('alpine:init', () => {
         },
 
         formatOrderSummary(o) {
+            const customer = o.customer || {};
+            const barber = o.barber || {};
             return {
                 id: o.id,
-                customer: o.customer?.name || '-',
-                barber: o.barber?.name || null,
+                customer: customer.name || '-',
+                customerPhone: customer.phone || '',
+                customerPhoto: customer.photo_url || '',
+                customerInitials: this.getInitials(customer.name),
+                barber: barber.name || null,
+                barberPhoto: barber.photo_url || '',
+                barberInitials: this.getInitials(barber.name),
                 services: (o.items || []).map(i => i.service_name || '').join(', '),
                 total: o.total_price || 0,
                 status: o.status,
@@ -420,6 +664,18 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        get completedOrdersCount() {
+            return this.orders.filter(order => order.status === 'completed').length;
+        },
+
+        get activeOrdersCount() {
+            return this.orders.filter(order => !['completed', 'canceled'].includes(order.status)).length;
+        },
+
+        get canceledOrdersCount() {
+            return this.orders.filter(order => order.status === 'canceled').length;
+        },
+
         get filteredOrders() {
             return this.orders.filter(o => {
                 if (this.statusFilter && o.status !== this.statusFilter) return false;
@@ -430,6 +686,7 @@ document.addEventListener('alpine:init', () => {
                         String(o.id),
                         paddedId,
                         o.customer,
+                        o.customerPhone || '',
                         o.barber || '',
                         o.services || '',
                     ].some(value => String(value).toLowerCase().includes(search));
@@ -583,10 +840,22 @@ document.addEventListener('alpine:init', () => {
 
         formatPhone(phone) {
             if (!phone) return '-';
-            let p = String(phone).trim();
-            if (p.startsWith('+62')) p = '0' + p.slice(3);
-            else if (p.startsWith('62')) p = '0' + p.slice(2);
-            return p;
+            let digits = String(phone).replace(/\D/g, '');
+            if (digits.startsWith('62')) digits = '0' + digits.slice(2);
+            if (digits.length >= 9 && digits.startsWith('0')) {
+                return digits.replace(/^(0\d{3})(\d{4})(\d+)$/, '$1-$2-$3');
+            }
+            return digits || '-';
+        },
+
+        getInitials(name) {
+            return String(name || '-')
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part.charAt(0))
+                .join('')
+                .toUpperCase();
         },
         
         formatDate(dateStr) {
