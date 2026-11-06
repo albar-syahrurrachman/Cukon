@@ -130,11 +130,18 @@
         width: 36px;
         height: 36px;
         flex: 0 0 36px;
+        overflow: hidden;
         border-radius: 50%;
         background: #FBF3E3;
         color: #B8862E;
         font-size: 12px;
         font-weight: 700;
+    }
+    .dash-customer-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
     }
     .dash-customer-name { color: #1A1A1D; font-weight: 700; }
     .dash-order-total { color: #1A1A1D; font-weight: 700; white-space: nowrap; }
@@ -300,7 +307,14 @@
                                 <td><span class="dash-order-id" x-text="'#' + String(o.id).padStart(7, '0')"></span></td>
                                 <td>
                                     <div class="dash-customer">
-                                        <span class="dash-customer-avatar" x-text="getInitials(o.customer?.name)"></span>
+                                        <span class="dash-customer-avatar">
+                                            <template x-if="o.customer?.photo_url">
+                                                <img :src="o.customer.photo_url" :alt="o.customer?.name">
+                                            </template>
+                                            <template x-if="!o.customer?.photo_url">
+                                                <span x-text="getInitials(o.customer?.name)"></span>
+                                            </template>
+                                        </span>
                                         <span class="dash-customer-name" x-text="o.customer?.name || '-'"></span>
                                     </div>
                                 </td>
