@@ -15,11 +15,12 @@ class ReportService
         $end = $endDate ? Carbon::parse($endDate)->endOfDay() : Carbon::now()->endOfDay();
 
         $orders = Order::whereBetween('created_at', [$start, $end]);
+        $completedOrders = (clone $orders)->where('status', 'completed');
 
         $totalOrders = (clone $orders)->count();
-        $totalRevenue = (clone $orders)->sum('total_price');
-        $totalServiceRevenue = (clone $orders)->sum('service_price_subtotal');
-        $totalTravelFee = (clone $orders)->sum('travel_fee');
+        $totalRevenue = (clone $completedOrders)->sum('total_price');
+        $totalServiceRevenue = (clone $completedOrders)->sum('service_price_subtotal');
+        $totalTravelFee = (clone $completedOrders)->sum('travel_fee');
 
         $ordersByStatus = (clone $orders)
             ->selectRaw('status, count(*) as count')

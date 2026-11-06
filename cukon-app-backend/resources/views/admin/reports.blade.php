@@ -15,6 +15,12 @@
     .report-filter-card, .report-card { overflow: hidden; border-radius: 16px; }
     .report-filter-body { display: grid; gap: 16px; padding: 18px 20px; }
     .report-preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .report-period {
+        margin-top: -8px;
+        color: #777A82;
+        font-size: 12px;
+        line-height: 1.5;
+    }
     .report-preset {
         padding: 7px 12px;
         border: 1px solid #E0E1E4;
@@ -187,7 +193,12 @@
                 <button type="button" class="report-preset" :class="activePreset === 'today' ? 'report-preset-active' : ''" @click="setPreset('today')">Hari Ini</button>
                 <button type="button" class="report-preset" :class="activePreset === 'last7' ? 'report-preset-active' : ''" @click="setPreset('last7')">7 Hari Terakhir</button>
                 <button type="button" class="report-preset" :class="activePreset === 'month' ? 'report-preset-active' : ''" @click="setPreset('month')">Bulan Ini</button>
+                <button type="button" class="report-preset" :class="activePreset === 'all' ? 'report-preset-active' : ''" @click="setPreset('all')">Semua Waktu</button>
             </div>
+            <p class="report-period">
+                Menampilkan data dari <strong x-text="formatPeriodDate(filters.start_date)"></strong>
+                s/d <strong x-text="formatPeriodDate(filters.end_date)"></strong>
+            </p>
             <form class="report-filter-form" @submit.prevent="fetchReport()">
                 <div class="report-date-field">
                     <label class="report-date-label" for="report-start-date">Tanggal Mulai</label>
@@ -319,11 +330,26 @@ document.addEventListener('alpine:init', () => {
                 start.setDate(start.getDate() - 6);
             } else if (preset === 'month') {
                 start.setDate(1);
+            } else if (preset === 'all') {
+                this.filters.start_date = '2026-01-01';
+                this.filters.end_date = this.formatDateInput(end);
+                if (load) this.fetchReport();
+                return;
             }
 
             this.filters.start_date = this.formatDateInput(start);
             this.filters.end_date = this.formatDateInput(end);
             if (load) this.fetchReport();
+        },
+
+        formatPeriodDate(value) {
+            if (!value) return '—';
+            const [year, month, day] = value.split('-').map(Number);
+            return new Intl.DateTimeFormat('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+            }).format(new Date(year, month - 1, day));
         },
 
         async fetchReport() {
