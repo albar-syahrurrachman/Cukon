@@ -5,68 +5,216 @@
 
 @section('content')
 <style>
-    .dash-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
-    @media (min-width: 1024px) {
-        .dash-grid { grid-template-columns: 1fr 1fr !important; }
+    .dash-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
     }
-    .dash-grid .grid-inner { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 1024px) {
-        .dash-grid .grid-inner { grid-template-columns: 1fr 1fr !important; }
+    .dash-kpi-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+        padding: 18px 20px;
+        background: #FFFFFF;
+        border: 1px solid #E5E5E7;
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .dash-kpi-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        border: 1px solid;
+        border-radius: 12px;
+    }
+    .dash-kpi-icon-gold { border-color: rgba(184, 134, 46, 0.2); background: rgba(184, 134, 46, 0.1); color: #B8862E; }
+    .dash-kpi-icon-blue { border-color: rgba(37, 99, 235, 0.2); background: rgba(37, 99, 235, 0.08); color: #2563EB; }
+    .dash-kpi-icon-purple { border-color: rgba(124, 58, 237, 0.2); background: rgba(124, 58, 237, 0.08); color: #7C3AED; }
+    .dash-kpi-icon-red { border-color: rgba(220, 38, 38, 0.2); background: rgba(220, 38, 38, 0.08); color: #DC2626; }
+    .dash-kpi-value {
+        color: #1A1A1D;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+    .dash-kpi-label {
+        margin-top: 3px;
+        color: #777A82;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .dash-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: stretch;
+        margin-bottom: 20px;
+    }
+    .dash-grid > .card { min-width: 0; height: 100%; }
+    .dash-grid .grid-inner {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .dash-status-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 82px;
+        padding: 14px;
+        border: 1px solid #E5E5E7;
+        border-radius: 12px;
+        background: #FAFAFB;
+        text-align: center;
+    }
+    .dash-status-value {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .dash-status-searching { color: #D97706; }
+    .dash-status-running { color: #2563EB; }
+    .dash-status-completed { color: #10B981; }
+    .dash-status-canceled { color: #DC2626; }
+    .dash-status-label { margin-top: 4px; color: #777A82; font-size: 11px; font-weight: 600; }
+    .dash-outline-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border: 1px solid #B8862E;
+        border-radius: 8px;
+        background: #FDF8ED;
+        color: #8C5E14;
+        font-family: 'Manrope', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .dash-outline-button:hover { background: #B8862E; color: #FFFFFF; }
+    .dash-order-id {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 7px;
+        background: #F3F4F6;
+        color: #3F4148;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .dash-customer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 160px;
+    }
+    .dash-customer-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        border-radius: 50%;
+        background: #FBF3E3;
+        color: #B8862E;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .dash-customer-name { color: #1A1A1D; font-weight: 700; }
+    .dash-order-total { color: #1A1A1D; font-weight: 700; white-space: nowrap; }
+    .dash-status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .dash-badge-neutral { background: #F3F4F6; color: #6B7280; }
+    .dash-badge-warning { background: #FEF3C7; color: #D97706; }
+    .dash-badge-progress { background: #EFF6FF; color: #2563EB; }
+    .dash-badge-success { background: #ECFDF5; color: #10B981; }
+    .dash-badge-danger { background: #FEF2F2; color: #DC2626; }
+    @media (max-width: 1100px) {
+        .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dash-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+        .dash-kpi-grid { gap: 10px; }
+        .dash-kpi-card { gap: 10px; padding: 14px; }
+        .dash-grid .grid-inner { gap: 10px; }
     }
 </style>
 <div x-data="dashboardManager()" x-init="init()">
     <!-- KPI Grid -->
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div>
-                <div class="kpi-value" x-text="formatMoney(kpi.today_revenue)">Rp 0</div>
-                <div class="kpi-label">Pendapatan Hari Ini</div>
-            </div>
-            <div class="kpi-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="20" height="12" x="2" y="6" rx="2"/>
+    <div class="dash-kpi-grid">
+        <div class="dash-kpi-card">
+            <div class="dash-kpi-icon dash-kpi-icon-gold">
+                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="6" width="20" height="12" rx="2"/>
                     <circle cx="12" cy="12" r="2"/>
                     <path d="M6 12h.01M18 12h.01"/>
                 </svg>
             </div>
+            <div>
+                <div class="dash-kpi-value" x-text="formatMoney(kpi.today_revenue)">Rp 0</div>
+                <div class="dash-kpi-label">Pendapatan Hari Ini</div>
+            </div>
         </div>
 
-        <div class="kpi-card">
-            <div>
-                <div class="kpi-value" x-text="kpi.today_orders">0</div>
-                <div class="kpi-label">Pesanan Hari Ini</div>
-            </div>
-            <div class="kpi-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <div class="dash-kpi-card">
+            <div class="dash-kpi-icon dash-kpi-icon-blue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
                     <path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"/>
                     <path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>
                 </svg>
             </div>
+            <div>
+                <div class="dash-kpi-value" x-text="kpi.today_orders">0</div>
+                <div class="dash-kpi-label">Pesanan Hari Ini</div>
+            </div>
         </div>
 
-        <div class="kpi-card">
-            <div>
-                <div class="kpi-value" x-text="kpi.active_orders">0</div>
-                <div class="kpi-label">Pesanan Aktif</div>
-            </div>
-            <div class="kpi-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <div class="dash-kpi-card">
+            <div class="dash-kpi-icon dash-kpi-icon-purple">
+                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
                 </svg>
             </div>
+            <div>
+                <div class="dash-kpi-value" x-text="kpi.active_orders">0</div>
+                <div class="dash-kpi-label">Pesanan Aktif</div>
+            </div>
         </div>
 
-        <div class="kpi-card">
-            <div>
-                <div class="kpi-value" style="color:#B8862E;" x-text="formatMoney(kpi.unsettled_fee)">Rp 0</div>
-                <div class="kpi-label">Kas Dipegang Pegawai</div>
-            </div>
-            <div class="kpi-icon" style="background: rgba(184,134,46,0.12);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <div class="dash-kpi-card">
+            <div class="dash-kpi-icon dash-kpi-icon-red">
+                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
                     <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
                 </svg>
+            </div>
+            <div>
+                <div class="dash-kpi-value" style="color:#DC2626;" x-text="formatMoney(kpi.unsettled_fee)">Rp 0</div>
+                <div class="dash-kpi-label">Kas Dipegang Pegawai</div>
             </div>
         </div>
     </div>
@@ -80,7 +228,7 @@
                     <span :class="barbersOnline > 0 ? 'badge badge-success' : 'badge badge-neutral'"
                           x-text="barbersOnline + ' Online'">0 Online</span>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" @click="toggleFullscreen()" style="display:flex;align-items:center;gap:6px;padding:10px 14px;">
+                <button type="button" class="dash-outline-button" @click="toggleFullscreen()">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                     Full Screen
                 </button>
@@ -106,21 +254,21 @@
             </div>
             <div class="card-body">
                 <div class="grid-inner">
-                    <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
-                        <div style="font-size:24px;font-weight:700;color:#E08A2E;" x-text="statusSummary.searching">0</div>
-                        <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Mencari</div>
+                    <div class="dash-status-card">
+                        <div class="dash-status-value dash-status-searching" x-text="statusSummary.searching">0</div>
+                        <div class="dash-status-label">Mencari</div>
                     </div>
-                    <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
-                        <div style="font-size:24px;font-weight:700;color:#3B7DDB;" x-text="(statusSummary.accepted || 0) + (statusSummary.in_progress || 0) + (statusSummary.on_the_way || 0)">0</div>
-                        <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Berjalan</div>
+                    <div class="dash-status-card">
+                        <div class="dash-status-value dash-status-running" x-text="(statusSummary.accepted || 0) + (statusSummary.in_progress || 0) + (statusSummary.on_the_way || 0)">0</div>
+                        <div class="dash-status-label">Berjalan</div>
                     </div>
-                    <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
-                        <div style="font-size:24px;font-weight:700;color:#2E9E5B;" x-text="statusSummary.completed">0</div>
-                        <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Selesai</div>
+                    <div class="dash-status-card">
+                        <div class="dash-status-value dash-status-completed" x-text="statusSummary.completed">0</div>
+                        <div class="dash-status-label">Selesai</div>
                     </div>
-                    <div style="text-align:center;padding:12px;background:#F7F7F8;border-radius:10px;">
-                        <div style="font-size:24px;font-weight:700;color:#D64545;" x-text="statusSummary.canceled">0</div>
-                        <div style="font-size:12px;color:#9A9CA3;margin-top:4px;">Dibatalkan</div>
+                    <div class="dash-status-card">
+                        <div class="dash-status-value dash-status-canceled" x-text="statusSummary.canceled">0</div>
+                        <div class="dash-status-label">Dibatalkan</div>
                     </div>
                 </div>
             </div>
@@ -131,7 +279,7 @@
     <div class="card">
         <div class="card-header">
             <h3>Pesanan Terbaru</h3>
-            <a href="{{ route('admin.orders') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
+            <a href="{{ route('admin.orders') }}" class="dash-outline-button">Lihat Semua</a>
         </div>
         <div class="card-body" style="padding:0;">
             <div class="table-container">
@@ -149,10 +297,15 @@
                     <tbody>
                         <template x-for="o in recentOrders.slice(0, 5)" :key="o.id">
                             <tr>
-                                <td style="font-weight:600;" x-text="'#' + String(o.id).padStart(7, '0')"></td>
-                                <td x-text="o.customer?.name || '-'"></td>
+                                <td><span class="dash-order-id" x-text="'#' + String(o.id).padStart(7, '0')"></span></td>
+                                <td>
+                                    <div class="dash-customer">
+                                        <span class="dash-customer-avatar" x-text="getInitials(o.customer?.name)"></span>
+                                        <span class="dash-customer-name" x-text="o.customer?.name || '-'"></span>
+                                    </div>
+                                </td>
                                 <td x-text="(o.items || []).map(i => i.service_name).join(', ').slice(0, 30)"></td>
-                                <td style="font-weight:600;" x-text="formatMoney(o.total_price)"></td>
+                                <td class="dash-order-total" x-text="formatMoney(o.total_price)"></td>
                                 <td x-html="getStatusBadge(o.status)"></td>
                                 <td style="font-size:13px;color:#6B6E76;" x-text="formatDate(o.created_at)"></td>
                             </tr>
@@ -442,16 +595,29 @@ document.addEventListener('alpine:init', () => {
             }) + ' WIB';
         },
 
+        getInitials(name) {
+            return String(name || '-')
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part.charAt(0))
+                .join('')
+                .toUpperCase();
+        },
+
         getStatusBadge(status) {
             const map = {
-                'searching': '<span class="badge badge-warning">Mencari</span>',
-                'accepted': '<span class="badge badge-progress">Diterima</span>',
-                'on_the_way': '<span class="badge badge-progress">Menuju</span>',
-                'in_progress': '<span class="badge badge-progress">Cukur</span>',
-                'completed': '<span class="badge badge-success">Selesai</span>',
-                'canceled': '<span class="badge badge-danger">Batal</span>',
+                'created': '<span class="dash-status-badge dash-badge-neutral">Dibuat</span>',
+                'searching': '<span class="dash-status-badge dash-badge-warning">Mencari</span>',
+                'accepted': '<span class="dash-status-badge dash-badge-progress">Diterima</span>',
+                'on_the_way': '<span class="dash-status-badge dash-badge-progress">Menuju</span>',
+                'arrived': '<span class="dash-status-badge dash-badge-progress">Tiba</span>',
+                'in_progress': '<span class="dash-status-badge dash-badge-progress">Cukur</span>',
+                'completed': '<span class="dash-status-badge dash-badge-success">Selesai</span>',
+                'canceled': '<span class="dash-status-badge dash-badge-danger">Dibatalkan</span>',
+                'expired': '<span class="dash-status-badge dash-badge-neutral">Kedaluwarsa</span>',
             };
-            return map[status] || status;
+            return map[status] || '<span class="dash-status-badge dash-badge-neutral">Status diperbarui</span>';
         }
     }));
 });
