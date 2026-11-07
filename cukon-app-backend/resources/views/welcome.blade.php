@@ -42,15 +42,6 @@
         .wave-top svg, .wave-bottom svg { display: block; width: calc(100% + 1.3px); height: 60px; }
         .wave-top .shape-fill, .wave-bottom .shape-fill { fill: #0B0B0B; }
         
-        .spline-wrapper {
-            position: relative; width: 100%; padding-bottom: 75%; background-color: transparent;
-        }
-        @media (min-width: 1024px) {
-            .spline-wrapper { padding-bottom: 0; height: 500px; }
-        }
-        .spline-wrapper spline-viewer {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-        }
     </style>
 </head>
 <body class="bg-dark text-white antialiased selection:bg-gold-500 selection:text-white" 
@@ -92,9 +83,9 @@
             <!-- Left: Logo -->
             <a href="#" class="flex items-center shrink-0 z-10">
                 @if(!empty($cms['logo']))
-                    <img src="{{ $cms['logo'] }}" alt="CUKON" class="w-auto object-contain transition-all duration-500 brightness-0 invert" :class="scrolled ? 'h-9' : 'h-11'">
+                    <img src="{{ $cms['logo'] }}" alt="CUKON" class="h-10 sm:h-11 w-auto object-contain brightness-0 invert">
                 @else
-                    <img src="/assets/logo_cukon.png" alt="CUKON" class="w-auto object-contain transition-all duration-500 brightness-0 invert" :class="scrolled ? 'h-9' : 'h-11'">
+                    <img src="/assets/logo_cukon.png" alt="CUKON" class="h-10 sm:h-11 w-auto object-contain brightness-0 invert">
                 @endif
             </a>
             
@@ -195,31 +186,60 @@
                     </div>
                 </div>
 
-                <!-- KANAN: 3D Kotak Premium -->
-                <div class="w-full lg:w-1/2 order-1 lg:order-2 flex justify-center lg:justify-end mt-0">
-                    <div class="w-full max-w-[540px] aspect-square lg:aspect-auto lg:h-[540px] bg-panel rounded-[2.5rem] relative overflow-hidden border border-border shadow-2xl group hover:border-gold-500/50 transition-all duration-700">
-                        <script type="module" src="https://cdn.spline.design/@splinetool/viewer@2.0.13/build/spline-viewer.js"></script>
-                        <spline-viewer id="cukon-spline" url="https://prod.spline.design/XLPDX4dSB1W2onCF/scene.splinecode" style="background: transparent; width:100%; height:100%;"></spline-viewer>
-                        <script>
-                            (function() {
-                                const viewer = document.getElementById("cukon-spline");
-                                const injectStyle = () => {
-                                    if (viewer && viewer.shadowRoot) {
-                                        const style = document.createElement('style');
-                                        style.textContent = '#logo { display: none !important; opacity: 0 !important; pointer-events: none !important; }';
-                                        viewer.shadowRoot.appendChild(style);
-                                        return true;
-                                    }
-                                    return false;
-                                };
-                                if (!injectStyle()) {
-                                    const fastInterval = setInterval(() => {
-                                        if (injectStyle()) clearInterval(fastInterval);
-                                    }, 10);
-                                    setTimeout(() => clearInterval(fastInterval), 5000);
-                                }
-                            })();
-                        </script>
+                <!-- KANAN: Mockup aplikasi CUKON -->
+                <div class="w-full lg:w-1/2 order-1 lg:order-2 flex justify-center lg:justify-end mt-0 py-8 lg:py-12">
+                    <div class="relative w-full max-w-[440px] flex justify-center">
+                        <div class="absolute z-20 top-8 -left-2 sm:-left-8 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#171717]/85 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl">
+                            <span class="text-lg text-gold-500">★</span>
+                            <span class="text-[11px] sm:text-xs leading-tight"><strong class="text-white">4.9 Rating Layanan</strong><br><span class="text-white/60">(1.200+ Ulasan)</span></span>
+                        </div>
+                        <div class="absolute z-20 bottom-8 -right-2 sm:-right-6 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#171717]/85 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-gold-500/20 text-sm font-bold text-gold-500">✓</span>
+                            <span class="text-[11px] sm:text-xs font-semibold text-white leading-tight">100% Alat Steril<br><span class="font-normal text-white/60">&amp; Higienis</span></span>
+                        </div>
+
+                        <div class="relative w-[min(82vw,330px)] rounded-[2.8rem] border-[6px] border-[#2A2A2A] bg-[#090909] p-3 shadow-2xl">
+                            <div class="absolute left-1/2 top-2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#2A2A2A]"></div>
+                            <div class="overflow-hidden rounded-[2.15rem] bg-[#101010]">
+                                <div class="flex items-center justify-between px-5 pb-3 pt-7 text-[10px] font-semibold text-white/75">
+                                    <span>9:41</span><span class="flex items-center gap-1"><iconify-icon icon="solar:signal-bold"></iconify-icon><iconify-icon icon="solar:wi-fi-router-bold"></iconify-icon><iconify-icon icon="solar:battery-charge-bold"></iconify-icon></span>
+                                </div>
+                                <div class="px-5 pb-6">
+                                    <div class="mb-5 flex items-center justify-between">
+                                        <div><p class="text-[10px] uppercase tracking-[0.2em] text-gold-500">Grooming, on demand</p><p class="mt-1 text-2xl font-extrabold tracking-[0.15em] text-white">CUKON</p></div>
+                                        <span class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5"><iconify-icon icon="solar:bell-linear" class="text-xl text-white"></iconify-icon></span>
+                                    </div>
+                                    <div class="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2.5 text-[10px] font-semibold text-emerald-300">
+                                        <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span> Barber Terdekat Tersedia
+                                    </div>
+                                    <div class="mb-4 overflow-hidden rounded-2xl border border-white/10 bg-[#181818]">
+                                        <div class="relative h-28">
+                                            <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop" alt="Interior barbershop CUKON" class="h-full w-full object-cover opacity-80">
+                                            <span class="absolute right-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-gold-400">★ 4.9</span>
+                                        </div>
+                                        <div class="p-3.5">
+                                            <div class="flex items-center gap-3">
+                                                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=120&auto=format&fit=crop" alt="Barber profesional" class="h-11 w-11 rounded-full border border-gold-500/60 object-cover">
+                                                <div><p class="text-sm font-bold text-white">Rizky Pratama</p><p class="mt-0.5 text-[10px] text-white/50">Barber Profesional</p></div>
+                                            </div>
+                                            <div class="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-[10px] text-white/65">
+                                                <iconify-icon icon="solar:clock-circle-linear" class="text-base text-gold-500"></iconify-icon> 15-20 Menit ke Lokasi Anda
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-4 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                                        <div class="flex items-center justify-between text-[10px]"><span class="font-semibold text-white">Rute pemesanan</span><span class="text-emerald-300">Barber menuju Anda</span></div>
+                                        <div class="relative mt-3 flex items-center justify-between px-1">
+                                            <span class="z-10 flex h-7 w-7 items-center justify-center rounded-full bg-gold-500 text-black"><iconify-icon icon="solar:scissors-linear"></iconify-icon></span>
+                                            <span class="absolute left-7 right-7 border-t border-dashed border-gold-500/60"></span>
+                                            <span class="z-10 flex h-7 w-7 items-center justify-center rounded-full border border-gold-500 bg-[#141414] text-gold-500"><iconify-icon icon="solar:map-point-bold"></iconify-icon></span>
+                                        </div>
+                                        <div class="mt-1 flex justify-between text-[9px] text-white/45"><span>Barber</span><span>Lokasi Anda</span></div>
+                                    </div>
+                                    <button type="button" class="w-full rounded-xl bg-gold-500 py-3.5 text-xs font-bold text-black shadow-lg shadow-gold-500/10">Panggil Barber Sekarang</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 
@@ -237,15 +257,25 @@
             </svg>
         </div>
 
+        @php
+            $sliderDefaults = [
+                1 => ['image' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=2070&auto=format&fit=crop', 'text' => 'Layanan Grooming Panggilan Kelas Eksekutif — Langsung ke Lokasi Anda'],
+                2 => ['image' => 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop', 'text' => 'Barber Berpengalaman dengan Standar Sterilisasi Peralatan Medis'],
+                3 => ['image' => 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=2070&auto=format&fit=crop', 'text' => 'Ritual Cukur dan Perawatan Lengkap untuk Pria Modern'],
+            ];
+        @endphp
         <div class="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10 py-4">
-            <div class="swiper mySwiper w-full h-[50vh] md:h-[60vh] lg:h-[70vh] rounded-[2.5rem] overflow-hidden shadow-2xl border border-border">
+            <div class="swiper mySwiper w-full h-[50vh] min-h-[320px] md:h-[60vh] lg:h-[70vh] rounded-[2.5rem] overflow-hidden shadow-2xl border border-border">
                 <div class="swiper-wrapper">
                     @for($i=1; $i<=3; $i++)
-                        @if(!empty($cms["slider_image_$i"]))
-                        <div class="swiper-slide bg-dark">
-                            <img src="{{ $cms["slider_image_$i"] }}" class="w-full h-full object-cover opacity-90" alt="Poster {{ $i }}">
+                        <div class="swiper-slide relative bg-dark">
+                            <img src="{{ !empty($cms["slider_image_$i"]) ? $cms["slider_image_$i"] : $sliderDefaults[$i]['image'] }}" class="absolute inset-0 h-full w-full object-cover opacity-75" alt="Banner CUKON {{ $i }}">
+                            <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent"></div>
+                            <div class="absolute inset-x-0 bottom-0 z-10 p-7 sm:p-10 lg:p-16">
+                                <span class="mb-3 block text-[10px] font-bold uppercase tracking-[0.25em] text-gold-500 sm:text-xs">CUKON Executive Grooming</span>
+                                <p class="max-w-2xl font-serif text-2xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl">{{ $sliderDefaults[$i]['text'] }}</p>
+                            </div>
                         </div>
-                        @endif
                     @endfor
                 </div>
                 <div class="swiper-pagination"></div>
@@ -288,7 +318,13 @@
                 <!-- Service 1 -->
                 <div class="border border-border bg-panel p-10 flex flex-col rounded-sm hover:border-white/40 transition-colors duration-300 group">
                     <h3 class="font-serif text-2xl font-medium text-white mb-3">Signature Haircut</h3>
-                    <p class="text-[14px] text-white/60 font-light mb-8">Standar keunggulan untuk perawatan dan penataan rambut pria terbaik.</p>
+                    <p class="text-[14px] text-white/60 font-light mb-5">Standar keunggulan untuk perawatan dan penataan rambut pria terbaik.</p>
+                    <div class="mb-8 flex items-baseline justify-between border-b border-white/10 pb-5">
+                        <span class="font-serif text-3xl font-semibold text-white">Rp 45.000</span>
+                        <span class="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-gold-500 bg-gold-500/10 border border-gold-500/25 px-2.5 py-1 rounded-full">
+                            <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> 35 Menit
+                        </span>
+                    </div>
                     <ul class="text-[14px] text-white/80 font-light space-y-4 mb-10 flex-grow">
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Konsultasi gaya & bentuk wajah</li>
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Cuci rambut & pijat relaksasi kepala</li>
@@ -301,7 +337,13 @@
                 <div class="border border-gold-500 bg-[#151310] p-10 flex flex-col rounded-sm relative transform lg:-translate-y-6 shadow-[0_0_30px_rgba(200,166,90,0.05)]">
                     <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gold-500 text-black text-[11px] font-medium px-5 py-1.5 tracking-[0.1em] uppercase rounded-sm shadow-sm">Paling Populer</div>
                     <h3 class="font-serif text-2xl font-medium text-gold-500 mb-3">Haircut + Beard Grooming</h3>
-                    <p class="text-[14px] text-white/60 font-light mb-8">Ritual perawatan lengkap untuk penampilan berkelas dan rapi maksimal.</p>
+                    <p class="text-[14px] text-white/60 font-light mb-5">Ritual perawatan lengkap untuk penampilan berkelas dan rapi maksimal.</p>
+                    <div class="mb-8 flex items-baseline justify-between border-b border-gold-500/20 pb-5">
+                        <span class="font-serif text-3xl font-semibold text-gold-500">Rp 65.000</span>
+                        <span class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-black bg-gold-500 px-2.5 py-1 rounded-full shadow-sm">
+                            <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> 50 Menit
+                        </span>
+                    </div>
                     <ul class="text-[14px] text-white/80 font-light space-y-4 mb-10 flex-grow">
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Semua fasilitas Signature Haircut</li>
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Desain & perapian jenggot/kumis</li>
@@ -313,7 +355,13 @@
                 <!-- Service 3 -->
                 <div class="border border-border bg-panel p-10 flex flex-col rounded-sm hover:border-white/40 transition-colors duration-300 group">
                     <h3 class="font-serif text-2xl font-medium text-white mb-3">Executive Luxury Experience</h3>
-                    <p class="text-[14px] text-white/60 font-light mb-8">Pengalaman perawatan eksklusif terbaik yang dirancang untuk kesegaran dan relaksasi total.</p>
+                    <p class="text-[14px] text-white/60 font-light mb-5">Pengalaman perawatan eksklusif terbaik yang dirancang untuk kesegaran dan relaksasi total.</p>
+                    <div class="mb-8 flex items-baseline justify-between border-b border-white/10 pb-5">
+                        <span class="font-serif text-3xl font-semibold text-white">Rp 100.000</span>
+                        <span class="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-gold-500 bg-gold-500/10 border border-gold-500/25 px-2.5 py-1 rounded-full">
+                            <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> 75 Menit
+                        </span>
+                    </div>
                     <ul class="text-[14px] text-white/80 font-light space-y-4 mb-10 flex-grow">
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Semua fasilitas Haircut + Beard Grooming</li>
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Perawatan rambut & tonik revitalisasi</li>
@@ -353,13 +401,19 @@
                 <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-white mb-6">Galeri Kami</h2>
                 <div class="w-12 h-[1px] bg-gold-500 mx-auto"></div>
             </div>
+            @php
+                $galleryDefaults = [
+                    1 => ['image' => 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=800&auto=format&fit=crop', 'alt' => 'Modern Classic Fade Haircut'],
+                    2 => ['image' => 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=800&auto=format&fit=crop', 'alt' => 'Beard Grooming & Styling'],
+                    3 => ['image' => 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=800&auto=format&fit=crop', 'alt' => 'Classic Hot Towel Shave'],
+                    4 => ['image' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop', 'alt' => 'Professional Barbershop Tools'],
+                ];
+            @endphp
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
                 @for($i=1; $i<=4; $i++)
-                    @if(!empty($cms["gallery_image_$i"]))
-                    <div class="overflow-hidden rounded-sm aspect-square bg-panel group border border-border">
-                        <img src="{{ $cms["gallery_image_$i"] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out opacity-80 group-hover:opacity-100" alt="Galeri CUKON">
+                    <div class="overflow-hidden rounded-xl aspect-square bg-panel group border border-white/10 transition-colors duration-500 hover:border-gold-500/50">
+                        <img src="{{ !empty($cms["gallery_image_$i"]) ? $cms["gallery_image_$i"] : $galleryDefaults[$i]['image'] }}" class="h-full w-full object-cover opacity-80 transition-transform duration-700 ease-in-out group-hover:scale-105 group-hover:opacity-100" alt="{{ $galleryDefaults[$i]['alt'] }}">
                     </div>
-                    @endif
                 @endfor
             </div>
         </div>
@@ -372,21 +426,27 @@
                 <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-white mb-6">Pertanyaan yang Sering Diajukan</h2>
                 <div class="w-12 h-[1px] bg-gold-500 mx-auto"></div>
             </div>
+            @php
+                $faqDefaults = [
+                    1 => ['q' => 'Bagaimana cara memesan barber CUKON ke rumah atau kantor?', 'a' => 'Unduh aplikasi CUKON di ponsel Anda, pilih layanan yang Anda butuhkan, tentukan alamat lokasi pemesanan, dan sistem cerdas kami akan langsung mencocokkan barber profesional terdekat yang siap meluncur ke tempat Anda.'],
+                    2 => ['q' => 'Apakah barber membawa seluruh peralatan dan perlengkapan sendiri?', 'a' => 'Ya, seluruh mitra barber CUKON dibekali perlengkapan standar barbershop premium lengkap (clipper mesin, gunting presisi, handuk hangat, cape pelindung, dan alas potong). Seluruh alat disterilkan secara higienis sebelum dan sesudah layanan.'],
+                    3 => ['q' => 'Berapa lama estimasi waktu tunggu hingga barber tiba di lokasi?', 'a' => 'Rata-rata barber tiba dalam waktu 15 hingga 30 menit setelah pesanan diterima, bergantung pada radius jarak lokasi Anda dari posisi barber terdekat.'],
+                    4 => ['q' => 'Apa saja metode pembayaran yang tersedia di CUKON?', 'a' => 'Anda dapat melakukan pembayaran langsung secara tunai kepada barber setelah layanan selesai, maupun transfer/pembayaran digital sesuai nominal resmi pesanan yang tertera di aplikasi tanpa biaya tersembunyi.'],
+                ];
+            @endphp
             <div class="space-y-4">
-                @for($i=1; $i<=3; $i++)
-                    @if(isset($cms["faq_${i}_q"]) && !empty($cms["faq_${i}_q"]))
-                    <div x-data="{ expanded: false }" class="bg-dark border border-border rounded-sm overflow-hidden hover:border-gold-500/50 transition-all duration-300">
-                        <button @click="expanded = !expanded" class="w-full px-6 lg:px-8 py-6 flex items-center justify-between focus:outline-none">
-                            <span class="font-medium text-white text-left text-[15px] lg:text-[16px] pr-4">{{ $cms["faq_${i}_q"] }}</span>
-                            <iconify-icon :icon="expanded ? 'solar:alt-arrow-up-linear' : 'solar:alt-arrow-down-linear'" class="text-gold-500 text-2xl shrink-0 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></iconify-icon>
+                @for($i=1; $i<=4; $i++)
+                    <div x-data="{ expanded: false }" class="overflow-hidden rounded-xl border border-border bg-dark transition-all duration-300 hover:border-gold-500/50">
+                        <button type="button" @click="expanded = !expanded" :aria-expanded="expanded.toString()" class="flex w-full items-center justify-between px-6 py-6 text-left focus:outline-none lg:px-8">
+                            <span class="pr-4 text-[15px] font-medium text-white lg:text-[16px]">{{ !empty($cms["faq_{$i}_q"]) ? $cms["faq_{$i}_q"] : $faqDefaults[$i]['q'] }}</span>
+                            <iconify-icon :icon="expanded ? 'solar:alt-arrow-up-linear' : 'solar:alt-arrow-down-linear'" class="shrink-0 text-2xl text-gold-500 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></iconify-icon>
                         </button>
-                        <div x-show="expanded" x-collapse>
-                            <div class="px-6 lg:px-8 pb-6 text-[14px] text-white/60 font-light leading-[1.7]">
-                                {{ $cms["faq_${i}_a"] ?? '' }}
+                        <div x-show="expanded" x-transition>
+                            <div class="px-6 pb-6 text-[14px] font-light leading-[1.7] text-white/60 lg:px-8">
+                                {{ !empty($cms["faq_{$i}_a"]) ? $cms["faq_{$i}_a"] : $faqDefaults[$i]['a'] }}
                             </div>
                         </div>
                     </div>
-                    @endif
                 @endfor
             </div>
         </div>
@@ -422,7 +482,7 @@
                         </li>
                         <li class="flex items-center gap-4">
                             <iconify-icon icon="solar:phone-linear" class="text-gold-500 text-[24px] shrink-0"></iconify-icon> 
-                            <span>{{ $cms['contact_phone'] ?? '+62 812 3456 7890' }}</span>
+                            <span>+62 819-9060-8817</span>
                         </li>
                     </ul>
                 </div>
@@ -439,7 +499,7 @@
             </div>
             
             <div class="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center text-[13px] text-white/40 font-light">
-                <p>&copy; {{ date('Y') }} Cukon. All Rights Reserved.</p>
+                <p>© {{ date('Y') }} Cukon. All Rights Reserved.</p>
                 <div class="flex items-center gap-6 mt-4 md:mt-0 font-medium">
                     <a href="{{ url('/delete-account') }}" class="text-white/60 hover:text-gold-500 transition-colors">Hapus Akun</a>
                     <span class="text-white/20">•</span>
