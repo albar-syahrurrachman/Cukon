@@ -45,6 +45,9 @@ Route::middleware(['auth'])->group(function () {
 
 // Admin Login
 Route::get('/admin/login', function () {
+    if (auth()->check() && auth()->user()->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
     return view('admin.login', ['cms' => \App\Models\CmsSetting::pluck('value', 'key')]);
 })->name('admin.login');
 
@@ -53,7 +56,8 @@ Route::post('/admin/login', function (Request $request) {
         'email' => 'required|email',
         'password' => 'required',
     ]);
-    if (Auth::attempt($credentials)) {
+    $remember = $request->boolean('remember');
+    if (Auth::attempt($credentials, $remember)) {
         if (auth()->user()->role !== 'admin') {
             auth()->logout();
 

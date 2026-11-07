@@ -19,6 +19,11 @@ class CheckAdminToken
             return redirect()->route('admin.login');
         }
 
+        if (! session()->has('admin_token')) {
+            $token = auth()->user()->createToken('admin')->plainTextToken;
+            session(['admin_token' => $token, 'admin_user' => auth()->user()]);
+        }
+
         return $next($request);
     }
 }

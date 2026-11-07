@@ -34,6 +34,15 @@
             * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
             .animate-rise { opacity: 1 !important; transform: none !important; }
         }
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
+        input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+            -webkit-text-fill-color: #15171B !important;
+            caret-color: #15171B !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
     </style>
 </head>
 <body class="bg-[#FAFAF7] text-[#15171B] font-sans antialiased selection:bg-[#A9782F]/20">
@@ -121,20 +130,22 @@
                                     @click="showPassword = !showPassword"
                                     class="absolute right-3 p-1 text-[#9096A0] hover:text-[#5B5E66] focus:outline-none cursor-pointer flex items-center justify-center transition-colors"
                                     :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'">
-                                <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <svg x-show="!showPassword" class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                     <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg x-show="showPassword" x-cloak class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24m-3.53-7.05A10.97 10.97 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20"/>
                                 </svg>
                             </button>
                         </div>
                     </div>
 
-                    {{-- Remember Me & Forgot Password --}}
-                    <div class="flex items-center justify-between mb-7 text-[13.5px]">
+                    {{-- Remember Me --}}
+                    <div class="flex items-center mb-7 text-[13.5px]">
                         <label class="flex items-center gap-2 text-[#5B5E66] cursor-pointer select-none">
                             <input type="checkbox" name="remember" class="w-[15px] h-[15px] accent-[#7C5A22] rounded cursor-pointer">
                             <span>Ingat saya</span>
                         </label>
-                        <a href="#" class="text-[#7C5A22] font-semibold hover:underline">Lupa kata sandi?</a>
                     </div>
 
                     {{-- Submit Button --}}
@@ -155,7 +166,7 @@
                 </a>
 
                 {{-- Footer --}}
-                <p class="mt-10 text-[12px] text-[#9096A0]">&copy; 2026 PT Cukon Barber Indonesia.</p>
+                <p class="mt-10 text-[12px] text-[#9096A0]">&copy; {{ date('Y') }} Cukon. All Rights Reserved.</p>
             </div>
         </div>
 

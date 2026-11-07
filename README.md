@@ -139,5 +139,5 @@ Untuk kebutuhan integrasi sistem, pelaporan kendala teknis, atau deployment infr
 
 ## Hak Cipta & Kepemilikan
 
-© 2026 PT Cukon Barber Indonesia. All rights reserved.  
+© 2026 Cukon. All Rights Reserved.  
 Seluruh kode sumber, desain antarmuka, dan dokumentasi ini merupakan aset milik perusahaan dan dilindungi oleh undang-undang hak cipta.
