@@ -92,18 +92,21 @@
         }
         /* Logo penuh (expanded) */
         .sidebar-brand .brand-full {
-            height: 52px;
+            height: 56px;
             object-fit: contain;
             transition: opacity 0.2s ease;
-            max-width: 160px;
+            max-width: 170px;
+            transform: scale(1.45);
+            transform-origin: left center;
         }
         /* Ikon saja (collapsed) */
         .sidebar-brand .brand-icon {
-            height: 48px;
-            width: 48px;
+            height: 44px;
+            width: 44px;
             object-fit: contain;
             display: none;
             transition: opacity 0.2s ease;
+            transform: scale(1.35);
         }
         .sidebar.collapsed .brand-full, html.sidebar-collapsed .brand-full { display: none; }
         .sidebar.collapsed .brand-icon, html.sidebar-collapsed .brand-icon { display: block; }

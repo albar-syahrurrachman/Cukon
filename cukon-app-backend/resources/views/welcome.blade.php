@@ -41,7 +41,52 @@
         .wave-bottom { bottom: -1px; }
         .wave-top svg, .wave-bottom svg { display: block; width: calc(100% + 1.3px); height: 60px; }
         .wave-top .shape-fill, .wave-bottom .shape-fill { fill: #0B0B0B; }
-        
+        @keyframes floatMockup {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-14px); }
+        }
+        @keyframes shadowPulse {
+            0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.42; }
+            50% { transform: translateX(-50%) scale(0.85); opacity: 0.2; }
+        }
+        .animate-float-mockup {
+            animation: floatMockup 5s ease-in-out infinite;
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform: translate3d(0, 0, 0);
+        }
+        .animate-float-mockup img {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            image-rendering: -webkit-optimize-contrast;
+        }
+        .animate-shadow-pulse { animation: shadowPulse 5s ease-in-out infinite; }
+        .mockup-ambient-glow {
+            position: absolute;
+            z-index: 0;
+            top: 50%;
+            left: 50%;
+            width: 130%;
+            height: 115%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(200, 166, 90, 0.34) 0%, rgba(200, 166, 90, 0.16) 38%, transparent 72%);
+            filter: blur(44px);
+            pointer-events: none;
+        }
+        .mockup-floor-shadow {
+            position: absolute;
+            z-index: 0;
+            bottom: 1%;
+            left: 50%;
+            width: 64%;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.38) 48%, transparent 74%);
+            filter: blur(10px);
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="bg-dark text-white antialiased selection:bg-gold-500 selection:text-white" 
@@ -81,11 +126,11 @@
                 : 'w-full max-w-[1400px] bg-transparent border-transparent shadow-none px-6 lg:px-10 h-[90px]'">
             
             <!-- Left: Logo -->
-            <a href="#" class="flex items-center shrink-0 z-10">
+            <a href="#" class="flex items-center shrink-0 z-10 py-1">
                 @if(!empty($cms['logo']))
-                    <img src="{{ $cms['logo'] }}" alt="CUKON" class="h-10 sm:h-11 w-auto object-contain brightness-0 invert">
+                    <img src="{{ $cms['logo'] }}" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300" :class="scrolled ? 'h-[50px] sm:h-[56px]' : 'h-[70px] sm:h-[80px]'">
                 @else
-                    <img src="/assets/logo_cukon.png" alt="CUKON" class="h-10 sm:h-11 w-auto object-contain brightness-0 invert">
+                    <img src="/assets/logo_cukon.png" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300" :class="scrolled ? 'h-[50px] sm:h-[56px]' : 'h-[70px] sm:h-[80px]'">
                 @endif
             </a>
             
@@ -186,59 +231,13 @@
                     </div>
                 </div>
 
-                <!-- KANAN: Mockup aplikasi CUKON -->
-                <div class="w-full lg:w-1/2 order-1 lg:order-2 flex justify-center lg:justify-end mt-0 py-8 lg:py-12">
-                    <div class="relative w-full max-w-[440px] flex justify-center">
-                        <div class="absolute z-20 top-8 -left-2 sm:-left-8 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#171717]/85 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl">
-                            <span class="text-lg text-gold-500">★</span>
-                            <span class="text-[11px] sm:text-xs leading-tight"><strong class="text-white">4.9 Rating Layanan</strong><br><span class="text-white/60">(1.200+ Ulasan)</span></span>
-                        </div>
-                        <div class="absolute z-20 bottom-8 -right-2 sm:-right-6 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#171717]/85 px-3.5 py-2.5 shadow-2xl backdrop-blur-xl">
-                            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-gold-500/20 text-sm font-bold text-gold-500">✓</span>
-                            <span class="text-[11px] sm:text-xs font-semibold text-white leading-tight">100% Alat Steril<br><span class="font-normal text-white/60">&amp; Higienis</span></span>
-                        </div>
-
-                        <div class="relative w-[min(82vw,330px)] rounded-[2.8rem] border-[6px] border-[#2A2A2A] bg-[#090909] p-3 shadow-2xl">
-                            <div class="absolute left-1/2 top-2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#2A2A2A]"></div>
-                            <div class="overflow-hidden rounded-[2.15rem] bg-[#101010]">
-                                <div class="flex items-center justify-between px-5 pb-3 pt-7 text-[10px] font-semibold text-white/75">
-                                    <span>9:41</span><span class="flex items-center gap-1"><iconify-icon icon="solar:signal-bold"></iconify-icon><iconify-icon icon="solar:wi-fi-router-bold"></iconify-icon><iconify-icon icon="solar:battery-charge-bold"></iconify-icon></span>
-                                </div>
-                                <div class="px-5 pb-6">
-                                    <div class="mb-5 flex items-center justify-between">
-                                        <div><p class="text-[10px] uppercase tracking-[0.2em] text-gold-500">Grooming, on demand</p><p class="mt-1 text-2xl font-extrabold tracking-[0.15em] text-white">CUKON</p></div>
-                                        <span class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5"><iconify-icon icon="solar:bell-linear" class="text-xl text-white"></iconify-icon></span>
-                                    </div>
-                                    <div class="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2.5 text-[10px] font-semibold text-emerald-300">
-                                        <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span> Barber Terdekat Tersedia
-                                    </div>
-                                    <div class="mb-4 overflow-hidden rounded-2xl border border-white/10 bg-[#181818]">
-                                        <div class="relative h-28">
-                                            <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop" alt="Interior barbershop CUKON" class="h-full w-full object-cover opacity-80">
-                                            <span class="absolute right-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-gold-400">★ 4.9</span>
-                                        </div>
-                                        <div class="p-3.5">
-                                            <div class="flex items-center gap-3">
-                                                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=120&auto=format&fit=crop" alt="Barber profesional" class="h-11 w-11 rounded-full border border-gold-500/60 object-cover">
-                                                <div><p class="text-sm font-bold text-white">Rizky Pratama</p><p class="mt-0.5 text-[10px] text-white/50">Barber Profesional</p></div>
-                                            </div>
-                                            <div class="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-[10px] text-white/65">
-                                                <iconify-icon icon="solar:clock-circle-linear" class="text-base text-gold-500"></iconify-icon> 15-20 Menit ke Lokasi Anda
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="mb-4 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                                        <div class="flex items-center justify-between text-[10px]"><span class="font-semibold text-white">Rute pemesanan</span><span class="text-emerald-300">Barber menuju Anda</span></div>
-                                        <div class="relative mt-3 flex items-center justify-between px-1">
-                                            <span class="z-10 flex h-7 w-7 items-center justify-center rounded-full bg-gold-500 text-black"><iconify-icon icon="solar:scissors-linear"></iconify-icon></span>
-                                            <span class="absolute left-7 right-7 border-t border-dashed border-gold-500/60"></span>
-                                            <span class="z-10 flex h-7 w-7 items-center justify-center rounded-full border border-gold-500 bg-[#141414] text-gold-500"><iconify-icon icon="solar:map-point-bold"></iconify-icon></span>
-                                        </div>
-                                        <div class="mt-1 flex justify-between text-[9px] text-white/45"><span>Barber</span><span>Lokasi Anda</span></div>
-                                    </div>
-                                    <button type="button" class="w-full rounded-xl bg-gold-500 py-3.5 text-xs font-bold text-black shadow-lg shadow-gold-500/10">Panggil Barber Sekarang</button>
-                                </div>
-                            </div>
+                <!-- KANAN: Mockup aplikasi CUKON Asli (Clean Mockup tanpa background card) -->
+                <div class="w-full lg:w-1/2 order-1 lg:order-2 flex justify-center lg:justify-end mt-0 py-4 lg:py-8">
+                    <div class="relative isolate w-full max-w-[360px] sm:max-w-[400px] flex justify-center items-center">
+                        <div class="mockup-ambient-glow"></div>
+                        <div class="mockup-floor-shadow animate-shadow-pulse"></div>
+                        <div class="relative z-10 w-full animate-float-mockup">
+                            <img src="{{ asset('assets/cukon_mobile_mockup.jpg') }}" alt="Aplikasi CUKON Mobile" class="w-full h-auto object-contain transition-transform duration-500 hover:scale-[1.02]">
                         </div>
                     </div>
                 </div>
@@ -459,9 +458,9 @@
                 <div class="md:col-span-12 lg:col-span-4">
                     <a href="#" class="mb-8 block">
                         @if(!empty($cms['logo']))
-                            <img src="{{ $cms['logo'] }}" alt="CUKON" class="h-10 w-auto object-contain brightness-0 invert">
+                            <img src="{{ $cms['logo'] }}" alt="CUKON" class="h-14 sm:h-16 w-auto object-contain brightness-0 invert origin-left">
                         @else
-                            <img src="/assets/logo_cukon.png" alt="CUKON" class="h-10 w-auto object-contain brightness-0 invert">
+                            <img src="/assets/logo_cukon.png" alt="CUKON" class="h-14 sm:h-16 w-auto object-contain brightness-0 invert origin-left">
                         @endif
                     </a>
                     <p class="text-[14px] text-white/60 font-light leading-[1.8] mb-8 lg:pr-10">
