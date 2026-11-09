@@ -325,25 +325,44 @@
         </div>
 
         @php
-            $sliderDefaults = [
-                1 => ['image' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=2070&auto=format&fit=crop', 'text' => 'Layanan Grooming Panggilan Kelas Eksekutif — Langsung ke Lokasi Anda'],
-                2 => ['image' => 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop', 'text' => 'Barber Berpengalaman dengan Standar Sterilisasi Peralatan Medis'],
-                3 => ['image' => 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=2070&auto=format&fit=crop', 'text' => 'Ritual Cukur dan Perawatan Lengkap untuk Pria Modern'],
-            ];
+            $sliderSlides = [];
+            if (!empty($cms['slider_slides'])) {
+                $decoded = json_decode($cms['slider_slides'], true);
+                if (is_array($decoded)) {
+                    $sliderSlides = array_values(array_filter($decoded, fn($s) => !empty($s['is_active'])));
+                }
+            }
+
+            if (empty($sliderSlides)) {
+                $sliderDefaults = [
+                    1 => ['image' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=2070&auto=format&fit=crop', 'text' => 'Layanan Grooming Panggilan Kelas Eksekutif — Langsung ke Lokasi Anda'],
+                    2 => ['image' => 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop', 'text' => 'Barber Berpengalaman dengan Standar Sterilisasi Peralatan Medis'],
+                    3 => ['image' => 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=2070&auto=format&fit=crop', 'text' => 'Ritual Cukur dan Perawatan Lengkap untuk Pria Modern'],
+                ];
+                for ($i = 1; $i <= 3; $i++) {
+                    $isActive = ($cms["slider_active_$i"] ?? '1') !== '0';
+                    if ($isActive) {
+                        $sliderSlides[] = [
+                            'image' => !empty($cms["slider_image_$i"]) ? $cms["slider_image_$i"] : $sliderDefaults[$i]['image'],
+                            'text' => !empty($cms["slider_text_$i"]) ? $cms["slider_text_$i"] : $sliderDefaults[$i]['text'],
+                        ];
+                    }
+                }
+            }
         @endphp
         <div class="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10 py-4">
             <div class="swiper mySwiper w-full h-[50vh] min-h-[320px] md:h-[60vh] lg:h-[70vh] rounded-[2.5rem] overflow-hidden shadow-2xl border border-border">
                 <div class="swiper-wrapper">
-                    @for($i=1; $i<=3; $i++)
+                    @foreach($sliderSlides as $idx => $slide)
                         <div class="swiper-slide relative bg-dark">
-                            <img src="{{ !empty($cms["slider_image_$i"]) ? $cms["slider_image_$i"] : $sliderDefaults[$i]['image'] }}" class="absolute inset-0 h-full w-full object-cover opacity-75" alt="Banner CUKON {{ $i }}">
+                            <img src="{{ $slide['image'] }}" class="absolute inset-0 h-full w-full object-cover opacity-75" alt="Banner CUKON {{ $idx + 1 }}">
                             <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent"></div>
                             <div class="absolute inset-x-0 bottom-0 z-10 p-7 sm:p-10 lg:p-16">
                                 <span class="mb-3 block text-[10px] font-bold uppercase tracking-[0.25em] text-gold-500 sm:text-xs">CUKON Executive Grooming</span>
-                                <p class="max-w-2xl font-serif text-2xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl">{{ !empty($cms["slider_text_$i"]) ? $cms["slider_text_$i"] : $sliderDefaults[$i]['text'] }}</p>
+                                <p class="max-w-2xl font-serif text-2xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl">{{ $slide['text'] }}</p>
                             </div>
                         </div>
-                    @endfor
+                    @endforeach
                 </div>
                 <div class="swiper-pagination"></div>
                 <div class="swiper-button-next hidden md:flex" style="color: #C8A65A; background: rgba(17,17,17,0.9); border: 1px solid #2F2F2F; width: 48px; height: 48px; border-radius: 50%; backdrop-filter: blur(8px);"></div>
