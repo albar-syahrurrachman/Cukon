@@ -206,7 +206,7 @@
                     <button class="flex items-center gap-1 font-semibold text-white/70 text-[14px]">
                         <iconify-icon icon="solar:global-bold" class="text-lg"></iconify-icon> ID
                     </button>
-                    <a href="https://wa.me/6281990608817" @click="mobileMenu = false" class="flex items-center justify-center gap-2 border border-gold-500/40 text-gold-500 text-[15px] font-semibold px-7 py-3 rounded-2xl text-center hover:bg-gold-500 hover:text-black transition-all">
+                    <a href="https://wa.me/6281990608817?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20pemesanan%20barber%20ke%20lokasi%20saya" @click="mobileMenu = false" class="flex items-center justify-center gap-2 border border-gold-500/40 text-gold-500 text-[15px] font-semibold px-7 py-3 rounded-2xl text-center hover:bg-gold-500 hover:text-black transition-all">
                         <iconify-icon icon="solar:chat-round-dots-linear" class="text-xl"></iconify-icon>
                         Bantuan CS WhatsApp
                     </a>
@@ -650,13 +650,13 @@
         </div>
     </footer>
 
-    <a href="https://wa.me/6281990608817?text=Halo%20Admin%20CUKON,%20saya%20ingin%20bertanya%20tentang%20layanan%20barber%20panggilan"
-       target="_blank" rel="noopener noreferrer" aria-label="Konsultasi CS WhatsApp"
+    <a href="https://wa.me/6281990608817?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20pemesanan%20barber%20ke%20lokasi%20saya"
+       target="_blank" rel="noopener noreferrer" aria-label="Bantuan CS CUKON"
        class="group fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-300/40 bg-emerald-600 text-white shadow-[0_8px_30px_rgba(16,185,129,0.35)] transition-all duration-300 hover:scale-105 hover:bg-gold-500 hover:text-black">
         <span class="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping"></span>
         <iconify-icon icon="bxl:whatsapp" class="relative z-10 text-3xl"></iconify-icon>
         <span class="pointer-events-none absolute bottom-full right-0 mb-3 w-max rounded-lg border border-border bg-panel px-3 py-2 text-xs font-medium text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
-            Konsultasi CS WhatsApp
+            Bantuan CS CUKON
         </span>
     </a>
 </body>
