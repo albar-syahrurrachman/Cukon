@@ -34,6 +34,7 @@
     </script>
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0B0B0B; color: #ffffff; }
+        [x-cloak] { display: none !important; }
         .wave-top, .wave-bottom {
             position: absolute; left: 0; width: 100%; overflow: hidden; line-height: 0; z-index: 10; pointer-events: none;
         }
@@ -92,9 +93,14 @@
 <body class="bg-dark text-white antialiased selection:bg-gold-500 selection:text-white" 
       x-data="{
           popupOpen: {{ isset($cms['popup_active']) && $cms['popup_active'] == '1' ? 'true' : 'false' }},
+          currentLang: localStorage.getItem('cukon_lang') || 'id',
           mobileMenu: false,
           scrolled: false,
           activeSection: 'hero',
+          setLanguage(lang) {
+              this.currentLang = lang;
+              localStorage.setItem('cukon_lang', lang);
+          },
           updateActiveSection() {
               const sectionIds = ['cara-kerja', 'layanan', 'keunggulan', 'galeri', 'faq'];
               const threshold = window.innerHeight * 0.35;
@@ -154,30 +160,49 @@
             <!-- Center: Links -->
             <div class="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-10 font-medium transition-colors duration-300 z-10"
                  :class="scrolled ? 'text-[14px] text-white/70' : 'text-[15px] text-white/90'">
-                <a href="#layanan" class="hover:text-gold-500 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''">Layanan</a>
-                <a href="#cara-kerja" class="hover:text-gold-500 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''">Cara Kerja</a>
-                <a href="#keunggulan" class="hover:text-gold-500 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''">Keunggulan</a>
-                <a href="#galeri" class="hover:text-gold-500 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''">Galeri</a>
+                <a href="#layanan" class="hover:text-gold-500 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Layanan</span><span x-show="currentLang === 'en'" x-cloak>Services</span></a>
+                <a href="#cara-kerja" class="hover:text-gold-500 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span></a>
+                <a href="#keunggulan" class="hover:text-gold-500 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Keunggulan</span><span x-show="currentLang === 'en'" x-cloak>Why Us</span></a>
+                <a href="#galeri" class="hover:text-gold-500 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Galeri</span><span x-show="currentLang === 'en'" x-cloak>Gallery</span></a>
                 <a href="#faq" class="hover:text-gold-500 transition-colors" :class="activeSection === 'faq' ? 'text-gold-500 font-semibold' : ''">FAQ</a>
             </div>
             
             <!-- Right: Actions -->
             <div class="hidden lg:flex items-center shrink-0 transition-all duration-500 z-10" :class="scrolled ? 'gap-5' : 'gap-6'">
-                <button class="flex items-center gap-1 font-semibold hover:text-gold-500 transition-colors"
-                        :class="scrolled ? 'text-[13px] text-white/60' : 'text-[14px] text-white/80'">
-                    <iconify-icon icon="solar:global-bold" class="text-lg"></iconify-icon> ID
-                </button>
+                <div class="relative" x-data="{ languageOpen: false }">
+                    <button @click="languageOpen = !languageOpen" @click.away="languageOpen = false"
+                            class="flex items-center gap-1.5 font-semibold hover:text-gold-500 transition-colors py-1.5 px-2.5 rounded-lg border border-white/10 bg-white/5 text-[13px] text-white/90">
+                        <iconify-icon icon="solar:global-bold" class="text-gold-500 text-base"></iconify-icon>
+                        <span x-text="currentLang.toUpperCase()">ID</span>
+                        <iconify-icon icon="solar:alt-arrow-down-linear" class="text-xs transition-transform" :class="languageOpen ? 'rotate-180' : ''"></iconify-icon>
+                    </button>
+                    <div x-show="languageOpen" x-cloak x-transition
+                         class="absolute right-0 top-full z-50 mt-3 min-w-48 overflow-hidden rounded-xl border border-gold-500/30 bg-panel p-1 shadow-2xl">
+                        <button @click="setLanguage('id'); languageOpen = false"
+                                class="flex w-full items-center justify-between rounded-lg px-4 py-2.5 text-left text-sm transition-colors"
+                                :class="currentLang === 'id' ? 'text-gold-500 font-bold bg-white/5' : 'text-white/80 hover:bg-white/5 hover:text-white'">
+                            <span>Bahasa Indonesia</span>
+                            <iconify-icon x-show="currentLang === 'id'" icon="solar:check-circle-bold" class="text-gold-500 text-base"></iconify-icon>
+                        </button>
+                        <button @click="setLanguage('en'); languageOpen = false"
+                                class="flex w-full items-center justify-between rounded-lg px-4 py-2.5 text-left text-sm transition-colors"
+                                :class="currentLang === 'en' ? 'text-gold-500 font-bold bg-white/5' : 'text-white/80 hover:bg-white/5 hover:text-white'">
+                            <span>English</span>
+                            <iconify-icon x-show="currentLang === 'en'" icon="solar:check-circle-bold" class="text-gold-500 text-base"></iconify-icon>
+                        </button>
+                    </div>
+                </div>
                 <div class="w-[1px] bg-white/20 transition-all duration-500" :class="scrolled ? 'h-4' : 'h-5'"></div>
-                <a href="#download" class="bg-white text-black font-bold flex items-center justify-center transition-all hover:bg-gray-200 shadow-sm hover:shadow-md"
+                <a href="{{ route('download.apk') }}" download="Cukon.apk" class="bg-white text-black font-bold flex items-center justify-center transition-all hover:bg-gray-200 shadow-sm hover:shadow-md"
                    :class="scrolled ? 'px-6 py-2.5 text-[14px] rounded-full' : 'px-7 py-3 text-[15px] rounded-2xl'">
-                    Unduh Aplikasi
+                    <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                 </a>
             </div>
 
             <!-- Mobile Actions -->
             <div class="flex lg:hidden items-center gap-2 shrink-0">
-                <a href="#download" class="bg-white text-black font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-full whitespace-nowrap hover:bg-gray-200 transition-all">
-                    Unduh Aplikasi
+                <a href="{{ route('download.apk') }}" download="Cukon.apk" class="bg-white text-black font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-full whitespace-nowrap hover:bg-gray-200 transition-all">
+                    <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                 </a>
                 <button @click="mobileMenu = !mobileMenu" class="text-white p-2" aria-label="Buka menu">
                     <iconify-icon icon="solar:hamburger-menu-linear" class="text-3xl"></iconify-icon>
@@ -196,16 +221,39 @@
              class="lg:hidden pointer-events-auto w-full max-w-[1180px] mx-auto px-6 lg:px-10 mt-2">
             <div class="bg-panel/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
                 <div class="flex flex-col py-2 font-medium text-white/80">
-                    <a href="#layanan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''">Layanan</a>
-                    <a href="#cara-kerja" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''">Cara Kerja</a>
-                    <a href="#keunggulan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''">Keunggulan</a>
-                    <a href="#galeri" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''">Galeri</a>
+                    <a href="#layanan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Layanan</span><span x-show="currentLang === 'en'" x-cloak>Services</span></a>
+                    <a href="#cara-kerja" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span></a>
+                    <a href="#keunggulan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Keunggulan</span><span x-show="currentLang === 'en'" x-cloak>Why Us</span></a>
+                    <a href="#galeri" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Galeri</span><span x-show="currentLang === 'en'" x-cloak>Gallery</span></a>
                     <a href="#faq" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'faq' ? 'text-gold-500 font-semibold' : ''">FAQ</a>
                 </div>
                 <div class="flex flex-col gap-3 px-6 py-5 border-t border-border/60">
-                    <button class="flex items-center gap-1 font-semibold text-white/70 text-[14px]">
-                        <iconify-icon icon="solar:global-bold" class="text-lg"></iconify-icon> ID
-                    </button>
+                    <div class="relative" x-data="{ languageOpen: false }">
+                        <button @click="languageOpen = !languageOpen" @click.away="languageOpen = false"
+                                class="flex items-center gap-1.5 font-semibold hover:text-gold-500 transition-colors py-1.5 px-2.5 rounded-lg border border-white/10 bg-white/5 text-[13px] text-white/90">
+                            <iconify-icon icon="solar:global-bold" class="text-gold-500 text-base"></iconify-icon>
+                            <span x-text="currentLang.toUpperCase()">ID</span>
+                            <iconify-icon icon="solar:alt-arrow-down-linear" class="text-xs transition-transform" :class="languageOpen ? 'rotate-180' : ''"></iconify-icon>
+                        </button>
+                        <div x-show="languageOpen" x-cloak x-transition
+                             class="mt-2 overflow-hidden rounded-xl border border-gold-500/30 bg-panel p-1 shadow-2xl">
+                            <button @click="setLanguage('id'); languageOpen = false"
+                                    class="flex w-full items-center justify-between rounded-lg px-4 py-2.5 text-left text-sm transition-colors"
+                                    :class="currentLang === 'id' ? 'text-gold-500 font-bold bg-white/5' : 'text-white/80 hover:bg-white/5 hover:text-white'">
+                                <span>Bahasa Indonesia</span>
+                                <iconify-icon x-show="currentLang === 'id'" icon="solar:check-circle-bold" class="text-gold-500 text-base"></iconify-icon>
+                            </button>
+                            <button @click="setLanguage('en'); languageOpen = false"
+                                    class="flex w-full items-center justify-between rounded-lg px-4 py-2.5 text-left text-sm transition-colors"
+                                    :class="currentLang === 'en' ? 'text-gold-500 font-bold bg-white/5' : 'text-white/80 hover:bg-white/5 hover:text-white'">
+                                <span>English</span>
+                                <iconify-icon x-show="currentLang === 'en'" icon="solar:check-circle-bold" class="text-gold-500 text-base"></iconify-icon>
+                            </button>
+                        </div>
+                    </div>
+                    <a href="{{ route('download.apk') }}" download="Cukon.apk" @click="mobileMenu = false" class="flex items-center justify-center rounded-2xl bg-white px-7 py-3 text-center text-[15px] font-semibold text-black transition-colors hover:bg-gold-500">
+                        <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
+                    </a>
                     <a href="https://wa.me/6281990608817?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20pemesanan%20barber%20ke%20lokasi%20saya" @click="mobileMenu = false" class="flex items-center justify-center gap-2 border border-gold-500/40 text-gold-500 text-[15px] font-semibold px-7 py-3 rounded-2xl text-center hover:bg-gold-500 hover:text-black transition-all">
                         <iconify-icon icon="solar:chat-round-dots-linear" class="text-xl"></iconify-icon>
                         Bantuan CS WhatsApp
@@ -229,22 +277,24 @@
                 <!-- KIRI: Teks -->
                 <div class="w-full lg:w-1/2 text-center lg:text-left order-2 lg:order-1 pt-0">
                     <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-panel border border-border text-[12px] font-bold text-white/70 mb-6 uppercase tracking-[0.15em] mx-auto lg:mx-0 mt-4 lg:mt-0">
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold-500 shadow-[0_0_8px_rgba(200,166,90,0.8)]"></span> Executive Barber
+                        <span class="w-1.5 h-1.5 rounded-full bg-gold-500 shadow-[0_0_8px_rgba(200,166,90,0.8)]"></span> EXECUTIVE BARBER
                     </div>
                     <h1 class="font-serif text-5xl sm:text-6xl lg:text-[72px] font-bold tracking-tight text-white leading-[1.05] mb-6">
-                        Potong Rambut<br>
-                        Kelas Eksekutif,<br>
-                        <span class="text-gold-500 italic">Di Manapun.</span>
+                        <span x-show="currentLang === 'id'" x-cloak>Potong Rambut<br>Kelas Eksekutif,<br><span class="text-gold-500 italic">Di Manapun.</span></span>
+                        <span x-show="currentLang === 'en'" x-cloak>Executive Class Haircuts,<br><span class="text-gold-500 italic">Anywhere.</span></span>
                     </h1>
                     <p class="text-[16px] lg:text-[18px] text-white/60 font-light max-w-[500px] leading-[1.7] mb-10 mx-auto lg:mx-0">
-                        {{ $cms['hero_description'] ?? 'CUKON membawa pengalaman barbershop premium langsung ke rumah, kantor, atau apartemen Anda. Pesan barber profesional kami hanya dengan beberapa ketukan.' }}
+                        <span x-show="currentLang === 'id'" x-cloak>{{ $cms['hero_description'] ?? 'CUKON membawa pengalaman barbershop premium langsung ke rumah, kantor, atau apartemen Anda. Pesan barber profesional kami hanya dengan beberapa ketukan.' }}</span>
+                        <span x-show="currentLang === 'en'" x-cloak>CUKON brings a premium barbershop experience to your home, office, or apartment. Book a professional barber in just a few taps.</span>
                     </p>
                     <div class="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start">
                         <a href="#layanan" class="w-full sm:w-auto px-8 py-[18px] bg-[#C8A65A] text-black text-[15px] font-bold rounded-2xl hover:bg-white transition-all flex items-center justify-center gap-2 shadow-lg shadow-gold-500/10 hover:-translate-y-0.5">
-                            Pesan Sekarang <iconify-icon icon="solar:arrow-right-linear" class="text-xl"></iconify-icon>
+                            <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang</span><span x-show="currentLang === 'en'" x-cloak>Book Now</span>
+                            <iconify-icon icon="solar:arrow-right-linear" class="text-xl"></iconify-icon>
                         </a>
-                        <a href="#gabung" class="w-full sm:w-auto px-8 py-[18px] bg-transparent border border-border text-white text-[15px] font-medium rounded-2xl hover:border-gold-500 transition-all text-center">
-                            Gabung Mitra
+                        <a href="#cara-kerja" class="w-full sm:w-auto px-8 py-[18px] bg-transparent border border-border text-white text-[15px] font-medium rounded-2xl hover:border-gold-500 hover:text-gold-500 transition-all flex items-center justify-center gap-2 group">
+                            <iconify-icon icon="solar:play-circle-linear" class="text-xl text-gold-500 group-hover:scale-110 transition-transform"></iconify-icon>
+                            <span x-show="currentLang === 'id'" x-cloak>Lihat Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span>
                         </a>
                     </div>
                 </div>
@@ -325,9 +375,12 @@
     <section id="cara-kerja" class="py-24 bg-dark relative border-t border-border">
         <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
             <div class="text-center max-w-4xl mx-auto mb-16">
-                <span class="text-gold-500 text-[12px] font-medium tracking-[0.2em] uppercase mb-4 block">BAGAIMANA CARA KERJANYA</span>
+                <span class="text-gold-500 text-[12px] font-medium tracking-[0.2em] uppercase mb-4 block">
+                    <span x-show="currentLang === 'id'" x-cloak>BAGAIMANA CARA KERJANYA</span><span x-show="currentLang === 'en'" x-cloak>HOW IT WORKS</span>
+                </span>
                 <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-white leading-tight">
-                    3 Langkah Mudah Menikmati Barber Kelas Eksekutif di Lokasi Anda
+                    <span x-show="currentLang === 'id'" x-cloak>3 Langkah Mudah Menikmati Barber Kelas Eksekutif di Lokasi Anda</span>
+                    <span x-show="currentLang === 'en'" x-cloak>3 Simple Steps to Enjoy Executive Barber at Your Location</span>
                 </h2>
             </div>
 
@@ -335,22 +388,37 @@
                 <article class="group relative overflow-hidden rounded-2xl border border-border bg-panel p-8 lg:p-10 transition-all duration-300 hover:border-gold-500/70">
                     <span class="absolute right-7 top-6 font-serif text-5xl font-medium text-gold-500/20 transition-colors duration-300 group-hover:text-gold-500/40">01</span>
                     <iconify-icon icon="solar:smartphone-update-linear" class="mb-8 text-4xl text-gold-500"></iconify-icon>
-                    <h3 class="font-serif text-2xl font-medium text-white mb-4">1. Tentukan Layanan &amp; Waktu</h3>
-                    <p class="text-[14px] leading-7 text-white/60 font-light">Pilih paket potong rambut atau perawatan lengkap langsung dari aplikasi CUKON sesuai waktu luang dan preferensi gaya Anda.</p>
+                    <h3 class="font-serif text-2xl font-medium text-white mb-4">
+                        <span x-show="currentLang === 'id'" x-cloak>1. Tentukan Layanan &amp; Waktu</span><span x-show="currentLang === 'en'" x-cloak>1. Choose Your Service &amp; Time</span>
+                    </h3>
+                    <p class="text-[14px] leading-7 text-white/60 font-light">
+                        <span x-show="currentLang === 'id'" x-cloak>Pilih paket potong rambut atau perawatan lengkap langsung dari aplikasi CUKON sesuai waktu luang dan preferensi gaya Anda.</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Choose a haircut or grooming package in the CUKON app to suit your schedule and personal style.</span>
+                    </p>
                 </article>
 
                 <article class="group relative overflow-hidden rounded-2xl border border-border bg-panel p-8 lg:p-10 transition-all duration-300 hover:border-gold-500/70">
                     <span class="absolute right-7 top-6 font-serif text-5xl font-medium text-gold-500/20 transition-colors duration-300 group-hover:text-gold-500/40">02</span>
                     <iconify-icon icon="solar:routing-2-linear" class="mb-8 text-4xl text-gold-500"></iconify-icon>
-                    <h3 class="font-serif text-2xl font-medium text-white mb-4">2. Barber Hadir ke Lokasi Anda</h3>
-                    <p class="text-[14px] leading-7 text-white/60 font-light">Barber profesional tersertifikasi tiba di rumah, kantor, atau apartemen Anda dengan membawa perlengkapan steril dan higienis berstandar medis.</p>
+                    <h3 class="font-serif text-2xl font-medium text-white mb-4">
+                        <span x-show="currentLang === 'id'" x-cloak>2. Barber Hadir ke Lokasi Anda</span><span x-show="currentLang === 'en'" x-cloak>2. Your Barber Comes to You</span>
+                    </h3>
+                    <p class="text-[14px] leading-7 text-white/60 font-light">
+                        <span x-show="currentLang === 'id'" x-cloak>Barber profesional tersertifikasi tiba di rumah, kantor, atau apartemen Anda dengan membawa perlengkapan steril dan higienis berstandar medis.</span>
+                        <span x-show="currentLang === 'en'" x-cloak>A certified professional barber arrives at your home, office, or apartment with hygienic, medically sterilized equipment.</span>
+                    </p>
                 </article>
 
                 <article class="group relative overflow-hidden rounded-2xl border border-border bg-panel p-8 lg:p-10 transition-all duration-300 hover:border-gold-500/70">
                     <span class="absolute right-7 top-6 font-serif text-5xl font-medium text-gold-500/20 transition-colors duration-300 group-hover:text-gold-500/40">03</span>
                     <iconify-icon icon="solar:crown-linear" class="mb-8 text-4xl text-gold-500"></iconify-icon>
-                    <h3 class="font-serif text-2xl font-medium text-white mb-4">3. Nikmati Treatment &amp; Selesai</h3>
-                    <p class="text-[14px] leading-7 text-white/60 font-light">Rasakan ritual grooming privat tanpa perlu antre atau terkena macet. Selesai layanan, lakukan pembayaran praktis secara non-tunai (cashless) atau tunai.</p>
+                    <h3 class="font-serif text-2xl font-medium text-white mb-4">
+                        <span x-show="currentLang === 'id'" x-cloak>3. Nikmati Treatment &amp; Selesai</span><span x-show="currentLang === 'en'" x-cloak>3. Enjoy Your Treatment</span>
+                    </h3>
+                    <p class="text-[14px] leading-7 text-white/60 font-light">
+                        <span x-show="currentLang === 'id'" x-cloak>Rasakan ritual grooming privat tanpa perlu antre atau terkena macet. Selesai layanan, lakukan pembayaran praktis secara non-tunai (cashless) atau tunai.</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Enjoy a private grooming experience without queues or traffic. Once your service is complete, pay easily by cash or cashless payment.</span>
+                    </p>
                 </article>
             </div>
         </div>
@@ -360,9 +428,11 @@
     <section id="layanan" class="py-24 bg-dark relative border-t border-border">
         <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
             <div class="text-center mb-16">
-                <span class="text-gold-500 text-[12px] font-medium tracking-[0.2em] uppercase mb-4 block">Pilihan Layanan</span>
+                <span class="text-gold-500 text-[12px] font-medium tracking-[0.2em] uppercase mb-4 block">
+                    <span x-show="currentLang === 'id'" x-cloak>Pilihan Layanan</span><span x-show="currentLang === 'en'" x-cloak>Our Services</span>
+                </span>
                 <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-white">
-                    Pilih Pengalaman Terbaik Anda
+                    <span x-show="currentLang === 'id'" x-cloak>Pilih Pengalaman Terbaik Anda</span><span x-show="currentLang === 'en'" x-cloak>Choose Your Best Experience</span>
                 </h2>
             </div>
 
@@ -374,7 +444,7 @@
                     <div class="mb-8 flex items-baseline justify-between border-b border-white/10 pb-5">
                         <span class="font-serif text-3xl font-semibold text-white">Rp 45.000</span>
                         <span class="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-gold-500 bg-gold-500/10 border border-gold-500/25 px-2.5 py-1 rounded-full">
-                            <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> 35 Menit
+                            <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> <span x-show="currentLang === 'id'" x-cloak>35 Menit</span><span x-show="currentLang === 'en'" x-cloak>35 Mins</span>
                         </span>
                     </div>
                     <ul class="text-[14px] text-white/80 font-light space-y-4 mb-10 flex-grow">
@@ -382,7 +452,7 @@
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Cuci rambut & pijat relaksasi kepala</li>
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Potong rambut presisi (gunting & mesin)</li>
                     </ul>
-                    <a href="#download" class="w-full py-4 border border-border text-white text-center text-[14px] font-medium hover:bg-white hover:text-black transition-colors rounded-sm">Pesan Sekarang</a>
+                    <a href="#download" class="w-full py-4 border border-border text-white text-center text-[14px] font-medium hover:bg-white hover:text-black transition-colors rounded-sm"><span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang</span><span x-show="currentLang === 'en'" x-cloak>Book Now</span></a>
                 </div>
 
                 <!-- Service 2 - Highlighted -->
@@ -393,7 +463,7 @@
                     <div class="mb-8 flex items-baseline justify-between border-b border-gold-500/20 pb-5">
                         <span class="font-serif text-3xl font-semibold text-gold-500">Rp 65.000</span>
                         <span class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-black bg-gold-500 px-2.5 py-1 rounded-full shadow-sm">
-                            <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> 50 Menit
+                            <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> <span x-show="currentLang === 'id'" x-cloak>50 Menit</span><span x-show="currentLang === 'en'" x-cloak>50 Mins</span>
                         </span>
                     </div>
                     <ul class="text-[14px] text-white/80 font-light space-y-4 mb-10 flex-grow">
@@ -401,7 +471,7 @@
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Desain & perapian jenggot/kumis</li>
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Relaksasi handuk hangat (hot towel)</li>
                     </ul>
-                    <a href="#download" class="w-full py-4 bg-gold-500 text-black text-center text-[14px] font-medium hover:bg-white transition-colors rounded-sm shadow-md">Pesan Sekarang</a>
+                    <a href="#download" class="w-full py-4 bg-gold-500 text-black text-center text-[14px] font-medium hover:bg-white transition-colors rounded-sm shadow-md"><span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang</span><span x-show="currentLang === 'en'" x-cloak>Book Now</span></a>
                 </div>
 
                 <!-- Service 3 -->
@@ -411,7 +481,7 @@
                     <div class="mb-8 flex items-baseline justify-between border-b border-white/10 pb-5">
                         <span class="font-serif text-3xl font-semibold text-white">Rp 100.000</span>
                         <span class="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-gold-500 bg-gold-500/10 border border-gold-500/25 px-2.5 py-1 rounded-full">
-                            <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> 75 Menit
+                            <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> <span x-show="currentLang === 'id'" x-cloak>75 Menit</span><span x-show="currentLang === 'en'" x-cloak>75 Mins</span>
                         </span>
                     </div>
                     <ul class="text-[14px] text-white/80 font-light space-y-4 mb-10 flex-grow">
@@ -419,7 +489,7 @@
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Perawatan rambut & tonik revitalisasi</li>
                         <li class="flex items-start gap-3"><iconify-icon icon="solar:check-circle-linear" class="text-gold-500 text-lg mt-0.5"></iconify-icon> Pijat relaksasi kepala & wajah (15 menit)</li>
                     </ul>
-                    <a href="#download" class="w-full py-4 border border-border text-white text-center text-[14px] font-medium hover:bg-white hover:text-black transition-colors rounded-sm">Pesan Sekarang</a>
+                    <a href="#download" class="w-full py-4 border border-border text-white text-center text-[14px] font-medium hover:bg-white hover:text-black transition-colors rounded-sm"><span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang</span><span x-show="currentLang === 'en'" x-cloak>Book Now</span></a>
                 </div>
             </div>
 
@@ -428,10 +498,15 @@
                 <div class="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-14">
                     <div>
                         <span class="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-2 text-[11px] font-semibold tracking-[0.14em] text-gold-500">
-                            👑 KEANGGOTAAN EKSKLUSIF
+                            <span x-show="currentLang === 'id'" x-cloak>👑 KEANGGOTAAN EKSKLUSIF</span><span x-show="currentLang === 'en'" x-cloak>👑 EXCLUSIVE MEMBERSHIP</span>
                         </span>
-                        <h3 class="mt-6 font-serif text-3xl font-medium text-white sm:text-4xl">Gabung CUKON Prioritas!</h3>
-                        <p class="mt-3 max-w-2xl text-lg leading-relaxed text-gold-500">Nikmati Bebas Biaya Transport Rp 0 &amp; Diskon 10% Semua Layanan.</p>
+                        <h3 class="mt-6 font-serif text-3xl font-medium text-white sm:text-4xl">
+                            <span x-show="currentLang === 'id'" x-cloak>Gabung CUKON Prioritas!</span><span x-show="currentLang === 'en'" x-cloak>Join CUKON Priority!</span>
+                        </h3>
+                        <p class="mt-3 max-w-2xl text-lg leading-relaxed text-gold-500">
+                            <span x-show="currentLang === 'id'" x-cloak>Nikmati Bebas Biaya Transport Rp 0 &amp; Diskon 10% Semua Layanan.</span>
+                            <span x-show="currentLang === 'en'" x-cloak>Enjoy Rp 0 Transport Fee &amp; 10% Off All Services.</span>
+                        </p>
 
                         <ul class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
                             <li class="flex items-start gap-3">
@@ -448,8 +523,8 @@
                             </li>
                         </ul>
                     </div>
-                    <a href="#download" class="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-gold-500 px-7 py-4 text-center text-sm font-bold text-black transition-colors hover:bg-white lg:max-w-[260px]">
-                        Aktifkan Cukon Prioritas di Aplikasi
+                    <a href="{{ route('download.apk') }}" download="Cukon.apk" class="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-gold-500 px-7 py-4 text-center text-sm font-bold text-black transition-colors hover:bg-white lg:max-w-[260px]">
+                        <span x-show="currentLang === 'id'" x-cloak>Aktifkan Cukon Prioritas di Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Activate Cukon Priority in App</span>
                         <iconify-icon icon="solar:arrow-right-linear" class="shrink-0 text-xl"></iconify-icon>
                     </a>
                 </div>
@@ -460,8 +535,12 @@
     <!-- Service Area Section -->
     <section id="area-layanan" class="border-b border-border bg-panel py-20">
         <div class="mx-auto max-w-[1100px] px-6 text-center lg:px-10">
-            <span class="mb-4 block text-[12px] font-medium uppercase tracking-[0.2em] text-gold-500">JANGKAUAN ON-DEMAND</span>
-            <h2 class="font-serif text-3xl font-medium leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Barber Profesional Siap Tiba di Depan Pintu Anda</h2>
+            <span class="mb-4 block text-[12px] font-medium uppercase tracking-[0.2em] text-gold-500">
+                <span x-show="currentLang === 'id'" x-cloak>JANGKAUAN ON-DEMAND</span><span x-show="currentLang === 'en'" x-cloak>ON-DEMAND COVERAGE</span>
+            </span>
+            <h2 class="font-serif text-3xl font-medium leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                <span x-show="currentLang === 'id'" x-cloak>Barber Profesional Siap Tiba di Depan Pintu Anda</span><span x-show="currentLang === 'en'" x-cloak>Professional Barbers Ready at Your Doorstep</span>
+            </h2>
             <p class="mx-auto mt-6 max-w-3xl text-[15px] font-light leading-7 text-white/60 sm:text-base">
                 Melayani panggilan langsung ke Rumah, Kantor, Apartemen, dan Hotel di wilayah Panjalu, Ciamis, Tasikmalaya, dan sekitarnya.
             </p>
@@ -498,8 +577,12 @@
     <section id="testimoni" class="border-y border-border bg-panel py-24">
         <div class="mx-auto max-w-[1400px] px-6 lg:px-10">
             <div class="mb-14 text-center">
-                <span class="mb-4 block text-[12px] font-medium uppercase tracking-[0.2em] text-gold-500">PENGALAMAN PARA PELANGGAN</span>
-                <h2 class="font-serif text-4xl font-medium tracking-tight text-white md:text-5xl">Testimoni Pelanggan Eksekutif</h2>
+                <span class="mb-4 block text-[12px] font-medium uppercase tracking-[0.2em] text-gold-500">
+                    <span x-show="currentLang === 'id'" x-cloak>PENGALAMAN PARA PELANGGAN</span><span x-show="currentLang === 'en'" x-cloak>CLIENT EXPERIENCES</span>
+                </span>
+                <h2 class="font-serif text-4xl font-medium tracking-tight text-white md:text-5xl">
+                    <span x-show="currentLang === 'id'" x-cloak>Testimoni Pelanggan Eksekutif</span><span x-show="currentLang === 'en'" x-cloak>Executive Client Testimonials</span>
+                </h2>
             </div>
 
             <div class="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
@@ -564,7 +647,9 @@
     <section id="faq" class="py-24 bg-panel border-b border-border">
         <div class="max-w-4xl mx-auto px-6 lg:px-10">
             <div class="text-center mb-16">
-                <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-white mb-6">Pertanyaan yang Sering Diajukan</h2>
+                <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-white mb-6">
+                    <span x-show="currentLang === 'id'" x-cloak>Pertanyaan yang Sering Diajukan</span><span x-show="currentLang === 'en'" x-cloak>Frequently Asked Questions</span>
+                </h2>
                 <div class="w-12 h-[1px] bg-gold-500 mx-auto"></div>
             </div>
             @php
@@ -656,7 +741,7 @@
         <span class="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping"></span>
         <iconify-icon icon="bxl:whatsapp" class="relative z-10 text-3xl"></iconify-icon>
         <span class="pointer-events-none absolute bottom-full right-0 mb-3 w-max rounded-lg border border-border bg-panel px-3 py-2 text-xs font-medium text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
-            Bantuan CS CUKON
+            <span x-show="currentLang === 'id'" x-cloak>Bantuan CS CUKON</span><span x-show="currentLang === 'en'" x-cloak>CUKON CS Support</span>
         </span>
     </a>
 </body>
