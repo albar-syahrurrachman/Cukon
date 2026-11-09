@@ -151,9 +151,9 @@
             <!-- Left: Logo -->
             <a href="#" class="flex items-center shrink-0 z-10 py-1">
                 @if(!empty($cms['logo']))
-                    <img src="{{ $cms['logo'] }}" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300" :class="scrolled ? 'h-[50px] sm:h-[56px]' : 'h-[70px] sm:h-[80px]'">
+                <img src="{{ $cms['logo'] }}" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300" :class="scrolled ? 'h-[65px] sm:h-[72px] scale-110 origin-left' : 'h-[90px] sm:h-[100px] scale-110 origin-left'">
                 @else
-                    <img src="/assets/logo_cukon.png" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300" :class="scrolled ? 'h-[50px] sm:h-[56px]' : 'h-[70px] sm:h-[80px]'">
+                <img src="/assets/logo_cukon.png" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300" :class="scrolled ? 'h-[65px] sm:h-[72px] scale-110 origin-left' : 'h-[90px] sm:h-[100px] scale-110 origin-left'">
                 @endif
             </a>
             
@@ -340,7 +340,7 @@
                             <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent"></div>
                             <div class="absolute inset-x-0 bottom-0 z-10 p-7 sm:p-10 lg:p-16">
                                 <span class="mb-3 block text-[10px] font-bold uppercase tracking-[0.25em] text-gold-500 sm:text-xs">CUKON Executive Grooming</span>
-                                <p class="max-w-2xl font-serif text-2xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl">{{ $sliderDefaults[$i]['text'] }}</p>
+                                <p class="max-w-2xl font-serif text-2xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl">{{ !empty($cms["slider_text_$i"]) ? $cms["slider_text_$i"] : $sliderDefaults[$i]['text'] }}</p>
                             </div>
                         </div>
                     @endfor

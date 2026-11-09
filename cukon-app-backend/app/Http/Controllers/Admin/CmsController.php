@@ -9,20 +9,29 @@ class CmsController extends Controller
 {
     public function index()
     {
+        if (\App\Models\CmsSetting::count() === 0) {
+            (new \Database\Seeders\CmsSeeder())->run();
+        }
+
         $settings = \App\Models\CmsSetting::all()->groupBy('group');
-        return view('admin.cms', compact('settings'));
+        $allSettings = \App\Models\CmsSetting::all()->keyBy('key');
+        return view('admin.cms', compact('settings', 'allSettings'));
     }
 
     public function update(Request $request)
     {
-        $settings = \App\Models\CmsSetting::all();
-        foreach ($settings as $setting) {
-            $key = $setting->key;
-            if ($setting->type === 'file' && $request->hasFile($key)) {
+        foreach ($request->except(['_token']) as $key => $val) {
+            if ($request->hasFile($key)) {
                 $path = $request->file($key)->store('cms', 'public');
-                $setting->update(['value' => '/storage/' . $path]);
-            } elseif ($request->has($key)) {
-                $setting->update(['value' => $request->input($key)]);
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => '/storage/' . $path, 'type' => 'image', 'group' => str_starts_with($key, 'slider_') ? 'slider' : 'general']
+                );
+            } elseif ($val !== null) {
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => $val, 'type' => 'text', 'group' => str_starts_with($key, 'slider_') ? 'slider' : 'general']
+                );
             }
         }
 
