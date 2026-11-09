@@ -90,8 +90,25 @@
     </style>
 </head>
 <body class="bg-dark text-white antialiased selection:bg-gold-500 selection:text-white" 
-      x-data="{ popupOpen: {{ isset($cms['popup_active']) && $cms['popup_active'] == '1' ? 'true' : 'false' }}, mobileMenu: false, scrolled: false }"
-      @scroll.window="scrolled = (window.pageYOffset > 50)">
+      x-data="{
+          popupOpen: {{ isset($cms['popup_active']) && $cms['popup_active'] == '1' ? 'true' : 'false' }},
+          mobileMenu: false,
+          scrolled: false,
+          activeSection: 'hero',
+          updateActiveSection() {
+              const sectionIds = ['cara-kerja', 'layanan', 'keunggulan', 'galeri', 'faq'];
+              const threshold = window.innerHeight * 0.35;
+              this.activeSection = 'hero';
+              sectionIds.forEach((id) => {
+                  const section = document.getElementById(id);
+                  if (section && section.getBoundingClientRect().top <= threshold) {
+                      this.activeSection = id;
+                  }
+              });
+          }
+      }"
+      x-init="updateActiveSection()"
+      @scroll.window="scrolled = (window.pageYOffset > 50); updateActiveSection()">
 
     <!-- Pop Up Poster (NO Shadow, NO Borders, NO Dark Filters on the image) -->
     @if(isset($cms['popup_active']) && $cms['popup_active'] == '1')
@@ -137,33 +154,35 @@
             <!-- Center: Links -->
             <div class="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-10 font-medium transition-colors duration-300 z-10"
                  :class="scrolled ? 'text-[14px] text-white/70' : 'text-[15px] text-white/90'">
-                <a href="#layanan" class="hover:text-gold-500 transition-colors">Layanan</a>
-                <a href="#keunggulan" class="hover:text-gold-500 transition-colors">Keunggulan</a>
-                <a href="#galeri" class="hover:text-gold-500 transition-colors">Galeri</a>
-                <a href="#faq" class="hover:text-gold-500 transition-colors">FAQ</a>
+                <a href="#layanan" class="hover:text-gold-500 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''">Layanan</a>
+                <a href="#cara-kerja" class="hover:text-gold-500 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''">Cara Kerja</a>
+                <a href="#keunggulan" class="hover:text-gold-500 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''">Keunggulan</a>
+                <a href="#galeri" class="hover:text-gold-500 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''">Galeri</a>
+                <a href="#faq" class="hover:text-gold-500 transition-colors" :class="activeSection === 'faq' ? 'text-gold-500 font-semibold' : ''">FAQ</a>
             </div>
             
             <!-- Right: Actions -->
-            <div class="hidden md:flex items-center shrink-0 transition-all duration-500 z-10" :class="scrolled ? 'gap-5' : 'gap-6'">
+            <div class="hidden lg:flex items-center shrink-0 transition-all duration-500 z-10" :class="scrolled ? 'gap-5' : 'gap-6'">
                 <button class="flex items-center gap-1 font-semibold hover:text-gold-500 transition-colors"
                         :class="scrolled ? 'text-[13px] text-white/60' : 'text-[14px] text-white/80'">
                     <iconify-icon icon="solar:global-bold" class="text-lg"></iconify-icon> ID
                 </button>
                 <div class="w-[1px] bg-white/20 transition-all duration-500" :class="scrolled ? 'h-4' : 'h-5'"></div>
-                <a href="{{ route('admin.login') }}" class="font-medium hover:text-gold-500 transition-colors"
-                   :class="scrolled ? 'text-[14px] text-white/70' : 'text-[15px] text-white/90'">
-                    Admin
-                </a>
                 <a href="#download" class="bg-white text-black font-bold flex items-center justify-center transition-all hover:bg-gray-200 shadow-sm hover:shadow-md"
                    :class="scrolled ? 'px-6 py-2.5 text-[14px] rounded-full' : 'px-7 py-3 text-[15px] rounded-2xl'">
                     Unduh Aplikasi
                 </a>
             </div>
 
-            <!-- Mobile Toggle -->
-            <button @click="mobileMenu = !mobileMenu" class="md:hidden text-white p-2">
-                <iconify-icon icon="solar:hamburger-menu-linear" class="text-3xl"></iconify-icon>
-            </button>
+            <!-- Mobile Actions -->
+            <div class="flex lg:hidden items-center gap-2 shrink-0">
+                <a href="#download" class="bg-white text-black font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-full whitespace-nowrap hover:bg-gray-200 transition-all">
+                    Unduh Aplikasi
+                </a>
+                <button @click="mobileMenu = !mobileMenu" class="text-white p-2" aria-label="Buka menu">
+                    <iconify-icon icon="solar:hamburger-menu-linear" class="text-3xl"></iconify-icon>
+                </button>
+            </div>
         </nav>
 
         <!-- Mobile Menu Panel -->
@@ -177,20 +196,19 @@
              class="lg:hidden pointer-events-auto w-full max-w-[1180px] mx-auto px-6 lg:px-10 mt-2">
             <div class="bg-panel/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl overflow-hidden">
                 <div class="flex flex-col py-2 font-medium text-white/80">
-                    <a href="#layanan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors">Layanan</a>
-                    <a href="#keunggulan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors">Keunggulan</a>
-                    <a href="#galeri" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors">Galeri</a>
-                    <a href="#faq" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors">FAQ</a>
+                    <a href="#layanan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''">Layanan</a>
+                    <a href="#cara-kerja" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''">Cara Kerja</a>
+                    <a href="#keunggulan" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''">Keunggulan</a>
+                    <a href="#galeri" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''">Galeri</a>
+                    <a href="#faq" @click="mobileMenu = false" class="px-6 py-3 hover:text-gold-500 hover:bg-white/5 transition-colors" :class="activeSection === 'faq' ? 'text-gold-500 font-semibold' : ''">FAQ</a>
                 </div>
                 <div class="flex flex-col gap-3 px-6 py-5 border-t border-border/60">
                     <button class="flex items-center gap-1 font-semibold text-white/70 text-[14px]">
                         <iconify-icon icon="solar:global-bold" class="text-lg"></iconify-icon> ID
                     </button>
-                    <a href="{{ route('admin.login') }}" @click="mobileMenu = false" class="text-white/80 text-[15px] font-medium hover:text-gold-500 transition-colors">
-                        Admin
-                    </a>
-                    <a href="#download" @click="mobileMenu = false" class="bg-white text-black font-bold text-[15px] px-7 py-3 rounded-2xl text-center hover:bg-gray-200 transition-all">
-                        Unduh Aplikasi
+                    <a href="https://wa.me/6281990608817" @click="mobileMenu = false" class="flex items-center justify-center gap-2 border border-gold-500/40 text-gold-500 text-[15px] font-semibold px-7 py-3 rounded-2xl text-center hover:bg-gold-500 hover:text-black transition-all">
+                        <iconify-icon icon="solar:chat-round-dots-linear" class="text-xl"></iconify-icon>
+                        Bantuan CS WhatsApp
                     </a>
                 </div>
             </div>
@@ -303,6 +321,41 @@
       });
     </script>
 
+    <!-- How It Works Section -->
+    <section id="cara-kerja" class="py-24 bg-dark relative border-t border-border">
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
+            <div class="text-center max-w-4xl mx-auto mb-16">
+                <span class="text-gold-500 text-[12px] font-medium tracking-[0.2em] uppercase mb-4 block">BAGAIMANA CARA KERJANYA</span>
+                <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-white leading-tight">
+                    3 Langkah Mudah Menikmati Barber Kelas Eksekutif di Lokasi Anda
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                <article class="group relative overflow-hidden rounded-2xl border border-border bg-panel p-8 lg:p-10 transition-all duration-300 hover:border-gold-500/70">
+                    <span class="absolute right-7 top-6 font-serif text-5xl font-medium text-gold-500/20 transition-colors duration-300 group-hover:text-gold-500/40">01</span>
+                    <iconify-icon icon="solar:smartphone-update-linear" class="mb-8 text-4xl text-gold-500"></iconify-icon>
+                    <h3 class="font-serif text-2xl font-medium text-white mb-4">1. Tentukan Layanan &amp; Waktu</h3>
+                    <p class="text-[14px] leading-7 text-white/60 font-light">Pilih paket potong rambut atau perawatan lengkap langsung dari aplikasi CUKON sesuai waktu luang dan preferensi gaya Anda.</p>
+                </article>
+
+                <article class="group relative overflow-hidden rounded-2xl border border-border bg-panel p-8 lg:p-10 transition-all duration-300 hover:border-gold-500/70">
+                    <span class="absolute right-7 top-6 font-serif text-5xl font-medium text-gold-500/20 transition-colors duration-300 group-hover:text-gold-500/40">02</span>
+                    <iconify-icon icon="solar:routing-2-linear" class="mb-8 text-4xl text-gold-500"></iconify-icon>
+                    <h3 class="font-serif text-2xl font-medium text-white mb-4">2. Barber Hadir ke Lokasi Anda</h3>
+                    <p class="text-[14px] leading-7 text-white/60 font-light">Barber profesional tersertifikasi tiba di rumah, kantor, atau apartemen Anda dengan membawa perlengkapan steril dan higienis berstandar medis.</p>
+                </article>
+
+                <article class="group relative overflow-hidden rounded-2xl border border-border bg-panel p-8 lg:p-10 transition-all duration-300 hover:border-gold-500/70">
+                    <span class="absolute right-7 top-6 font-serif text-5xl font-medium text-gold-500/20 transition-colors duration-300 group-hover:text-gold-500/40">03</span>
+                    <iconify-icon icon="solar:crown-linear" class="mb-8 text-4xl text-gold-500"></iconify-icon>
+                    <h3 class="font-serif text-2xl font-medium text-white mb-4">3. Nikmati Treatment &amp; Selesai</h3>
+                    <p class="text-[14px] leading-7 text-white/60 font-light">Rasakan ritual grooming privat tanpa perlu antre atau terkena macet. Selesai layanan, lakukan pembayaran praktis secara non-tunai (cashless) atau tunai.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
     <!-- Services Section -->
     <section id="layanan" class="py-24 bg-dark relative border-t border-border">
         <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
@@ -369,6 +422,53 @@
                     <a href="#download" class="w-full py-4 border border-border text-white text-center text-[14px] font-medium hover:bg-white hover:text-black transition-colors rounded-sm">Pesan Sekarang</a>
                 </div>
             </div>
+
+            <div class="relative mt-16 overflow-hidden rounded-3xl border border-gold-500/40 bg-gradient-to-br from-[#17140e] via-[#111111] to-black p-7 shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:p-10 lg:p-14">
+                <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold-500/10 blur-3xl"></div>
+                <div class="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-14">
+                    <div>
+                        <span class="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-2 text-[11px] font-semibold tracking-[0.14em] text-gold-500">
+                            👑 KEANGGOTAAN EKSKLUSIF
+                        </span>
+                        <h3 class="mt-6 font-serif text-3xl font-medium text-white sm:text-4xl">Gabung CUKON Prioritas!</h3>
+                        <p class="mt-3 max-w-2xl text-lg leading-relaxed text-gold-500">Nikmati Bebas Biaya Transport Rp 0 &amp; Diskon 10% Semua Layanan.</p>
+
+                        <ul class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+                            <li class="flex items-start gap-3">
+                                <iconify-icon icon="solar:check-circle-bold" class="mt-0.5 shrink-0 text-xl text-gold-500"></iconify-icon>
+                                <span class="text-sm leading-6 text-white/70"><strong class="block font-semibold text-white">Bebas Biaya Antar</strong>Gratis ongkos transport barber ke lokasi Anda tanpa syarat jarak minimum.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <iconify-icon icon="solar:check-circle-bold" class="mt-0.5 shrink-0 text-xl text-gold-500"></iconify-icon>
+                                <span class="text-sm leading-6 text-white/70"><strong class="block font-semibold text-white">Diskon 10% Selamanya</strong>Potongan harga otomatis di setiap booking potong rambut dan grooming.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <iconify-icon icon="solar:check-circle-bold" class="mt-0.5 shrink-0 text-xl text-gold-500"></iconify-icon>
+                                <span class="text-sm leading-6 text-white/70"><strong class="block font-semibold text-white">Slot Prioritas Utama</strong>Akses jadwal terdepan saat jam sibuk dan akhir pekan.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="#download" class="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-gold-500 px-7 py-4 text-center text-sm font-bold text-black transition-colors hover:bg-white lg:max-w-[260px]">
+                        Aktifkan Cukon Prioritas di Aplikasi
+                        <iconify-icon icon="solar:arrow-right-linear" class="shrink-0 text-xl"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Service Area Section -->
+    <section id="area-layanan" class="border-b border-border bg-panel py-20">
+        <div class="mx-auto max-w-[1100px] px-6 text-center lg:px-10">
+            <span class="mb-4 block text-[12px] font-medium uppercase tracking-[0.2em] text-gold-500">JANGKAUAN ON-DEMAND</span>
+            <h2 class="font-serif text-3xl font-medium leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Barber Profesional Siap Tiba di Depan Pintu Anda</h2>
+            <p class="mx-auto mt-6 max-w-3xl text-[15px] font-light leading-7 text-white/60 sm:text-base">
+                Melayani panggilan langsung ke Rumah, Kantor, Apartemen, dan Hotel di wilayah Panjalu, Ciamis, Tasikmalaya, dan sekitarnya.
+            </p>
+            <div class="mt-8 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-medium text-emerald-300">
+                <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]"></span>
+                Barber Terdekat Tersedia &amp; Siap Meluncur
+            </div>
         </div>
     </section>
 
@@ -394,6 +494,48 @@
     </section>
 
     <!-- Gallery Section -->
+    <!-- Executive Testimonials Section -->
+    <section id="testimoni" class="border-y border-border bg-panel py-24">
+        <div class="mx-auto max-w-[1400px] px-6 lg:px-10">
+            <div class="mb-14 text-center">
+                <span class="mb-4 block text-[12px] font-medium uppercase tracking-[0.2em] text-gold-500">PENGALAMAN PARA PELANGGAN</span>
+                <h2 class="font-serif text-4xl font-medium tracking-tight text-white md:text-5xl">Testimoni Pelanggan Eksekutif</h2>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
+                <article class="flex h-full flex-col rounded-2xl border border-border bg-dark p-7 transition-colors duration-300 hover:border-gold-500/50 sm:p-8">
+                    <div class="mb-5 flex gap-1 text-xl tracking-widest text-gold-500" aria-label="Rating 5 dari 5">★ ★ ★ ★ ★</div>
+                    <blockquote class="flex-grow text-[14px] font-light leading-7 text-white/70">“Potongan rambut sangat rapi dan barber datang tepat waktu. Saya tidak perlu lagi buang waktu di jalan atau antre di barbershop saat akhir pekan.”</blockquote>
+                    <div class="mt-7 border-t border-border pt-5">
+                        <p class="font-semibold text-white">Hendrawan S.</p>
+                        <p class="mt-1 text-sm text-gold-500">Pengusaha / Entrepreneur</p>
+                        <span class="mt-3 inline-flex items-center gap-1.5 text-xs text-white/50"><iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon> Pelanggan Terverifikasi</span>
+                    </div>
+                </article>
+
+                <article class="flex h-full flex-col rounded-2xl border border-border bg-dark p-7 transition-colors duration-300 hover:border-gold-500/50 sm:p-8">
+                    <div class="mb-5 flex gap-1 text-xl tracking-widest text-gold-500" aria-label="Rating 5 dari 5">★ ★ ★ ★ ★</div>
+                    <blockquote class="flex-grow text-[14px] font-light leading-7 text-white/70">“Standar kebersihan peralatannya luar biasa, semua steril berstandar medis. Pengalaman potong rambut privat di rumah yang benar-benar sekelas salon bintang lima.”</blockquote>
+                    <div class="mt-7 border-t border-border pt-5">
+                        <p class="font-semibold text-white">dr. Arya Pratama</p>
+                        <p class="mt-1 text-sm text-gold-500">Dokter Spesialis</p>
+                        <span class="mt-3 inline-flex items-center gap-1.5 text-xs text-white/50"><iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon> Pelanggan Terverifikasi</span>
+                    </div>
+                </article>
+
+                <article class="flex h-full flex-col rounded-2xl border border-border bg-dark p-7 transition-colors duration-300 hover:border-gold-500/50 sm:p-8">
+                    <div class="mb-5 flex gap-1 text-xl tracking-widest text-gold-500" aria-label="Rating 5 dari 5">★ ★ ★ ★ ★</div>
+                    <blockquote class="flex-grow text-[14px] font-light leading-7 text-white/70">“Fitur CUKON Prioritas sangat hemat, bebas biaya transport dan dapat diskon 10%. Barbernya ramah, sopan, dan paham betul gaya rambut yang pas dengan bentuk wajah.”</blockquote>
+                    <div class="mt-7 border-t border-border pt-5">
+                        <p class="font-semibold text-white">Dimas Wicaksono</p>
+                        <p class="mt-1 text-sm text-gold-500">Tech Professional</p>
+                        <span class="mt-3 inline-flex items-center gap-1.5 text-xs text-white/50"><iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon> Pelanggan Terverifikasi</span>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
     <section id="galeri" class="py-24 bg-dark border-b border-border">
         <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
             <div class="text-center mb-16">
@@ -507,5 +649,15 @@
             </div>
         </div>
     </footer>
+
+    <a href="https://wa.me/6281990608817?text=Halo%20Admin%20CUKON,%20saya%20ingin%20bertanya%20tentang%20layanan%20barber%20panggilan"
+       target="_blank" rel="noopener noreferrer" aria-label="Konsultasi CS WhatsApp"
+       class="group fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-300/40 bg-emerald-600 text-white shadow-[0_8px_30px_rgba(16,185,129,0.35)] transition-all duration-300 hover:scale-105 hover:bg-gold-500 hover:text-black">
+        <span class="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping"></span>
+        <iconify-icon icon="bxl:whatsapp" class="relative z-10 text-3xl"></iconify-icon>
+        <span class="pointer-events-none absolute bottom-full right-0 mb-3 w-max rounded-lg border border-border bg-panel px-3 py-2 text-xs font-medium text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
+            Konsultasi CS WhatsApp
+        </span>
+    </a>
 </body>
 </html>
