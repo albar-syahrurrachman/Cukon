@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -27,6 +29,10 @@ class OrderTrackingScreen extends ConsumerStatefulWidget {
 
 class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     with SingleTickerProviderStateMixin {
+  // Lokasi fisik barbershop CUKON: 150 Jl. Raya Timur Panjalu (seberang BRI Unit Panjalu)
+  static const LatLng _cukonPhysicalShopLocation =
+      LatLng(-7.141124, 108.276512);
+
   String _status = 'searching';
   String? _barberName;
   String? _barberPhone;
@@ -40,6 +46,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   bool _hasLoadedOrder = false;
   LatLng _customerLocation = const LatLng(-7.327, 108.353);
   LatLng? _barberLocation;
+  List<LatLng> _routePoints = [];
+  bool _isFetchingRoute = false;
   final MapController _mapController = MapController();
   late final AnimationController _radarController;
   Timer? _pollTimer;
@@ -124,17 +132,13 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
         }
       }
 
-      // Pastikan posisi barber tampil di peta saat order diterima/dalam perjalanan
+      // Pastikan posisi barber menggunakan titik fisik tempat cukur CUKON di Panjalu (seberang BRI Unit Panjalu)
       final effectiveStatus = nextStatus ?? _status;
       if (barberLocation == null &&
-          customerLocation != null &&
           (effectiveStatus == 'accepted' ||
               effectiveStatus == 'on_the_way' ||
               effectiveStatus == 'in_progress')) {
-        barberLocation = LatLng(
-          customerLocation.latitude + 0.0055,
-          customerLocation.longitude - 0.0048,
-        );
+        barberLocation = _cukonPhysicalShopLocation;
       }
 
       final nextEstimatedArrival = barberLocation == null
@@ -186,6 +190,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
         });
       }
       _hasLoadedOrder = true;
+      if (barberLocation != null && _status != 'searching') {
+        _fetchRoadRoute(
+          barberLocation,
+          customerLocation ?? _customerLocation,
+        );
+      }
       if (statusChanged || customerLocationChanged || barberLocationChanged) {
         _moveMapToLocations();
       }
@@ -196,6 +206,51 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
       }
     } finally {
       _isFetchingOrder = false;
+    }
+  }
+
+  Future<void> _fetchRoadRoute(LatLng start, LatLng destination) async {
+    if (_isFetchingRoute) return;
+    _isFetchingRoute = true;
+    try {
+      final url = Uri.parse(
+        'https://router.project-osrm.org/route/v1/driving/'
+        '${start.longitude},${start.latitude};'
+        '${destination.longitude},${destination.latitude}'
+        '?overview=full&geometries=geojson',
+      );
+      final client = HttpClient();
+      client.connectionTimeout = const Duration(seconds: 4);
+      final request = await client.getUrl(url);
+      request.headers.set(HttpHeaders.userAgentHeader, 'CukonApp/1.0');
+      final response = await request.close();
+      if (response.statusCode == 200) {
+        final responseBody = await response.transform(utf8.decoder).join();
+        final jsonMap = jsonDecode(responseBody) as Map<String, dynamic>;
+        if (jsonMap['code'] == 'Ok' && jsonMap['routes'] is List) {
+          final routes = jsonMap['routes'] as List;
+          if (routes.isNotEmpty && routes.first['geometry'] is Map) {
+            final coords = routes.first['geometry']['coordinates'] as List;
+            final points = coords.map<LatLng>((coord) {
+              final list = coord as List;
+              return LatLng(
+                (list[1] as num).toDouble(),
+                (list[0] as num).toDouble(),
+              );
+            }).toList();
+            if (mounted && points.isNotEmpty) {
+              setState(() {
+                _routePoints = points;
+              });
+              _moveMapToLocations();
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Gagal mengambil rute jalan: $e');
+    } finally {
+      _isFetchingRoute = false;
     }
   }
 
@@ -218,9 +273,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
       if (_status == 'searching' || _barberLocation == null) {
         _mapController.move(_customerLocation, 15);
       } else {
+        final fitPoints = _routePoints.isNotEmpty
+            ? _routePoints
+            : [_customerLocation, _barberLocation!];
         _mapController.fitCamera(
           CameraFit.coordinates(
-            coordinates: [_customerLocation, _barberLocation!],
+            coordinates: fitPoints,
             padding: const EdgeInsets.all(56),
           ),
         );
@@ -330,6 +388,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                   _barberLocation = location;
                   _estimatedArrivalMinutes = eta;
                 });
+                _fetchRoadRoute(location, _customerLocation);
               }
               if (shouldMove) _moveMapToLocations();
             }
@@ -997,13 +1056,17 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                 PolylineLayer(
                   polylines: [
                     Polyline(
-                      points: [_barberLocation!, _customerLocation],
-                      strokeWidth: 6.0,
+                      points: _routePoints.isNotEmpty
+                          ? _routePoints
+                          : [_barberLocation!, _customerLocation],
+                      strokeWidth: 6.5,
                       color: Colors.white.withValues(alpha: 0.95),
                     ),
                     Polyline(
-                      points: [_barberLocation!, _customerLocation],
-                      strokeWidth: 3.8,
+                      points: _routePoints.isNotEmpty
+                          ? _routePoints
+                          : [_barberLocation!, _customerLocation],
+                      strokeWidth: 4.0,
                       color: const Color(0xFFD4AF37),
                     ),
                   ],
