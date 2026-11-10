@@ -391,55 +391,221 @@
     </script>
 
     <!-- How It Works Section -->
-    <section id="cara-kerja" class="py-24 bg-dark relative border-t border-border">
-        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
+    <section id="cara-kerja" class="py-24 bg-dark relative border-t border-border overflow-hidden">
+        <!-- Background subtle glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[350px] bg-gold-500/5 blur-[120px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10">
             <div class="text-center max-w-4xl mx-auto mb-16">
                 <span class="text-gold-500 text-[12px] font-medium tracking-[0.2em] uppercase mb-4 block">
                     <span x-show="currentLang === 'id'" x-cloak>BAGAIMANA CARA KERJANYA</span><span x-show="currentLang === 'en'" x-cloak>HOW IT WORKS</span>
                 </span>
-                <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-white leading-tight">
+                <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-white leading-tight mb-4">
                     <span x-show="currentLang === 'id'" x-cloak>3 Langkah Mudah Menikmati Barber Kelas Eksekutif di Lokasi Anda</span>
                     <span x-show="currentLang === 'en'" x-cloak>3 Simple Steps to Enjoy Executive Barber at Your Location</span>
                 </h2>
+                <p class="text-white/60 text-base max-w-2xl mx-auto font-light">
+                    <span x-show="currentLang === 'id'" x-cloak>Pengalaman grooming bintang lima langsung dari kenyamanan rumah, kantor, atau apartemen Anda tanpa perlu antre.</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Five-star grooming experience delivered directly to your home, office, or apartment without queues.</span>
+                </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-                <article class="group relative overflow-hidden rounded-2xl border border-border bg-panel p-8 lg:p-10 transition-all duration-300 hover:border-gold-500/70">
-                    <span class="absolute right-7 top-6 font-serif text-5xl font-medium text-gold-500/20 transition-colors duration-300 group-hover:text-gold-500/40">01</span>
-                    <iconify-icon icon="solar:smartphone-update-linear" class="mb-8 text-4xl text-gold-500"></iconify-icon>
-                    <h3 class="font-serif text-2xl font-medium text-white mb-4">
-                        <span x-show="currentLang === 'id'" x-cloak>1. Tentukan Layanan &amp; Waktu</span><span x-show="currentLang === 'en'" x-cloak>1. Choose Your Service &amp; Time</span>
-                    </h3>
-                    <p class="text-[14px] leading-7 text-white/60 font-light">
-                        <span x-show="currentLang === 'id'" x-cloak>Pilih paket potong rambut atau perawatan lengkap langsung dari aplikasi CUKON sesuai waktu luang dan preferensi gaya Anda.</span>
-                        <span x-show="currentLang === 'en'" x-cloak>Choose a haircut or grooming package in the CUKON app to suit your schedule and personal style.</span>
-                    </p>
-                </article>
+            <!-- Steps Grid with Flow Connector -->
+            <div class="relative">
+                <!-- Desktop Connector Line -->
+                <div class="hidden lg:block absolute top-[28px] left-[16%] right-[16%] h-[2px] bg-gradient-to-r from-gold-500/20 via-gold-500/50 to-gold-500/20 pointer-events-none z-0"></div>
 
-                <article class="group relative overflow-hidden rounded-2xl border border-border bg-panel p-8 lg:p-10 transition-all duration-300 hover:border-gold-500/70">
-                    <span class="absolute right-7 top-6 font-serif text-5xl font-medium text-gold-500/20 transition-colors duration-300 group-hover:text-gold-500/40">02</span>
-                    <iconify-icon icon="solar:routing-2-linear" class="mb-8 text-4xl text-gold-500"></iconify-icon>
-                    <h3 class="font-serif text-2xl font-medium text-white mb-4">
-                        <span x-show="currentLang === 'id'" x-cloak>2. Barber Hadir ke Lokasi Anda</span><span x-show="currentLang === 'en'" x-cloak>2. Your Barber Comes to You</span>
-                    </h3>
-                    <p class="text-[14px] leading-7 text-white/60 font-light">
-                        <span x-show="currentLang === 'id'" x-cloak>Barber profesional tersertifikasi tiba di rumah, kantor, atau apartemen Anda dengan membawa perlengkapan steril dan higienis berstandar medis.</span>
-                        <span x-show="currentLang === 'en'" x-cloak>A certified professional barber arrives at your home, office, or apartment with hygienic, medically sterilized equipment.</span>
-                    </p>
-                </article>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 relative z-10">
+                    
+                    <!-- STEP 01 -->
+                    <article class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215]/90 backdrop-blur-md p-6 lg:p-8 transition-all duration-300 hover:border-gold-500/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_rgba(212,175,55,0.12)]">
+                        <div>
+                            <!-- Header step indicator -->
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-[11px] font-semibold tracking-widest uppercase">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
+                                    <span x-show="currentLang === 'id'" x-cloak>LANGKAH 01</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>STEP 01</span>
+                                </div>
+                                <span class="font-serif text-3xl font-medium text-white/20 group-hover:text-gold-500/40 transition-colors">01</span>
+                            </div>
 
-                <article class="group relative overflow-hidden rounded-2xl border border-border bg-panel p-8 lg:p-10 transition-all duration-300 hover:border-gold-500/70">
-                    <span class="absolute right-7 top-6 font-serif text-5xl font-medium text-gold-500/20 transition-colors duration-300 group-hover:text-gold-500/40">03</span>
-                    <iconify-icon icon="solar:crown-linear" class="mb-8 text-4xl text-gold-500"></iconify-icon>
-                    <h3 class="font-serif text-2xl font-medium text-white mb-4">
-                        <span x-show="currentLang === 'id'" x-cloak>3. Nikmati Treatment &amp; Selesai</span><span x-show="currentLang === 'en'" x-cloak>3. Enjoy Your Treatment</span>
-                    </h3>
-                    <p class="text-[14px] leading-7 text-white/60 font-light">
-                        <span x-show="currentLang === 'id'" x-cloak>Rasakan ritual grooming privat tanpa perlu antre atau terkena macet. Selesai layanan, lakukan pembayaran praktis secara non-tunai (cashless) atau tunai.</span>
-                        <span x-show="currentLang === 'en'" x-cloak>Enjoy a private grooming experience without queues or traffic. Once your service is complete, pay easily by cash or cashless payment.</span>
-                    </p>
-                </article>
+                            <!-- Mini App UI Mockup 01 -->
+                            <div class="rounded-xl border border-white/10 bg-black/60 p-4 mb-6 shadow-inner space-y-3">
+                                <div class="flex items-center justify-between border-b border-white/5 pb-2.5">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+                                        <span class="text-[11px] font-medium text-white/70 tracking-wide uppercase">CUKON Booking</span>
+                                    </div>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-medium">Instan</span>
+                                </div>
+
+                                <!-- Selected Service Card -->
+                                <div class="rounded-lg border border-gold-500/40 bg-gold-500/5 p-3 flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-lg bg-gold-500/20 flex items-center justify-center text-gold-400">
+                                            <iconify-icon icon="solar:scissors-square-bold" class="text-xl"></iconify-icon>
+                                        </div>
+                                        <div>
+                                            <div class="text-[12px] font-medium text-white">Executive Grooming</div>
+                                            <div class="text-[10px] text-white/50">Potong + Hot Towel + Vitamin</div>
+                                        </div>
+                                    </div>
+                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-lg"></iconify-icon>
+                                </div>
+
+                                <!-- Time & Location Info -->
+                                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                                    <div class="rounded-md bg-white/[0.03] border border-white/5 p-2 flex items-center gap-2 text-white/80">
+                                        <iconify-icon icon="solar:calendar-bold" class="text-gold-400 text-sm shrink-0"></iconify-icon>
+                                        <span class="truncate">Hari Ini, 14:00</span>
+                                    </div>
+                                    <div class="rounded-md bg-white/[0.03] border border-white/5 p-2 flex items-center gap-2 text-white/80">
+                                        <iconify-icon icon="solar:map-point-bold" class="text-gold-400 text-sm shrink-0"></iconify-icon>
+                                        <span class="truncate">Rumah / Kantor</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h3 class="font-serif text-2xl font-medium text-white mb-3 group-hover:text-gold-400 transition-colors">
+                                <span x-show="currentLang === 'id'" x-cloak>1. Tentukan Layanan &amp; Waktu</span>
+                                <span x-show="currentLang === 'en'" x-cloak>1. Choose Your Service &amp; Time</span>
+                            </h3>
+                            <p class="text-[14px] leading-relaxed text-white/65 font-light">
+                                <span x-show="currentLang === 'id'" x-cloak>Buka aplikasi CUKON, pilih paket grooming eksklusif yang Anda butuhkan, dan tentukan waktu serta titik lokasi kedatangan sesuai kenyamanan Anda.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Open the CUKON app, select your preferred grooming package, and schedule your desired time and location at your convenience.</span>
+                            </p>
+                        </div>
+                    </article>
+
+                    <!-- STEP 02 -->
+                    <article class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215]/90 backdrop-blur-md p-6 lg:p-8 transition-all duration-300 hover:border-gold-500/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_rgba(212,175,55,0.12)]">
+                        <div>
+                            <!-- Header step indicator -->
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-[11px] font-semibold tracking-widest uppercase">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
+                                    <span x-show="currentLang === 'id'" x-cloak>LANGKAH 02</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>STEP 02</span>
+                                </div>
+                                <span class="font-serif text-3xl font-medium text-white/20 group-hover:text-gold-500/40 transition-colors">02</span>
+                            </div>
+
+                            <!-- Mini App UI Mockup 02 -->
+                            <div class="rounded-xl border border-white/10 bg-black/60 p-4 mb-6 shadow-inner space-y-3">
+                                <div class="flex items-center justify-between border-b border-white/5 pb-2.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="relative flex h-2 w-2">
+                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                        </span>
+                                        <span class="text-[11px] font-medium text-emerald-400 tracking-wide uppercase">Dalam Perjalanan</span>
+                                    </div>
+                                    <span class="text-[10px] text-white/50 font-mono">ETA: ~12 Menit</span>
+                                </div>
+
+                                <!-- Barber Profile Card -->
+                                <div class="rounded-lg border border-white/10 bg-white/[0.02] p-3 flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-gold-600 to-gold-400 flex items-center justify-center text-dark font-bold text-xs ring-2 ring-gold-500/40">
+                                            MB
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-[12px] font-medium text-white">Master Barber</span>
+                                                <iconify-icon icon="solar:verified-check-bold" class="text-gold-400 text-xs"></iconify-icon>
+                                            </div>
+                                            <div class="text-[10px] text-white/50">Tersertifikasi Resmi • 4.9 ★</div>
+                                        </div>
+                                    </div>
+                                    <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-gold-400">
+                                        <iconify-icon icon="solar:phone-bold" class="text-sm"></iconify-icon>
+                                    </div>
+                                </div>
+
+                                <!-- Medical Hygiene Badge -->
+                                <div class="rounded-md bg-emerald-500/10 border border-emerald-500/20 p-2 flex items-center gap-2 text-[10px] text-emerald-300">
+                                    <iconify-icon icon="solar:shield-check-bold" class="text-emerald-400 text-sm shrink-0"></iconify-icon>
+                                    <span class="truncate">Peralatan Steril Berstandar Medis</span>
+                                </div>
+                            </div>
+
+                            <h3 class="font-serif text-2xl font-medium text-white mb-3 group-hover:text-gold-400 transition-colors">
+                                <span x-show="currentLang === 'id'" x-cloak>2. Barber Hadir ke Lokasi Anda</span>
+                                <span x-show="currentLang === 'en'" x-cloak>2. Your Barber Comes to You</span>
+                            </h3>
+                            <p class="text-[14px] leading-relaxed text-white/65 font-light">
+                                <span x-show="currentLang === 'id'" x-cloak>Pantau posisi barber secara real-time. Barber profesional tiba tepat waktu membawa perlengkapan steril bersertifikasi dan handuk higienis.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Track your barber's arrival in real-time. A certified professional arrives punctually with medically sterilized equipment and hygienic amenities.</span>
+                            </p>
+                        </div>
+                    </article>
+
+                    <!-- STEP 03 -->
+                    <article class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215]/90 backdrop-blur-md p-6 lg:p-8 transition-all duration-300 hover:border-gold-500/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_rgba(212,175,55,0.12)]">
+                        <div>
+                            <!-- Header step indicator -->
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-[11px] font-semibold tracking-widest uppercase">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
+                                    <span x-show="currentLang === 'id'" x-cloak>LANGKAH 03</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>STEP 03</span>
+                                </div>
+                                <span class="font-serif text-3xl font-medium text-white/20 group-hover:text-gold-500/40 transition-colors">03</span>
+                            </div>
+
+                            <!-- Mini App UI Mockup 03 -->
+                            <div class="rounded-xl border border-white/10 bg-black/60 p-4 mb-6 shadow-inner space-y-3">
+                                <div class="flex items-center justify-between border-b border-white/5 pb-2.5">
+                                    <div class="flex items-center gap-2">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-sm"></iconify-icon>
+                                        <span class="text-[11px] font-medium text-gold-400 tracking-wide uppercase">Treatment Selesai</span>
+                                    </div>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">Lunas</span>
+                                </div>
+
+                                <!-- Payment Status Pill -->
+                                <div class="rounded-lg border border-white/10 bg-white/[0.02] p-3 flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                                            <iconify-icon icon="solar:wallet-money-bold" class="text-base"></iconify-icon>
+                                        </div>
+                                        <div>
+                                            <div class="text-[11px] font-medium text-white">Pembayaran Cashless</div>
+                                            <div class="text-[9px] text-white/50">QRIS / Saldo Aplikasi Otomatis</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-gold-400">Sukses</span>
+                                </div>
+
+                                <!-- 5 Star Rating Feedback Widget -->
+                                <div class="rounded-md bg-white/[0.03] border border-white/5 p-2.5 flex items-center justify-between">
+                                    <div class="text-[10px] text-white/70">Rating Pengalaman:</div>
+                                    <div class="flex items-center gap-1 text-gold-400 text-xs">
+                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
+                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
+                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
+                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
+                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h3 class="font-serif text-2xl font-medium text-white mb-3 group-hover:text-gold-400 transition-colors">
+                                <span x-show="currentLang === 'id'" x-cloak>3. Nikmati Treatment &amp; Selesai</span>
+                                <span x-show="currentLang === 'en'" x-cloak>3. Enjoy Your Treatment</span>
+                            </h3>
+                            <p class="text-[14px] leading-relaxed text-white/65 font-light">
+                                <span x-show="currentLang === 'id'" x-cloak>Rasakan ritual grooming privat tanpa kebisingan atau antre. Selesai treatment, pembayaran berlangsung praktis secara cashless dengan riwayat transaksi yang rapi.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Enjoy a private grooming ritual in total comfort. After treatment, payment is handled seamlessly via cashless options with instant invoice records.</span>
+                            </p>
+                        </div>
+                    </article>
+
+                </div>
             </div>
+        </div>
+    </section>
         </div>
     </section>
 
