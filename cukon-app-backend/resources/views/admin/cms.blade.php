@@ -45,6 +45,40 @@
     @media (max-width: 600px) {
         .toast-banner { top: 16px; right: 16px; left: 16px; max-width: none; }
     }
+
+    /* Modal Backdrop & Card (Consistent with Admin Layout) */
+    .cukon-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(18, 18, 18, 0.65);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 2050;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+    .cukon-modal-backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .cukon-modal-card {
+        background: #FFFFFF;
+        border-radius: 18px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+        width: 100%;
+        max-width: 440px;
+        transform: scale(0.95);
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cukon-modal-backdrop.show .cukon-modal-card {
+        transform: scale(1);
+    }
 </style>
 
 <!-- Floating Toast Notifications (Matching Other Admin Pages) -->
@@ -159,8 +193,8 @@
                                     </span>
                                 </label>
 
-                                <!-- Delete Button -->
-                                <button type="button" onclick="removeSlide(this)" class="delete-btn rounded-lg p-1.5 text-gray-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus Banner">
+                                <!-- Delete Button (Hidden if only 1 slide remains) -->
+                                <button type="button" onclick="openDeleteModal(this)" class="delete-btn rounded-lg p-1.5 text-gray-400 transition hover:bg-rose-50 hover:text-rose-600 {{ count($slides) <= 1 ? 'hidden' : '' }}" title="Hapus Banner">
                                     <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <polyline points="3 6 5 6 21 6"/>
                                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -281,7 +315,7 @@
                         <span class="status-text ml-1.5 text-xs font-semibold text-emerald-700">Aktif</span>
                     </label>
 
-                    <button type="button" onclick="removeSlide(this)" class="delete-btn rounded-lg p-1.5 text-gray-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus Banner">
+                    <button type="button" onclick="openDeleteModal(this)" class="delete-btn rounded-lg p-1.5 text-gray-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus Banner">
                         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="3 6 5 6 21 6"/>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -346,7 +380,83 @@
     </div>
 </template>
 
+<!-- Modal Konfirmasi Hapus Banner (Custom Center Modal) -->
+<div id="deleteBannerModal" class="cukon-modal-backdrop" onclick="closeDeleteModal(event)">
+    <div class="cukon-modal-card" onclick="event.stopPropagation()">
+        <div class="p-6 text-center">
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-500">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <line x1="10" y1="11" x2="10" y2="17"/>
+                    <line x1="14" y1="11" x2="14" y2="17"/>
+                </svg>
+            </div>
+            <h3 class="mb-2 text-lg font-bold text-gray-900">Hapus Banner Ini?</h3>
+            <p class="mb-6 text-xs text-gray-500 leading-relaxed sm:text-sm">
+                Banner <strong id="deleteBannerTitle" class="text-gray-900 font-semibold">Slide</strong> akan dihapus dari daftar slider. Perubahan akan disimpan permanen ke website setelah Anda menekan tombol simpan.
+            </p>
+            <div class="flex items-center justify-center gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-gray-900">
+                    Batal
+                </button>
+                <button type="button" onclick="confirmDeleteSlide()" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
+                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    <span>Ya, Hapus Banner</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
+    let toastTimer = null;
+    let targetSlideCard = null;
+    let isFormDirty = false;
+    let isFormSubmitting = false;
+
+    function markFormDirty() {
+        isFormDirty = true;
+        const statusEl = document.getElementById('save-status-text');
+        if (statusEl) {
+            statusEl.innerHTML = `<span class="text-amber-800 font-semibold flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500 animate-pulse"></span> Terdapat perubahan yang belum disimpan. Klik 'Simpan Perubahan' di sebelah kanan.</span>`;
+        }
+        const saveBtn = document.querySelector('button[type="submit"]');
+        if (saveBtn) {
+            saveBtn.classList.add('ring-2', 'ring-[#B8862E]', 'ring-offset-2');
+        }
+    }
+
+    function showToast(message, type = 'success') {
+        let toast = document.getElementById('toastNotification');
+        if (toast) {
+            toast.remove();
+        }
+        if (toastTimer) clearTimeout(toastTimer);
+
+        toast = document.createElement('div');
+        toast.id = 'toastNotification';
+        toast.className = `toast-banner toast-${type} toast-visible`;
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+
+        const iconHtml = type === 'success' 
+            ? `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+            : `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+
+        toast.innerHTML = `${iconHtml}<span>${message}</span>`;
+        document.body.appendChild(toast);
+
+        toastTimer = setTimeout(() => {
+            toast.classList.remove('toast-visible');
+            toast.classList.add('toast-hidden');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
     function toggleSlideActive(checkbox) {
         const card = checkbox.closest('.slide-card');
         const statusText = card.querySelector('.status-text');
@@ -367,6 +477,7 @@
             card.classList.add('opacity-85');
         }
         updateSaveStatus();
+        markFormDirty();
     }
 
     function handleImageFileChange(input) {
@@ -380,7 +491,7 @@
         // Check 25 MB Limit
         const maxBytes = 25 * 1024 * 1024;
         if (file.size > maxBytes) {
-            alert('Ukuran file melebihi batas maksimal 25 MB (' + (file.size / (1024 * 1024)).toFixed(1) + ' MB). Silakan pilih file gambar lain.');
+            showToast('Ukuran file melebihi batas maksimal 25 MB (' + (file.size / (1024 * 1024)).toFixed(1) + ' MB).', 'error');
             input.value = '';
             if (info) info.classList.add('hidden');
             return;
@@ -400,6 +511,8 @@
             info.classList.remove('hidden');
             info.classList.add('flex');
         }
+
+        markFormDirty();
     }
 
     function cancelImageFile(button) {
@@ -437,6 +550,8 @@
         if (counter) {
             counter.textContent = textarea.value.length;
         }
+
+        markFormDirty();
     }
 
     function addNewSlide() {
@@ -457,33 +572,55 @@
         container.appendChild(newCard);
         reindexSlides();
         updateSaveStatus();
+        markFormDirty();
+
+        showToast('Banner baru berhasil ditambahkan. Klik Simpan untuk menyimpan ke database.', 'success');
 
         // Smooth scroll to the newly created card
         newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function removeSlide(button) {
+    function openDeleteModal(button) {
         const container = document.getElementById('banners-container');
         const cards = container.querySelectorAll('.slide-card');
 
         if (cards.length <= 1) {
-            alert('Minimal harus menyisakan 1 banner di sistem.');
+            showToast('Minimal harus menyisakan 1 banner di sistem.', 'error');
             return;
         }
 
-        if (!confirm('Apakah Anda yakin ingin menghapus banner ini?')) {
-            return;
-        }
+        targetSlideCard = button.closest('.slide-card');
+        const titleEl = targetSlideCard.querySelector('.slide-title');
+        const title = titleEl ? titleEl.textContent : 'Slide ini';
+        document.getElementById('deleteBannerTitle').textContent = title;
 
-        const card = button.closest('.slide-card');
-        card.remove();
+        const modal = document.getElementById('deleteBannerModal');
+        modal.classList.add('show');
+    }
+
+    function closeDeleteModal(event) {
+        if (event && event.target !== event.currentTarget) return;
+        const modal = document.getElementById('deleteBannerModal');
+        modal.classList.remove('show');
+        targetSlideCard = null;
+    }
+
+    function confirmDeleteSlide() {
+        if (!targetSlideCard) return;
+
+        targetSlideCard.remove();
+        closeDeleteModal();
         reindexSlides();
-        updateSaveStatus();
+
+        // Langsung simpan otomatis ke database saat banner dihapus!
+        isFormSubmitting = true;
+        document.getElementById('slider-form').submit();
     }
 
     function reindexSlides() {
         const container = document.getElementById('banners-container');
         const cards = container.querySelectorAll('.slide-card');
+        const total = cards.length;
 
         cards.forEach((card, index) => {
             const numStr = String(index + 1).padStart(2, '0');
@@ -499,6 +636,16 @@
             const label = card.querySelector('.slide-label');
             if (label) {
                 label.textContent = index === 0 ? 'Tampil Pertama (Hero)' : 'Slide Promo';
+            }
+
+            // Hide delete button if only 1 banner left, otherwise show it
+            const deleteBtn = card.querySelector('.delete-btn');
+            if (deleteBtn) {
+                if (total <= 1) {
+                    deleteBtn.classList.add('hidden');
+                } else {
+                    deleteBtn.classList.remove('hidden');
+                }
             }
 
             // Update input names
@@ -523,13 +670,14 @@
         const inactiveCards = totalCards - activeCards;
 
         const statusEl = document.getElementById('save-status-text');
-        if (statusEl) {
+        if (statusEl && !isFormDirty) {
             statusEl.textContent = `${activeCards} Banner Aktif (${inactiveCards} disembunyikan). Klik simpan untuk menerapkan ke website.`;
         }
     }
 
-    // Auto-dismiss floating toast notification
+    // Auto-dismiss initial session toast if any & initialize slide UI
     document.addEventListener('DOMContentLoaded', () => {
+        reindexSlides();
         updateSaveStatus();
 
         const toast = document.getElementById('toastNotification');
@@ -539,6 +687,28 @@
                 toast.classList.add('toast-hidden');
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
+        }
+
+        const form = document.getElementById('slider-form');
+        if (form) {
+            form.addEventListener('submit', () => {
+                isFormSubmitting = true;
+            });
+        }
+    });
+
+    // Prevent accidental page refresh / exit if there are unsaved changes
+    window.addEventListener('beforeunload', (e) => {
+        if (isFormDirty && !isFormSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeDeleteModal();
         }
     });
 </script>

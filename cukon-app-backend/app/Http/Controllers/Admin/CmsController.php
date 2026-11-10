@@ -100,6 +100,17 @@ class CmsController extends Controller
             ['value' => json_encode($processedSlides), 'type' => 'json', 'group' => 'slider']
         );
 
+        // Clean up any obsolete slider keys if slide count decreased
+        $maxIndex = count($processedSlides);
+        \App\Models\CmsSetting::where('group', 'slider')
+            ->where(function ($query) use ($maxIndex) {
+                for ($k = $maxIndex + 1; $k <= 30; $k++) {
+                    $query->orWhere('key', "slider_image_$k")
+                          ->orWhere('key', "slider_text_$k")
+                          ->orWhere('key', "slider_active_$k");
+                }
+            })->delete();
+
         return redirect()->back()->with('success', 'Banner promo website berhasil diperbarui.');
     }
 }
