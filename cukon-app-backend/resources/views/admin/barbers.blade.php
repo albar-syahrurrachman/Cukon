@@ -478,6 +478,9 @@
                         </div>
                         <button type="button" class="btn btn-secondary" @click="makeRandomPassword()" style="white-space:nowrap;">Buat Acak</button>
                     </div>
+                    <div style="font-size:12px;color:#85878D;margin-top:7px;line-height:1.4;">
+                        <span style="color:#A9782F;font-weight:600;">Catatan:</span> Jika kolom password dikosongkan dan Anda klik Tambah, sistem akan otomatis membuatkan password acak yang aman.
+                    </div>
                 </div>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;">
                     <button type="button" class="btn btn-secondary" @click="inviteModal.show = false">Batal</button>
@@ -487,11 +490,11 @@
         </div>
     </div>
 
-    <!-- Modal Kredensial Akun Barber -->
+    <!-- Modal Informasi Akun Barber -->
     <div x-show="credentialModal.show" class="cukon-modal-backdrop" style="display:none;z-index:1100;" @click.self="credentialModal.show = false">
         <div class="cukon-modal-card" style="padding:24px;width:480px;max-width:95vw;" @click.stop>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;">Kredensial Akun Barber</h3>
+                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;">Informasi Akun Barber</h3>
                 <button @click="credentialModal.show = false" aria-label="Tutup" style="background:none;border:none;cursor:pointer;color:#9A9CA3;display:flex;align-items:center;justify-content:center;padding:4px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
@@ -502,17 +505,17 @@
                     <div style="font-weight:600;" x-text="credentialModal.credentials?.name"></div>
                 </div>
                 <div>
-                    <div style="font-size:12px;color:#9A9CA3;margin-bottom:4px;">ID Login (No HP / Email)</div>
-                    <div style="font-weight:600;" x-text="credentialModal.credentials ? [credentialModal.credentials.phone, credentialModal.credentials.email].filter(Boolean).join(' / ') : ''"></div>
+                    <div style="font-size:12px;color:#9A9CA3;margin-bottom:4px;">No. HP / Email (ID Login)</div>
+                    <div style="font-weight:600;" x-text="credentialModal.credentials ? [formatPhoneLocal(credentialModal.credentials.phone), credentialModal.credentials.email].filter(Boolean).join(' / ') : ''"></div>
                 </div>
                 <div>
-                    <div style="font-size:12px;color:#9A9CA3;margin-bottom:4px;">Password</div>
+                    <div style="font-size:12px;color:#9A9CA3;margin-bottom:4px;">Password Login</div>
                     <div style="font-weight:600;word-break:break-all;" x-text="credentialModal.credentials?.temp_password"></div>
                 </div>
             </div>
             <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
                 <button type="button" class="btn btn-secondary" @click="credentialModal.show = false">Tutup</button>
-                <button type="button" class="btn btn-primary" @click="copyCredentialsForWhatsApp()">Salin Kredensial untuk WhatsApp</button>
+                <button type="button" class="btn btn-primary" @click="copyCredentialsForWhatsApp()">Salin Info Akun untuk WhatsApp</button>
             </div>
         </div>
     </div>
@@ -803,14 +806,14 @@
                         this.inviteModal.show = false;
                         this.credentialModal.credentials = {
                             name: data.data.name,
-                            phone: data.data.phone,
+                            phone: this.formatPhoneLocal(data.data.phone),
                             email: data.data.email,
                             temp_password: data.data.temp_password
                         };
                         this.credentialModal.show = true;
                         await this.fetchBarbers();
                     } else if (res.ok && data.success) {
-                        this.showToast('Akun dibuat, tetapi kredensial password tidak diterima dari server.', 'error');
+                        this.showToast('Akun dibuat, tetapi informasi login tidak diterima dari server.', 'error');
                         this.inviteModal.show = false;
                         await this.fetchBarbers();
                     } else {
@@ -829,16 +832,17 @@
             async copyCredentialsForWhatsApp() {
                 const credentials = this.credentialModal.credentials;
                 if (!credentials) {
-                    this.showToast('Kredensial tidak tersedia untuk disalin.', 'error');
+                    this.showToast('Informasi akun tidak tersedia untuk disalin.', 'error');
                     return;
                 }
 
-                const message = `Halo ${credentials.name}, Akun CUKON Barber Anda telah aktif.\nNo. HP: ${credentials.phone}\nPassword: ${credentials.temp_password}\nSilakan buka aplikasi Cukon dan login sekarang.`;
+                const localPhone = this.formatPhoneLocal(credentials.phone);
+                const message = `Halo ${credentials.name}, Akun CUKON Barber Anda telah aktif.\nNo. HP: ${localPhone}\nPassword: ${credentials.temp_password}\nSilakan buka aplikasi Cukon dan login sekarang.`;
                 try {
                     await navigator.clipboard.writeText(message);
-                    this.showToast('Kredensial berhasil disalin.', 'success');
+                    this.showToast('Informasi akun berhasil disalin untuk WhatsApp.', 'success');
                 } catch (e) {
-                    this.showToast('Gagal menyalin kredensial. Periksa izin clipboard browser.', 'error');
+                    this.showToast('Gagal menyalin informasi akun. Periksa izin clipboard browser.', 'error');
                 }
             },
 
