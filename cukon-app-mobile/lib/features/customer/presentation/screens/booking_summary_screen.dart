@@ -402,7 +402,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
                   const Text(
                     'Alamat Lokasi Cukur',
                     style: TextStyle(
@@ -416,7 +416,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: AppColors.white,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.gray200, width: 1),
                     ),
                     child: Column(
@@ -496,60 +496,54 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  // === VIP BENEFIT BANNER ===
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                    child: showVipBanner
-                        ? Container(
-                            margin: const EdgeInsets.only(bottom: 20),
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF1F4A2C), Color(0xFF2E6B40)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFFD4AF37),
-                                width: 1.5,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.statusSuccess.withValues(
-                                    alpha: 0.25,
-                                  ),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                  if (showVipBanner) ...[
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF1F4A2C), Color(0xFF2E6B40)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFFD4AF37),
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.statusSuccess.withValues(
+                              alpha: 0.25,
                             ),
-                            child: const Row(
-                              children: [
-                                Icon(
-                                  LucideIcons.crown,
-                                  color: Color(0xFFD4AF37),
-                                  size: 22,
-                                ),
-                                SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    '👑 Benefit CUKON Club Terpasang: Bebas Biaya Transportasi Rp 0 & Diskon 10%!',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.3,
-                                      color: AppColors.white,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(
+                            LucideIcons.crown,
+                            color: Color(0xFFD4AF37),
+                            size: 22,
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              '👑 Benefit CUKON Club Terpasang: Bebas Biaya Transportasi Rp 0 & Diskon 10%!',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                height: 1.3,
+                                color: AppColors.white,
+                              ),
                             ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 18),
                   const Text(
                     'Metode Pembayaran',
@@ -567,7 +561,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.white,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.gray200, width: 1),
                     ),
                     child: Row(
@@ -650,7 +644,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.gold50,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: _pointsRedeemed > 0
                             ? AppColors.gold500
@@ -956,7 +950,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -964,7 +958,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.gray100,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Row(
                       children: [
