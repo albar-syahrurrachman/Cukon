@@ -355,6 +355,50 @@ document.addEventListener('alpine:init', () => {
         mapMarkers: new Map(),
         dashboardSyncTimer: null,
         dashboardSyncInFlight: false,
+        knownOrderIds: new Set(),
+        knownOrderStatuses: new Map(),
+        isInitialOrdersLoaded: false,
+
+        detectOrderEvents(freshOrders) {
+            if (!this.isInitialOrdersLoaded) {
+                freshOrders.forEach(o => {
+                    this.knownOrderIds.add(o.id);
+                    this.knownOrderStatuses.set(o.id, o.status);
+                });
+                this.isInitialOrdersLoaded = true;
+                return;
+            }
+
+            let newCount = 0;
+            let completedCount = 0;
+            let cancelledCount = 0;
+
+            freshOrders.forEach(o => {
+                if (!this.knownOrderIds.has(o.id)) {
+                    newCount++;
+                    this.knownOrderIds.add(o.id);
+                    this.knownOrderStatuses.set(o.id, o.status);
+                } else {
+                    const prevStatus = this.knownOrderStatuses.get(o.id);
+                    if (prevStatus !== o.status) {
+                        this.knownOrderStatuses.set(o.id, o.status);
+                        if (o.status === 'completed' && prevStatus !== 'completed') {
+                            completedCount++;
+                        } else if (['canceled', 'cancelled'].includes(o.status) && !['canceled', 'cancelled'].includes(prevStatus)) {
+                            cancelledCount++;
+                        }
+                    }
+                }
+            });
+
+            if (newCount > 0) {
+                if (window.AdminSound) window.AdminSound.playNewOrder();
+            } else if (cancelledCount > 0) {
+                if (window.AdminSound) window.AdminSound.playOrderCancelled();
+            } else if (completedCount > 0) {
+                if (window.AdminSound) window.AdminSound.playOrderCompleted();
+            }
+        },
 
         async init() {
             await this.fetchDashboard();
@@ -546,6 +590,7 @@ document.addEventListener('alpine:init', () => {
                     Object.assign(this.statusSummary, data.data.status_summary);
                     this.barbersOnline = data.data.barbers_online;
                     this.onlineBarbers = data.data.online_barbers || [];
+                    this.detectOrderEvents(data.data.recent_orders || []);
                     this.recentOrders.splice(
                         0,
                         this.recentOrders.length,
@@ -568,9 +613,15 @@ document.addEventListener('alpine:init', () => {
             if (window.Echo) {
                 window.Echo.private('admin.dashboard')
                     .listen('OrderCreated', () => {
+                        if (window.AdminSound) window.AdminSound.playNewOrder();
                         this.fetchDashboard({ silent: true });
                     })
-                    .listen('OrderStatusUpdated', () => {
+                    .listen('OrderStatusUpdated', (e) => {
+                        if (e && e.status === 'completed') {
+                            if (window.AdminSound) window.AdminSound.playOrderCompleted();
+                        } else if (e && ['canceled', 'cancelled'].includes(e.status)) {
+                            if (window.AdminSound) window.AdminSound.playOrderCancelled();
+                        }
                         this.fetchDashboard({ silent: true });
                     })
                     .listen('BarberAvailabilityUpdated', () => {

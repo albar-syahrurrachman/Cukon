@@ -764,7 +764,13 @@
                 <h2>@yield('page-title', 'Dashboard')</h2>
             </div>
             <div class="topbar-actions">
-                <span class="date-display" id="dateDisplay" style="margin-right:12px;"></span>
+                <span class="date-display" id="dateDisplay" style="margin-right:4px;"></span>
+                <button type="button" id="adminSoundToggleBtn" onclick="window.AdminSound.toggle()" style="background:#FFFFFF;border:1px solid #E5E5E7;cursor:pointer;color:#1A1A1D;font-weight:600;font-size:13px;font-family:'Manrope',sans-serif;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;transition:all 0.2s;margin-right:4px;">
+                    <span id="adminSoundIcon" style="display:flex;align-items:center;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A9782F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    </span>
+                    <span id="adminSoundLabel" style="font-size:12px;color:#7C5A22;">Suara Aktif</span>
+                </button>
                 <form method="POST" action="{{ route('admin.logout') }}" style="margin:0;" onsubmit="localStorage.removeItem('admin_token'); localStorage.removeItem('admin_user');">
                     @csrf
                     <button type="submit" style="background:#FEF2F2;border:1px solid #FCA5A5;cursor:pointer;color:#DC2626;font-weight:600;font-size:13px;font-family:'Manrope',sans-serif;display:flex;align-items:center;gap:6px;padding:12px 12px;border-radius:8px;transition:all 0.2s;" onmouseover="this.style.backgroundColor='#FEE2E2'" onmouseout="this.style.backgroundColor='#FEF2F2'">
@@ -802,6 +808,131 @@
                 window.dispatchEvent(new Event('resize'));
             }, 250);
         }
+
+        // Global Admin Sound Notification System (Web Audio API)
+        window.AdminSound = {
+            ctx: null,
+            enabled: localStorage.getItem('admin_sound_enabled') !== 'false',
+            lastPlayed: { newOrder: 0, completed: 0, cancelled: 0 },
+
+            initContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            toggle() {
+                this.initContext();
+                this.enabled = !this.enabled;
+                localStorage.setItem('admin_sound_enabled', this.enabled ? 'true' : 'false');
+                this.updateUI();
+                if (this.enabled) {
+                    this.playTone(659.25, 0.15, 'triangle', 0.2); // subtle beep preview
+                }
+            },
+
+            updateUI() {
+                const btn = document.getElementById('adminSoundToggleBtn');
+                const icon = document.getElementById('adminSoundIcon');
+                const label = document.getElementById('adminSoundLabel');
+                if (!btn) return;
+
+                if (this.enabled) {
+                    btn.style.borderColor = '#C59A3F';
+                    btn.style.backgroundColor = '#FCF9F2';
+                    btn.title = 'Notifikasi Suara: Aktif (Klik untuk Matikan)';
+                    if (icon) {
+                        icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A9782F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+                    }
+                    if (label) {
+                        label.textContent = 'Suara Aktif';
+                        label.style.color = '#7C5A22';
+                    }
+                } else {
+                    btn.style.borderColor = '#E5E5E7';
+                    btn.style.backgroundColor = '#F4F4F5';
+                    btn.title = 'Notifikasi Suara: Hening (Klik untuk Aktifkan)';
+                    if (icon) {
+                        icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9A9CA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+                    }
+                    if (label) {
+                        label.textContent = 'Suara Hening';
+                        label.style.color = '#9A9CA3';
+                    }
+                }
+            },
+
+            playTone(freq, duration, type = 'sine', gainVal = 0.25, delay = 0) {
+                if (!this.enabled) return;
+                try {
+                    this.initContext();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const now = this.ctx.currentTime + delay;
+
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(gainVal, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {
+                    console.debug('Audio playTone error:', e);
+                }
+            },
+
+            // 1. Pesanan Baru Masuk: Melodic ascending bright chime (E5 -> A5)
+            playNewOrder() {
+                const now = Date.now();
+                if (now - this.lastPlayed.newOrder < 2000) return;
+                this.lastPlayed.newOrder = now;
+                if (!this.enabled) return;
+
+                this.playTone(659.25, 0.35, 'triangle', 0.3, 0);       // E5
+                this.playTone(880.00, 0.65, 'triangle', 0.35, 0.16);   // A5
+            },
+
+            // 2. Pesanan Selesai: Warm 3-step gentle harmonic chord (C5 -> E5 -> G5)
+            playOrderCompleted() {
+                const now = Date.now();
+                if (now - this.lastPlayed.completed < 2000) return;
+                this.lastPlayed.completed = now;
+                if (!this.enabled) return;
+
+                this.playTone(523.25, 0.25, 'sine', 0.18, 0);    // C5
+                this.playTone(659.25, 0.25, 'sine', 0.18, 0.1);  // E5
+                this.playTone(783.99, 0.45, 'sine', 0.22, 0.2);  // G5
+            },
+
+            // 3. Pesanan Dibatalkan: Descending alert (B4 -> F#4)
+            playOrderCancelled() {
+                const now = Date.now();
+                if (now - this.lastPlayed.cancelled < 2000) return;
+                this.lastPlayed.cancelled = now;
+                if (!this.enabled) return;
+
+                this.playTone(493.88, 0.22, 'sine', 0.22, 0);     // B4
+                this.playTone(369.99, 0.45, 'triangle', 0.25, 0.14); // F#4
+            }
+        };
+
+        // Unlock Web Audio Context on first user click anywhere on page (browser policy)
+        window.addEventListener('click', () => {
+            if (window.AdminSound) window.AdminSound.initContext();
+        }, { once: true });
+
+        // Initialize UI state
+        window.AdminSound.updateUI();
     </script>
     @if(session('admin_token'))
     <script>
