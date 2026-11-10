@@ -937,105 +937,183 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
                               order.orderId.toString();
                           final formattedOrderId =
                               '#${order.orderId.toString().padLeft(7, '0')}';
-                          final income = Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          final income = Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              const Text(
-                                'Estimasi Pendapatan',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.gray500,
-                                ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Estimasi Pendapatan',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.gray500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    _formatPrice(order.totalPrice),
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.statusSuccess,
+                                      letterSpacing: -0.3,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                _formatPrice(order.totalPrice),
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.statusSuccess,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.gold50,
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: AppColors.gold200,
+                                  ),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      LucideIcons.banknote,
+                                      size: 13,
+                                      color: AppColors.gold600,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'Tunai',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.gold700,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           );
-                          final actions = Wrap(
-                            spacing: 8,
+                          final actions = Row(
                             children: [
-                              OutlinedButton(
-                                onPressed: isAccepting
-                                    ? null
-                                    : () => ref
-                                          .read(barberDispatchProvider.notifier)
-                                          .rejectOrder(order.orderId),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.statusDanger,
-                                  side: const BorderSide(
-                                    color: AppColors.statusDanger,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                  ),
-                                  minimumSize: const Size(0, 40),
-                                ),
-                                child: const Text(
-                                  'Tolak',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13,
+                              Expanded(
+                                flex: 3,
+                                child: SizedBox(
+                                  height: 46,
+                                  child: OutlinedButton(
+                                    onPressed: isAccepting
+                                        ? null
+                                        : () => ref
+                                              .read(
+                                                barberDispatchProvider.notifier,
+                                              )
+                                              .rejectOrder(order.orderId),
+                                    style: OutlinedButton.styleFrom(
+                                      backgroundColor: AppColors.white,
+                                      foregroundColor: AppColors.statusDanger,
+                                      side: BorderSide(
+                                        color: AppColors.statusDanger
+                                            .withOpacity(0.4),
+                                        width: 1.2,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      padding: EdgeInsets.zero,
+                                      elevation: 0,
+                                    ),
+                                    child: const Text(
+                                      'Tolak',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                        color: AppColors.statusDanger,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      AppColors.gold500,
-                                      AppColors.gold700,
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: ElevatedButton.icon(
-                                  onPressed: isAccepting
-                                      ? null
-                                      : () => ref
-                                            .read(
-                                              barberDispatchProvider.notifier,
+                              const SizedBox(width: 10),
+                              Expanded(
+                                flex: 7,
+                                child: SizedBox(
+                                  height: 46,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          Color(0xFFD4AF37),
+                                          Color(0xFFA9782F),
+                                        ],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(
+                                            0xFFA9782F,
+                                          ).withOpacity(0.32),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: ElevatedButton(
+                                      onPressed: isAccepting
+                                          ? null
+                                          : () => ref
+                                                .read(
+                                                  barberDispatchProvider
+                                                      .notifier,
+                                                )
+                                                .acceptOrder(order.orderId),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.transparent,
+                                        disabledBackgroundColor:
+                                            Colors.transparent,
+                                        shadowColor: Colors.transparent,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                      child: isAccepting
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.2,
+                                                color: AppColors.white,
+                                              ),
                                             )
-                                            .acceptOrder(order.orderId),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    disabledBackgroundColor: AppColors.gold300,
-                                    foregroundColor: AppColors.white,
-                                    disabledForegroundColor: AppColors.white,
-                                    shadowColor: Colors.transparent,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                    ),
-                                    minimumSize: const Size(0, 40),
-                                  ),
-                                  icon: isAccepting
-                                      ? const SizedBox(
-                                          width: 14,
-                                          height: 14,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: AppColors.white,
-                                          ),
-                                        )
-                                      : const Icon(LucideIcons.check, size: 16),
-                                  label: Text(
-                                    isAccepting ? 'Memproses...' : 'Terima',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
+                                          : const Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  LucideIcons.check,
+                                                  size: 18,
+                                                  color: AppColors.white,
+                                                ),
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Terima Tugas',
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize: 14,
+                                                    color: AppColors.white,
+                                                    letterSpacing: 0.2,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                     ),
                                   ),
                                 ),
@@ -1282,31 +1360,9 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
                                           ),
                                         ),
                                         const SizedBox(height: 14),
-                                        LayoutBuilder(
-                                          builder: (context, constraints) {
-                                            if (constraints.maxWidth < 390) {
-                                              return Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.stretch,
-                                                children: [
-                                                  income,
-                                                  const SizedBox(height: 10),
-                                                  Align(
-                                                    alignment:
-                                                        Alignment.centerRight,
-                                                    child: actions,
-                                                  ),
-                                                ],
-                                              );
-                                            }
-                                            return Row(
-                                              children: [
-                                                Expanded(child: income),
-                                                actions,
-                                              ],
-                                            );
-                                          },
-                                        ),
+                                        income,
+                                        const SizedBox(height: 14),
+                                        actions,
                                       ],
                                     ),
                                   ),
