@@ -58,7 +58,7 @@ class CustomerFaqScreen extends StatelessWidget {
       ],
     ),
     (
-      title: 'Pembayaran & Poin Loyalitas',
+      title: 'Pembayaran',
       icon: LucideIcons.walletCards,
       questions: [
         (
@@ -67,16 +67,7 @@ class CustomerFaqScreen extends StatelessWidget {
               'Metode pembayaran yang tersedia akan ditampilkan pada halaman '
               'pembayaran sebelum pesanan dikonfirmasi. Pilihan dapat berbeda '
               'sewaktu-waktu.',
-        ),
-        (
-          question: 'Bagaimana cara mengumpulkan dan menukar poin loyalitas?',
-          answer:
-              'Jika program poin tersedia untuk akun Anda, informasi '
-              'perolehan dan penukaran poin dapat dilihat pada bagian poin '
-              'atau promo di aplikasi. Syarat dan jumlah poin mengikuti '
-              'ketentuan program yang sedang berlaku.',
-        ),
-        (
+        ),        (
           question: 'Apa itu member Cukon Prioritas?',
           answer:
               'Cukon Prioritas adalah program keanggotaan dengan manfaat '

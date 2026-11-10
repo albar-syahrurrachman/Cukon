@@ -7,8 +7,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/type_cast.dart';
 import '../../../../shared/widgets/cukon_button.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
-import '../../../auth/domain/auth_state.dart';
-import '../../../auth/presentation/auth_provider.dart';
 import '../booking_cart_provider.dart';
 import '../catalog_provider.dart';
 import '../../domain/catalog_state.dart';
@@ -39,8 +37,7 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
     {'id': 5, 'name': 'Hair Styling + Pomade', 'price': 5000},
   ];
 
-  final TextEditingController _pointsController = TextEditingController();
-  int _pointsRedeemed = 0;
+  static const int _pointsRedeemed = 0;
   bool _estimating = true;
   String? _estimateError;
   double _travelFee = 0;
@@ -54,12 +51,6 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _fetchEstimate();
     });
-  }
-
-  @override
-  void dispose() {
-    _pointsController.dispose();
-    super.dispose();
   }
 
   void _showTravelFeeDetail(BuildContext context) {
@@ -198,13 +189,8 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
     final catalogState = ref.watch(catalogProvider);
     final cart = ref.watch(bookingCartProvider);
     final orderState = ref.watch(orderProvider);
-    final authState = ref.watch(authProvider);
     final myMembershipState = ref.watch(myMembershipProvider);
     final showVipBanner = _isVipApplied || myMembershipState.isActive;
-
-    final loyaltyPoints = authState is AuthSuccess
-        ? (authState.user['customer_profile']?['loyalty_points'] as int? ?? 0)
-        : 0;
 
     ref.listen<OrderState>(orderProvider, (previous, next) {
       if (next is OrderError) {
@@ -415,214 +401,6 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
                       ],
                     ),
                   ),
-
-                  // === LOYALTY REDEEM SECTION ===
-                  if (loyaltyPoints > 0 && serviceSubtotal > 0) ...[
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Gunakan Poin',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.gold500,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: _pointsRedeemed > 0
-                            ? AppColors.gold50.withValues(alpha: 0.25)
-                            : AppColors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: _pointsRedeemed > 0
-                              ? AppColors.gold500
-                              : AppColors.gray200,
-                          width: _pointsRedeemed > 0 ? 1.5 : 1,
-                        ),
-                        boxShadow: _pointsRedeemed > 0
-                            ? [
-                                BoxShadow(
-                                  color: AppColors.gold500.withValues(
-                                    alpha: 0.25,
-                                  ),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ]
-                            : null,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: AppColors.gold50,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Icon(
-                                  LucideIcons.star,
-                                  size: 16,
-                                  color: AppColors.gold500,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Anda punya $loyaltyPoints poin',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.gray900,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: _pointsController,
-                                  keyboardType: TextInputType.number,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.gray900,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: 'Jumlah poin',
-                                    hintStyle: const TextStyle(
-                                      fontSize: 13,
-                                      color: AppColors.gray400,
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: AppColors.gray200,
-                                      ),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      borderSide: const BorderSide(
-                                        color: AppColors.gold500,
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 10,
-                                    ),
-                                  ),
-                                  onChanged: (value) {
-                                    final parsed = int.tryParse(value) ?? 0;
-                                    final maxAllowed =
-                                        loyaltyPoints < (serviceSubtotal ~/ 100)
-                                        ? loyaltyPoints
-                                        : serviceSubtotal ~/ 100;
-                                    setState(() {
-                                      _pointsRedeemed = parsed > maxAllowed
-                                          ? maxAllowed
-                                          : parsed;
-                                      if (_pointsRedeemed < 0) {
-                                        _pointsRedeemed = 0;
-                                      }
-                                    });
-                                    _fetchEstimate();
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              GestureDetector(
-                                onTap: () {
-                                  final maxAllowed =
-                                      loyaltyPoints < (serviceSubtotal ~/ 100)
-                                      ? loyaltyPoints
-                                      : serviceSubtotal ~/ 100;
-                                  setState(() {
-                                    _pointsRedeemed = maxAllowed;
-                                    _pointsController.text = maxAllowed
-                                        .toString();
-                                  });
-                                  _fetchEstimate();
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.gold50,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: AppColors.gold300,
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Semua',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.gold700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          AnimatedSize(
-                            duration: const Duration(milliseconds: 250),
-                            curve: Curves.easeOut,
-                            child: _pointsRedeemed > 0
-                                ? Padding(
-                                    padding: const EdgeInsets.only(top: 10),
-                                    child: AnimatedSwitcher(
-                                      duration: const Duration(
-                                        milliseconds: 250,
-                                      ),
-                                      transitionBuilder: (child, animation) =>
-                                          FadeTransition(
-                                            opacity: animation,
-                                            child: SlideTransition(
-                                              position: Tween<Offset>(
-                                                begin: const Offset(0, -0.2),
-                                                end: Offset.zero,
-                                              ).animate(animation),
-                                              child: child,
-                                            ),
-                                          ),
-                                      child: Row(
-                                        key: ValueKey(_pointsRedeemed),
-                                        children: [
-                                          const Icon(
-                                            LucideIcons.tag,
-                                            size: 14,
-                                            color: AppColors.statusSuccess,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Diskon: -${_formatPrice(discountFromPoints)}',
-                                            style: const TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.statusSuccess,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
 
                   const SizedBox(height: 20),
                   const Text(
