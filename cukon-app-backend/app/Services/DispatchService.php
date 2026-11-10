@@ -191,24 +191,14 @@ class DispatchService
         }
 
         try {
-            if (! in_array($fromStatus, ['searching', 'accepted', 'on_the_way'])) {
+            if ($fromStatus !== 'searching') {
                 throw new RuntimeException(
-                    "Tidak bisa membatalkan order dengan status '{$fromStatus}'.",
+                    'Pesanan sudah diterima oleh barber dan tidak dapat dibatalkan oleh pelanggan.',
                     422,
                 );
             }
 
             $cancellationFee = 0;
-
-            if ($fromStatus === 'on_the_way') {
-                $travelFee = (float) $order->travel_fee;
-
-                if ($travelFee > 0) {
-                    $cancellationFee = $travelFee;
-                } else {
-                    $cancellationFee = 10000;
-                }
-            }
 
             DB::transaction(function () use ($order, $fromStatus, $customer, $reason, $cancellationFee) {
                 $updated = Order::whereKey($order->id)

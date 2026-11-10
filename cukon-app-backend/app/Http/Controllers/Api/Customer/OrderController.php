@@ -115,7 +115,7 @@ class OrderController extends Controller
 
     public function show(int $id, Request $request): JsonResponse
     {
-        $order = Order::with(['items.service', 'products.product', 'barber', 'statusLogs'])
+        $order = Order::with(['items.service', 'products.product', 'barber.barberProfile', 'statusLogs'])
             ->where('customer_id', $request->user()->id)
             ->findOrFail($id);
 
