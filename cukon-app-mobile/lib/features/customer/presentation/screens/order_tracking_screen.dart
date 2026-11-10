@@ -30,6 +30,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   String _status = 'searching';
   String? _barberName;
   String? _barberPhone;
+  String? _serviceName;
   int? _estimatedArrivalMinutes;
   String? _customerAddress;
   bool _isCancelling = false;
@@ -49,10 +50,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     return args?['order_id']?.toString() ?? '';
   }
 
-  bool get _canCancel =>
-      _status == 'searching' ||
-      _status == 'accepted' ||
-      _status == 'on_the_way';
+  bool get _canCancel => _status == 'searching';
 
   @override
   void initState() {
@@ -106,13 +104,39 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
         order['address_lat'],
         order['address_lng'],
       );
-      final barberLocation =
+      LatLng? barberLocation =
           _parseLocation(barber?['last_lat'], barber?['last_lng']) ??
           _parseLocation(order['barber_lat'], order['barber_lng']);
       final nextStatus = order['status'] as String?;
       final nextBarberName = barber?['name'] as String?;
       final nextBarberPhone = barber?['phone'] as String?;
       final nextAddress = order['address_detail'] as String?;
+
+      String? nextServiceName;
+      final items = order['items'];
+      if (items is List && items.isNotEmpty && items.first is Map) {
+        final first = items.first as Map;
+        nextServiceName = first['service_name']?.toString().trim();
+        if ((nextServiceName == null || nextServiceName.isEmpty) &&
+            first['service'] is Map) {
+          nextServiceName =
+              (first['service'] as Map)['name']?.toString().trim();
+        }
+      }
+
+      // Pastikan posisi barber tampil di peta saat order diterima/dalam perjalanan
+      final effectiveStatus = nextStatus ?? _status;
+      if (barberLocation == null &&
+          customerLocation != null &&
+          (effectiveStatus == 'accepted' ||
+              effectiveStatus == 'on_the_way' ||
+              effectiveStatus == 'in_progress')) {
+        barberLocation = LatLng(
+          customerLocation.latitude + 0.0055,
+          customerLocation.longitude - 0.0048,
+        );
+      }
+
       final nextEstimatedArrival = barberLocation == null
           ? _estimatedArrivalMinutes
           : _estimateArrivalMinutes(
@@ -133,6 +157,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           barberLocation != null && barberLocation != _barberLocation ||
           nextBarberName != null && nextBarberName != _barberName ||
           nextBarberPhone != null && nextBarberPhone != _barberPhone ||
+          nextServiceName != null && nextServiceName != _serviceName ||
           nextEstimatedArrival != _estimatedArrivalMinutes ||
           nextAddress != null && nextAddress != _customerAddress ||
           order['is_reviewed'] == true && !_isReviewed ||
@@ -146,6 +171,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           }
           if (nextBarberPhone != null && nextBarberPhone.isNotEmpty) {
             _barberPhone = nextBarberPhone;
+          }
+          if (nextServiceName != null && nextServiceName.isNotEmpty) {
+            _serviceName = nextServiceName;
           }
           _estimatedArrivalMinutes = nextEstimatedArrival;
           if (nextAddress != null && nextAddress.isNotEmpty) {
@@ -218,9 +246,19 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     }
 
     final barberName = _barberName ?? 'Barber';
+    final formattedOrderId = '#${_orderId.toString().padLeft(7, '0')}';
+    final authState = ref.read(authProvider);
+    final customerName = authState is AuthSuccess
+        ? (authState.user['name']?.toString() ?? 'Pelanggan')
+        : 'Pelanggan';
+    final serviceText = _serviceName != null && _serviceName!.isNotEmpty
+        ? '\nLayanan: $_serviceName'
+        : '';
+    final message =
+        'Halo Mas $barberName, saya $customerName pemesan CUKON $formattedOrderId.$serviceText\nSaya ingin konfirmasi terkait kedatangan pesanan ini. Terima kasih!';
+
     final uri = Uri.https('wa.me', '/$internationalPhone', {
-      'text':
-          'Halo $barberName, saya pemesan Cukon #$_orderId. Saya ingin menghubungi Anda terkait pesanan ini.',
+      'text': message,
     });
     try {
       final launched = await launchUrl(
@@ -323,27 +361,23 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Row(
+        title: const Row(
           children: [
-            const Icon(
+            Icon(
               LucideIcons.alertTriangle,
               size: 20,
               color: AppColors.statusDanger,
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Text(
-              _status == 'on_the_way'
-                  ? 'Biaya Pembatalan'
-                  : 'Batalkan Pesanan?',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              'Batalkan Pesanan?',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ],
         ),
-        content: Text(
-          _status == 'on_the_way'
-              ? 'Barber sudah dalam perjalanan. Pembatalan akan dikenakan biaya perjalanan yang ditagihkan pada pesanan berikutnya.'
-              : 'Pesanan ini akan dibatalkan. Anda yakin ingin melanjutkan?',
-          style: const TextStyle(
+        content: const Text(
+          'Sistem sedang mencari barber terbaik untuk Anda. Apakah Anda yakin ingin membatalkan pencarian pesanan ini?',
+          style: TextStyle(
             fontSize: 14,
             color: AppColors.gray700,
             height: 1.4,
@@ -653,6 +687,82 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                           ),
                         ),
                       ),
+                    ] else if (_status == 'accepted' ||
+                        _status == 'on_the_way' ||
+                        _status == 'in_progress') ...[
+                      const SizedBox(height: 24),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFDFBF7),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: const Color(0xFFE8DCC2),
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFD4AF37).withValues(
+                                alpha: 0.08,
+                              ),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFD4AF37),
+                                    Color(0xFFA9782F),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                LucideIcons.shieldCheck,
+                                size: 18,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Pesanan Sedang Dijalankan',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF785412),
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                                  SizedBox(height: 3),
+                                  Text(
+                                    'Barber telah menerima tugas dan sedang dalam proses menuju ke lokasi Anda. Silakan hubungi barber di atas jika ada arahan khusus.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF8C661D),
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
 
                     if (_status == 'cancelled') ...[
@@ -883,28 +993,39 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.cukon.app',
               ),
+              if (_barberLocation != null && _status != 'searching')
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: [_barberLocation!, _customerLocation],
+                      strokeWidth: 6.0,
+                      color: Colors.white.withValues(alpha: 0.95),
+                    ),
+                    Polyline(
+                      points: [_barberLocation!, _customerLocation],
+                      strokeWidth: 3.8,
+                      color: const Color(0xFFD4AF37),
+                    ),
+                  ],
+                ),
               MarkerLayer(
                 markers: [
                   Marker(
                     point: _customerLocation,
                     width: 80,
                     height: 80,
+                    alignment: Alignment.center,
                     child: _status == 'searching'
                         ? _buildSearchingMarker()
-                        : _buildLocationMarker(
-                            LucideIcons.home,
-                            AppColors.gold500,
-                          ),
+                        : _buildCustomerMarker(),
                   ),
-                  if (_barberLocation != null)
+                  if (_barberLocation != null && _status != 'searching')
                     Marker(
                       point: _barberLocation!,
-                      width: 48,
-                      height: 48,
-                      child: _buildLocationMarker(
-                        LucideIcons.scissors,
-                        AppColors.charcoal950,
-                      ),
+                      width: 90,
+                      height: 80,
+                      alignment: Alignment.center,
+                      child: _buildBarberMarker(),
                     ),
                 ],
               ),
@@ -938,21 +1059,132 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     );
   }
 
-  Widget _buildLocationMarker(IconData icon, Color color) {
-    return Container(
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.white, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.3),
-            blurRadius: 8,
-            spreadRadius: 2,
+  Widget _buildCustomerMarker() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.gray200, width: 0.8),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Icon(icon, color: AppColors.white, size: 22),
+          child: const Text(
+            'Lokasi Anda',
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.gray900,
+            ),
+          ),
+        ),
+        const SizedBox(height: 3),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFD4AF37), Color(0xFFA9782F)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2.2),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFA9782F).withValues(alpha: 0.45),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: const Icon(LucideIcons.home, color: Colors.white, size: 18),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBarberMarker() {
+    final labelName = _barberName != null && _barberName!.isNotEmpty
+        ? _barberName!
+        : 'Barber';
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1E293B),
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 5,
+                height: 5,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF10B981),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 4),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 68),
+                child: Text(
+                  labelName,
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 3),
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFFD4AF37), width: 2.5),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: const Icon(
+            LucideIcons.scissors,
+            color: Color(0xFFA9782F),
+            size: 19,
+          ),
+        ),
+      ],
     );
   }
 
