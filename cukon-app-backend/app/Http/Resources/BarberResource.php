@@ -21,8 +21,8 @@ class BarberResource extends JsonResource
             'availability_status' => $profile?->availability_status ?? 'offline',
             'rating_avg' => (float) ($profile?->rating_avg ?? 5.00),
             'rating_count' => (int) ($profile?->rating_count ?? 0),
-            'last_lat' => $profile?->last_lat ? (float) $profile->last_lat : null,
-            'last_lng' => $profile?->last_lng ? (float) $profile->last_lng : null,
+            'last_lat' => $profile?->last_lat ? (float) $profile->last_lat : -7.141124,
+            'last_lng' => $profile?->last_lng ? (float) $profile->last_lng : 108.276512,
             'created_at' => $this->created_at,
         ];
     }
