@@ -13,6 +13,14 @@ Route::get('/', function () {
     return view('welcome', ['cms' => \App\Models\CmsSetting::pluck('value', 'key')]);
 });
 
+Route::get('/storage/{path}', function ($path) {
+    $filePath = storage_path('app/public/' . $path);
+    if (!file_exists($filePath)) {
+        abort(404, 'File storage tidak ditemukan.');
+    }
+    return response()->file($filePath);
+})->where('path', '.*')->name('storage.file');
+
 Route::get('/download-apk', function () {
     $filePath = public_path('downloads/Cukon.apk');
     if (!file_exists($filePath)) {
