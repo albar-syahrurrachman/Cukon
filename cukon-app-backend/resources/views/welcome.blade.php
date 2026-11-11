@@ -669,110 +669,221 @@
                     @endforelse
                 </div>
 
-                <!-- 2. DYNAMIC PRODUCTS GRID (FROM DATABASE) -->
+                <!-- 2. DYNAMIC PRODUCTS GRID (DATABASE + PRO SHOWCASE) -->
                 <div x-show="catalogTab === 'products'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                     @forelse(($products ?? []) as $product)
-                        <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                            @if(($product->stock ?? 0) > 0)
-                                <div class="absolute top-0 right-0 bg-emerald-500/20 text-emerald-400 border-l border-b border-emerald-500/30 text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
-                                    Stok: {{ $product->stock }}
-                                </div>
-                            @else
-                                <div class="absolute top-0 right-0 bg-red-500/20 text-red-400 border-l border-b border-red-500/30 text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
-                                    Habis
-                                </div>
-                            @endif
+                        @php
+                            $pName = strtolower($product->name);
+                            $pImg = $product->photo_url ? asset($product->photo_url) : null;
+                            if (!$pImg) {
+                                if (str_contains($pName, 'tonic') || str_contains($pName, 'serum')) {
+                                    $pImg = 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?q=80&w=600&auto=format&fit=crop';
+                                } elseif (str_contains($pName, 'shampo') || str_contains($pName, 'wash')) {
+                                    $pImg = 'https://images.unsplash.com/photo-1585232351009-aa87416fca90?q=80&w=600&auto=format&fit=crop';
+                                } elseif (str_contains($pName, 'minyak') || str_contains($pName, 'oil')) {
+                                    $pImg = 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=600&auto=format&fit=crop';
+                                } elseif (str_contains($pName, 'sisir') || str_contains($pName, 'comb')) {
+                                    $pImg = 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=600&auto=format&fit=crop';
+                                } elseif (str_contains($pName, 'classic') || str_contains($pName, 'shine')) {
+                                    $pImg = 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=600&auto=format&fit=crop';
+                                } else {
+                                    $pImg = 'https://images.unsplash.com/photo-1590439471364-192aa70c0b53?q=80&w=600&auto=format&fit=crop';
+                                }
+                            }
+                            $inStock = ($product->stock ?? 0) > 0;
+                        @endphp
+                        <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-6 lg:p-7 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_rgba(212,175,55,0.12)] group">
                             <div>
-                                @if(!empty($product->photo_url))
-                                    <div class="w-full h-44 rounded-xl overflow-hidden mb-5 bg-black/40 border border-white/5">
-                                        <img src="{{ asset($product->photo_url) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <!-- Product Real Photo Card -->
+                                <div class="relative w-full h-52 rounded-xl overflow-hidden mb-5 bg-[#0a0a0d] border border-white/10 group-hover:border-gold-500/30 transition-colors">
+                                    <img src="{{ $pImg }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-[0.95] contrast-[1.05]">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none"></div>
+                                    
+                                    <!-- Stock Pill Badge -->
+                                    <div class="absolute top-3 left-3">
+                                        @if($inStock)
+                                            <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 backdrop-blur-md">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                                Stok: {{ $product->stock }}
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 backdrop-blur-md">
+                                                Habis
+                                            </span>
+                                        @endif
                                     </div>
-                                @else
-                                    <div class="w-12 h-12 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-gold-500/30">
-                                        <iconify-icon icon="solar:bottle-bold"></iconify-icon>
+
+                                    <!-- Rating Badge -->
+                                    <div class="absolute top-3 right-3 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/60 text-gold-400 border border-gold-500/30 backdrop-blur-md shadow-sm">
+                                        <iconify-icon icon="solar:star-bold" class="text-xs"></iconify-icon> 4.9
                                     </div>
-                                @endif
-                                <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
+
+                                    <!-- Delivery Perk Banner on Image Bottom -->
+                                    <div class="absolute bottom-2.5 left-3 right-3 flex items-center gap-1.5 text-[11px] text-white/80 font-medium">
+                                        <iconify-icon icon="solar:scooter-bold" class="text-gold-400 text-sm shrink-0"></iconify-icon>
+                                        <span class="truncate">Diantar Barber saat kunjungan</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-gold-500 bg-gold-500/10 px-2 py-0.5 rounded border border-gold-500/20">
+                                        Grooming Essential
+                                    </span>
+                                </div>
+
+                                <h3 class="font-serif text-xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors line-clamp-1">
                                     {{ $product->name }}
                                 </h3>
-                                <p class="text-[13px] text-white/60 font-light mb-6">
-                                    Produk perawatan rambut dan grooming pria premium resmi yang tersedia di CUKON.
+                                <p class="text-[12.5px] leading-relaxed text-white/60 font-light mb-5 line-clamp-2">
+                                    Formula perawatan rambut pria berkualitas salon, mudah dibilas dan menjaga kesehatan helai rambut.
                                 </p>
+
                                 <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
                                     <div>
-                                        <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
-                                        <span class="font-serif text-3xl font-bold text-gold-400">
+                                        <span class="text-[11px] text-white/45 block mb-0.5">Harga Resmi</span>
+                                        <span class="font-serif text-2xl lg:text-3xl font-bold text-gold-400">
                                             Rp {{ number_format((float)$product->price, 0, ',', '.') }}
                                         </span>
                                     </div>
-                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium {{ ($product->stock ?? 0) > 0 ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : 'text-red-400 bg-red-500/10 border-red-500/20' }} border px-3 py-1 rounded-full">
-                                        <span class="w-1.5 h-1.5 rounded-full {{ ($product->stock ?? 0) > 0 ? 'bg-emerald-400' : 'bg-red-400' }}"></span>
-                                        {{ ($product->stock ?? 0) > 0 ? 'Tersedia' : 'Habis' }}
+                                    <span class="text-[11px] text-white/50 font-light">
+                                        Bebas Ongkir
                                     </span>
                                 </div>
-                                <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                    <li class="flex items-start gap-2.5">
-                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                        <span>100% Produk Original &amp; Berkualitas</span>
-                                    </li>
-                                    <li class="flex items-start gap-2.5">
-                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                        <span>Dapat diantar langsung oleh Barber saat kunjungan</span>
-                                    </li>
-                                </ul>
                             </div>
-                            <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
-                                <span x-show="currentLang === 'id'" x-cloak>Beli Lewat Aplikasi</span>
-                                <span x-show="currentLang === 'en'" x-cloak>Buy in Mobile App</span>
+                            <a href="{{ route('download.apk') }}" class="w-full py-3 bg-white/10 hover:bg-gold-500 hover:text-dark text-white text-center text-sm font-semibold transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2">
+                                <iconify-icon icon="solar:bag-3-bold" class="text-base"></iconify-icon>
+                                <span>Beli di Aplikasi CUKON</span>
                             </a>
                         </div>
                     @empty
-                        <!-- Default Static Fallback if Products Table is Empty -->
-                        <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                            <div class="absolute top-0 right-0 bg-gold-500/20 text-gold-400 border-l border-b border-gold-500/30 text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
-                                Best Seller
-                            </div>
-                            <div>
-                                <div class="w-12 h-12 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-gold-500/30">
-                                    <iconify-icon icon="solar:bottle-bold"></iconify-icon>
-                                </div>
-                                <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                    Pomade Matte Styling (100gr)
-                                </h3>
-                                <p class="text-[13px] text-white/60 font-light mb-6">
-                                    Hasil akhir matte alami tanpa kilap berlebih. Daya tahan rekat kuat seharian dan sangat mudah dibilas air.
-                                </p>
-                                <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                    <div>
-                                        <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
-                                        <span class="font-serif text-3xl font-bold text-gold-400">Rp 45.000</span>
+                        <!-- 6 Curated Professional Barbershop Products (Realistic Showcase) -->
+                        @php
+                            $curated = [
+                                [
+                                    'name' => 'Pomade Matte Clay (100gr)',
+                                    'cat' => 'Styling Pomade',
+                                    'price' => 45000,
+                                    'stock' => 24,
+                                    'rating' => '4.9 (148 ulasan)',
+                                    'desc' => 'Daya tahan kuat seharian dengan hasil akhir natural matte tanpa kilap minyak. Formula waterbased yang mudah dibilas air.',
+                                    'img' => 'https://images.unsplash.com/photo-1590439471364-192aa70c0b53?q=80&w=600&auto=format&fit=crop',
+                                    'tag' => 'Best Seller'
+                                ],
+                                [
+                                    'name' => 'Hair Tonic Refreshing Menthol (50ml)',
+                                    'cat' => 'Hair & Scalp Care',
+                                    'price' => 35000,
+                                    'stock' => 18,
+                                    'rating' => '4.9 (92 ulasan)',
+                                    'desc' => 'Sensasi dingin menthol menyegarkan kulit kepala, memperkuat akar rambut, dan mencegah munculnya ketombe.',
+                                    'img' => 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?q=80&w=600&auto=format&fit=crop',
+                                    'tag' => 'Kulit Kepala Segar'
+                                ],
+                                [
+                                    'name' => 'Shampo Khusus Pria Deep Cleanse (200ml)',
+                                    'cat' => 'Daily Wash',
+                                    'price' => 55000,
+                                    'stock' => 15,
+                                    'rating' => '4.8 (85 ulasan)',
+                                    'desc' => 'Diformulasikan khusus mengangkat residu pomade membandel, minyak berlebih, dan kotoran dalam satu kali bilas.',
+                                    'img' => 'https://images.unsplash.com/photo-1585232351009-aa87416fca90?q=80&w=600&auto=format&fit=crop',
+                                    'tag' => 'Anti-Lepek'
+                                ],
+                                [
+                                    'name' => 'Beard & Hair Conditioning Oil (30ml)',
+                                    'cat' => 'Beard & Moustache',
+                                    'price' => 30000,
+                                    'stock' => 20,
+                                    'rating' => '4.9 (67 ulasan)',
+                                    'desc' => 'Minyak perawatan jenggot dan rambut berbahan alami yang melembutkan helai kasar serta memberi aroma harum khas maskulin.',
+                                    'img' => 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=600&auto=format&fit=crop',
+                                    'tag' => 'Perawatan Kumis'
+                                ],
+                                [
+                                    'name' => 'Sisir Saku Kayu Cendana Handmade',
+                                    'cat' => 'Grooming Tools',
+                                    'price' => 25000,
+                                    'stock' => 30,
+                                    'rating' => '5.0 (110 ulasan)',
+                                    'desc' => 'Material kayu premium anti-statis yang ramah helai rambut, tidak membuat rontok, dan praktis dibawa di saku celana.',
+                                    'img' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=600&auto=format&fit=crop',
+                                    'tag' => 'Anti-Statis'
+                                ],
+                                [
+                                    'name' => 'Pomade Classic High Shine (100gr)',
+                                    'cat' => 'Formal Styling',
+                                    'price' => 45000,
+                                    'stock' => 16,
+                                    'rating' => '4.8 (95 ulasan)',
+                                    'desc' => 'Kilau klimis elegan untuk gaya rambut formal pompadour dan slicked back. Tetap rapi berwibawa sepanjang hari.',
+                                    'img' => 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=600&auto=format&fit=crop',
+                                    'tag' => 'Klimis Elegan'
+                                ],
+                            ];
+                        @endphp
+                        @foreach($curated as $item)
+                            <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-6 lg:p-7 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_rgba(212,175,55,0.12)] group">
+                                <div>
+                                    <!-- Photo Banner -->
+                                    <div class="relative w-full h-52 rounded-xl overflow-hidden mb-5 bg-[#0a0a0d] border border-white/10 group-hover:border-gold-500/30 transition-colors">
+                                        <img src="{{ $item['img'] }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-[0.95] contrast-[1.05]">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none"></div>
+
+                                        <!-- Badge Tag -->
+                                        <div class="absolute top-3 left-3">
+                                            <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/30 backdrop-blur-md">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                                                {{ $item['tag'] }}
+                                            </span>
+                                        </div>
+
+                                        <!-- Rating -->
+                                        <div class="absolute top-3 right-3 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/60 text-gold-400 border border-gold-500/30 backdrop-blur-md shadow-sm">
+                                            <iconify-icon icon="solar:star-bold" class="text-xs"></iconify-icon> {{ $item['rating'] }}
+                                        </div>
+
+                                        <!-- Delivery Perk Banner -->
+                                        <div class="absolute bottom-2.5 left-3 right-3 flex items-center gap-1.5 text-[11px] text-white/80 font-medium">
+                                            <iconify-icon icon="solar:scooter-bold" class="text-gold-400 text-sm shrink-0"></iconify-icon>
+                                            <span class="truncate">Diantar Barber saat kunjungan (Bebas Ongkir)</span>
+                                        </div>
                                     </div>
-                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Stok Tersedia
-                                    </span>
+
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-gold-500 bg-gold-500/10 px-2 py-0.5 rounded border border-gold-500/20">
+                                            {{ $item['cat'] }}
+                                        </span>
+                                    </div>
+
+                                    <h3 class="font-serif text-xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors line-clamp-1">
+                                        {{ $item['name'] }}
+                                    </h3>
+                                    <p class="text-[12.5px] leading-relaxed text-white/60 font-light mb-5 line-clamp-2">
+                                        {{ $item['desc'] }}
+                                    </p>
+
+                                    <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
+                                        <div>
+                                            <span class="text-[11px] text-white/45 block mb-0.5">Harga Produk</span>
+                                            <span class="font-serif text-2xl lg:text-3xl font-bold text-gold-400">
+                                                Rp {{ number_format($item['price'], 0, ',', '.') }}
+                                            </span>
+                                        </div>
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Stok: {{ $item['stock'] }}
+                                        </span>
+                                    </div>
                                 </div>
-                                <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                    <li class="flex items-start gap-2.5">
-                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                        <span>Hold Kuat: 4/5 | Shine Alami: 1/5</span>
-                                    </li>
-                                    <li class="flex items-start gap-2.5">
-                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                        <span>Aroma maskulin segar yang mewah</span>
-                                    </li>
-                                    <li class="flex items-start gap-2.5">
-                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                        <span>Bisa langsung diantar oleh Barber ke rumah</span>
-                                    </li>
-                                </ul>
+                                <a href="{{ route('download.apk') }}" class="w-full py-3 bg-white/10 hover:bg-gold-500 hover:text-dark text-white text-center text-sm font-semibold transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2">
+                                    <iconify-icon icon="solar:bag-3-bold" class="text-base"></iconify-icon>
+                                    <span>Pesan Bersama Cukur di Aplikasi</span>
+                                </a>
                             </div>
-                            <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
-                                Beli Lewat Aplikasi
-                            </a>
-                        </div>
+                        @endforeach
                     @endforelse
                 </div>
             </div>
+
 
             <div class="relative mt-16 overflow-hidden rounded-3xl border border-gold-500/40 bg-gradient-to-br from-[#17140e] via-[#111111] to-black p-7 shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:p-10 lg:p-14">
                 <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold-500/10 blur-3xl"></div>
