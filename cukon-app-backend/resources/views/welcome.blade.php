@@ -430,41 +430,9 @@
                                 <span class="font-serif text-3xl font-medium text-white/20 group-hover:text-gold-500/40 transition-colors">01</span>
                             </div>
 
-                            <!-- Mini App UI Mockup 01 -->
-                            <div class="rounded-xl border border-white/10 bg-black/60 p-4 mb-6 shadow-inner space-y-3">
-                                <div class="flex items-center justify-between border-b border-white/5 pb-2.5">
-                                    <div class="flex items-center gap-2">
-                                        <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
-                                        <span class="text-[11px] font-medium text-white/70 tracking-wide uppercase">CUKON Booking</span>
-                                    </div>
-                                    <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-medium">Instan</span>
-                                </div>
-
-                                <!-- Selected Service Card -->
-                                <div class="rounded-lg border border-gold-500/40 bg-gold-500/5 p-3 flex items-center justify-between">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-lg bg-gold-500/20 flex items-center justify-center text-gold-400">
-                                            <iconify-icon icon="solar:scissors-square-bold" class="text-xl"></iconify-icon>
-                                        </div>
-                                        <div>
-                                            <div class="text-[12px] font-medium text-white">Executive Grooming</div>
-                                            <div class="text-[10px] text-white/50">Potong + Hot Towel + Vitamin</div>
-                                        </div>
-                                    </div>
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-lg"></iconify-icon>
-                                </div>
-
-                                <!-- Time & Location Info -->
-                                <div class="grid grid-cols-2 gap-2 text-[10px]">
-                                    <div class="rounded-md bg-white/[0.03] border border-white/5 p-2 flex items-center gap-2 text-white/80">
-                                        <iconify-icon icon="solar:calendar-bold" class="text-gold-400 text-sm shrink-0"></iconify-icon>
-                                        <span class="truncate">Hari Ini, 14:00</span>
-                                    </div>
-                                    <div class="rounded-md bg-white/[0.03] border border-white/5 p-2 flex items-center gap-2 text-white/80">
-                                        <iconify-icon icon="solar:map-point-bold" class="text-gold-400 text-sm shrink-0"></iconify-icon>
-                                        <span class="truncate">Rumah / Kantor</span>
-                                    </div>
-                                </div>
+                            <!-- Smartphone Device Mockup 01 -->
+                            <div class="relative mx-auto my-5 w-full max-w-[270px] flex items-center justify-center transition-all duration-500 group-hover:scale-[1.03] group-hover:-translate-y-1">
+                                <img src="{{ asset('assets/cara-kerja-step1.png') }}" alt="Langkah 1 - Pilih Layanan CUKON" class="w-full h-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.8)] filter brightness-[1.02]">
                             </div>
 
                             <h3 class="font-serif text-2xl font-medium text-white mb-3 group-hover:text-gold-400 transition-colors">
@@ -491,43 +459,9 @@
                                 <span class="font-serif text-3xl font-medium text-white/20 group-hover:text-gold-500/40 transition-colors">02</span>
                             </div>
 
-                            <!-- Mini App UI Mockup 02 -->
-                            <div class="rounded-xl border border-white/10 bg-black/60 p-4 mb-6 shadow-inner space-y-3">
-                                <div class="flex items-center justify-between border-b border-white/5 pb-2.5">
-                                    <div class="flex items-center gap-2">
-                                        <span class="relative flex h-2 w-2">
-                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                                        </span>
-                                        <span class="text-[11px] font-medium text-emerald-400 tracking-wide uppercase">Dalam Perjalanan</span>
-                                    </div>
-                                    <span class="text-[10px] text-white/50 font-mono">ETA: ~12 Menit</span>
-                                </div>
-
-                                <!-- Barber Profile Card -->
-                                <div class="rounded-lg border border-white/10 bg-white/[0.02] p-3 flex items-center justify-between">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-gold-600 to-gold-400 flex items-center justify-center text-dark font-bold text-xs ring-2 ring-gold-500/40">
-                                            MB
-                                        </div>
-                                        <div>
-                                            <div class="flex items-center gap-1.5">
-                                                <span class="text-[12px] font-medium text-white">Master Barber</span>
-                                                <iconify-icon icon="solar:verified-check-bold" class="text-gold-400 text-xs"></iconify-icon>
-                                            </div>
-                                            <div class="text-[10px] text-white/50">Tersertifikasi Resmi • 4.9 ★</div>
-                                        </div>
-                                    </div>
-                                    <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-gold-400">
-                                        <iconify-icon icon="solar:phone-bold" class="text-sm"></iconify-icon>
-                                    </div>
-                                </div>
-
-                                <!-- Medical Hygiene Badge -->
-                                <div class="rounded-md bg-emerald-500/10 border border-emerald-500/20 p-2 flex items-center gap-2 text-[10px] text-emerald-300">
-                                    <iconify-icon icon="solar:shield-check-bold" class="text-emerald-400 text-sm shrink-0"></iconify-icon>
-                                    <span class="truncate">Peralatan Steril Berstandar Medis</span>
-                                </div>
+                            <!-- Smartphone Device Mockup 02 -->
+                            <div class="relative mx-auto my-5 w-full max-w-[270px] flex items-center justify-center transition-all duration-500 group-hover:scale-[1.03] group-hover:-translate-y-1">
+                                <img src="{{ asset('assets/cara-kerja-step2.png') }}" alt="Langkah 2 - Barber Dalam Perjalanan" class="w-full h-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.8)] filter brightness-[1.02]">
                             </div>
 
                             <h3 class="font-serif text-2xl font-medium text-white mb-3 group-hover:text-gold-400 transition-colors">
@@ -554,41 +488,9 @@
                                 <span class="font-serif text-3xl font-medium text-white/20 group-hover:text-gold-500/40 transition-colors">03</span>
                             </div>
 
-                            <!-- Mini App UI Mockup 03 -->
-                            <div class="rounded-xl border border-white/10 bg-black/60 p-4 mb-6 shadow-inner space-y-3">
-                                <div class="flex items-center justify-between border-b border-white/5 pb-2.5">
-                                    <div class="flex items-center gap-2">
-                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-sm"></iconify-icon>
-                                        <span class="text-[11px] font-medium text-gold-400 tracking-wide uppercase">Treatment Selesai</span>
-                                    </div>
-                                    <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">Lunas</span>
-                                </div>
-
-                                <!-- Payment Status Pill -->
-                                <div class="rounded-lg border border-white/10 bg-white/[0.02] p-3 flex items-center justify-between">
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-                                            <iconify-icon icon="solar:wallet-money-bold" class="text-base"></iconify-icon>
-                                        </div>
-                                        <div>
-                                            <div class="text-[11px] font-medium text-white">Pembayaran Cashless</div>
-                                            <div class="text-[9px] text-white/50">QRIS / Saldo Aplikasi Otomatis</div>
-                                        </div>
-                                    </div>
-                                    <span class="text-[11px] font-semibold text-gold-400">Sukses</span>
-                                </div>
-
-                                <!-- 5 Star Rating Feedback Widget -->
-                                <div class="rounded-md bg-white/[0.03] border border-white/5 p-2.5 flex items-center justify-between">
-                                    <div class="text-[10px] text-white/70">Rating Pengalaman:</div>
-                                    <div class="flex items-center gap-1 text-gold-400 text-xs">
-                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
-                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
-                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
-                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
-                                        <iconify-icon icon="solar:star-bold"></iconify-icon>
-                                    </div>
-                                </div>
+                            <!-- Smartphone Device Mockup 03 -->
+                            <div class="relative mx-auto my-5 w-full max-w-[270px] flex items-center justify-center transition-all duration-500 group-hover:scale-[1.03] group-hover:-translate-y-1">
+                                <img src="{{ asset('assets/cara-kerja-step3.png') }}" alt="Langkah 3 - Detail Pesanan dan Selesai" class="w-full h-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.8)] filter brightness-[1.02]">
                             </div>
 
                             <h3 class="font-serif text-2xl font-medium text-white mb-3 group-hover:text-gold-400 transition-colors">
@@ -596,7 +498,7 @@
                                 <span x-show="currentLang === 'en'" x-cloak>3. Enjoy Your Treatment</span>
                             </h3>
                             <p class="text-[14px] leading-relaxed text-white/65 font-light">
-                                <span x-show="currentLang === 'id'" x-cloak>Rasakan ritual grooming privat tanpa kebisingan atau antre. Selesai treatment, pembayaran berlangsung praktis secara cashless dengan riwayat transaksi yang rapi.</span>
+                                <span x-show="currentLang === 'id'" x-cloak>Rasakan ritual grooming privat dan higienis langsung di tempat Anda. Selesai treatment, rincian pembayaran transparan langsung tercatat rapi serta kemudahan memberi ulasan bintang 5.</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Enjoy a private grooming ritual in total comfort. After treatment, payment is handled seamlessly via cashless options with instant invoice records.</span>
                             </p>
                         </div>
