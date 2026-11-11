@@ -13,6 +13,16 @@ Route::get('/', function () {
     return view('welcome', ['cms' => \App\Models\CmsSetting::pluck('value', 'key')]);
 });
 
+Route::get('/clear-view-cache', function () {
+    \Illuminate\Support\Facades\Artisan::call('view:clear');
+    \Illuminate\Support\Facades\Artisan::call('cache:clear');
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
+    return response('<h1>Cache Berhasil Dibersihkan!</h1><p>Silakan buka <a href="/">Halaman Utama</a></p>');
+});
+
 Route::get('/storage/{path}', function ($path) {
     $filePath = storage_path('app/public/' . $path);
     if (!file_exists($filePath)) {
