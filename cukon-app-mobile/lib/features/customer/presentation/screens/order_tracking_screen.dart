@@ -1059,7 +1059,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                   TileLayer(
                     urlTemplate: _isSatelliteMode
                         ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-                        : 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+                        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
                     userAgentPackageName: 'com.cukon.app',
                     maxZoom: 18,
                   ),
