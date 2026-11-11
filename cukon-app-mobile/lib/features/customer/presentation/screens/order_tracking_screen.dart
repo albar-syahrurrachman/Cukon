@@ -31,7 +31,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     with SingleTickerProviderStateMixin {
   // Lokasi fisik barbershop CUKON: 150 Jl. Raya Timur Panjalu (seberang BRI Unit Panjalu)
   static const LatLng _cukonPhysicalShopLocation =
-      LatLng(-7.141124, 108.276512);
+      LatLng(-7.134823, 108.2732828);
 
   String _status = 'searching';
   String? _barberName;
