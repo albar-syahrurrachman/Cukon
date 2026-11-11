@@ -513,20 +513,21 @@
 
     <!-- Services Section -->
     <!-- Services & Products Section -->
+    <!-- Services & Products Section (Dynamic from Database) -->
     <section id="layanan" class="py-24 bg-dark relative border-t border-border">
         <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
             <div class="text-center mb-12">
                 <span class="text-gold-500 text-[12px] font-medium tracking-[0.2em] uppercase mb-4 block">
-                    <span x-show="currentLang === 'id'" x-cloak>Pilihan Layanan &amp; Produk</span>
-                    <span x-show="currentLang === 'en'" x-cloak>Services &amp; Grooming Products</span>
+                    <span x-show="currentLang === 'id'" x-cloak>Katalog Resmi CUKON</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Official CUKON Catalog</span>
                 </span>
                 <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-white mb-4">
-                    <span x-show="currentLang === 'id'" x-cloak>Tarif Resmi &amp; Pengalaman Terbaik</span>
-                    <span x-show="currentLang === 'en'" x-cloak>Official Rates &amp; Best Grooming Selection</span>
+                    <span x-show="currentLang === 'id'" x-cloak>Pilihan Layanan &amp; Produk</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Services &amp; Grooming Products</span>
                 </h2>
                 <p class="text-white/60 text-base max-w-2xl mx-auto font-light">
-                    <span x-show="currentLang === 'id'" x-cloak>Transparan, higienis, dan terjangkau langsung ke lokasi Anda. Tarif resmi yang sama persis dengan katalog aplikasi CUKON Mobile.</span>
-                    <span x-show="currentLang === 'en'" x-cloak>Transparent, hygienic, and affordable delivered directly to your doorstep. Exactly as listed in the CUKON Mobile app.</span>
+                    <span x-show="currentLang === 'id'" x-cloak>Transparan, higienis, dan terjangkau langsung ke lokasi Anda. Tarif dan produk sinkron langsung secara real-time dengan database aplikasi CUKON.</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Transparent, hygienic, and affordable delivered directly to your doorstep. Live synced with the CUKON app database.</span>
                 </p>
             </div>
 
@@ -551,530 +552,225 @@
                     </div>
                 </div>
 
-                <!-- 1. SERVICES GRID -->
+                <!-- 1. DYNAMIC SERVICES GRID (FROM DATABASE) -->
                 <div x-show="catalogTab === 'services'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-                    
-                    <!-- Service 1: Cukur Reguler (Paling Populer) -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-gold-500 bg-[#161410] p-8 shadow-[0_12px_36px_rgba(212,175,55,0.14)] transition-all duration-300 hover:-translate-y-1 group">
-                        <div class="absolute top-0 right-0 bg-gold-500 text-dark text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase shadow-sm">
-                            Paling Populer
-                        </div>
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-gold-500/40">
-                                <iconify-icon icon="solar:scissors-square-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Cukur Reguler (Cukur Biasa)
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Potong rambut pria presisi sesuai gaya favorit Anda (Fade, Undercut, Classic, Two-Block, dll).
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
-                                    <span class="font-serif text-3xl font-bold text-gold-400">Rp 15.000</span>
+                    @forelse(($services ?? []) as $service)
+                        @php
+                            $isPopular = str_contains(strtolower($service->name), 'reguler') || $loop->first;
+                            $category = $service->category ?? 'Haircut';
+                            $icon = 'solar:scissors-square-bold';
+                            if (str_contains(strtolower($category), 'shav') || str_contains(strtolower($service->name), 'jenggot') || str_contains(strtolower($service->name), 'kumis')) {
+                                $icon = 'solar:eye-bold';
+                            } elseif (str_contains(strtolower($service->name), 'cuci') || str_contains(strtolower($service->name), 'wash')) {
+                                $icon = 'solar:bath-bold';
+                            } elseif (str_contains(strtolower($service->name), 'anak') || str_contains(strtolower($service->name), 'kids')) {
+                                $icon = 'solar:user-bold';
+                            } elseif (str_contains(strtolower($category), 'style') || str_contains(strtolower($service->name), 'pomade')) {
+                                $icon = 'solar:magic-stick-bold';
+                            } elseif (str_contains(strtolower($service->name), 'full') || str_contains(strtolower($service->name), 'komplit') || str_contains(strtolower($service->name), 'executive')) {
+                                $icon = 'solar:crown-bold';
+                            }
+                        @endphp
+                        <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border {{ $isPopular ? 'border-2 border-gold-500 bg-[#161410] shadow-[0_12px_36px_rgba(212,175,55,0.14)]' : 'border-white/10 bg-[#121215] hover:border-gold-500/60 shadow-[0_12px_36px_rgba(0,0,0,0.6)]' }} p-8 transition-all duration-300 hover:-translate-y-1 group">
+                            @if($isPopular)
+                                <div class="absolute top-0 right-0 bg-gold-500 text-dark text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase shadow-sm">
+                                    Paling Populer
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-gold-400 bg-gold-500/10 border border-gold-500/30 px-3 py-1 rounded-full">
-                                    <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> 30 Menit
-                                </span>
-                            </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Konsultasi gaya rambut &amp; bentuk wajah</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Potong rambut presisi (gunting &amp; clipper)</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Peralatan steril &amp; higienis berstandar medis</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-gold-500 text-dark text-center text-sm font-semibold hover:bg-white transition-all rounded-xl shadow-md">
-                            <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Service 2: Cukur + Cuci (Hair Wash) -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div class="absolute top-0 right-0 bg-emerald-500/20 text-emerald-400 border-l border-b border-emerald-500/30 text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
-                            Paket Komplit
-                        </div>
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:bath-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Cukur + Cuci (Hair Wash)
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Potong rambut lengkap dengan keramas rambut bersih, pijat relaksasi kepala, dan hair tonic menyegarkan.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 20.000</span>
+                            @else
+                                <div class="absolute top-0 right-0 bg-white/5 text-gold-400 border-l border-b border-white/10 text-[10px] font-semibold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
+                                    {{ $service->category ?? 'Layanan' }}
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/70 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
-                                    <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> 40 Menit
-                                </span>
-                            </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Semua fasilitas Cukur Reguler</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Cuci rambut bersih &amp; pijat relaksasi kepala</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Pemberian hair tonic penyegar kulit kepala</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 border border-white/20 text-white text-center text-sm font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500 transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Service 3: Cukur Anak-Anak -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:user-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Cukur Anak-Anak
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Potong rambut ramah anak dengan pendekatan sabar, clipper senyap, dan suasana nyaman di rumah.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 12.000</span>
+                            @endif
+                            <div>
+                                <div class="w-12 h-12 rounded-xl {{ $isPopular ? 'bg-gold-500/20 text-gold-400 ring-1 ring-gold-500/40' : 'bg-white/5 text-gold-400 ring-1 ring-white/10' }} flex items-center justify-center text-2xl mb-5">
+                                    <iconify-icon icon="{{ $icon }}"></iconify-icon>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/70 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
-                                    <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> 25 Menit
-                                </span>
-                            </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Barber sabar &amp; ramah khusus anak</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Gunting presisi &amp; clipper suara rendah</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Anak tenang di rumah tanpa rewel antre</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 border border-white/20 text-white text-center text-sm font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500 transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Service 4: Cukur Jenggot & Kumis -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:eye-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Cukur Jenggot &amp; Kumis
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Merapikan garis jenggot, kumis, dan jambang agar kontur wajah tampak tegas, bersih, dan maskulin.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 8.000</span>
+                                <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
+                                    {{ $service->name }}
+                                </h3>
+                                <p class="text-[13px] text-white/60 font-light mb-6">
+                                    Layanan barber profesional panggilan langsung ke rumah Anda dengan standar higienis &amp; steril terbaik.
+                                </p>
+                                <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
+                                    <div>
+                                        <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
+                                        <span class="font-serif text-3xl font-bold {{ $isPopular ? 'text-gold-400' : 'text-white' }}">
+                                            Rp {{ number_format((float)$service->price, 0, ',', '.') }}
+                                        </span>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium {{ $isPopular ? 'text-gold-400 bg-gold-500/10 border-gold-500/30' : 'text-white/70 bg-white/5 border-white/10' }} border px-3 py-1 rounded-full">
+                                        <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> {{ $service->estimated_duration_minutes ?? 30 }} Menit
+                                    </span>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/70 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
-                                    <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> 15 Menit
-                                </span>
+                                <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Konsultasi gaya rambut &amp; bentuk wajah</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Potong rambut presisi (gunting &amp; clipper steril)</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Peralatan steril &amp; higienis berstandar medis</span>
+                                    </li>
+                                </ul>
                             </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Shaving foam lembut &amp; pisau steril sekali pakai</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Perapian presisi bentuk kumis &amp; jenggot</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>After-shave soothing lotion anti iritasi</span>
-                                </li>
-                            </ul>
+                            <a href="{{ route('download.apk') }}" class="w-full py-3.5 {{ $isPopular ? 'bg-gold-500 text-dark font-semibold hover:bg-white shadow-md' : 'border border-white/20 text-white font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500' }} text-center text-sm transition-all rounded-xl">
+                                <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
+                            </a>
                         </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 border border-white/20 text-white text-center text-sm font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500 transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Service 5: Hair Styling + Pomade -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:magic-stick-bold"></iconify-icon>
+                    @empty
+                        <!-- Default Static Fallback if Database Table is Empty -->
+                        <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-gold-500 bg-[#161410] p-8 shadow-[0_12px_36px_rgba(212,175,55,0.14)] transition-all duration-300 hover:-translate-y-1 group">
+                            <div class="absolute top-0 right-0 bg-gold-500 text-dark text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase shadow-sm">
+                                Paling Populer
                             </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Hair Styling + Pomade
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Penataan gaya rambut rapi dan berkilau alami menggunakan pomade premium pilihan para master barber.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 5.000</span>
+                            <div>
+                                <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-gold-500/40">
+                                    <iconify-icon icon="solar:scissors-square-bold"></iconify-icon>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/70 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
-                                    <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> 10 Menit
-                                </span>
-                            </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Penataan blow dry &amp; sisir presisi</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Pomade waterbased premium tahan seharian</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Siap tampil rapi untuk acara penting</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 border border-white/20 text-white text-center text-sm font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500 transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Service 6: Full Executive Treatment (All-in-One) -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div class="absolute top-0 right-0 bg-gold-500/15 text-gold-400 border-l border-b border-gold-500/30 text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
-                            All-in-One
-                        </div>
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:crown-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Cukon Full Grooming
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Paket lengkap: Cukur Reguler + Cuci Rambut + Shaving Jenggot/Kumis + Pomade Styling dalam satu sesi.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Tarif Hemat</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 45.000</span>
+                                <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
+                                    Cukur Reguler (Cukur Biasa)
+                                </h3>
+                                <p class="text-[13px] text-white/60 font-light mb-6">
+                                    Potong rambut pria presisi sesuai gaya favorit Anda (Fade, Undercut, Classic, Two-Block, dll).
+                                </p>
+                                <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
+                                    <div>
+                                        <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
+                                        <span class="font-serif text-3xl font-bold text-gold-400">Rp 15.000</span>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-gold-400 bg-gold-500/10 border border-gold-500/30 px-3 py-1 rounded-full">
+                                        <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> 30 Menit
+                                    </span>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/70 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
-                                    <iconify-icon icon="solar:clock-circle-linear" class="text-xs"></iconify-icon> 60 Menit
-                                </span>
+                                <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Konsultasi gaya rambut &amp; bentuk wajah</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Potong rambut presisi (gunting &amp; clipper)</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Peralatan steril &amp; higienis berstandar medis</span>
+                                    </li>
+                                </ul>
                             </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Potong rambut + Cuci + Pijat relaksasi</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Shaving kumis &amp; jenggot rapi maksimal</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Free penataan styling pomade berkelas</span>
-                                </li>
-                            </ul>
+                            <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-gold-500 text-dark text-center text-sm font-semibold hover:bg-white transition-all rounded-xl shadow-md">
+                                Pesan Sekarang di Aplikasi
+                            </a>
                         </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 border border-white/20 text-white text-center text-sm font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500 transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
-                        </a>
-                    </div>
-
+                    @endforelse
                 </div>
 
-                <!-- 2. PRODUCTS GRID -->
+                <!-- 2. DYNAMIC PRODUCTS GRID (FROM DATABASE) -->
                 <div x-show="catalogTab === 'products'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-                    
-                    <!-- Product 1: Pomade Matte -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div class="absolute top-0 right-0 bg-gold-500/20 text-gold-400 border-l border-b border-gold-500/30 text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
-                            Best Seller
-                        </div>
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-gold-500/30">
-                                <iconify-icon icon="solar:bottle-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Pomade Matte Styling (100gr)
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Hasil akhir matte alami tanpa kilap berlebih. Daya tahan rekat kuat seharian dan sangat mudah dibilas air.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
-                                    <span class="font-serif text-3xl font-bold text-gold-400">Rp 45.000</span>
+                    @forelse(($products ?? []) as $product)
+                        <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
+                            @if(($product->stock ?? 0) > 0)
+                                <div class="absolute top-0 right-0 bg-emerald-500/20 text-emerald-400 border-l border-b border-emerald-500/30 text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
+                                    Stok: {{ $product->stock }}
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Stok Tersedia
-                                </span>
-                            </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Hold Kuat: 4/5 | Shine Alami: 1/5</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Aroma maskulin segar yang mewah</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Bisa langsung diantar oleh Barber ke rumah</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Beli Lewat Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Buy in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Product 2: Hair Tonic -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:drop-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Hair Tonic Refreshing (50ml)
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Nutrisi kulit kepala dengan sensasi dingin menthol. Mengurangi kerontokan dan menjaga rambut tetap subur.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 35.000</span>
+                            @else
+                                <div class="absolute top-0 right-0 bg-red-500/20 text-red-400 border-l border-b border-red-500/30 text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
+                                    Habis
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Stok Tersedia
-                                </span>
-                            </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Sensasi dingin menyegarkan kulit kepala</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Ekstrak Ginseng &amp; Pro-Vitamin B5</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Aroma herbal maskulin yang tahan lama</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Beli Lewat Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Buy in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Product 3: Shampo Khusus Pria -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:shield-star-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Shampo Khusus Pria (200ml)
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Diformulasikan khusus untuk membersihkan residu pomade, minyak berlebih, dan ketombe tuntas seketika.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 55.000</span>
+                            @endif
+                            <div>
+                                @if(!empty($product->photo_url))
+                                    <div class="w-full h-44 rounded-xl overflow-hidden mb-5 bg-black/40 border border-white/5">
+                                        <img src="{{ asset($product->photo_url) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                    </div>
+                                @else
+                                    <div class="w-12 h-12 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-gold-500/30">
+                                        <iconify-icon icon="solar:bottle-bold"></iconify-icon>
+                                    </div>
+                                @endif
+                                <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
+                                    {{ $product->name }}
+                                </h3>
+                                <p class="text-[13px] text-white/60 font-light mb-6">
+                                    Produk perawatan rambut dan grooming pria premium resmi yang tersedia di CUKON.
+                                </p>
+                                <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
+                                    <div>
+                                        <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
+                                        <span class="font-serif text-3xl font-bold text-gold-400">
+                                            Rp {{ number_format((float)$product->price, 0, ',', '.') }}
+                                        </span>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium {{ ($product->stock ?? 0) > 0 ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : 'text-red-400 bg-red-500/10 border-red-500/20' }} border px-3 py-1 rounded-full">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ ($product->stock ?? 0) > 0 ? 'bg-emerald-400' : 'bg-red-400' }}"></span>
+                                        {{ ($product->stock ?? 0) > 0 ? 'Tersedia' : 'Habis' }}
+                                    </span>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Stok Tersedia
-                                </span>
+                                <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>100% Produk Original &amp; Berkualitas</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Dapat diantar langsung oleh Barber saat kunjungan</span>
+                                    </li>
+                                </ul>
                             </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Deep cleansing formula bebas minyak</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Anti-ketombe &amp; meredakan gatal</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Wangi fresh citrus maskulin</span>
-                                </li>
-                            </ul>
+                            <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
+                                <span x-show="currentLang === 'id'" x-cloak>Beli Lewat Aplikasi</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Buy in Mobile App</span>
+                            </a>
                         </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Beli Lewat Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Buy in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Product 4: Minyak Rambut Wangi -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:sparkler-bold"></iconify-icon>
+                    @empty
+                        <!-- Default Static Fallback if Products Table is Empty -->
+                        <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
+                            <div class="absolute top-0 right-0 bg-gold-500/20 text-gold-400 border-l border-b border-gold-500/30 text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
+                                Best Seller
                             </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Minyak Rambut Wangi (30ml)
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Minyak rambut aroma klasik barbershop yang melembutkan helai rambut dan memberi kilau sehat tanpa rasa lepek.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 30.000</span>
+                            <div>
+                                <div class="w-12 h-12 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-gold-500/30">
+                                    <iconify-icon icon="solar:bottle-bold"></iconify-icon>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Stok Tersedia
-                                </span>
-                            </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Melembapkan rambut kering &amp; kusam</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Aroma harum khas barbershop klasik</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Praktis dan mudah dibawa bepergian</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Beli Lewat Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Buy in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Product 5: Sisir Kayu Premium -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:ruler-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Sisir Saku Kayu Premium
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Sisir kayu handmade anti-statis yang merapikan rambut dan kumis dengan mulus tanpa memicu kerontokan.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 25.000</span>
+                                <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
+                                    Pomade Matte Styling (100gr)
+                                </h3>
+                                <p class="text-[13px] text-white/60 font-light mb-6">
+                                    Hasil akhir matte alami tanpa kilap berlebih. Daya tahan rekat kuat seharian dan sangat mudah dibilas air.
+                                </p>
+                                <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
+                                    <div>
+                                        <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
+                                        <span class="font-serif text-3xl font-bold text-gold-400">Rp 45.000</span>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Stok Tersedia
+                                    </span>
                                 </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Stok Tersedia
-                                </span>
+                                <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Hold Kuat: 4/5 | Shine Alami: 1/5</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Aroma maskulin segar yang mewah</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                        <span>Bisa langsung diantar oleh Barber ke rumah</span>
+                                    </li>
+                                </ul>
                             </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Bahan kayu cendana halus &amp; anti-statis</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Gigi sisir presisi nyaman di kulit kepala</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Kokoh, elegan, dan pas di kantong celana</span>
-                                </li>
-                            </ul>
+                            <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
+                                Beli Lewat Aplikasi
+                            </a>
                         </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Beli Lewat Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Buy in Mobile App</span>
-                        </a>
-                    </div>
-
-                    <!-- Product 6: Pomade Classic Shine -->
-                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-8 transition-all duration-300 hover:border-gold-500/60 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.6)] group">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 flex items-center justify-center text-2xl mb-5 ring-1 ring-white/10">
-                                <iconify-icon icon="solar:stars-bold"></iconify-icon>
-                            </div>
-                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                Pomade Classic Shine (100gr)
-                            </h3>
-                            <p class="text-[13px] text-white/60 font-light mb-6">
-                                Kilau klimis berkelas untuk gaya rambut formal dan rapi seharian. Formula waterbased mudah dibilas tanpa residu.
-                            </p>
-                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                <div>
-                                    <span class="text-xs text-white/50 block mb-0.5">Harga Produk</span>
-                                    <span class="font-serif text-3xl font-bold text-white">Rp 45.000</span>
-                                </div>
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Stok Tersedia
-                                </span>
-                            </div>
-                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Hold: 3.5/5 | High Classic Shine: 4/5</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>Aroma maskulin mewah yang segar</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                    <span>100% Waterbased ramah kesehatan rambut</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 bg-white/10 text-white text-center text-sm font-semibold hover:bg-gold-500 hover:text-dark transition-all rounded-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Beli Lewat Aplikasi</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Buy in Mobile App</span>
-                        </a>
-                    </div>
-
+                    @endforelse
                 </div>
             </div>
 

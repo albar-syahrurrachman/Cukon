@@ -10,7 +10,14 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome', ['cms' => \App\Models\CmsSetting::pluck('value', 'key')]);
+    $services = \App\Models\Service::where('is_active', true)->orderBy('price', 'asc')->get();
+    $products = \App\Models\Product::where('is_active', true)->orderBy('price', 'asc')->get();
+
+    return view('welcome', [
+        'cms' => \App\Models\CmsSetting::pluck('value', 'key'),
+        'services' => $services,
+        'products' => $products,
+    ]);
 });
 
 Route::get('/clear-view-cache', function () {
