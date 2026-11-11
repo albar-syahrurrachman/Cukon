@@ -432,7 +432,7 @@
 
                             <!-- Smartphone Device Mockup 01 -->
                             <div class="relative mx-auto my-5 w-full max-w-[270px] flex items-center justify-center transition-all duration-500 group-hover:scale-[1.03] group-hover:-translate-y-1">
-                                <img src="{{ asset('assets/cara-kerja-step1.png') }}" alt="Langkah 1 - Pilih Layanan CUKON" class="w-full h-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.8)] filter brightness-[1.02]">
+                                <img src="{{ asset('storage/mockups/cara-kerja-step1.png') }}" alt="Langkah 1 - Pilih Layanan CUKON" class="w-full h-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.8)] filter brightness-[1.02]">
                             </div>
 
                             <h3 class="font-serif text-2xl font-medium text-white mb-3 group-hover:text-gold-400 transition-colors">
@@ -461,7 +461,7 @@
 
                             <!-- Smartphone Device Mockup 02 -->
                             <div class="relative mx-auto my-5 w-full max-w-[270px] flex items-center justify-center transition-all duration-500 group-hover:scale-[1.03] group-hover:-translate-y-1">
-                                <img src="{{ asset('assets/cara-kerja-step2.png') }}" alt="Langkah 2 - Barber Dalam Perjalanan" class="w-full h-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.8)] filter brightness-[1.02]">
+                                <img src="{{ asset('storage/mockups/cara-kerja-step2.png') }}" alt="Langkah 2 - Barber Dalam Perjalanan" class="w-full h-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.8)] filter brightness-[1.02]">
                             </div>
 
                             <h3 class="font-serif text-2xl font-medium text-white mb-3 group-hover:text-gold-400 transition-colors">
@@ -490,7 +490,7 @@
 
                             <!-- Smartphone Device Mockup 03 -->
                             <div class="relative mx-auto my-5 w-full max-w-[270px] flex items-center justify-center transition-all duration-500 group-hover:scale-[1.03] group-hover:-translate-y-1">
-                                <img src="{{ asset('assets/cara-kerja-step3.png') }}" alt="Langkah 3 - Detail Pesanan dan Selesai" class="w-full h-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.8)] filter brightness-[1.02]">
+                                <img src="{{ asset('storage/mockups/cara-kerja-step3.png') }}" alt="Langkah 3 - Detail Pesanan dan Selesai" class="w-full h-auto drop-shadow-[0_20px_35px_rgba(0,0,0,0.8)] filter brightness-[1.02]">
                             </div>
 
                             <h3 class="font-serif text-2xl font-medium text-white mb-3 group-hover:text-gold-400 transition-colors">

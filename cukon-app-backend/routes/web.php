@@ -21,6 +21,34 @@ Route::get('/storage/{path}', function ($path) {
     return response()->file($filePath);
 })->where('path', '.*')->name('storage.file');
 
+Route::get('/assets/{path}', function ($path) {
+    $candidates = [
+        public_path('assets/' . $path),
+        storage_path('app/public/mockups/' . $path),
+        base_path('public/assets/' . $path),
+        base_path('cukon-app-backend/public/assets/' . $path),
+        dirname(base_path()) . '/cukon-app-backend/public/assets/' . $path,
+    ];
+    foreach ($candidates as $filePath) {
+        if (file_exists($filePath)) {
+            $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+            $mimes = [
+                'png'  => 'image/png',
+                'jpg'  => 'image/jpeg',
+                'jpeg' => 'image/jpeg',
+                'svg'  => 'image/svg+xml',
+                'webp' => 'image/webp',
+            ];
+            $contentType = $mimes[$ext] ?? 'application/octet-stream';
+            return response()->file($filePath, [
+                'Content-Type'  => $contentType,
+                'Cache-Control' => 'public, max-age=604800',
+            ]);
+        }
+    }
+    abort(404, 'Asset tidak ditemukan.');
+})->where('path', '.*');
+
 Route::get('/download-apk', function () {
     $filePath = public_path('downloads/Cukon.apk');
     if (!file_exists($filePath)) {
