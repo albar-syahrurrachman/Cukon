@@ -48,6 +48,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   LatLng? _barberLocation;
   List<LatLng> _routePoints = [];
   bool _isFetchingRoute = false;
+  bool _hasInitialCameraFit = false;
+  bool _isSatelliteMode = false;
   final MapController _mapController = MapController();
   late final AnimationController _radarController;
   Timer? _pollTimer;
@@ -267,7 +269,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     return (distanceInKilometers * 4 + 10).round();
   }
 
-  void _moveMapToLocations() {
+  void _moveMapToLocations({bool force = false}) {
+    if (!force && _hasInitialCameraFit) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (_status == 'searching' || _barberLocation == null) {
@@ -283,6 +286,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           ),
         );
       }
+      _hasInitialCameraFit = true;
     });
   }
 
@@ -1034,63 +1038,203 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          height: 300,
+          height: 330,
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.gray200),
           ),
           clipBehavior: Clip.antiAlias,
-          child: FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter: _customerLocation,
-              initialZoom: 15,
-            ),
+          child: Stack(
             children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.cukon.app',
-              ),
-              if (_barberLocation != null && _status != 'searching')
-                PolylineLayer(
-                  polylines: [
-                    Polyline(
-                      points: _routePoints.isNotEmpty
-                          ? _routePoints
-                          : [_barberLocation!, _customerLocation],
-                      strokeWidth: 6.5,
-                      color: Colors.white.withValues(alpha: 0.95),
+              FlutterMap(
+                mapController: _mapController,
+                options: MapOptions(
+                  initialCenter: _customerLocation,
+                  initialZoom: 15,
+                  minZoom: 10,
+                  maxZoom: 18,
+                ),
+                children: [
+                  TileLayer(
+                    urlTemplate: _isSatelliteMode
+                        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+                        : 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+                    userAgentPackageName: 'com.cukon.app',
+                    maxZoom: 18,
+                  ),
+                  if (_barberLocation != null && _status != 'searching')
+                    PolylineLayer(
+                      polylines: [
+                        Polyline(
+                          points: _routePoints.isNotEmpty
+                              ? _routePoints
+                              : [_barberLocation!, _customerLocation],
+                          strokeWidth: 6.5,
+                          color: Colors.white.withValues(alpha: 0.95),
+                        ),
+                        Polyline(
+                          points: _routePoints.isNotEmpty
+                              ? _routePoints
+                              : [_barberLocation!, _customerLocation],
+                          strokeWidth: 4.0,
+                          color: const Color(0xFFD4AF37),
+                        ),
+                      ],
                     ),
-                    Polyline(
-                      points: _routePoints.isNotEmpty
-                          ? _routePoints
-                          : [_barberLocation!, _customerLocation],
-                      strokeWidth: 4.0,
-                      color: const Color(0xFFD4AF37),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: _customerLocation,
+                        width: 80,
+                        height: 80,
+                        alignment: Alignment.center,
+                        child: _status == 'searching'
+                            ? _buildSearchingMarker()
+                            : _buildCustomerMarker(),
+                      ),
+                      if (_barberLocation != null && _status != 'searching')
+                        Marker(
+                          point: _barberLocation!,
+                          width: 90,
+                          height: 80,
+                          alignment: Alignment.center,
+                          child: _buildBarberMarker(),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              // Layer Switcher Pill (Top Left)
+              Positioned(
+                top: 10,
+                left: 10,
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.16),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildLayerTab(
+                        icon: LucideIcons.map,
+                        label: 'Jalan',
+                        isSelected: !_isSatelliteMode,
+                        onTap: () {
+                          if (_isSatelliteMode) {
+                            setState(() => _isSatelliteMode = false);
+                          }
+                        },
+                      ),
+                      _buildLayerTab(
+                        icon: LucideIcons.globe,
+                        label: 'Satelit',
+                        isSelected: _isSatelliteMode,
+                        onTap: () {
+                          if (!_isSatelliteMode) {
+                            setState(() => _isSatelliteMode = true);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Floating Action Buttons (Right: Recenter + Zoom)
+              Positioned(
+                right: 10,
+                bottom: 12,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Recenter button
+                    Material(
+                      color: Colors.white,
+                      shape: const CircleBorder(),
+                      elevation: 3,
+                      shadowColor: Colors.black.withValues(alpha: 0.3),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => _moveMapToLocations(force: true),
+                        child: const Padding(
+                          padding: EdgeInsets.all(9),
+                          child: Icon(
+                            LucideIcons.locateFixed,
+                            size: 19,
+                            color: Color(0xFFB8860B),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    // Zoom Buttons (+ / -)
+                    Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      elevation: 3,
+                      shadowColor: Colors.black.withValues(alpha: 0.3),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          InkWell(
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(10),
+                            ),
+                            onTap: () {
+                              final currentZoom = _mapController.camera.zoom;
+                              _mapController.move(
+                                _mapController.camera.center,
+                                (currentZoom + 1).clamp(10.0, 18.0),
+                              );
+                            },
+                            child: const Padding(
+                              padding: EdgeInsets.all(7),
+                              child: Icon(
+                                LucideIcons.plus,
+                                size: 17,
+                                color: AppColors.gray800,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: 22,
+                            height: 0.8,
+                            color: AppColors.gray200,
+                          ),
+                          InkWell(
+                            borderRadius: const BorderRadius.vertical(
+                              bottom: Radius.circular(10),
+                            ),
+                            onTap: () {
+                              final currentZoom = _mapController.camera.zoom;
+                              _mapController.move(
+                                _mapController.camera.center,
+                                (currentZoom - 1).clamp(10.0, 18.0),
+                              );
+                            },
+                            child: const Padding(
+                              padding: EdgeInsets.all(7),
+                              child: Icon(
+                                LucideIcons.minus,
+                                size: 17,
+                                color: AppColors.gray800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: _customerLocation,
-                    width: 80,
-                    height: 80,
-                    alignment: Alignment.center,
-                    child: _status == 'searching'
-                        ? _buildSearchingMarker()
-                        : _buildCustomerMarker(),
-                  ),
-                  if (_barberLocation != null && _status != 'searching')
-                    Marker(
-                      point: _barberLocation!,
-                      width: 90,
-                      height: 80,
-                      alignment: Alignment.center,
-                      child: _buildBarberMarker(),
-                    ),
-                ],
               ),
             ],
           ),
@@ -1300,6 +1444,43 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           ],
         );
       },
+    );
+  }
+
+  Widget _buildLayerTab({
+    required IconData icon,
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF1E293B) : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 13,
+              color: isSelected ? Colors.white : AppColors.gray600,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? Colors.white : AppColors.gray600,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
