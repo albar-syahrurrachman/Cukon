@@ -1436,13 +1436,6 @@
                                         <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
                                         <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
                                     </span>
-                                    @if($review->is_priority)
-                                        <span class="inline-flex items-center gap-1 rounded-full border border-gold-500/40 bg-gold-500/10 px-2 py-0.5 text-[10px] font-bold text-gold-400">
-                                            <span>👑</span>
-                                            <span x-show="currentLang === 'id'" x-cloak>Member Prioritas</span>
-                                            <span x-show="currentLang === 'en'" x-cloak>Priority Member</span>
-                                        </span>
-                                    @endif
                                 </div>
                             </div>
                         </article>
@@ -1485,7 +1478,7 @@
 
                     <article class="flex h-full flex-col rounded-2xl border border-border bg-dark p-7 transition-colors duration-300 hover:border-gold-500/50 sm:p-8">
                         <div class="mb-5 flex gap-1 text-xl tracking-widest text-gold-500" aria-label="Rating 5 dari 5">★ ★ ★ ★ ★</div>
-                        <blockquote class="flex-grow text-[14px] font-light leading-7 text-white/70">“Fitur CUKON Prioritas sangat hemat, bebas biaya transport dan dapat diskon 10%. Barbernya ramah, sopan, dan paham betul gaya rambut yang pas dengan bentuk wajah.”</blockquote>
+                        <blockquote class="flex-grow text-[14px] font-light leading-7 text-white/70">“Pelayanan sangat memuaskan, barber datang tepat waktu dengan seragam rapi dan alat steril. Hasil potongan serta pomade-nya rapi, wangi, dan tahan seharian.”</blockquote>
                         <div class="mt-7 border-t border-border pt-5">
                             <p class="font-semibold text-white text-[15px]">Dimas Wicaksono</p>
                             <p class="mt-1 text-xs text-gold-400 font-medium">Penataan Rambut + Pomade • Tasikmalaya</p>
@@ -1494,11 +1487,6 @@
                                     <iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon>
                                     <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
                                     <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
-                                </span>
-                                <span class="inline-flex items-center gap-1 rounded-full border border-gold-500/40 bg-gold-500/10 px-2 py-0.5 text-[10px] font-bold text-gold-400">
-                                    <span>👑</span>
-                                    <span x-show="currentLang === 'id'" x-cloak>Member Prioritas</span>
-                                    <span x-show="currentLang === 'en'" x-cloak>Priority Member</span>
                                 </span>
                             </div>
                         </div>
