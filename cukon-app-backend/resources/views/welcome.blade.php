@@ -1695,56 +1695,182 @@
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="bg-dark pt-24 pb-10">
-        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 mb-20">
-                <div class="md:col-span-12 lg:col-span-4">
-                    <a href="#" class="mb-8 block">
+    <!-- Upgraded Executive Footer (Modern App Standard) -->
+    <footer class="relative bg-[#08080b] border-t border-white/10 pt-20 pb-12 overflow-hidden">
+        <!-- Ambient Background Glow -->
+        <div class="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-gold-500/5 blur-[140px]"></div>
+
+        <div class="relative max-w-[1400px] mx-auto px-6 lg:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 mb-16">
+                
+                <!-- KOLOM 1: BRAND PROFILE & HIGHLIGHTS (4 COLS) -->
+                <div class="md:col-span-12 lg:col-span-4 space-y-6">
+                    <a href="#" class="inline-block">
                         @if(!empty($cms['logo']))
                             <img src="{{ $cms['logo'] }}" alt="CUKON" class="h-14 sm:h-16 w-auto object-contain brightness-0 invert origin-left">
                         @else
                             <img src="/assets/logo_cukon.png" alt="CUKON" class="h-14 sm:h-16 w-auto object-contain brightness-0 invert origin-left">
                         @endif
                     </a>
-                    <p class="text-[14px] text-white/60 font-light leading-[1.8] mb-8 lg:pr-10">
-                        {{ $cms['footer_about'] ?? 'Platform Executive Barbershop on-demand pertama untuk kenyamanan potong rambut eksklusif di lokasi Anda.' }}
+
+                    <p class="text-[14px] text-white/60 font-light leading-[1.8] max-w-sm">
+                        {{ $cms['footer_about'] ?? 'Platform Executive Barbershop on-demand pertama di Priangan Timur. Layanan pangkas rambut dan grooming eksklusif langsung hadir ke rumah, kantor, atau apartemen Anda.' }}
                     </p>
-                    <div class="flex gap-4">
-                        <a href="{{ $cms['social_facebook'] ?? '#' }}" class="w-10 h-10 rounded-sm bg-panel border border-border flex items-center justify-center text-white/60 hover:text-white hover:border-gold-500 transition-all hover:-translate-y-1"><iconify-icon icon="bxl:facebook" class="text-xl"></iconify-icon></a>
-                        <a href="{{ $cms['social_instagram'] ?? '#' }}" class="w-10 h-10 rounded-sm bg-panel border border-border flex items-center justify-center text-white/60 hover:text-white hover:border-gold-500 transition-all hover:-translate-y-1"><iconify-icon icon="bxl:instagram" class="text-xl"></iconify-icon></a>
+
+                    <!-- Trust Chips -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-gold-500/30 bg-gold-500/10 px-3 py-1 text-[11px] font-semibold text-gold-300">
+                            <span class="h-1.5 w-1.5 rounded-full bg-gold-400"></span>
+                            Barber Terverifikasi
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/70">
+                            <iconify-icon icon="solar:shield-check-bold" class="text-xs text-gold-400"></iconify-icon>
+                            100% Higienis &amp; Steril
+                        </span>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="flex items-center gap-3 pt-2">
+                        <a href="{{ $cms['social_facebook'] ?? 'https://facebook.com/cukon' }}" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:border-gold-500/70 hover:bg-gold-500/10 transition-all hover:-translate-y-0.5" 
+                           title="Facebook CUKON">
+                            <iconify-icon icon="bxl:facebook" class="text-lg"></iconify-icon>
+                        </a>
+                        <a href="{{ $cms['social_instagram'] ?? 'https://instagram.com/cukon' }}" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:border-gold-500/70 hover:bg-gold-500/10 transition-all hover:-translate-y-0.5" 
+                           title="Instagram CUKON">
+                            <iconify-icon icon="bxl:instagram" class="text-lg"></iconify-icon>
+                        </a>
+                        <a href="https://wa.me/6281990608817" target="_blank" rel="noopener noreferrer" 
+                           class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/60 hover:text-emerald-400 hover:border-emerald-500/70 hover:bg-emerald-500/10 transition-all hover:-translate-y-0.5" 
+                           title="WhatsApp Customer Service">
+                            <iconify-icon icon="bxl:whatsapp" class="text-lg"></iconify-icon>
+                        </a>
                     </div>
                 </div>
                 
-                <div class="md:col-span-5 lg:col-span-3">
-                    <h4 class="text-[13px] font-medium text-white mb-6 uppercase tracking-[0.2em]">Kontak</h4>
-                    <ul class="space-y-5 text-[14px] text-white/60 font-light">
-                        <li class="flex items-start gap-4">
-                            <iconify-icon icon="solar:map-point-linear" class="text-gold-500 text-[24px] mt-0.5 shrink-0"></iconify-icon> 
-                            <span class="leading-[1.6]">{{ $cms['contact_address'] ?? 'DUSUN SIMPAR, RT.064/RW.028, Panjalu, Kec. Panjalu, Kabupaten Ciamis, Jawa Barat 46264' }}</span>
+                <!-- KOLOM 2: QUICK NAVIGATION (2 COLS) -->
+                <div class="md:col-span-6 lg:col-span-2">
+                    <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span x-show="currentLang === 'id'" x-cloak>Navigasi</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Navigation</span>
+                    </h4>
+                    <ul class="space-y-3.5 text-[14px] text-white/60 font-light">
+                        <li>
+                            <a href="#layanan" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                                <span x-show="currentLang === 'id'" x-cloak>Layanan Cukur</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Services</span>
+                            </a>
                         </li>
-                        <li class="flex items-center gap-4">
-                            <iconify-icon icon="solar:phone-linear" class="text-gold-500 text-[24px] shrink-0"></iconify-icon> 
-                            <span>+62 819-9060-8817</span>
+                        <li>
+                            <a href="#cara-kerja" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                                <span x-show="currentLang === 'id'" x-cloak>Cara Kerja</span>
+                                <span x-show="currentLang === 'en'" x-cloak>How It Works</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#keunggulan" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                                <span x-show="currentLang === 'id'" x-cloak>Keunggulan</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Why Choose Us</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#galeri" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                                <span x-show="currentLang === 'id'" x-cloak>Galeri Hasil Cukur</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Haircut Showcase</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#faq" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                                <span x-show="currentLang === 'id'" x-cloak>Tanya Jawab (FAQ)</span>
+                                <span x-show="currentLang === 'en'" x-cloak>FAQ</span>
+                            </a>
                         </li>
                     </ul>
                 </div>
 
-                <div class="md:col-span-7 lg:col-span-5 rounded-sm overflow-hidden border border-border relative group h-[260px]">
-                    <a href="https://www.google.com/maps/place/GUSTI+BUSINESS+DISTRICT/@-7.1183948,108.2657503,759m/data=!3m2!1e3!4b1!4m6!3m5!1s0x2e6f47ebd90881f3:0xc1c94a4cfe7571a!8m2!3d-7.1183948!4d108.2657503!16s%2Fg%2F11y3rmfr6s?entry=ttu" target="_blank" class="block w-full h-full opacity-80 group-hover:opacity-100 transition-opacity">
-                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors z-10"></div>
-                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1136.9389279761376!2d108.2657503!3d-7.1183948!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6f47ebd90881f3%3A0xc1c94a4cfe7571a!2sGUSTI%20BUSINESS%20DISTRICT!5e0!3m2!1sen!2sid!4v1714567890123!5m2!1sen!2sid" width="100%" height="100%" style="border:0; pointer-events:none; filter: grayscale(1) invert(1) contrast(1.2);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                        <div class="absolute bottom-4 right-4 z-20 bg-panel border border-border text-white px-5 py-2.5 rounded-sm text-[13px] font-medium flex items-center gap-2 hover:border-gold-500 transition-colors">
-                            <iconify-icon icon="solar:routing-2-bold" class="text-lg text-gold-500"></iconify-icon> Buka GMaps
-                        </div>
-                    </a>
+                <!-- KOLOM 3: KONTAK & JAM OPERASIONAL (3 COLS) -->
+                <div class="md:col-span-6 lg:col-span-3">
+                    <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span x-show="currentLang === 'id'" x-cloak>Kontak &amp; Operasional</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Contact &amp; Hours</span>
+                    </h4>
+                    <ul class="space-y-4 text-[13.5px] text-white/65 font-light">
+                        <!-- Alamat -->
+                        <li class="flex items-start gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-400 flex items-center justify-center shrink-0 border border-gold-500/20 mt-0.5">
+                                <iconify-icon icon="solar:map-point-bold" class="text-sm"></iconify-icon>
+                            </div>
+                            <span class="leading-relaxed">{{ $cms['contact_address'] ?? 'Dusun Simpar, RT.064/RW.028, Panjalu, Kec. Panjalu, Kabupaten Ciamis, Jawa Barat 46264' }}</span>
+                        </li>
+
+                        <!-- WhatsApp -->
+                        <li class="flex items-center gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-400 flex items-center justify-center shrink-0 border border-gold-500/20">
+                                <iconify-icon icon="solar:phone-calling-bold" class="text-sm"></iconify-icon>
+                            </div>
+                            <a href="https://wa.me/6281990608817" target="_blank" rel="noopener noreferrer" class="hover:text-gold-400 transition-colors font-medium">
+                                +62 819-9060-8817
+                            </a>
+                        </li>
+
+                        <!-- Jam Operasional (Sesuai Konfirmasi: 08.00 - 22.00 WIB) -->
+                        <li class="flex items-start gap-3 pt-1">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20 mt-0.5">
+                                <iconify-icon icon="solar:clock-circle-bold" class="text-sm"></iconify-icon>
+                            </div>
+                            <div>
+                                <p class="text-white font-medium text-[13px]">Buka Setiap Hari</p>
+                                <p class="text-gold-400 font-bold text-xs mt-0.5">08.00 – 22.00 WIB</p>
+                            </div>
+                        </li>
+                    </ul>
                 </div>
+
+                <!-- KOLOM 4: KARTU APLIKASI & JANGKAUAN WILAYAH (3 COLS) -->
+                <div class="md:col-span-12 lg:col-span-3">
+                    <div class="rounded-2xl border border-gold-500/30 bg-[#121217]/90 p-5 backdrop-blur-md shadow-xl transition-all hover:border-gold-500/50">
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-gold-500 text-black flex items-center justify-center font-bold text-sm shadow">
+                                <iconify-icon icon="solar:smartphone-bold"></iconify-icon>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-bold text-white leading-tight">Aplikasi CUKON</h5>
+                                <p class="text-[11px] text-gold-400 font-light">On-Demand Mobile Barber</p>
+                            </div>
+                        </div>
+
+                        <p class="text-[12px] text-white/60 font-light leading-relaxed mb-4">
+                            Pesan barber profesional ke rumah Anda tanpa macet dan tanpa antre.
+                        </p>
+
+                        <a href="{{ route('download.apk') }}" download="Cukon.apk" 
+                           class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-4 py-2.5 text-xs font-bold text-black transition-all hover:bg-white shadow-[0_4px_16px_rgba(200,166,90,0.22)]">
+                            <iconify-icon icon="solar:download-square-bold" class="text-sm"></iconify-icon>
+                            <span>Unduh Aplikasi (APK)</span>
+                        </a>
+
+                        <!-- Wilayah Jangkauan Aktif -->
+                        <div class="mt-4 pt-3.5 border-t border-white/10">
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-white/40 block mb-2">Wilayah Layanan Aktif:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2 py-0.5 rounded-md bg-white/5 text-[11px] font-medium text-white/75 border border-white/10">Panjalu</span>
+                                <span class="px-2 py-0.5 rounded-md bg-white/5 text-[11px] font-medium text-white/75 border border-white/10">Ciamis</span>
+                                <span class="px-2 py-0.5 rounded-md bg-white/5 text-[11px] font-medium text-white/75 border border-white/10">Tasikmalaya</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
             
-            <div class="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center text-[13px] text-white/40 font-light">
-                <p>© {{ date('Y') }} Cukon. All Rights Reserved.</p>
-                <div class="flex items-center gap-6 mt-4 md:mt-0 font-medium">
-                    <a href="{{ url('/delete-account') }}" class="text-white/60 hover:text-gold-500 transition-colors">Hapus Akun</a>
+            <!-- Bottom Copyright & Legal Links -->
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-[12.5px] text-white/45 font-light gap-4">
+                <p>© {{ date('Y') }} CUKON. Seluruh Hak Cipta Dilindungi.</p>
+                <div class="flex items-center gap-6 font-medium">
+                    <a href="{{ url('/delete-account') }}" class="text-white/60 hover:text-gold-400 transition-colors">Hapus Akun</a>
                     <span class="text-white/20">•</span>
                     <a href="{{ route('admin.login') }}" class="text-white/40 hover:text-white transition-colors">Masuk Admin</a>
                 </div>
