@@ -1215,23 +1215,160 @@
         </div>
     </section>
 
-    <!-- Keunggulan Section -->
-    <section id="keunggulan" class="py-24 bg-panel relative border-y border-border">
-        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20 items-center">
-                <div class="order-2 lg:order-1 relative group">
-                    <div class="absolute inset-0 bg-gold-500/20 translate-x-4 translate-y-4 rounded-sm transition-transform duration-500 group-hover:translate-x-2 group-hover:translate-y-2"></div>
-                    <img src="{{ $cms['about_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" alt="Pengalaman CUKON" class="relative z-10 w-full aspect-[4/3] lg:aspect-auto lg:h-[520px] object-cover rounded-sm shadow-2xl border border-border group-hover:border-gold-500/50 transition-colors">
+    <!-- Keunggulan Section (Upgraded Executive Why Choose CUKON) -->
+    <section id="keunggulan" class="relative py-24 sm:py-32 bg-[#0a0a0c] border-y border-border overflow-hidden">
+        <!-- Ambient Background Glows -->
+        <div class="pointer-events-none absolute -left-36 top-1/4 h-[500px] w-[500px] rounded-full bg-gold-500/10 blur-[140px]"></div>
+        <div class="pointer-events-none absolute -right-36 bottom-1/4 h-[500px] w-[500px] rounded-full bg-gold-500/5 blur-[140px]"></div>
+
+        <div class="relative max-w-[1350px] mx-auto px-6 lg:px-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-center">
+                
+                <!-- SISI KIRI: VISUAL BARBER & FLOATING BADGES (5 COLS) -->
+                <div class="lg:col-span-5 relative">
+                    <!-- Frame Accent Gold Glow -->
+                    <div class="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-gold-500/20 via-gold-500/5 to-transparent blur-xl"></div>
+                    
+                    <div class="relative rounded-3xl overflow-hidden border border-gold-500/30 bg-[#121216] shadow-[0_20px_50px_rgba(0,0,0,0.8)] group">
+                        <img src="{{ $cms['about_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" 
+                             alt="Pengalaman CUKON" 
+                             class="w-full h-[460px] sm:h-[540px] lg:h-[580px] object-cover transition-transform duration-700 ease-out group-hover:scale-105">
+                        
+                        <!-- Gradient Overlay -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+
+                        <!-- Floating Badge 1 (Top Left): Rating & Trust -->
+                        <div class="absolute top-5 left-5 rounded-2xl border border-white/15 bg-black/60 backdrop-blur-md px-4 py-3 shadow-xl">
+                            <div class="flex items-center gap-1 text-gold-400 text-xs mb-1">
+                                <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                                <span class="font-bold text-white text-[11px] ml-1">4.9/5</span>
+                            </div>
+                            <p class="text-[11px] text-white/80 font-medium">
+                                <span x-show="currentLang === 'id'" x-cloak>Kepuasan Pelanggan</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Client Satisfaction</span>
+                            </p>
+                        </div>
+
+                        <!-- Floating Badge 2 (Bottom): Verified Barber Assurance -->
+                        <div class="absolute bottom-5 inset-x-5 rounded-2xl border border-gold-500/30 bg-[#0e0e12]/85 backdrop-blur-md p-4 shadow-2xl">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center shrink-0 border border-gold-500/30">
+                                    <iconify-icon icon="solar:shield-check-bold" class="text-xl"></iconify-icon>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-white tracking-wide">
+                                        <span x-show="currentLang === 'id'" x-cloak>100% Barber Terverifikasi</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>100% Certified Barbers</span>
+                                    </h4>
+                                    <p class="text-[11px] text-white/60 font-light mt-0.5">
+                                        <span x-show="currentLang === 'id'" x-cloak>Tersaring ketat, terlatih, dan beretika tinggi.</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Thoroughly screened, skilled, and professional.</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="order-1 lg:order-2">
-                    <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight mb-6 text-white leading-[1.15]">
-                        {{ $cms['about_title'] ?? 'Penampilan Terbaik Membuka Banyak Peluang.' }}
+
+                <!-- SISI KANAN: KONTEN KEUNGGULAN UTAMA (7 COLS) -->
+                <div class="lg:col-span-7">
+                    <!-- Category Badge -->
+                    <div class="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.18em] text-gold-400 uppercase backdrop-blur-md mb-4">
+                        <iconify-icon icon="solar:crown-star-bold" class="text-sm"></iconify-icon>
+                        <span x-show="currentLang === 'id'" x-cloak>Keunggulan Utama CUKON</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Why Choose CUKON</span>
+                    </div>
+
+                    <!-- Main Heading -->
+                    <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-white leading-[1.18] mb-5">
+                        <span x-show="currentLang === 'id'" x-cloak>Standar Barbershop Eksekutif Langsung ke Tempat Anda</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Executive Barbershop Standard at Your Doorstep</span>
                     </h2>
-                    <div class="w-16 h-[1px] bg-gold-500 mb-8"></div>
-                    <p class="text-[15px] text-white/60 font-light mb-6 leading-[1.8] whitespace-pre-line">
-                        {{ $cms['about_text'] ?? 'Di CUKON kami mengerti bahwa waktu Anda sangat berharga. Kami menghadirkan standar barbershop eksekutif ke tempat Anda, memadukan keahlian klasik dengan kenyamanan modern.' }}
+
+                    <!-- Subtitle -->
+                    <p class="text-[15px] sm:text-base text-white/65 font-light leading-relaxed mb-8 max-w-2xl">
+                        <span x-show="currentLang === 'id'" x-cloak>Kami menggabungkan seni pangkas rambut klasik dengan teknologi on-demand modern, memberikan pengalaman grooming privat yang nyaman tanpa perlu mengorbankan waktu berharga Anda.</span>
+                        <span x-show="currentLang === 'en'" x-cloak>We blend classic haircut craftsmanship with seamless on-demand technology, delivering an exclusive grooming experience without sacrificing your valuable time.</span>
                     </p>
+
+                    <!-- 4 Pillars Grid (Luxury Glass Cards) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Pillar 1 -->
+                        <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-all duration-300 hover:border-gold-500/40 hover:bg-white/[0.04]">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center text-xl mb-3.5 border border-gold-500/20">
+                                <iconify-icon icon="solar:clock-circle-bold"></iconify-icon>
+                            </div>
+                            <h3 class="text-sm font-semibold text-white mb-1.5">
+                                <span x-show="currentLang === 'id'" x-cloak>Bebas Macet &amp; Tanpa Antre</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Zero Traffic &amp; Queuing</span>
+                            </h3>
+                            <p class="text-xs text-white/55 font-light leading-relaxed">
+                                <span x-show="currentLang === 'id'" x-cloak>Waktu Anda sangat berharga. Tak perlu keluar rumah atau menunggu berjam-jam di barbershop.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Your time is valuable. No need to commute or wait in crowded barbershop queues.</span>
+                            </p>
+                        </div>
+
+                        <!-- Pillar 2 -->
+                        <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-all duration-300 hover:border-gold-500/40 hover:bg-white/[0.04]">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center text-xl mb-3.5 border border-gold-500/20">
+                                <iconify-icon icon="solar:shield-check-bold"></iconify-icon>
+                            </div>
+                            <h3 class="text-sm font-semibold text-white mb-1.5">
+                                <span x-show="currentLang === 'id'" x-cloak>100% Higienis &amp; Steril Medis</span>
+                                <span x-show="currentLang === 'en'" x-cloak>100% Sanitized &amp; Sterile</span>
+                            </h3>
+                            <p class="text-xs text-white/55 font-light leading-relaxed">
+                                <span x-show="currentLang === 'id'" x-cloak>Silet baru sekali pakai dibuka di depan Anda, serta clipper &amp; gunting selalu disterilkan.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Fresh blade unpacked before your eyes, with clippers and shears strictly sterilized.</span>
+                            </p>
+                        </div>
+
+                        <!-- Pillar 3 -->
+                        <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-all duration-300 hover:border-gold-500/40 hover:bg-white/[0.04]">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center text-xl mb-3.5 border border-gold-500/20">
+                                <iconify-icon icon="solar:user-check-bold"></iconify-icon>
+                            </div>
+                            <h3 class="text-sm font-semibold text-white mb-1.5">
+                                <span x-show="currentLang === 'id'" x-cloak>Konsultasi Bentuk Wajah</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Facial Structure Analysis</span>
+                            </h3>
+                            <p class="text-xs text-white/55 font-light leading-relaxed">
+                                <span x-show="currentLang === 'id'" x-cloak>Barber memberikan rekomendasi gaya rambut yang serasi dengan proporsi dan karakter wajah Anda.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Barbers analyze your facial features to suggest cuts that elevate your personal look.</span>
+                            </p>
+                        </div>
+
+                        <!-- Pillar 4 -->
+                        <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-all duration-300 hover:border-gold-500/40 hover:bg-white/[0.04]">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center text-xl mb-3.5 border border-gold-500/20">
+                                <iconify-icon icon="solar:wallet-money-bold"></iconify-icon>
+                            </div>
+                            <h3 class="text-sm font-semibold text-white mb-1.5">
+                                <span x-show="currentLang === 'id'" x-cloak>Tarif Transparan &amp; Pasti</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Transparent Official Rates</span>
+                            </h3>
+                            <p class="text-xs text-white/55 font-light leading-relaxed">
+                                <span x-show="currentLang === 'id'" x-cloak>Tanpa biaya siluman. Seluruh harga tertera resmi dan sinkron langsung dari sistem aplikasi.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Zero hidden fees. All pricing is official, transparent, and synced directly from our app.</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Action Link -->
+                    <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-4">
+                        <a href="{{ route('download.apk') }}" download="Cukon.apk" class="inline-flex items-center gap-2 rounded-xl bg-gold-500 px-6 py-3 text-xs font-bold text-black transition-all hover:bg-white shadow-[0_4px_20px_rgba(200,166,90,0.25)]">
+                            <iconify-icon icon="solar:download-bold" class="text-sm"></iconify-icon>
+                            <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi CUKON</span>
+                            <span x-show="currentLang === 'en'" x-cloak>Download CUKON App</span>
+                        </a>
+                        <span class="text-xs text-white/40 font-light">
+                            <span x-show="currentLang === 'id'" x-cloak>Tersedia langsung untuk Android APK</span>
+                            <span x-show="currentLang === 'en'" x-cloak>Available directly for Android APK</span>
+                        </span>
+                    </div>
+
                 </div>
+
             </div>
         </div>
     </section>
