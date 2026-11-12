@@ -24,35 +24,35 @@ class _ServiceSelectionScreenState
   static const List<Map<String, dynamic>> _fallbackServices = [
     {
       'id': 1,
-      'category': 'Haircut',
+      'category': 'Potong Rambut',
       'name': 'Cukur Reguler (Cukur Biasa)',
       'price': 15000,
       'estimated_duration_minutes': 30,
     },
     {
       'id': 2,
-      'category': 'Haircut',
+      'category': 'Potong Rambut',
       'name': 'Cukur Anak-Anak',
       'price': 12000,
       'estimated_duration_minutes': 25,
     },
     {
       'id': 3,
-      'category': 'Haircut',
+      'category': 'Potong Rambut',
       'name': 'Cukur + Cuci (Hair Wash)',
       'price': 20000,
       'estimated_duration_minutes': 40,
     },
     {
       'id': 4,
-      'category': 'Shaving',
+      'category': 'Cukur Kumis & Jenggot',
       'name': 'Cukur Jenggot & Kumis',
       'price': 8000,
       'estimated_duration_minutes': 15,
     },
     {
       'id': 5,
-      'category': 'Styling',
+      'category': 'Penataan Rambut',
       'name': 'Hair Styling + Pomade',
       'price': 5000,
       'estimated_duration_minutes': 10,
@@ -128,10 +128,19 @@ class _ServiceSelectionScreenState
 
   IconData _categoryIcon(String category) {
     final normalizedCategory = category.toLowerCase();
-    if (normalizedCategory.contains('shav')) return LucideIcons.eye;
-    if (normalizedCategory.contains('styl')) return LucideIcons.wind;
+    if (normalizedCategory.contains('shav') ||
+        normalizedCategory.contains('jenggot') ||
+        normalizedCategory.contains('kumis')) {
+      return LucideIcons.eye;
+    }
+    if (normalizedCategory.contains('styl') ||
+        normalizedCategory.contains('penataan') ||
+        normalizedCategory.contains('pomade')) {
+      return LucideIcons.wind;
+    }
     if (normalizedCategory.contains('hair') ||
-        normalizedCategory.contains('cukur')) {
+        normalizedCategory.contains('cukur') ||
+        normalizedCategory.contains('potong')) {
       return LucideIcons.scissors;
     }
     return LucideIcons.sparkles;

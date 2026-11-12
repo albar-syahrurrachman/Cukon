@@ -27,7 +27,7 @@ class ServicesController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string', 'in:Haircut,Shaving,Styling,Lainnya'],
+            'category' => ['required', 'string', 'in:Haircut,Shaving,Styling,Potong Rambut,Cukur Kumis & Jenggot,Cukur Jenggot & Kumis,Penataan Rambut,Lainnya'],
             'price' => ['required', 'numeric', 'min:0'],
             'estimated_duration_minutes' => ['required', 'integer', 'min:1'],
             'is_active' => ['boolean'],
@@ -73,7 +73,7 @@ class ServicesController extends Controller
 
         $validator = Validator::make($request->all(), [
             'name' => ['sometimes', 'string', 'max:255'],
-            'category' => ['sometimes', 'string', 'in:Haircut,Shaving,Styling,Lainnya'],
+            'category' => ['sometimes', 'string', 'in:Haircut,Shaving,Styling,Potong Rambut,Cukur Kumis & Jenggot,Cukur Jenggot & Kumis,Penataan Rambut,Lainnya'],
             'price' => ['sometimes', 'numeric', 'min:0'],
             'estimated_duration_minutes' => ['sometimes', 'integer', 'min:1'],
             'is_active' => ['boolean'],

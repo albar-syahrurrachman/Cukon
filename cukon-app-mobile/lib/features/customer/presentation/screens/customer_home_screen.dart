@@ -43,8 +43,8 @@ class CustomerHomeScreen extends ConsumerWidget {
 
   IconData _categoryIcon(String category) {
     final normalizedCategory = category.toLowerCase();
-    if (normalizedCategory.contains('shav')) return LucideIcons.eye;
-    if (normalizedCategory.contains('styl')) return LucideIcons.wind;
+    if (normalizedCategory.contains('shav') || normalizedCategory.contains('jenggot') || normalizedCategory.contains('kumis')) return LucideIcons.eye;
+    if (normalizedCategory.contains('styl') || normalizedCategory.contains('penataan') || normalizedCategory.contains('pomade')) return LucideIcons.wind;
     return LucideIcons.scissors;
   }
 
@@ -131,7 +131,7 @@ class CustomerHomeScreen extends ConsumerWidget {
         .toList();
     final categoriesList = dynamicCategories.isNotEmpty
         ? dynamicCategories
-        : ['Haircut', 'Shaving', 'Styling'];
+        : ['Potong Rambut', 'Cukur Kumis & Jenggot', 'Penataan Rambut'];
 
     int totalPrice = 0;
     for (final s in services) {

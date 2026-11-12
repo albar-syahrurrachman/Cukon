@@ -338,11 +338,11 @@
                 <input type="text" class="form-input" x-model="searchQuery" placeholder="Cari nama layanan..." style="padding-left:36px;">
                 <svg style="position:absolute;left:12px;top:12px;color:#9A9CA3;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </div>
-            <select class="form-select filter-select" x-model="categoryFilter" style="width:auto;min-width:160px;">
+            <select class="form-select filter-select" x-model="categoryFilter" style="width:auto;min-width:180px;">
                 <option value="">Semua Kategori</option>
-                <option value="Haircut">Haircut</option>
-                <option value="Shaving">Shaving</option>
-                <option value="Styling">Styling</option>
+                <option value="Potong Rambut">Potong Rambut</option>
+                <option value="Cukur Kumis & Jenggot">Cukur Kumis & Jenggot</option>
+                <option value="Penataan Rambut">Penataan Rambut</option>
                 <option value="Lainnya">Lainnya</option>
             </select>
             <select class="form-select filter-select" x-model="statusFilter" style="width:auto;min-width:150px;">
@@ -418,16 +418,16 @@
                                             style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,0.03);"
                                             :style="getCategoryAvatarStyle(s.category)"
                                         >
-                                            <template x-if="s.category === 'Haircut'">
+                                            <template x-if="isCategory(s.category, 'haircut')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
                                             </template>
-                                            <template x-if="s.category === 'Shaving'">
+                                            <template x-if="isCategory(s.category, 'shaving')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 12-8.5 8.5a2.12 2.12 0 1 1-3-3L11 9"/><path d="M16 16l4-4"/><path d="m18 8 2-2a2.83 2.83 0 1 0-4-4l-2 2"/></svg>
                                             </template>
-                                            <template x-if="s.category === 'Styling'">
+                                            <template x-if="isCategory(s.category, 'styling')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
                                             </template>
-                                            <template x-if="s.category !== 'Haircut' && s.category !== 'Shaving' && s.category !== 'Styling'">
+                                            <template x-if="!isCategory(s.category, 'haircut') && !isCategory(s.category, 'shaving') && !isCategory(s.category, 'styling')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
                                             </template>
                                         </div>
@@ -445,20 +445,20 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="category-pill" :class="'category-pill-' + s.category.toLowerCase()">
-                                        <template x-if="s.category === 'Haircut'">
+                                    <span class="category-pill" :class="getCategoryPillClass(s.category)">
+                                        <template x-if="isCategory(s.category, 'haircut')">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
                                         </template>
-                                        <template x-if="s.category === 'Shaving'">
+                                        <template x-if="isCategory(s.category, 'shaving')">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14 12-8.5 8.5a2.12 2.12 0 1 1-3-3L11 9"/><path d="M16 16l4-4"/><path d="m18 8 2-2a2.83 2.83 0 1 0-4-4l-2 2"/></svg>
                                         </template>
-                                        <template x-if="s.category === 'Styling'">
+                                        <template x-if="isCategory(s.category, 'styling')">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
                                         </template>
-                                        <template x-if="s.category !== 'Haircut' && s.category !== 'Shaving' && s.category !== 'Styling'">
+                                        <template x-if="!isCategory(s.category, 'haircut') && !isCategory(s.category, 'shaving') && !isCategory(s.category, 'styling')">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
                                         </template>
-                                        <span x-text="s.category"></span>
+                                        <span x-text="formatCategoryLabel(s.category)"></span>
                                     </span>
                                 </td>
                                 <td>
@@ -584,9 +584,9 @@
                         required
                         style="width:100%;font-size:14px;padding:10px 14px;border:1px solid #D5D5D8;border-radius:10px;"
                     >
-                        <option value="Haircut">Haircut (Potong Rambut)</option>
-                        <option value="Shaving">Shaving (Cukur Kumis/Jenggot)</option>
-                        <option value="Styling">Styling (Penataan / Pomade)</option>
+                        <option value="Potong Rambut">Potong Rambut</option>
+                        <option value="Cukur Kumis & Jenggot">Cukur Kumis & Jenggot</option>
+                        <option value="Penataan Rambut">Penataan Rambut</option>
                         <option value="Lainnya">Lainnya (Perawatan Tambahan)</option>
                     </select>
                 </div>
@@ -796,7 +796,7 @@
 
                 // Category filter
                 if (this.categoryFilter !== '') {
-                    list = list.filter(s => s.category === this.categoryFilter);
+                    list = list.filter(s => this.formatCategoryLabel(s.category) === this.categoryFilter || s.category === this.categoryFilter);
                 }
 
                 // Status filter
@@ -822,17 +822,40 @@
                 return list;
             },
 
+            formatCategoryLabel(category) {
+                const cat = (category || '').toLowerCase();
+                if (cat.includes('haircut') || cat.includes('potong')) return 'Potong Rambut';
+                if (cat.includes('shav') || cat.includes('jenggot') || cat.includes('kumis')) return 'Cukur Kumis & Jenggot';
+                if (cat.includes('styl') || cat.includes('penataan') || cat.includes('pomade')) return 'Penataan Rambut';
+                return category || 'Lainnya';
+            },
+
+            isCategory(category, type) {
+                const cat = (category || '').toLowerCase();
+                if (type === 'haircut') return cat.includes('haircut') || cat.includes('potong');
+                if (type === 'shaving') return cat.includes('shav') || cat.includes('jenggot') || cat.includes('kumis');
+                if (type === 'styling') return cat.includes('styl') || cat.includes('penataan') || cat.includes('pomade');
+                return false;
+            },
+
             getCategoryAvatarStyle(category) {
-                switch (category) {
-                    case 'Haircut':
-                        return 'background:linear-gradient(135deg, #FEFBF4 0%, #FDF4DF 100%);color:#B8862E;border:1px solid #ECCB87;';
-                    case 'Shaving':
-                        return 'background:linear-gradient(135deg, #F4F8FF 0%, #E6F1FE 100%);color:#2563EB;border:1px solid #BFDBFE;';
-                    case 'Styling':
-                        return 'background:linear-gradient(135deg, #FAF7FF 0%, #F2E8FE 100%);color:#7C3AED;border:1px solid #E9D5FF;';
-                    default:
-                        return 'background:linear-gradient(135deg, #F8FAFC 0%, #EEF2F6 100%);color:#475569;border:1px solid #CBD5E1;';
+                if (this.isCategory(category, 'haircut')) {
+                    return 'background:linear-gradient(135deg, #FEFBF4 0%, #FDF4DF 100%);color:#B8862E;border:1px solid #ECCB87;';
                 }
+                if (this.isCategory(category, 'shaving')) {
+                    return 'background:linear-gradient(135deg, #F4F8FF 0%, #E6F1FE 100%);color:#2563EB;border:1px solid #BFDBFE;';
+                }
+                if (this.isCategory(category, 'styling')) {
+                    return 'background:linear-gradient(135deg, #FAF7FF 0%, #F2E8FE 100%);color:#7C3AED;border:1px solid #E9D5FF;';
+                }
+                return 'background:linear-gradient(135deg, #F8FAFC 0%, #EEF2F6 100%);color:#475569;border:1px solid #CBD5E1;';
+            },
+
+            getCategoryPillClass(category) {
+                if (this.isCategory(category, 'haircut')) return 'category-pill-haircut';
+                if (this.isCategory(category, 'shaving')) return 'category-pill-shaving';
+                if (this.isCategory(category, 'styling')) return 'category-pill-styling';
+                return 'category-pill-lainnya';
             },
 
             getServiceSubtitle(s) {
@@ -859,7 +882,7 @@
                 this.modal.isEdit = false;
                 this.modal.id = null;
                 this.modal.name = '';
-                this.modal.category = 'Haircut';
+                this.modal.category = 'Potong Rambut';
                 this.modal.price = '';
                 this.modal.estimated_duration_minutes = 30;
                 this.modal.is_active = true;
@@ -871,7 +894,7 @@
                 this.modal.isEdit = true;
                 this.modal.id = service.id;
                 this.modal.name = service.name;
-                this.modal.category = service.category;
+                this.modal.category = this.formatCategoryLabel(service.category);
                 this.modal.price = service.price;
                 this.modal.estimated_duration_minutes = service.estimated_duration_minutes;
                 this.modal.is_active = !!service.is_active;

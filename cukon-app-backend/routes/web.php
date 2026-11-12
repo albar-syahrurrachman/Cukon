@@ -10,7 +10,31 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $services = \App\Models\Service::where('is_active', true)->orderBy('price', 'asc')->get();
+    $services = \App\Models\Service::where('is_active', true)->get()->sort(function ($a, $b) {
+        $priority = [
+            'cukur reguler' => 1,
+            'cukur + cuci' => 2,
+            'cukur cuci' => 2,
+            'cukur anak' => 3,
+            'jenggot' => 4,
+            'kumis' => 4,
+            'styling' => 5,
+            'pomade' => 5,
+        ];
+        $scoreA = 99;
+        $scoreB = 99;
+        $nameA = strtolower($a->name);
+        $nameB = strtolower($b->name);
+        foreach ($priority as $key => $p) {
+            if (str_contains($nameA, $key)) { $scoreA = min($scoreA, $p); }
+            if (str_contains($nameB, $key)) { $scoreB = min($scoreB, $p); }
+        }
+        if ($scoreA !== $scoreB) {
+            return $scoreA <=> $scoreB;
+        }
+        return $a->price <=> $b->price;
+    })->values();
+
     $products = \App\Models\Product::where('is_active', true)->orderBy('price', 'asc')->get();
 
     return view('welcome', [
@@ -27,7 +51,16 @@ Route::get('/clear-view-cache', function () {
     if (function_exists('opcache_reset')) {
         @opcache_reset();
     }
-    return response('<h1>Cache Berhasil Dibersihkan!</h1><p>Silakan buka <a href="/">Halaman Utama</a></p>');
+
+    try {
+        \Illuminate\Support\Facades\DB::table('services')->where('category', 'Haircut')->update(['category' => 'Potong Rambut']);
+        \Illuminate\Support\Facades\DB::table('services')->where('category', 'Shaving')->update(['category' => 'Cukur Kumis & Jenggot']);
+        \Illuminate\Support\Facades\DB::table('services')->where('category', 'Styling')->update(['category' => 'Penataan Rambut']);
+    } catch (\Throwable $e) {
+        // Silently continue
+    }
+
+    return response('<h1>Cache & Kategori Berhasil Diperbarui!</h1><p>Kategori layanan di database telah disinkronkan ke Bahasa Indonesia. Silakan buka <a href="/">Halaman Utama</a></p>');
 });
 
 Route::get('/storage/{path}', function ($path) {

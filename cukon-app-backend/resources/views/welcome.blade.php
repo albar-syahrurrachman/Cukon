@@ -561,123 +561,218 @@
                 @endif
 
                 <!-- 1. DYNAMIC SERVICES GRID (REAL DATA FROM DATABASE) -->
-                <div x-show="catalogTab === 'services'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-                    @forelse(($services ?? []) as $service)
-                        @php
-                            $sNameLower = strtolower($service->name);
-                            $category = $service->category ?? 'Haircut';
-                            $isPopular = str_contains($sNameLower, 'reguler');
-                            
-                            if (str_contains($sNameLower, 'styling') || str_contains($sNameLower, 'pomade')) {
-                                $icon = 'solar:magic-stick-bold';
-                                $descId = 'Penataan rambut pria profesional menggunakan pomade/wax pilihan untuk hasil rapi dan tahan lama.';
-                                $descEn = 'Professional hair styling using quality pomade or wax for a sharp and long-lasting look.';
-                                $features = [
-                                    ['id' => 'Aplikasi pomade / wax berkualitas premium', 'en' => 'Application of premium pomade or styling wax'],
-                                    ['id' => 'Penataan model rambut (Classic, Pompadour, Slick, dll)', 'en' => 'Custom hair styling (Classic, Pompadour, Slick, etc.)'],
-                                    ['id' => 'Finishing rapi, harum, dan tahan lama', 'en' => 'Neat, fragrant, and all-day lasting finish'],
-                                ];
-                            } elseif (str_contains($sNameLower, 'jenggot') || str_contains($sNameLower, 'kumis') || str_contains(strtolower($category), 'shav')) {
-                                $icon = 'solar:eye-bold';
-                                $descId = 'Perapian dan pembentukan garis kontur jenggot serta kumis presisi dengan pisau cukur steril.';
-                                $descEn = 'Precision beard and mustache trim and contour shaping with sterile single-use blades.';
-                                $features = [
-                                    ['id' => 'Pembentukan kontur & garis tepi kumis/jenggot rapi', 'en' => 'Precision mustache and beard contour lines'],
-                                    ['id' => 'Pisau silet baru & steril sekali pakai (100% higienis)', 'en' => 'Brand new single-use sterile razor blades'],
-                                    ['id' => 'Penyegaran kulit dengan handuk hangat & aftershave', 'en' => 'Warm towel compress and refreshing aftershave'],
-                                ];
-                            } elseif (str_contains($sNameLower, 'anak') || str_contains($sNameLower, 'kids')) {
-                                $icon = 'solar:user-bold';
-                                $descId = 'Layanan potong rambut khusus anak dengan pendekatan ramah, sabar, dan peralatan yang aman.';
-                                $descEn = 'Specialized haircut service for kids with a patient, child-friendly and gentle approach.';
-                                $features = [
-                                    ['id' => 'Barber sabar & berpengalaman menangani anak-anak', 'en' => 'Patient barber experienced with handling children'],
-                                    ['id' => 'Clipper halus & gunting berpelindung bebas cemas', 'en' => 'Low-noise clippers and gentle safety scissors'],
-                                    ['id' => 'Model potongan rapi dan keren sesuai keinginan orang tua', 'en' => 'Clean haircut style tailored to parents’ preference'],
-                                ];
-                            } elseif (str_contains($sNameLower, 'cuci') || str_contains($sNameLower, 'wash')) {
-                                $icon = 'solar:bath-bold';
-                                $descId = 'Paket lengkap potong rambut dipadukan keramas bersih dan pijat relaksasi kepala yang menyegarkan.';
-                                $descEn = 'Complete haircut package paired with refreshing hair wash and soothing scalp massage.';
-                                $features = [
-                                    ['id' => 'Semua fasilitas potong rambut presisi Cukur Reguler', 'en' => 'All precision haircut benefits of Regular Haircut'],
-                                    ['id' => 'Keramas bersih (hair wash) dengan shampo khusus pria', 'en' => 'Deep cleansing hair wash with premium shampoo'],
-                                    ['id' => 'Pijat relaksasi kepala ringan, bilas segar & pengeringan', 'en' => 'Gentle scalp massage, refreshing rinse and blow-dry'],
-                                ];
-                            } elseif (str_contains($sNameLower, 'reguler') || str_contains($sNameLower, 'biasa')) {
-                                $icon = 'solar:scissors-square-bold';
-                                $descId = 'Potong rambut pria presisi sesuai gaya favorit Anda langsung dari kenyamanan rumah Anda.';
-                                $descEn = 'Precision men’s haircut tailored to your favorite style in the comfort of your place.';
-                                $features = [
-                                    ['id' => 'Konsultasi gaya rambut sesuai proporsi bentuk wajah', 'en' => 'Haircut style consultation based on face shape'],
-                                    ['id' => 'Potong rambut presisi (teknik gunting & clipper steril)', 'en' => 'Precision cutting (sterile shears & clipper technique)'],
-                                    ['id' => 'Pembersihan sisa rambut rapi & bedak leher higienis', 'en' => 'Neat neck cleaning with fresh powder and tonic'],
-                                ];
-                            } else {
-                                $icon = 'solar:scissors-square-bold';
-                                $descId = 'Layanan barber profesional panggilan langsung ke rumah Anda dengan standar higienis & steril terbaik.';
-                                $descEn = 'Professional on-demand barber service delivered to your door with highest hygiene standards.';
-                                $features = [
-                                    ['id' => 'Konsultasi gaya rambut & bentuk wajah', 'en' => 'Personal haircut consultation & facial styling'],
-                                    ['id' => 'Potong rambut presisi dengan peralatan steril', 'en' => 'Precision haircutting with sterile tools'],
-                                    ['id' => 'Peralatan steril & higienis berstandar medis', 'en' => 'Medically sterilized and hygienic equipment'],
-                                ];
-                            }
-                        @endphp
-                        <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border {{ $isPopular ? 'border-2 border-gold-500 bg-[#161410] shadow-[0_12px_36px_rgba(212,175,55,0.14)]' : 'border-white/10 bg-[#121215] hover:border-gold-500/60 shadow-[0_12px_36px_rgba(0,0,0,0.6)]' }} p-8 transition-all duration-300 hover:-translate-y-1 group">
-                            @if($isPopular)
-                                <div class="absolute top-0 right-0 bg-gold-500 text-dark text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase shadow-sm">
-                                    Paling Populer
-                                </div>
-                            @else
-                                <div class="absolute top-0 right-0 bg-white/5 text-gold-400 border-l border-b border-white/10 text-[10px] font-semibold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
-                                    {{ $service->category ?? 'Layanan' }}
-                                </div>
-                            @endif
-                            <div>
-                                <div class="w-12 h-12 rounded-xl {{ $isPopular ? 'bg-gold-500/20 text-gold-400 ring-1 ring-gold-500/40' : 'bg-white/5 text-gold-400 ring-1 ring-white/10' }} flex items-center justify-center text-2xl mb-5">
-                                    <iconify-icon icon="{{ $icon }}"></iconify-icon>
-                                </div>
-                                <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                    {{ $service->name }}
-                                </h3>
-                                <p class="text-[13px] text-white/60 font-light mb-6">
-                                    <span x-show="currentLang === 'id'" x-cloak>{{ $descId }}</span>
-                                    <span x-show="currentLang === 'en'" x-cloak>{{ $descEn }}</span>
-                                </p>
-                                <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
-                                    <div>
-                                        <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
-                                        <span class="font-serif text-3xl font-bold {{ $isPopular ? 'text-gold-400' : 'text-white' }}">
-                                            Rp {{ number_format((float)$service->price, 0, ',', '.') }}
-                                        </span>
-                                    </div>
-                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium {{ $isPopular ? 'text-gold-400 bg-gold-500/10 border-gold-500/30' : 'text-white/70 bg-white/5 border-white/10' }} border px-3 py-1 rounded-full">
-                                        <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> {{ $service->estimated_duration_minutes ?? 30 }} Menit
-                                    </span>
-                                </div>
-                                <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                    @foreach($features as $feat)
-                                        <li class="flex items-start gap-2.5">
-                                            <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                            <span>
-                                                <span x-show="currentLang === 'id'" x-cloak>{{ $feat['id'] }}</span>
-                                                <span x-show="currentLang === 'en'" x-cloak>{{ $feat['en'] }}</span>
-                                            </span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                            <a href="{{ route('download.apk') }}" class="w-full py-3.5 {{ $isPopular ? 'bg-gold-500 text-dark font-semibold hover:bg-white shadow-md' : 'border border-white/20 text-white font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500' }} text-center text-sm transition-all rounded-xl">
-                                <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
-                                <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
-                            </a>
-                        </div>
-                    @empty
-                        <div class="col-span-full text-center py-12 text-white/50 font-light">
+                @php
+                    $allServices = collect($services ?? []);
+
+                    // Baris 1: Kategori Potong Rambut (Haircut)
+                    // Urutan: Cukur Reguler (Paling Populer), Cukur + Cuci, Cukur Anak-Anak
+                    $haircuts = $allServices->filter(function($s) {
+                        $name = strtolower($s->name);
+                        $cat = strtolower($s->category ?? '');
+                        return str_contains($cat, 'haircut') || str_contains($cat, 'potong') || str_contains($name, 'cukur reguler') || str_contains($name, 'cukur anak') || str_contains($name, 'cukur + cuci') || str_contains($name, 'hair wash');
+                    })->sort(function($a, $b) {
+                        $order = ['cukur reguler' => 1, 'cuci' => 2, 'wash' => 2, 'anak' => 3];
+                        $posA = 99; $posB = 99;
+                        foreach ($order as $k => $v) {
+                            if (str_contains(strtolower($a->name), $k)) $posA = min($posA, $v);
+                            if (str_contains(strtolower($b->name), $k)) $posB = min($posB, $v);
+                        }
+                        return $posA <=> $posB;
+                    });
+
+                    // Baris 2: Kategori Shaving & Styling (Cukur Kumis/Jenggot & Penataan Rambut)
+                    // Urutan: Cukur Jenggot & Kumis, lalu Hair Styling + Pomade
+                    $otherServices = $allServices->reject(function($s) use ($haircuts) {
+                        return $haircuts->contains('id', $s->id);
+                    })->sort(function($a, $b) {
+                        $order = ['jenggot' => 1, 'kumis' => 1, 'shav' => 1, 'styling' => 2, 'pomade' => 2];
+                        $posA = 99; $posB = 99;
+                        foreach ($order as $k => $v) {
+                            if (str_contains(strtolower($a->name), $k)) $posA = min($posA, $v);
+                            if (str_contains(strtolower($b->name), $k)) $posB = min($posB, $v);
+                        }
+                        return $posA <=> $posB;
+                    });
+                @endphp
+
+                <div x-show="catalogTab === 'services'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 lg:space-y-8">
+                    @if($allServices->isEmpty())
+                        <div class="text-center py-12 text-white/50 font-light">
                             Belum ada layanan aktif yang terdaftar di database saat ini.
                         </div>
-                    @endforelse
+                    @else
+                        <!-- BARIS 1: LAYANAN POTONG RAMBUT (HAIRCUT) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                            @foreach($haircuts as $service)
+                                @php
+                                    $sNameLower = strtolower($service->name);
+                                    $isPopular = str_contains($sNameLower, 'reguler');
+                                    $catLabelId = 'Potong Rambut';
+                                    $catLabelEn = 'Haircut';
+
+                                    if (str_contains($sNameLower, 'cuci') || str_contains($sNameLower, 'wash')) {
+                                        $icon = 'solar:bath-bold';
+                                        $descId = 'Paket lengkap potong rambut dipadukan keramas bersih dan pijat relaksasi kepala yang menyegarkan.';
+                                        $descEn = 'Complete haircut package paired with refreshing hair wash and soothing scalp massage.';
+                                        $features = [
+                                            ['id' => 'Semua fasilitas potong rambut presisi Cukur Reguler', 'en' => 'All precision haircut benefits of Regular Haircut'],
+                                            ['id' => 'Keramas bersih (hair wash) dengan shampo khusus pria', 'en' => 'Deep cleansing hair wash with premium shampoo'],
+                                            ['id' => 'Pijat relaksasi kepala ringan, bilas segar & pengeringan', 'en' => 'Gentle scalp massage, refreshing rinse and blow-dry'],
+                                        ];
+                                    } elseif (str_contains($sNameLower, 'anak') || str_contains($sNameLower, 'kids')) {
+                                        $icon = 'solar:user-bold';
+                                        $descId = 'Layanan potong rambut khusus anak dengan pendekatan ramah, sabar, dan peralatan yang aman.';
+                                        $descEn = 'Specialized haircut service for kids with a patient, child-friendly and gentle approach.';
+                                        $features = [
+                                            ['id' => 'Barber sabar & berpengalaman menangani anak-anak', 'en' => 'Patient barber experienced with handling children'],
+                                            ['id' => 'Clipper halus & gunting berpelindung bebas cemas', 'en' => 'Low-noise clippers and gentle safety scissors'],
+                                            ['id' => 'Model potongan rapi dan keren sesuai keinginan orang tua', 'en' => 'Clean haircut style tailored to parents’ preference'],
+                                        ];
+                                    } else {
+                                        $icon = 'solar:scissors-square-bold';
+                                        $descId = 'Potong rambut pria presisi sesuai gaya favorit Anda langsung dari kenyamanan rumah Anda.';
+                                        $descEn = 'Precision men’s haircut tailored to your favorite style in the comfort of your place.';
+                                        $features = [
+                                            ['id' => 'Konsultasi gaya rambut sesuai proporsi bentuk wajah', 'en' => 'Haircut style consultation based on face shape'],
+                                            ['id' => 'Potong rambut presisi (teknik gunting & clipper steril)', 'en' => 'Precision cutting (sterile shears & clipper technique)'],
+                                            ['id' => 'Pembersihan sisa rambut rapi & bedak leher higienis', 'en' => 'Neat neck cleaning with fresh powder and tonic'],
+                                        ];
+                                    }
+                                @endphp
+                                <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border {{ $isPopular ? 'border-2 border-gold-500 bg-[#161410] shadow-[0_12px_36px_rgba(212,175,55,0.14)]' : 'border-white/10 bg-[#121215] hover:border-gold-500/60 shadow-[0_12px_36px_rgba(0,0,0,0.6)]' }} p-8 transition-all duration-300 hover:-translate-y-1 group">
+                                    @if($isPopular)
+                                        <div class="absolute top-0 right-0 bg-gold-500 text-dark text-[10px] font-bold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase shadow-sm">
+                                            <span x-show="currentLang === 'id'" x-cloak>Paling Populer</span>
+                                            <span x-show="currentLang === 'en'" x-cloak>Most Popular</span>
+                                        </div>
+                                    @else
+                                        <div class="absolute top-0 right-0 bg-white/5 text-gold-400 border-l border-b border-white/10 text-[10px] font-semibold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
+                                            <span x-show="currentLang === 'id'" x-cloak>{{ $catLabelId }}</span>
+                                            <span x-show="currentLang === 'en'" x-cloak>{{ $catLabelEn }}</span>
+                                        </div>
+                                    @endif
+                                    <div>
+                                        <div class="w-12 h-12 rounded-xl {{ $isPopular ? 'bg-gold-500/20 text-gold-400 ring-1 ring-gold-500/40' : 'bg-white/5 text-gold-400 ring-1 ring-white/10' }} flex items-center justify-center text-2xl mb-5">
+                                            <iconify-icon icon="{{ $icon }}"></iconify-icon>
+                                        </div>
+                                        <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
+                                            {{ $service->name }}
+                                        </h3>
+                                        <p class="text-[13px] text-white/60 font-light mb-6 min-h-[40px]">
+                                            <span x-show="currentLang === 'id'" x-cloak>{{ $descId }}</span>
+                                            <span x-show="currentLang === 'en'" x-cloak>{{ $descEn }}</span>
+                                        </p>
+                                        <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
+                                            <div>
+                                                <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
+                                                <span class="font-serif text-3xl font-bold {{ $isPopular ? 'text-gold-400' : 'text-white' }}">
+                                                    Rp {{ number_format((float)$service->price, 0, ',', '.') }}
+                                                </span>
+                                            </div>
+                                            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium {{ $isPopular ? 'text-gold-400 bg-gold-500/10 border-gold-500/30' : 'text-white/70 bg-white/5 border-white/10' }} border px-3 py-1 rounded-full">
+                                                <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> {{ $service->estimated_duration_minutes ?? 30 }} Menit
+                                            </span>
+                                        </div>
+                                        <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
+                                            @foreach($features as $feat)
+                                                <li class="flex items-start gap-2.5">
+                                                    <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                                    <span>
+                                                        <span x-show="currentLang === 'id'" x-cloak>{{ $feat['id'] }}</span>
+                                                        <span x-show="currentLang === 'en'" x-cloak>{{ $feat['en'] }}</span>
+                                                    </span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                    <a href="{{ route('download.apk') }}" class="w-full py-3.5 {{ $isPopular ? 'bg-gold-500 text-dark font-semibold hover:bg-white shadow-md' : 'border border-white/20 text-white font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500' }} text-center text-sm transition-all rounded-xl">
+                                        <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
+                                    </a>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        @if($otherServices->isNotEmpty())
+                            <!-- BARIS 2: LAYANAN SHAVING & STYLING (CUKUR KUMIS/JENGGOT & PENATAAN RAMBUT) -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 max-w-[940px] mx-auto gap-6 lg:gap-8">
+                                @foreach($otherServices as $service)
+                                    @php
+                                        $sNameLower = strtolower($service->name);
+                                        $isPopular = false;
+
+                                        if (str_contains($sNameLower, 'jenggot') || str_contains($sNameLower, 'kumis') || str_contains(strtolower($service->category ?? ''), 'shav')) {
+                                            $icon = 'solar:eye-bold';
+                                            $catLabelId = 'Cukur Kumis & Jenggot';
+                                            $catLabelEn = 'Beard & Mustache';
+                                            $descId = 'Perapian dan pembentukan garis kontur jenggot serta kumis presisi dengan pisau cukur steril.';
+                                            $descEn = 'Precision beard and mustache trim and contour shaping with sterile single-use blades.';
+                                            $features = [
+                                                ['id' => 'Pembentukan kontur & garis tepi kumis/jenggot rapi', 'en' => 'Precision mustache and beard contour lines'],
+                                                ['id' => 'Pisau silet baru & steril sekali pakai (100% higienis)', 'en' => 'Brand new single-use sterile razor blades'],
+                                                ['id' => 'Penyegaran kulit dengan handuk hangat & aftershave', 'en' => 'Warm towel compress and refreshing aftershave'],
+                                            ];
+                                        } else {
+                                            $icon = 'solar:magic-stick-bold';
+                                            $catLabelId = 'Penataan Rambut';
+                                            $catLabelEn = 'Hair Styling';
+                                            $descId = 'Penataan rambut pria profesional menggunakan pomade/wax pilihan untuk hasil rapi dan tahan lama.';
+                                            $descEn = 'Professional hair styling using quality pomade or wax for a sharp and long-lasting look.';
+                                            $features = [
+                                                ['id' => 'Aplikasi pomade / wax berkualitas premium', 'en' => 'Application of premium pomade or styling wax'],
+                                                ['id' => 'Penataan model rambut (Classic, Pompadour, Slick, dll)', 'en' => 'Custom hair styling (Classic, Pompadour, Slick, etc.)'],
+                                                ['id' => 'Finishing rapi, harum, dan tahan lama', 'en' => 'Neat, fragrant, and all-day lasting finish'],
+                                            ];
+                                        }
+                                    @endphp
+                                    <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#121215] hover:border-gold-500/60 shadow-[0_12px_36px_rgba(0,0,0,0.6)] p-8 transition-all duration-300 hover:-translate-y-1 group">
+                                        <div class="absolute top-0 right-0 bg-white/5 text-gold-400 border-l border-b border-white/10 text-[10px] font-semibold px-4 py-1.5 rounded-bl-xl tracking-wider uppercase">
+                                            <span x-show="currentLang === 'id'" x-cloak>{{ $catLabelId }}</span>
+                                            <span x-show="currentLang === 'en'" x-cloak>{{ $catLabelEn }}</span>
+                                        </div>
+                                        <div>
+                                            <div class="w-12 h-12 rounded-xl bg-white/5 text-gold-400 ring-1 ring-white/10 flex items-center justify-center text-2xl mb-5">
+                                                <iconify-icon icon="{{ $icon }}"></iconify-icon>
+                                            </div>
+                                            <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
+                                                {{ $service->name }}
+                                            </h3>
+                                            <p class="text-[13px] text-white/60 font-light mb-6 min-h-[40px]">
+                                                <span x-show="currentLang === 'id'" x-cloak>{{ $descId }}</span>
+                                                <span x-show="currentLang === 'en'" x-cloak>{{ $descEn }}</span>
+                                            </p>
+                                            <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
+                                                <div>
+                                                    <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
+                                                    <span class="font-serif text-3xl font-bold text-white">
+                                                        Rp {{ number_format((float)$service->price, 0, ',', '.') }}
+                                                    </span>
+                                                </div>
+                                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/70 bg-white/5 border-white/10 border px-3 py-1 rounded-full">
+                                                    <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> {{ $service->estimated_duration_minutes ?? 30 }} Menit
+                                                </span>
+                                            </div>
+                                            <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
+                                                @foreach($features as $feat)
+                                                    <li class="flex items-start gap-2.5">
+                                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                                        <span>
+                                                            <span x-show="currentLang === 'id'" x-cloak>{{ $feat['id'] }}</span>
+                                                            <span x-show="currentLang === 'en'" x-cloak>{{ $feat['en'] }}</span>
+                                                        </span>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 border border-white/20 text-white font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500 text-center text-sm transition-all rounded-xl">
+                                            <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
+                                            <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
+                                        </a>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    @endif
                 </div>
 
                 @if($hasProducts)

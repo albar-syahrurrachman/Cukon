@@ -12,6 +12,7 @@ class ServiceResource extends JsonResource
         return [
             'id' => $this->id,
             'category' => $this->category,
+            'category_label' => $this->category_label ?? $this->category,
             'name' => $this->name,
             'price' => (float) $this->price,
             'estimated_duration_minutes' => (int) $this->estimated_duration_minutes,
