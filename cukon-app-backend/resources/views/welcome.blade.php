@@ -569,7 +569,7 @@
                     $haircuts = $allServices->filter(function($s) {
                         $name = strtolower($s->name);
                         $cat = strtolower($s->category ?? '');
-                        return str_contains($cat, 'haircut') || str_contains($cat, 'potong') || str_contains($name, 'cukur reguler') || str_contains($name, 'cukur anak') || str_contains($name, 'cukur + cuci') || str_contains($name, 'hair wash');
+                        return str_contains($cat, 'haircut') || str_contains($cat, 'potong') || str_contains($name, 'cukur reguler') || str_contains($name, 'cukur anak') || str_contains($name, 'cukur + cuci') || str_contains($name, 'cuci rambut') || str_contains($name, 'hair wash');
                     })->sort(function($a, $b) {
                         $order = ['cukur reguler' => 1, 'cuci' => 2, 'wash' => 2, 'anak' => 3];
                         $posA = 99; $posB = 99;
@@ -581,11 +581,11 @@
                     });
 
                     // Baris 2: Kategori Shaving & Styling (Cukur Kumis/Jenggot & Penataan Rambut)
-                    // Urutan: Cukur Jenggot & Kumis, lalu Hair Styling + Pomade
+                    // Urutan: Cukur Jenggot & Kumis, lalu Penataan Rambut + Pomade
                     $otherServices = $allServices->reject(function($s) use ($haircuts) {
                         return $haircuts->contains('id', $s->id);
                     })->sort(function($a, $b) {
-                        $order = ['jenggot' => 1, 'kumis' => 1, 'shav' => 1, 'styling' => 2, 'pomade' => 2];
+                        $order = ['jenggot' => 1, 'kumis' => 1, 'shav' => 1, 'styling' => 2, 'pomade' => 2, 'penataan' => 2];
                         $posA = 99; $posB = 99;
                         foreach ($order as $k => $v) {
                             if (str_contains(strtolower($a->name), $k)) $posA = min($posA, $v);
@@ -598,7 +598,8 @@
                 <div x-show="catalogTab === 'services'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6 lg:space-y-8">
                     @if($allServices->isEmpty())
                         <div class="text-center py-12 text-white/50 font-light">
-                            Belum ada layanan aktif yang terdaftar di database saat ini.
+                            <span x-show="currentLang === 'id'" x-cloak>Belum ada layanan aktif yang terdaftar di database saat ini.</span>
+                            <span x-show="currentLang === 'en'" x-cloak>No active services available in the database at the moment.</span>
                         </div>
                     @else
                         <!-- BARIS 1: LAYANAN POTONG RAMBUT (HAIRCUT) -->
@@ -611,6 +612,8 @@
                                     $catLabelEn = 'Haircut';
 
                                     if (str_contains($sNameLower, 'cuci') || str_contains($sNameLower, 'wash')) {
+                                        $nameId = 'Cukur + Cuci Rambut';
+                                        $nameEn = 'Haircut + Hair Wash';
                                         $icon = 'solar:bath-bold';
                                         $descId = 'Paket lengkap potong rambut dipadukan keramas bersih dan pijat relaksasi kepala yang menyegarkan.';
                                         $descEn = 'Complete haircut package paired with refreshing hair wash and soothing scalp massage.';
@@ -620,6 +623,8 @@
                                             ['id' => 'Pijat relaksasi kepala ringan, bilas segar & pengeringan', 'en' => 'Gentle scalp massage, refreshing rinse and blow-dry'],
                                         ];
                                     } elseif (str_contains($sNameLower, 'anak') || str_contains($sNameLower, 'kids')) {
+                                        $nameId = 'Cukur Anak-Anak';
+                                        $nameEn = 'Kids Haircut';
                                         $icon = 'solar:user-bold';
                                         $descId = 'Layanan potong rambut khusus anak dengan pendekatan ramah, sabar, dan peralatan yang aman.';
                                         $descEn = 'Specialized haircut service for kids with a patient, child-friendly and gentle approach.';
@@ -629,6 +634,8 @@
                                             ['id' => 'Model potongan rapi dan keren sesuai keinginan orang tua', 'en' => 'Clean haircut style tailored to parents’ preference'],
                                         ];
                                     } else {
+                                        $nameId = 'Cukur Reguler (Cukur Biasa)';
+                                        $nameEn = 'Regular Haircut (Classic Cut)';
                                         $icon = 'solar:scissors-square-bold';
                                         $descId = 'Potong rambut pria presisi sesuai gaya favorit Anda langsung dari kenyamanan rumah Anda.';
                                         $descEn = 'Precision men’s haircut tailored to your favorite style in the comfort of your place.';
@@ -656,7 +663,8 @@
                                             <iconify-icon icon="{{ $icon }}"></iconify-icon>
                                         </div>
                                         <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                            {{ $service->name }}
+                                            <span x-show="currentLang === 'id'" x-cloak>{{ $nameId }}</span>
+                                            <span x-show="currentLang === 'en'" x-cloak>{{ $nameEn }}</span>
                                         </h3>
                                         <p class="text-[13px] text-white/60 font-light mb-6 min-h-[40px]">
                                             <span x-show="currentLang === 'id'" x-cloak>{{ $descId }}</span>
@@ -664,13 +672,18 @@
                                         </p>
                                         <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
                                             <div>
-                                                <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
+                                                <span class="text-xs text-white/50 block mb-0.5">
+                                                    <span x-show="currentLang === 'id'" x-cloak>Tarif Resmi</span>
+                                                    <span x-show="currentLang === 'en'" x-cloak>Official Rate</span>
+                                                </span>
                                                 <span class="font-serif text-3xl font-bold {{ $isPopular ? 'text-gold-400' : 'text-white' }}">
                                                     Rp {{ number_format((float)$service->price, 0, ',', '.') }}
                                                 </span>
                                             </div>
                                             <span class="inline-flex items-center gap-1.5 text-[11px] font-medium {{ $isPopular ? 'text-gold-400 bg-gold-500/10 border-gold-500/30' : 'text-white/70 bg-white/5 border-white/10' }} border px-3 py-1 rounded-full">
-                                                <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> {{ $service->estimated_duration_minutes ?? 30 }} Menit
+                                                <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon>
+                                                <span x-show="currentLang === 'id'" x-cloak>{{ $service->estimated_duration_minutes ?? 30 }} Menit</span>
+                                                <span x-show="currentLang === 'en'" x-cloak>{{ $service->estimated_duration_minutes ?? 30 }} Mins</span>
                                             </span>
                                         </div>
                                         <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
@@ -702,6 +715,8 @@
                                         $isPopular = false;
 
                                         if (str_contains($sNameLower, 'jenggot') || str_contains($sNameLower, 'kumis') || str_contains(strtolower($service->category ?? ''), 'shav')) {
+                                            $nameId = 'Cukur Jenggot & Kumis';
+                                            $nameEn = 'Beard & Mustache Grooming';
                                             $icon = 'solar:eye-bold';
                                             $catLabelId = 'Cukur Kumis & Jenggot';
                                             $catLabelEn = 'Beard & Mustache';
@@ -713,6 +728,8 @@
                                                 ['id' => 'Penyegaran kulit dengan handuk hangat & aftershave', 'en' => 'Warm towel compress and refreshing aftershave'],
                                             ];
                                         } else {
+                                            $nameId = 'Penataan Rambut + Pomade';
+                                            $nameEn = 'Hair Styling + Pomade';
                                             $icon = 'solar:magic-stick-bold';
                                             $catLabelId = 'Penataan Rambut';
                                             $catLabelEn = 'Hair Styling';
@@ -735,7 +752,8 @@
                                                 <iconify-icon icon="{{ $icon }}"></iconify-icon>
                                             </div>
                                             <h3 class="font-serif text-2xl font-semibold text-white mb-2 group-hover:text-gold-400 transition-colors">
-                                                {{ $service->name }}
+                                                <span x-show="currentLang === 'id'" x-cloak>{{ $nameId }}</span>
+                                                <span x-show="currentLang === 'en'" x-cloak>{{ $nameEn }}</span>
                                             </h3>
                                             <p class="text-[13px] text-white/60 font-light mb-6 min-h-[40px]">
                                                 <span x-show="currentLang === 'id'" x-cloak>{{ $descId }}</span>
@@ -743,13 +761,18 @@
                                             </p>
                                             <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
                                                 <div>
-                                                    <span class="text-xs text-white/50 block mb-0.5">Tarif Resmi</span>
+                                                    <span class="text-xs text-white/50 block mb-0.5">
+                                                        <span x-show="currentLang === 'id'" x-cloak>Tarif Resmi</span>
+                                                        <span x-show="currentLang === 'en'" x-cloak>Official Rate</span>
+                                                    </span>
                                                     <span class="font-serif text-3xl font-bold text-white">
                                                         Rp {{ number_format((float)$service->price, 0, ',', '.') }}
                                                     </span>
                                                 </div>
                                                 <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/70 bg-white/5 border-white/10 border px-3 py-1 rounded-full">
-                                                    <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon> {{ $service->estimated_duration_minutes ?? 30 }} Menit
+                                                    <iconify-icon icon="solar:clock-circle-bold" class="text-xs"></iconify-icon>
+                                                    <span x-show="currentLang === 'id'" x-cloak>{{ $service->estimated_duration_minutes ?? 30 }} Menit</span>
+                                                    <span x-show="currentLang === 'en'" x-cloak>{{ $service->estimated_duration_minutes ?? 30 }} Mins</span>
                                                 </span>
                                             </div>
                                             <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
