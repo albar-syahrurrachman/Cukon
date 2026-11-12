@@ -37,10 +37,34 @@ Route::get('/', function () {
 
     $products = \App\Models\Product::where('is_active', true)->orderBy('price', 'asc')->get();
 
+    // Rating & Testimonials Logic (Real Database with Automatic Fallback to Curated Dummy)
+    $averageRating = 4.9;
+    $totalReviewCount = 0;
+    $realTestimonials = collect([]);
+
+    try {
+        $realReviewCount = \App\Models\BarberReview::count();
+        if ($realReviewCount > 0) {
+            $averageRating = round(\App\Models\BarberReview::avg('rating') ?: 4.9, 1);
+            $totalReviewCount = $realReviewCount;
+            $realTestimonials = \App\Models\BarberReview::with(['customer', 'barber'])
+                ->whereNotNull('comment')
+                ->where('comment', '!=', '')
+                ->latest()
+                ->take(6)
+                ->get();
+        }
+    } catch (\Throwable $e) {
+        // Fallback safely if table/connection is not ready
+    }
+
     return view('welcome', [
         'cms' => \App\Models\CmsSetting::pluck('value', 'key'),
         'services' => $services,
         'products' => $products,
+        'averageRating' => $averageRating,
+        'totalReviewCount' => $totalReviewCount,
+        'realTestimonials' => $realTestimonials,
     ]);
 });
 
