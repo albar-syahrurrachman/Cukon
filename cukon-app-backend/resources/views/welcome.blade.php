@@ -1496,26 +1496,64 @@
         </div>
     </section>
 
-    <section id="galeri" class="py-24 bg-dark border-b border-border">
-        <div class="max-w-[1400px] mx-auto px-6 lg:px-10">
-            <div class="text-center mb-16">
-                <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-white mb-6">Galeri Kami</h2>
-                <div class="w-12 h-[1px] bg-gold-500 mx-auto"></div>
+    <!-- Upgraded Executive Gallery Section -->
+    <section id="galeri" class="relative py-24 sm:py-32 bg-[#0c0c0f] border-b border-border overflow-hidden">
+        <!-- Ambient Background Glow -->
+        <div class="pointer-events-none absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-gold-500/10 blur-[130px]"></div>
+
+        <div class="relative max-w-[1400px] mx-auto px-6 lg:px-10">
+            <!-- Header Section -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <div class="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.18em] text-gold-400 uppercase backdrop-blur-md mb-4">
+                    <iconify-icon icon="solar:camera-bold" class="text-sm"></iconify-icon>
+                    <span x-show="currentLang === 'id'" x-cloak>Portofolio Karya Terbaik</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Masterpiece Portfolio</span>
+                </div>
+
+                <h2 class="font-serif text-3xl font-medium tracking-tight text-white sm:text-4xl lg:text-5xl">
+                    <span x-show="currentLang === 'id'" x-cloak>Inspirasi Gaya &amp; Hasil Pangkas Presisi</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Hairstyle Inspiration &amp; Precision Cuts</span>
+                </h2>
+
+                <p class="mt-4 text-[15px] sm:text-base leading-relaxed text-white/60 font-light">
+                    <span x-show="currentLang === 'id'" x-cloak>Koleksi hasil potongan rambut presisi dan grooming pria oleh mitra barber profesional CUKON langsung di lokasi pelanggan.</span>
+                    <span x-show="currentLang === 'en'" x-cloak>A curated showcase of precision haircuts and grooming crafted by verified CUKON barbers right at clients' locations.</span>
+                </p>
             </div>
-            @php
-                $galleryDefaults = [
-                    1 => ['image' => 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=800&auto=format&fit=crop', 'alt' => 'Modern Classic Fade Haircut'],
-                    2 => ['image' => 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=800&auto=format&fit=crop', 'alt' => 'Beard Grooming & Styling'],
-                    3 => ['image' => 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=800&auto=format&fit=crop', 'alt' => 'Classic Hot Towel Shave'],
-                    4 => ['image' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop', 'alt' => 'Professional Barbershop Tools'],
-                ];
-            @endphp
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
-                @for($i=1; $i<=4; $i++)
-                    <div class="overflow-hidden rounded-xl aspect-square bg-panel group border border-white/10 transition-colors duration-500 hover:border-gold-500/50">
-                        <img src="{{ !empty($cms["gallery_image_$i"]) ? $cms["gallery_image_$i"] : $galleryDefaults[$i]['image'] }}" class="h-full w-full object-cover opacity-80 transition-transform duration-700 ease-in-out group-hover:scale-105 group-hover:opacity-100" alt="{{ $galleryDefaults[$i]['alt'] }}">
-                    </div>
-                @endfor
+
+            <!-- Gallery Cards Grid (4 Columns) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach($galleryItems as $item)
+                    <article class="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-[#141418] shadow-lg transition-all duration-500 hover:-translate-y-1.5 hover:border-gold-500/60 hover:shadow-[0_20px_45px_rgba(200,166,90,0.18)]">
+                        <!-- Image with zoom on hover -->
+                        <img src="{{ $item['image'] }}" 
+                             alt="{{ $item['title'] }}" 
+                             class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110">
+
+                        <!-- Gradients Overlay -->
+                        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/20 transition-opacity duration-300"></div>
+
+                        <!-- Top Tag Badge -->
+                        <div class="absolute top-4 left-4 z-10">
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gold-300 backdrop-blur-md">
+                                <span class="h-1.5 w-1.5 rounded-full bg-gold-400"></span>
+                                {{ $item['tag'] ?? 'Portofolio' }}
+                            </span>
+                        </div>
+
+                        <!-- Bottom Content -->
+                        <div class="absolute bottom-0 inset-x-0 p-5 z-10 flex flex-col justify-end">
+                            <h3 class="font-serif text-lg font-medium text-white group-hover:text-gold-200 transition-colors leading-snug">
+                                {{ $item['title'] }}
+                            </h3>
+                            <div class="mt-1.5 flex items-center gap-2 text-xs text-white/50 font-light">
+                                <span class="text-gold-400 text-[11px]">✦</span>
+                                <span x-show="currentLang === 'id'" x-cloak>Standar Pangkas Presisi</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Precision Cut Standard</span>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
             </div>
         </div>
     </section>

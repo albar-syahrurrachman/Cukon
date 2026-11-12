@@ -15,6 +15,7 @@ class CmsController extends Controller
 
         $allSettings = \App\Models\CmsSetting::all()->keyBy('key');
 
+        // 1. Slider Slides
         $sliderSlidesSetting = $allSettings->get('slider_slides');
         if ($sliderSlidesSetting && !empty($sliderSlidesSetting->value)) {
             $slides = json_decode($sliderSlidesSetting->value, true);
@@ -42,9 +43,45 @@ class CmsController extends Controller
             $slides = array_values($sliderDefaults);
         }
 
+        // 2. About Image
         $aboutImage = $allSettings->get('about_image')?->value ?: null;
 
-        return view('admin.cms', compact('allSettings', 'slides', 'aboutImage'));
+        // 3. Gallery Items
+        $galleryDefaults = [
+            1 => [
+                'id' => 1,
+                'image' => $allSettings->get('gallery_image_1')?->value ?: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=800&auto=format&fit=crop',
+                'title' => $allSettings->get('gallery_title_1')?->value ?: 'Classic Taper Fade',
+                'tag' => $allSettings->get('gallery_tag_1')?->value ?: 'Potong Rambut',
+            ],
+            2 => [
+                'id' => 2,
+                'image' => $allSettings->get('gallery_image_2')?->value ?: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=800&auto=format&fit=crop',
+                'title' => $allSettings->get('gallery_title_2')?->value ?: 'Modern Textured Crop',
+                'tag' => $allSettings->get('gallery_tag_2')?->value ?: 'Gaya Rambut Kasual',
+            ],
+            3 => [
+                'id' => 3,
+                'image' => $allSettings->get('gallery_image_3')?->value ?: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop',
+                'title' => $allSettings->get('gallery_title_3')?->value ?: 'Side Part Pompadour',
+                'tag' => $allSettings->get('gallery_tag_3')?->value ?: 'Penataan Rambut',
+            ],
+            4 => [
+                'id' => 4,
+                'image' => $allSettings->get('gallery_image_4')?->value ?: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=800&auto=format&fit=crop',
+                'title' => $allSettings->get('gallery_title_4')?->value ?: 'Cukur Jenggot & Kumis',
+                'tag' => $allSettings->get('gallery_tag_4')?->value ?: 'Perapian Kumis & Jenggot',
+            ],
+        ];
+
+        $gallerySetting = $allSettings->get('gallery_items');
+        if ($gallerySetting && !empty($gallerySetting->value)) {
+            $galleryItems = json_decode($gallerySetting->value, true);
+        } else {
+            $galleryItems = array_values($galleryDefaults);
+        }
+
+        return view('admin.cms', compact('allSettings', 'slides', 'aboutImage', 'galleryItems'));
     }
 
     public function update(Request $request)
@@ -76,7 +113,67 @@ class CmsController extends Controller
             return redirect()->route('admin.cms', ['tab' => 'about'])->with('success', 'Foto Keunggulan berhasil diperbarui dan langsung tayang di website.');
         }
 
-        // 2. Handle Update Banner Slider Promo
+        // 2. Handle Update Galeri Portofolio
+        if ($request->input('target') === 'gallery') {
+            $request->validate([
+                'gallery' => 'required|array|min:1',
+                'gallery.*.title' => 'nullable|string|max:100',
+                'gallery.*.tag' => 'nullable|string|max:100',
+                'gallery.*.image_file' => 'nullable|file|image|mimes:jpeg,png,jpg,webp|max:25600',
+            ], [
+                'gallery.*.image_file.max' => 'Ukuran foto galeri tidak boleh lebih dari 25 MB.',
+                'gallery.*.image_file.image' => 'File harus berupa gambar dengan format valid (JPG, PNG, WebP).',
+            ]);
+
+            $rawGallery = $request->input('gallery', []);
+            $processedGallery = [];
+
+            foreach ($rawGallery as $index => $itemData) {
+                $imagePath = $itemData['existing_image'] ?? '';
+
+                if ($request->hasFile("gallery.$index.image_file")) {
+                    $uploaded = $request->file("gallery.$index.image_file")->store('cms', 'public');
+                    $imagePath = '/storage/' . $uploaded;
+                }
+
+                $title = trim($itemData['title'] ?? '') ?: 'Model Rambut';
+                $tag = trim($itemData['tag'] ?? '') ?: 'Potong Rambut';
+
+                $processedGallery[] = [
+                    'id' => $index + 1,
+                    'image' => $imagePath,
+                    'title' => $title,
+                    'tag' => $tag,
+                ];
+
+                // Backward compatibility
+                $slot = $index + 1;
+                if (!empty($imagePath)) {
+                    \App\Models\CmsSetting::updateOrCreate(
+                        ['key' => "gallery_image_$slot"],
+                        ['value' => $imagePath, 'type' => 'image', 'group' => 'gallery']
+                    );
+                }
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => "gallery_title_$slot"],
+                    ['value' => $title, 'type' => 'text', 'group' => 'gallery']
+                );
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => "gallery_tag_$slot"],
+                    ['value' => $tag, 'type' => 'text', 'group' => 'gallery']
+                );
+            }
+
+            // Save unified JSON configuration
+            \App\Models\CmsSetting::updateOrCreate(
+                ['key' => 'gallery_items'],
+                ['value' => json_encode($processedGallery), 'type' => 'json', 'group' => 'gallery']
+            );
+
+            return redirect()->route('admin.cms', ['tab' => 'gallery'])->with('success', 'Galeri portofolio berhasil diperbarui dan aktif di website.');
+        }
+
+        // 3. Handle Update Banner Slider Promo
         $request->validate([
             'slides' => 'required|array|min:1',
             'slides.*.text' => 'nullable|string|max:255',

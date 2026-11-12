@@ -94,13 +94,57 @@ Route::get('/', function () {
         // Fallback safely if table/connection is not ready
     }
 
+    // Gallery Portfolio Items
+    $galleryDefaults = [
+        1 => [
+            'id' => 1,
+            'image' => 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=800&auto=format&fit=crop',
+            'title' => 'Classic Taper Fade',
+            'tag' => 'Potong Rambut',
+        ],
+        2 => [
+            'id' => 2,
+            'image' => 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=800&auto=format&fit=crop',
+            'title' => 'Modern Textured Crop',
+            'tag' => 'Gaya Rambut Kasual',
+        ],
+        3 => [
+            'id' => 3,
+            'image' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop',
+            'title' => 'Side Part Pompadour',
+            'tag' => 'Penataan Rambut',
+        ],
+        4 => [
+            'id' => 4,
+            'image' => 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=800&auto=format&fit=crop',
+            'title' => 'Cukur Jenggot & Kumis',
+            'tag' => 'Perapian Kumis & Jenggot',
+        ],
+    ];
+
+    $cmsSettings = \App\Models\CmsSetting::pluck('value', 'key');
+    if (!empty($cmsSettings['gallery_items'])) {
+        $galleryItems = json_decode($cmsSettings['gallery_items'], true);
+    } else {
+        $galleryItems = [];
+        for ($g = 1; $g <= 4; $g++) {
+            $galleryItems[] = [
+                'id' => $g,
+                'image' => !empty($cmsSettings["gallery_image_$g"]) ? $cmsSettings["gallery_image_$g"] : $galleryDefaults[$g]['image'],
+                'title' => !empty($cmsSettings["gallery_title_$g"]) ? $cmsSettings["gallery_title_$g"] : $galleryDefaults[$g]['title'],
+                'tag' => !empty($cmsSettings["gallery_tag_$g"]) ? $cmsSettings["gallery_tag_$g"] : $galleryDefaults[$g]['tag'],
+            ];
+        }
+    }
+
     return view('welcome', [
-        'cms' => \App\Models\CmsSetting::pluck('value', 'key'),
+        'cms' => $cmsSettings,
         'services' => $services,
         'products' => $products,
         'averageRating' => $averageRating,
         'totalReviewCount' => $totalReviewCount,
         'realTestimonials' => $realTestimonials,
+        'galleryItems' => $galleryItems,
     ]);
 });
 

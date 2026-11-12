@@ -146,6 +146,15 @@
                     <span class="h-2 w-2 rounded-full bg-emerald-500" title="Foto kustom aktif"></span>
                 @endif
             </button>
+
+            <button type="button" onclick="switchTab('gallery')" id="btn-tab-gallery" 
+                    class="cms-tab-btn inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium text-gray-600 {{ $activeTab === 'gallery' ? 'active' : '' }}">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                </svg>
+                <span>Galeri Portofolio</span>
+                <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">4</span>
+            </button>
         </div>
 
         <!-- External Website Link -->
@@ -521,6 +530,141 @@
 
     </div>
 
+    <!-- ========================================== -->
+    <!-- TAB 3: GALERI PORTOFOLIO                   -->
+    <!-- ========================================== -->
+    <div id="tab-content-gallery" class="{{ $activeTab === 'gallery' ? '' : 'hidden' }} space-y-6">
+        
+        <!-- Specs Bar -->
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/>
+                </svg>
+                <span>Rasio Ideal: <strong class="text-gray-900">Portrait 4:5</strong></span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/70 bg-amber-50/80 px-2.5 py-1.5 text-xs font-medium text-[#7A5618] shadow-sm">
+                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Ukuran Maksimal: <strong class="text-[#8C6420]">25 MB</strong></span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                </svg>
+                <span>Format: <strong class="text-gray-900">JPG, PNG, WebP</strong></span>
+            </span>
+        </div>
+
+        <div class="rounded-2xl border border-amber-200/60 bg-amber-50/40 p-4 text-xs text-amber-900 flex items-start gap-3">
+            <span class="text-lg">✨</span>
+            <div>
+                <p class="font-bold">Galeri Portofolio Landing Page</p>
+                <p class="text-amber-800/80 mt-0.5">Kelola 4 karya pangkas terbaik CUKON. Foto dan judul yang disimpan di sini akan langsung tampil pada seksi <strong>"Portofolio Karya Terbaik"</strong> di landing page website.</p>
+            </div>
+        </div>
+
+        <form id="gallery-form" action="{{ route('admin.cms.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            @csrf
+            <input type="hidden" name="target" value="gallery">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach($galleryItems as $index => $item)
+                    @php
+                        $slotNum = $index + 1;
+                        $imgSrc = $item['image'] ?? '';
+                        $title = $item['title'] ?? '';
+                        $tag = $item['tag'] ?? '';
+                    @endphp
+                    <div class="gallery-card flex flex-col justify-between rounded-2xl border border-gray-200/90 bg-white p-4 shadow-sm hover:shadow-md transition duration-200">
+                        <input type="hidden" name="gallery[{{ $index }}][existing_image]" value="{{ $imgSrc }}" class="gallery-existing-image">
+
+                        <div class="space-y-3.5">
+                            <!-- Card Header -->
+                            <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                                <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-gray-900 text-[11px] font-bold text-white">
+                                    {{ sprintf('%02d', $slotNum) }}
+                                </span>
+                                <span class="text-xs font-semibold text-gray-700">Slot Galeri {{ $slotNum }}</span>
+                            </div>
+
+                            <!-- Image Preview Frame (Portrait 4:5) -->
+                            <div class="group/img relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-900 shadow-inner">
+                                <img src="{{ $imgSrc }}" alt="Preview Portofolio {{ $slotNum }}" class="gallery-preview-img h-full w-full object-cover transition duration-300 group-hover/img:scale-105" data-initial="{{ $imgSrc }}">
+
+                                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-3">
+                                    <span class="gallery-preview-tag inline-block text-[9.5px] uppercase tracking-wider font-bold text-amber-300 drop-shadow">
+                                        {{ $tag ?: 'Portofolio' }}
+                                    </span>
+                                    <p class="gallery-preview-title text-xs font-medium text-white drop-shadow truncate mt-0.5">
+                                        {{ $title ?: 'Nama Gaya Rambut' }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Upload Button & File Info -->
+                            <div>
+                                <input type="file" name="gallery[{{ $index }}][image_file]" accept="image/jpeg,image/png,image/webp" class="sr-only gallery-file-input" onchange="handleGalleryFileChange(this)">
+                                <label class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50/90 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-[#B8862E] hover:bg-[#FBF3E3] hover:text-[#8C6420]" onclick="this.previousElementSibling.click()">
+                                    <svg class="h-4 w-4 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                                    </svg>
+                                    <span>Ganti Foto</span>
+                                </label>
+
+                                <div class="gallery-file-info mt-2 hidden items-center justify-between rounded-lg border border-amber-200/70 bg-amber-50/60 px-2.5 py-1.5 text-[11px] text-[#7A5618]">
+                                    <div class="flex items-center gap-1 truncate">
+                                        <svg class="h-3.5 w-3.5 shrink-0 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                        <span class="truncate font-medium filename">foto.jpg</span>
+                                    </div>
+                                    <button type="button" onclick="cancelGalleryFile(this)" class="ml-1 shrink-0 rounded px-1 text-[10px] font-semibold text-rose-600 hover:bg-rose-100">Batal</button>
+                                </div>
+                            </div>
+
+                            <!-- Title Input -->
+                            <div>
+                                <label class="mb-1 block text-[11px] font-semibold text-gray-700">Nama Gaya / Model</label>
+                                <input type="text" name="gallery[{{ $index }}][title]" value="{{ $title }}" maxlength="60" placeholder="misal: Classic Taper Fade" oninput="handleGalleryTitleInput(this)" class="gallery-title-input w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
+                            </div>
+
+                            <!-- Tag Input -->
+                            <div>
+                                <label class="mb-1 block text-[11px] font-semibold text-gray-700">Kategori / Tag</label>
+                                <input type="text" name="gallery[{{ $index }}][tag]" value="{{ $tag }}" maxlength="40" placeholder="misal: Potong Rambut" oninput="handleGalleryTagInput(this)" class="gallery-tag-input w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <!-- Sticky Save Bar -->
+            <div class="sticky bottom-4 z-20 flex flex-col items-center justify-between gap-3 rounded-2xl border border-gray-200/90 bg-white/95 p-4 shadow-lg backdrop-blur-sm sm:flex-row sm:px-6">
+                <div class="flex items-center gap-2.5 text-xs text-gray-600 sm:text-sm">
+                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-50 text-[#B8862E]">
+                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <span>Perubahan foto dan informasi galeri akan langsung tampil di seksi portofolio landing page.</span>
+                </div>
+
+                <div class="flex w-full sm:w-auto items-center gap-3">
+                    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8862E] px-7 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9E7124] focus:outline-none focus:ring-2 focus:ring-[#B8862E] focus:ring-offset-2">
+                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>
+                        </svg>
+                        <span>Simpan Galeri Portofolio</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
 </div>
 
 <!-- Hidden Form for Resetting About Image -->
@@ -678,22 +822,85 @@
     function switchTab(tabId) {
         const btnSlider = document.getElementById('btn-tab-slider');
         const btnAbout = document.getElementById('btn-tab-about');
+        const btnGallery = document.getElementById('btn-tab-gallery');
         const tabSlider = document.getElementById('tab-content-slider');
         const tabAbout = document.getElementById('tab-content-about');
+        const tabGallery = document.getElementById('tab-content-gallery');
+
+        [btnSlider, btnAbout, btnGallery].forEach(b => b?.classList.remove('active'));
+        [tabSlider, tabAbout, tabGallery].forEach(t => t?.classList.add('hidden'));
 
         if (tabId === 'about') {
-            btnAbout.classList.add('active');
-            btnSlider.classList.remove('active');
-            tabAbout.classList.remove('hidden');
-            tabSlider.classList.add('hidden');
+            btnAbout?.classList.add('active');
+            tabAbout?.classList.remove('hidden');
             history.replaceState(null, '', '?tab=about');
+        } else if (tabId === 'gallery') {
+            btnGallery?.classList.add('active');
+            tabGallery?.classList.remove('hidden');
+            history.replaceState(null, '', '?tab=gallery');
         } else {
-            btnSlider.classList.add('active');
-            btnAbout.classList.remove('active');
-            tabSlider.classList.remove('hidden');
-            tabAbout.classList.add('hidden');
+            btnSlider?.classList.add('active');
+            tabSlider?.classList.remove('hidden');
             history.replaceState(null, '', '?tab=slider');
         }
+    }
+
+    // Gallery Handlers
+    function handleGalleryFileChange(input) {
+        isFormDirty = true;
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+
+        if (file.size > 25 * 1024 * 1024) {
+            alert('Ukuran file terlalu besar! Maksimal 25 MB.');
+            input.value = '';
+            return;
+        }
+
+        const card = input.closest('.gallery-card');
+        const previewImg = card.querySelector('.gallery-preview-img');
+        const fileInfo = card.querySelector('.gallery-file-info');
+        const filename = card.querySelector('.filename');
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+
+        filename.textContent = file.name;
+        fileInfo.classList.remove('hidden');
+        fileInfo.classList.add('flex');
+    }
+
+    function cancelGalleryFile(button) {
+        isFormDirty = true;
+        const card = button.closest('.gallery-card');
+        const fileInput = card.querySelector('.gallery-file-input');
+        const previewImg = card.querySelector('.gallery-preview-img');
+        const fileInfo = card.querySelector('.gallery-file-info');
+        const initialSrc = previewImg.getAttribute('data-initial');
+
+        fileInput.value = '';
+        previewImg.src = initialSrc;
+        fileInfo.classList.add('hidden');
+        fileInfo.classList.remove('flex');
+    }
+
+    function handleGalleryTitleInput(input) {
+        isFormDirty = true;
+        const card = input.closest('.gallery-card');
+        const previewTitle = card.querySelector('.gallery-preview-title');
+        const val = input.value.trim();
+        previewTitle.textContent = val.length > 0 ? val : 'Nama Gaya Rambut';
+    }
+
+    function handleGalleryTagInput(input) {
+        isFormDirty = true;
+        const card = input.closest('.gallery-card');
+        const previewTag = card.querySelector('.gallery-preview-tag');
+        const val = input.value.trim();
+        previewTag.textContent = val.length > 0 ? val : 'Portofolio';
     }
 
     // Handle About Image File Selection
@@ -935,6 +1142,8 @@
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('tab') === 'about') {
             switchTab('about');
+        } else if (urlParams.get('tab') === 'gallery') {
+            switchTab('gallery');
         }
 
         const toast = document.getElementById('toastNotification');
@@ -953,6 +1162,10 @@
         const aboutForm = document.getElementById('about-form');
         if (aboutForm) {
             aboutForm.addEventListener('submit', () => { isFormSubmitting = true; });
+        }
+        const galleryForm = document.getElementById('gallery-form');
+        if (galleryForm) {
+            galleryForm.addEventListener('submit', () => { isFormSubmitting = true; });
         }
     });
 
