@@ -32,9 +32,9 @@ class _BookingLocationScreenState extends ConsumerState<BookingLocationScreen> {
   static const List<Map<String, dynamic>> _fallbackServices = [
     {'id': 1, 'name': 'Cukur Reguler (Cukur Biasa)', 'price': 15000},
     {'id': 2, 'name': 'Cukur Anak-Anak', 'price': 12000},
-    {'id': 3, 'name': 'Cukur + Cuci (Hair Wash)', 'price': 20000},
+    {'id': 3, 'name': 'Cukur + Cuci Rambut', 'price': 20000},
     {'id': 4, 'name': 'Cukur Jenggot & Kumis', 'price': 8000},
-    {'id': 5, 'name': 'Hair Styling + Pomade', 'price': 5000},
+    {'id': 5, 'name': 'Penataan Rambut + Pomade', 'price': 5000},
   ];
 
   final _formKey = GlobalKey<FormState>();

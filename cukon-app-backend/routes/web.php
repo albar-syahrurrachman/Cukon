@@ -56,6 +56,9 @@ Route::get('/clear-view-cache', function () {
         \Illuminate\Support\Facades\DB::table('services')->where('category', 'Haircut')->update(['category' => 'Potong Rambut']);
         \Illuminate\Support\Facades\DB::table('services')->where('category', 'Shaving')->update(['category' => 'Cukur Kumis & Jenggot']);
         \Illuminate\Support\Facades\DB::table('services')->where('category', 'Styling')->update(['category' => 'Penataan Rambut']);
+
+        \Illuminate\Support\Facades\DB::table('services')->where('name', 'like', '%Hair Styling%')->update(['name' => 'Penataan Rambut + Pomade']);
+        \Illuminate\Support\Facades\DB::table('services')->where('name', 'like', '%Hair Wash%')->update(['name' => 'Cukur + Cuci Rambut']);
     } catch (\Throwable $e) {
         // Silently continue
     }

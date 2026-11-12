@@ -39,7 +39,7 @@ class _ServiceSelectionScreenState
     {
       'id': 3,
       'category': 'Potong Rambut',
-      'name': 'Cukur + Cuci (Hair Wash)',
+      'name': 'Cukur + Cuci Rambut',
       'price': 20000,
       'estimated_duration_minutes': 40,
     },
@@ -53,7 +53,7 @@ class _ServiceSelectionScreenState
     {
       'id': 5,
       'category': 'Penataan Rambut',
-      'name': 'Hair Styling + Pomade',
+      'name': 'Penataan Rambut + Pomade',
       'price': 5000,
       'estimated_duration_minutes': 10,
     },
