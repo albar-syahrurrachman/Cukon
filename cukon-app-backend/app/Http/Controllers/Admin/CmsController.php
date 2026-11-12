@@ -42,11 +42,41 @@ class CmsController extends Controller
             $slides = array_values($sliderDefaults);
         }
 
-        return view('admin.cms', compact('allSettings', 'slides'));
+        $aboutImage = $allSettings->get('about_image')?->value ?: null;
+
+        return view('admin.cms', compact('allSettings', 'slides', 'aboutImage'));
     }
 
     public function update(Request $request)
     {
+        // 1. Handle Update Foto Keunggulan (Why Choose Us)
+        if ($request->input('target') === 'about_image' || $request->has('reset_about_image') || $request->hasFile('about_image_file')) {
+            if ($request->has('reset_about_image') && $request->input('reset_about_image') == '1') {
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => 'about_image'],
+                    ['value' => null, 'type' => 'image', 'group' => 'about']
+                );
+                return redirect()->route('admin.cms', ['tab' => 'about'])->with('success', 'Foto Keunggulan berhasil direset ke foto bawaan standar.');
+            }
+
+            $request->validate([
+                'about_image_file' => 'required|file|image|mimes:jpeg,png,jpg,webp|max:25600',
+            ], [
+                'about_image_file.required' => 'Silakan pilih file foto terlebih dahulu sebelum menyimpan.',
+                'about_image_file.max' => 'Ukuran foto tidak boleh lebih dari 25 MB.',
+                'about_image_file.image' => 'File harus berupa gambar dengan format valid (JPG, PNG, WebP).',
+            ]);
+
+            $uploaded = $request->file('about_image_file')->store('cms', 'public');
+            \App\Models\CmsSetting::updateOrCreate(
+                ['key' => 'about_image'],
+                ['value' => '/storage/' . $uploaded, 'type' => 'image', 'group' => 'about']
+            );
+
+            return redirect()->route('admin.cms', ['tab' => 'about'])->with('success', 'Foto Keunggulan berhasil diperbarui dan langsung tayang di website.');
+        }
+
+        // 2. Handle Update Banner Slider Promo
         $request->validate([
             'slides' => 'required|array|min:1',
             'slides.*.text' => 'nullable|string|max:255',
@@ -111,6 +141,6 @@ class CmsController extends Controller
                 }
             })->delete();
 
-        return redirect()->back()->with('success', 'Banner promo website berhasil diperbarui.');
+        return redirect()->route('admin.cms', ['tab' => 'slider'])->with('success', 'Banner promo website berhasil diperbarui.');
     }
 }

@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
-@section('title', 'Banner Promo — CUKON Admin')
-@section('page-title', 'Banner Promo Website')
+@section('title', 'Konten Website (CMS) — CUKON Admin')
+@section('page-title', 'Pengelolaan Konten Website')
 
 @section('content')
 <script src="https://cdn.tailwindcss.com"></script>
@@ -46,7 +46,7 @@
         .toast-banner { top: 16px; right: 16px; left: 16px; max-width: none; }
     }
 
-    /* Modal Backdrop & Card (Consistent with Admin Layout) */
+    /* Modal Backdrop & Card */
     .cukon-modal-backdrop {
         position: fixed;
         inset: 0;
@@ -79,9 +79,21 @@
     .cukon-modal-backdrop.show .cukon-modal-card {
         transform: scale(1);
     }
+
+    /* Tab Button Styles */
+    .cms-tab-btn {
+        transition: all 0.2s ease;
+    }
+    .cms-tab-btn.active {
+        background-color: #FFFFFF;
+        color: #8C6420;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border-color: #E0BB6E;
+    }
 </style>
 
-<!-- Floating Toast Notifications (Matching Other Admin Pages) -->
+<!-- Floating Toast Notifications -->
 @if(session('success'))
 <div id="toastNotification" class="toast-banner toast-success toast-visible" role="status" aria-live="polite">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
@@ -100,50 +112,47 @@
 </div>
 @endif
 
+@php
+    $activeTab = request('tab', 'slider');
+    $defaultAboutImage = 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5';
+    $currentAboutImage = $aboutImage ?: $defaultAboutImage;
+    $isCustomAboutImage = !empty($aboutImage);
+@endphp
+
 <div class="space-y-6">
-    <!-- Top Action Bar (Specs + Actions without repetitive header) -->
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <!-- Compact Specs Bar -->
-        <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
-                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Top Navigation Header: Modern Tabs & External Preview -->
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-gray-200 pb-4">
+        <!-- Navigation Tabs -->
+        <div class="inline-flex rounded-xl bg-gray-100 p-1.5 border border-gray-200/80">
+            <button type="button" onclick="switchTab('slider')" id="btn-tab-slider" 
+                    class="cms-tab-btn inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium text-gray-600 {{ $activeTab === 'slider' ? 'active' : '' }}">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="18" height="18" x="3" y="3" rx="2"/>
                     <path d="M3 9h18"/>
                 </svg>
-                <span>Rasio: <strong class="text-gray-900">16:9 Landscape</strong></span>
-            </span>
-
-            <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/70 bg-amber-50/80 px-2.5 py-1.5 text-xs font-medium text-[#7A5618] shadow-sm">
-                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/>
-                    <line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-                <span>Ukuran Maksimal: <strong class="text-[#8C6420]">25 MB</strong></span>
-            </span>
-
-            <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
-                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="18" height="18" x="3" y="3" rx="2"/>
-                    <circle cx="9" cy="9" r="2"/>
-                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
-                </svg>
-                <span>Format: <strong class="text-gray-900">JPG, PNG, WebP</strong></span>
-            </span>
-        </div>
-
-        <!-- Action Buttons: + Tambah Banner & Lihat Website -->
-        <div class="flex items-center gap-2.5">
-            <button type="button" onclick="addNewSlide()" class="inline-flex items-center gap-2 rounded-xl bg-[#FBF3E3] border border-[#E0BB6E] px-4 py-2 text-xs sm:text-sm font-semibold text-[#8C6420] shadow-sm transition hover:bg-[#B8862E] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#B8862E]">
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"/>
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                <span>Tambah Banner</span>
+                <span>Banner Slider Beranda</span>
+                <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">{{ count($slides) }}</span>
             </button>
 
-            <a href="{{ url('/') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300">
-                <span>Lihat Website</span>
+            <button type="button" onclick="switchTab('about')" id="btn-tab-about" 
+                    class="cms-tab-btn inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium text-gray-600 {{ $activeTab === 'about' ? 'active' : '' }}">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>Foto Keunggulan (Why Us)</span>
+                @if($isCustomAboutImage)
+                    <span class="h-2 w-2 rounded-full bg-emerald-500" title="Foto kustom aktif"></span>
+                @endif
+            </button>
+        </div>
+
+        <!-- External Website Link -->
+        <div>
+            <a href="{{ url('/') }}" target="_blank" rel="noopener noreferrer" 
+               class="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                <span>Lihat Website CUKON</span>
                 <svg class="h-4 w-4 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                     <polyline points="15 3 21 3 21 9"/>
@@ -153,142 +162,402 @@
         </div>
     </div>
 
-    <!-- Main Slider Form -->
-    <form id="slider-form" action="{{ route('admin.cms.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
-        @csrf
 
-        <!-- Dynamic Cards Grid -->
-        <div id="banners-container" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            @foreach($slides as $index => $slide)
-                @php
-                    $slideNumber = $index + 1;
-                    $isActive = !empty($slide['is_active']);
-                    $imageSrc = !empty($slide['image']) ? $slide['image'] : 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=1920&auto=format&fit=crop';
-                    $slideText = $slide['text'] ?? '';
-                @endphp
-                <div class="slide-card flex flex-col justify-between rounded-2xl border border-gray-200/90 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md {{ $isActive ? '' : 'opacity-85' }}" data-index="{{ $index }}">
-                    <!-- Hidden fields -->
-                    <input type="hidden" name="slides[{{ $index }}][existing_image]" value="{{ $imageSrc }}" class="existing-image-input">
+    <!-- ========================================== -->
+    <!-- TAB 1: BANNER SLIDER BERANDA               -->
+    <!-- ========================================== -->
+    <div id="tab-content-slider" class="{{ $activeTab === 'slider' ? '' : 'hidden' }} space-y-6">
+        
+        <!-- Compact Specs Bar & Add Slide Button -->
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                    <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/>
+                    </svg>
+                    <span>Rasio: <strong class="text-gray-900">16:9 Landscape</strong></span>
+                </span>
 
-                    <div class="space-y-4">
-                        <!-- Card Header: Number, Status Toggle, and Delete Button -->
-                        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                            <div class="flex items-center gap-2">
-                                <span class="slide-badge flex h-6 w-6 items-center justify-center rounded-lg bg-gray-900 text-[11px] font-bold text-white">
-                                    {{ sprintf('%02d', $slideNumber) }}
-                                </span>
-                                <div>
-                                    <h2 class="slide-title text-sm font-semibold text-gray-900">Slide {{ sprintf('%02d', $slideNumber) }}</h2>
-                                    <p class="slide-label text-[11px] text-gray-400">{{ $index === 0 ? 'Tampil Pertama (Hero)' : 'Slide Promo' }}</p>
+                <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/70 bg-amber-50/80 px-2.5 py-1.5 text-xs font-medium text-[#7A5618] shadow-sm">
+                    <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <span>Ukuran Maksimal: <strong class="text-[#8C6420]">25 MB</strong></span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                    <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                    </svg>
+                    <span>Format: <strong class="text-gray-900">JPG, PNG, WebP</strong></span>
+                </span>
+            </div>
+
+            <div>
+                <button type="button" onclick="addNewSlide()" class="inline-flex items-center gap-2 rounded-xl bg-[#FBF3E3] border border-[#E0BB6E] px-4 py-2 text-xs sm:text-sm font-semibold text-[#8C6420] shadow-sm transition hover:bg-[#B8862E] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#B8862E]">
+                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Tambah Banner Slider</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Slider Cards Form -->
+        <form id="slider-form" action="{{ route('admin.cms.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            @csrf
+            <input type="hidden" name="target" value="slider">
+
+            <div id="banners-container" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                @foreach($slides as $index => $slide)
+                    @php
+                        $slideNumber = $index + 1;
+                        $isActive = !empty($slide['is_active']);
+                        $imageSrc = !empty($slide['image']) ? $slide['image'] : 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=1920&auto=format&fit=crop';
+                        $slideText = $slide['text'] ?? '';
+                    @endphp
+                    <div class="slide-card flex flex-col justify-between rounded-2xl border border-gray-200/90 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md {{ $isActive ? '' : 'opacity-85' }}" data-index="{{ $index }}">
+                        <input type="hidden" name="slides[{{ $index }}][existing_image]" value="{{ $imageSrc }}" class="existing-image-input">
+
+                        <div class="space-y-4">
+                            <!-- Card Header -->
+                            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="slide-badge flex h-6 w-6 items-center justify-center rounded-lg bg-gray-900 text-[11px] font-bold text-white">
+                                        {{ sprintf('%02d', $slideNumber) }}
+                                    </span>
+                                    <div>
+                                        <h2 class="slide-title text-sm font-semibold text-gray-900">Slide {{ sprintf('%02d', $slideNumber) }}</h2>
+                                        <p class="slide-label text-[11px] text-gray-400">{{ $index === 0 ? 'Tampil Pertama (Hero)' : 'Slide Promo' }}</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <label class="inline-flex items-center cursor-pointer select-none" title="Aktifkan atau sembunyikan slide dari website">
+                                        <input type="checkbox" name="slides[{{ $index }}][is_active]" value="1" class="sr-only peer status-toggle" {{ $isActive ? 'checked' : '' }} onchange="toggleSlideActive(this)">
+                                        <div class="relative w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                                        <span class="status-text ml-1.5 text-xs font-semibold {{ $isActive ? 'text-emerald-700' : 'text-gray-400' }}">
+                                            {{ $isActive ? 'Aktif' : 'Nonaktif' }}
+                                        </span>
+                                    </label>
+
+                                    <button type="button" onclick="openDeleteModal(this)" class="delete-btn rounded-lg p-1.5 text-gray-400 transition hover:bg-rose-50 hover:text-rose-600 {{ count($slides) <= 1 ? 'hidden' : '' }}" title="Hapus Banner">
+                                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                        </svg>
+                                    </button>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-2">
-                                <!-- Status Toggle Switch -->
-                                <label class="inline-flex items-center cursor-pointer select-none" title="Aktifkan atau sembunyikan slide dari website">
-                                    <input type="checkbox" name="slides[{{ $index }}][is_active]" value="1" class="sr-only peer status-toggle" {{ $isActive ? 'checked' : '' }} onchange="toggleSlideActive(this)">
-                                    <div class="relative w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
-                                    <span class="status-text ml-1.5 text-xs font-semibold {{ $isActive ? 'text-emerald-700' : 'text-gray-400' }}">
-                                        {{ $isActive ? 'Aktif' : 'Nonaktif' }}
+                            <!-- 16:9 Image Preview Frame -->
+                            <div class="group/image relative aspect-video w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-900 shadow-inner">
+                                <img src="{{ $imageSrc }}" alt="Preview Slide {{ $slideNumber }}" class="preview-img h-full w-full object-cover transition duration-300 group-hover/image:scale-105" data-initial="{{ $imageSrc }}">
+
+                                <div class="disabled-overlay absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center {{ $isActive ? 'hidden' : '' }}">
+                                    <span class="rounded-lg bg-gray-900/90 border border-gray-700 px-3 py-1.5 text-xs font-semibold text-gray-300 shadow">
+                                        Disembunyikan dari Web
                                     </span>
+                                </div>
+
+                                <div class="simulation-overlay pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent flex flex-col justify-end p-3.5 {{ $isActive ? '' : 'opacity-40' }}">
+                                    <span class="text-[9px] uppercase tracking-wider font-semibold text-amber-300 drop-shadow">Simulasi Tampilan Web</span>
+                                    <p class="overlay-text mt-0.5 line-clamp-2 text-xs font-medium leading-relaxed text-white drop-shadow">
+                                        {{ $slideText ?: '(Teks headline banner)' }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Upload Button & File Info -->
+                            <div>
+                                <input type="file" name="slides[{{ $index }}][image_file]" accept="image/jpeg,image/png,image/webp" class="sr-only file-input" onchange="handleImageFileChange(this)">
+                                <label class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50/90 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-[#B8862E] hover:bg-[#FBF3E3] hover:text-[#8C6420]" onclick="this.previousElementSibling.click()">
+                                    <svg class="h-4 w-4 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                                    </svg>
+                                    <span>Ganti Foto Banner</span>
                                 </label>
 
-                                <!-- Delete Button (Hidden if only 1 slide remains) -->
-                                <button type="button" onclick="openDeleteModal(this)" class="delete-btn rounded-lg p-1.5 text-gray-400 transition hover:bg-rose-50 hover:text-rose-600 {{ count($slides) <= 1 ? 'hidden' : '' }}" title="Hapus Banner">
-                                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="3 6 5 6 21 6"/>
-                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                                    </svg>
-                                </button>
+                                <div class="file-info mt-2 hidden items-center justify-between rounded-lg border border-amber-200/70 bg-amber-50/60 px-2.5 py-1.5 text-[11px] text-[#7A5618]">
+                                    <div class="flex items-center gap-1.5 truncate">
+                                        <svg class="h-3.5 w-3.5 shrink-0 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                        <span class="truncate font-medium filename">foto.jpg</span>
+                                        <span class="shrink-0 text-gray-400 filesize">• 0 MB</span>
+                                    </div>
+                                    <button type="button" onclick="cancelImageFile(this)" class="ml-2 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-100">
+                                        Batal
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Headline Text -->
+                            <div>
+                                <div class="mb-1.5 flex items-center justify-between text-xs">
+                                    <label class="font-semibold text-gray-700">Teks Headline Promo</label>
+                                    <span class="text-[11px] text-gray-400"><span class="char-count">{{ mb_strlen($slideText) }}</span>/120 karakter</span>
+                                </div>
+                                <textarea name="slides[{{ $index }}][text]" rows="2" maxlength="120" placeholder="Tuliskan headline banner yang menarik..." oninput="handleTextareaInput(this)" class="headline-input w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">{{ $slideText }}</textarea>
                             </div>
                         </div>
+                    </div>
+                @endforeach
+            </div>
 
-                        <!-- 16:9 Image Preview Frame -->
-                        <div class="group/image relative aspect-video w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-900 shadow-inner">
-                            <img src="{{ $imageSrc }}" alt="Preview Slide {{ $slideNumber }}" class="preview-img h-full w-full object-cover transition duration-300 group-hover/image:scale-105" data-initial="{{ $imageSrc }}">
+            <!-- Sticky Save Bar -->
+            <div class="sticky bottom-4 z-20 flex flex-col items-center justify-between gap-3 rounded-2xl border border-gray-200/90 bg-white/95 p-4 shadow-lg backdrop-blur-sm sm:flex-row sm:px-6">
+                <div class="flex items-center gap-2.5 text-xs text-gray-600 sm:text-sm">
+                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-50 text-[#B8862E]">
+                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <span id="save-status-text">Perubahan banner aktif akan langsung tampil di carousel beranda website.</span>
+                </div>
 
-                            <!-- Disabled Overlay Badge -->
-                            <div class="disabled-overlay absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center {{ $isActive ? 'hidden' : '' }}">
-                                <span class="rounded-lg bg-gray-900/90 border border-gray-700 px-3 py-1.5 text-xs font-semibold text-gray-300 shadow">
-                                    Disembunyikan dari Web
-                                </span>
+                <div class="flex w-full sm:w-auto items-center gap-3">
+                    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8862E] px-7 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9E7124] focus:outline-none focus:ring-2 focus:ring-[#B8862E] focus:ring-offset-2">
+                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>
+                        </svg>
+                        <span>Simpan Perubahan Banner</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- TAB 2: FOTO KEUNGGULAN (WHY CHOOSE US)      -->
+    <!-- ========================================== -->
+    <div id="tab-content-about" class="{{ $activeTab === 'about' ? '' : 'hidden' }} space-y-6">
+        
+        <!-- Specs Bar -->
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/>
+                </svg>
+                <span>Rasio Ideal: <strong class="text-gray-900">Portrait 4:5 atau 3:4</strong></span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/70 bg-amber-50/80 px-2.5 py-1.5 text-xs font-medium text-[#7A5618] shadow-sm">
+                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Ukuran Maksimal: <strong class="text-[#8C6420]">25 MB</strong></span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                </svg>
+                <span>Format: <strong class="text-gray-900">JPG, PNG, WebP</strong></span>
+            </span>
+        </div>
+
+        <!-- 2-Column Suite: Live Simulation (Left) & Controls (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left: Live Simulation Card (Portrait 4:5 with Live Badges) -->
+            <div class="lg:col-span-5">
+                <div class="rounded-3xl border border-gray-200/90 bg-white p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
+                        <div class="flex items-center gap-2">
+                            <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-[#B8862E] text-white text-xs font-bold">
+                                👁
+                            </span>
+                            <h3 class="text-sm font-bold text-gray-900">Pratinjau Langsung Website</h3>
+                        </div>
+                        <span class="text-[11px] text-gray-400">Seksi Keunggulan</span>
+                    </div>
+
+                    <!-- Visual Frame Mockup -->
+                    <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden border border-gray-900 bg-gray-950 shadow-xl group">
+                        <img id="about-live-preview-img" 
+                             src="{{ $currentAboutImage }}" 
+                             alt="Preview Keunggulan" 
+                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                             data-initial="{{ $currentAboutImage }}">
+
+                        <!-- Gradient Overlay -->
+                        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+
+                        <!-- Simulated Floating Badge 1 (Top Left) -->
+                        <div class="pointer-events-none absolute top-4 left-4 rounded-xl border border-white/20 bg-black/65 backdrop-blur-md px-3 py-2 text-white shadow-lg">
+                            <div class="flex items-center gap-1 text-[#E0BB6E] text-[10px]">
+                                <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                                <span class="font-bold text-white text-[10px] ml-1">4.9/5</span>
                             </div>
+                            <p class="text-[10px] text-white/90 font-medium">Kepuasan Pelanggan</p>
+                        </div>
 
-                            <!-- Live Simulation Gradient Overlay -->
-                            <div class="simulation-overlay pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent flex flex-col justify-end p-3.5 {{ $isActive ? '' : 'opacity-40' }}">
-                                <span class="text-[9px] uppercase tracking-wider font-semibold text-amber-300 drop-shadow">Simulasi Tampilan Web</span>
-                                <p class="overlay-text mt-0.5 line-clamp-2 text-xs font-medium leading-relaxed text-white drop-shadow">
-                                    {{ $slideText ?: '(Teks headline banner)' }}
+                        <!-- Simulated Floating Badge 2 (Bottom) -->
+                        <div class="pointer-events-none absolute bottom-4 inset-x-4 rounded-xl border border-[#D4AF37]/40 bg-[#0e0e12]/90 backdrop-blur-md p-3 text-white shadow-xl">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-7 h-7 rounded-lg bg-[#B8862E]/20 text-[#E0BB6E] flex items-center justify-center shrink-0 border border-[#B8862E]/30 text-sm">
+                                    🛡
+                                </div>
+                                <div class="truncate">
+                                    <h4 class="text-[11px] font-bold text-white leading-tight">100% Barber Terverifikasi</h4>
+                                    <p class="text-[9.5px] text-white/60 font-light truncate">Tersaring ketat &amp; beretika tinggi</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="mt-3 text-center text-xs text-gray-400">
+                        Foto ini tampil di seksi <strong>"Standar Barbershop Eksekutif"</strong> pada landing page.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Upload Form & Controls (7 Cols) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Status Box -->
+                <div class="rounded-2xl border {{ $isCustomAboutImage ? 'border-emerald-200 bg-emerald-50/70' : 'border-amber-200 bg-amber-50/70' }} p-5">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $isCustomAboutImage ? 'bg-emerald-500 text-white' : 'bg-[#B8862E] text-white' }}">
+                                @if($isCustomAboutImage)
+                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                @else
+                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                                    </svg>
+                                @endif
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold {{ $isCustomAboutImage ? 'text-emerald-900' : 'text-amber-900' }}">
+                                    {{ $isCustomAboutImage ? 'Menggunakan Foto Kustom' : 'Menggunakan Foto Bawaan Standar' }}
+                                </h3>
+                                <p class="text-xs {{ $isCustomAboutImage ? 'text-emerald-700' : 'text-amber-700' }} mt-0.5">
+                                    {{ $isCustomAboutImage ? 'Foto kustom Anda sedang aktif tampil di landing page website CUKON.' : 'Saat ini website menampilkan foto model bawaan standar CUKON.' }}
                                 </p>
                             </div>
                         </div>
 
-                        <!-- Upload Trigger & File Tag -->
-                        <div>
-                            <input type="file" name="slides[{{ $index }}][image_file]" accept="image/jpeg,image/png,image/webp" class="sr-only file-input" onchange="handleImageFileChange(this)">
-
-                            <label class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50/90 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-[#B8862E] hover:bg-[#FBF3E3] hover:text-[#8C6420]" onclick="this.previousElementSibling.click()">
-                                <svg class="h-4 w-4 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                                    <polyline points="17 8 12 3 7 8"/>
-                                    <line x1="12" y1="3" x2="12" y2="15"/>
-                                </svg>
-                                <span>Ganti Foto Banner</span>
-                            </label>
-
-                            <div class="file-info mt-2 hidden items-center justify-between rounded-lg border border-amber-200/70 bg-amber-50/60 px-2.5 py-1.5 text-[11px] text-[#7A5618]">
-                                <div class="flex items-center gap-1.5 truncate">
-                                    <svg class="h-3.5 w-3.5 shrink-0 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"/>
-                                    </svg>
-                                    <span class="truncate font-medium filename">foto.jpg</span>
-                                    <span class="shrink-0 text-gray-400 filesize">• 0 MB</span>
-                                </div>
-                                <button type="button" onclick="cancelImageFile(this)" class="ml-2 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-100" title="Batalkan pilihan">
-                                    Batal
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Headline Text Area with Counter -->
-                        <div>
-                            <div class="mb-1.5 flex items-center justify-between text-xs">
-                                <label class="font-semibold text-gray-700">Teks Headline Promo</label>
-                                <span class="text-[11px] text-gray-400">
-                                    <span class="char-count">{{ mb_strlen($slideText) }}</span>/120 karakter
-                                </span>
-                            </div>
-                            <textarea name="slides[{{ $index }}][text]" rows="2" maxlength="120" placeholder="Tuliskan headline banner yang menarik..." oninput="handleTextareaInput(this)" class="headline-input w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">{{ $slideText }}</textarea>
-                        </div>
+                        @if($isCustomAboutImage)
+                            <button type="button" onclick="openResetAboutModal()" 
+                                    class="shrink-0 text-xs font-semibold text-rose-600 hover:text-rose-800 underline decoration-rose-300">
+                                Reset ke Default
+                            </button>
+                        @endif
                     </div>
                 </div>
-            @endforeach
-        </div>
 
-        <!-- Sticky Floating Save Bar -->
-        <div class="sticky bottom-4 z-20 flex flex-col items-center justify-between gap-3 rounded-2xl border border-gray-200/90 bg-white/95 p-4 shadow-lg backdrop-blur-sm sm:flex-row sm:px-6">
-            <div class="flex items-center gap-2.5 text-xs text-gray-600 sm:text-sm">
-                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-50 text-[#B8862E]">
-                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"/>
-                        <path d="m9 12 2 2 4-4"/>
-                    </svg>
+                <!-- Form Upload Foto Baru -->
+                <form id="about-form" action="{{ route('admin.cms.update') }}" method="POST" enctype="multipart/form-data" class="rounded-3xl border border-gray-200/90 bg-white p-6 shadow-sm space-y-5">
+                    @csrf
+                    <input type="hidden" name="target" value="about_image">
+
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">Unggah Foto Keunggulan Baru</h3>
+                        <p class="text-xs text-gray-500 mt-1">Pilih foto barber asli Anda atau dokumentasi pangkas rambut terbaik untuk mengganti tampilan saat ini.</p>
+                    </div>
+
+                    <!-- File Picker Area -->
+                    <div>
+                        <input type="file" id="about_image_file" name="about_image_file" accept="image/jpeg,image/png,image/webp" class="sr-only" onchange="handleAboutFileChange(this)">
+                        
+                        <label for="about_image_file" class="group flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-300 p-8 text-center cursor-pointer transition hover:border-[#B8862E] hover:bg-[#FBF3E3]/40">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FBF3E3] text-[#8C6420] transition group-hover:scale-110">
+                                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-sm font-semibold text-gray-800 group-hover:text-[#8C6420]">Klik untuk memilih foto dari galeri / komputer</span>
+                                <p class="text-xs text-gray-400 mt-0.5">Mendukung format JPG, PNG, atau WebP (Maksimal 25 MB)</p>
+                            </div>
+                        </label>
+
+                        <!-- Selected File Info Banner -->
+                        <div id="about-file-info" class="mt-3 hidden items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-[#7A5618]">
+                            <div class="flex items-center gap-2 truncate">
+                                <svg class="h-4 w-4 shrink-0 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                                <span class="truncate font-semibold" id="about-filename">foto.jpg</span>
+                                <span class="shrink-0 text-gray-500" id="about-filesize">• 0 MB</span>
+                            </div>
+                            <button type="button" onclick="cancelAboutFile()" class="ml-3 shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-100 transition">
+                                Batalkan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div class="pt-2 flex items-center justify-end gap-3 border-t border-gray-100">
+                        <button type="submit" id="btn-submit-about" 
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8862E] px-8 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9E7124] focus:outline-none focus:ring-2 focus:ring-[#B8862E] focus:ring-offset-2">
+                            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>
+                            </svg>
+                            <span>Simpan &amp; Terapkan Foto Keunggulan</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Panduan Foto Profesional -->
+                <div class="rounded-2xl border border-gray-200 bg-gray-50/80 p-5 text-xs text-gray-600 space-y-2">
+                    <h4 class="font-bold text-gray-900 flex items-center gap-1.5">
+                        <span class="text-[#B8862E]">💡</span> Tips Memilih Foto Terbaik:
+                    </h4>
+                    <ul class="list-disc list-inside space-y-1 text-gray-500 leading-relaxed">
+                        <li>Gunakan foto bernuansa rapi, bersih, dan profesional (misal: barber sedang melakukan pemotongan atau penataan rambut).</li>
+                        <li>Pastikan pencahayaan cukup terang agar detail hasil cukur terlihat tajam dan meyakinkan calon pelanggan.</li>
+                        <li>Format vertikal (Portrait) akan tampil paling pas dan simetris di layar desktop maupun ponsel.</li>
+                    </ul>
                 </div>
-                <span id="save-status-text">Perubahan banner aktif akan langsung tampil di carousel beranda website.</span>
+
             </div>
 
-            <div class="flex w-full sm:w-auto items-center gap-3">
-                <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8862E] px-7 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9E7124] focus:outline-none focus:ring-2 focus:ring-[#B8862E] focus:ring-offset-2">
-                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/>
-                        <path d="M17 21v-8H7v8"/>
-                        <path d="M7 3v5h8"/>
-                    </svg>
-                    <span>Simpan Perubahan Banner</span>
-                </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Hidden Form for Resetting About Image -->
+<form id="reset-about-form" action="{{ route('admin.cms.update') }}" method="POST" class="hidden">
+    @csrf
+    <input type="hidden" name="target" value="about_image">
+    <input type="hidden" name="reset_about_image" value="1">
+</form>
+
+<!-- Reset About Image Confirmation Modal -->
+<div id="resetAboutModal" class="cukon-modal-backdrop" onclick="if(event.target === this) closeResetAboutModal()">
+    <div class="cukon-modal-card p-6 space-y-4">
+        <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-gray-900">Reset Foto Keunggulan?</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Tindakan ini akan mengembalikan foto ke foto bawaan standar CUKON.</p>
             </div>
         </div>
-    </form>
+
+        <p class="text-xs text-gray-600 leading-relaxed">
+            Foto yang sebelumnya diunggah akan digantikan kembali dengan foto default. Anda tetap dapat mengunggah foto baru kapan saja.
+        </p>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
+            <button type="button" onclick="closeResetAboutModal()" class="rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">
+                Batal
+            </button>
+            <button type="button" onclick="document.getElementById('reset-about-form').submit()" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 transition">
+                Ya, Reset Foto
+            </button>
+        </div>
+    </div>
 </div>
 
 <!-- Template for Dynamically Added Slides -->
@@ -304,21 +573,20 @@
                     </span>
                     <div>
                         <h2 class="slide-title text-sm font-semibold text-gray-900">Slide __NUMBER__</h2>
-                        <p class="slide-label text-[11px] text-gray-400">Slide Baru</p>
+                        <p class="slide-label text-[11px] text-gray-400">Slide Promo Baru</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2">
                     <label class="inline-flex items-center cursor-pointer select-none">
-                        <input type="checkbox" name="slides[__INDEX__][is_active]" value="1" checked class="sr-only peer status-toggle" onchange="toggleSlideActive(this)">
+                        <input type="checkbox" name="slides[__INDEX__][is_active]" value="1" class="sr-only peer status-toggle" checked onchange="toggleSlideActive(this)">
                         <div class="relative w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
                         <span class="status-text ml-1.5 text-xs font-semibold text-emerald-700">Aktif</span>
                     </label>
 
                     <button type="button" onclick="openDeleteModal(this)" class="delete-btn rounded-lg p-1.5 text-gray-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus Banner">
                         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                         </svg>
                     </button>
                 </div>
@@ -335,20 +603,15 @@
 
                 <div class="simulation-overlay pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent flex flex-col justify-end p-3.5">
                     <span class="text-[9px] uppercase tracking-wider font-semibold text-amber-300 drop-shadow">Simulasi Tampilan Web</span>
-                    <p class="overlay-text mt-0.5 line-clamp-2 text-xs font-medium leading-relaxed text-white drop-shadow">
-                        (Tulis teks headline banner)
-                    </p>
+                    <p class="overlay-text mt-0.5 line-clamp-2 text-xs font-medium leading-relaxed text-white drop-shadow">(Teks headline banner)</p>
                 </div>
             </div>
 
             <div>
                 <input type="file" name="slides[__INDEX__][image_file]" accept="image/jpeg,image/png,image/webp" class="sr-only file-input" onchange="handleImageFileChange(this)">
-
                 <label class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50/90 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-[#B8862E] hover:bg-[#FBF3E3] hover:text-[#8C6420]" onclick="this.previousElementSibling.click()">
                     <svg class="h-4 w-4 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="17 8 12 3 7 8"/>
-                        <line x1="12" y1="3" x2="12" y2="15"/>
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
                     </svg>
                     <span>Ganti Foto Banner</span>
                 </label>
@@ -361,18 +624,14 @@
                         <span class="truncate font-medium filename">foto.jpg</span>
                         <span class="shrink-0 text-gray-400 filesize">• 0 MB</span>
                     </div>
-                    <button type="button" onclick="cancelImageFile(this)" class="ml-2 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-100" title="Batalkan pilihan">
-                        Batal
-                    </button>
+                    <button type="button" onclick="cancelImageFile(this)" class="ml-2 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-100">Batal</button>
                 </div>
             </div>
 
             <div>
                 <div class="mb-1.5 flex items-center justify-between text-xs">
                     <label class="font-semibold text-gray-700">Teks Headline Promo</label>
-                    <span class="text-[11px] text-gray-400">
-                        <span class="char-count">0</span>/120 karakter
-                    </span>
+                    <span class="text-[11px] text-gray-400"><span class="char-count">0</span>/120 karakter</span>
                 </div>
                 <textarea name="slides[__INDEX__][text]" rows="2" maxlength="120" placeholder="Tuliskan headline banner yang menarik..." oninput="handleTextareaInput(this)" class="headline-input w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20"></textarea>
             </div>
@@ -380,275 +639,268 @@
     </div>
 </template>
 
-<!-- Modal Konfirmasi Hapus Banner (Custom Center Modal) -->
-<div id="deleteBannerModal" class="cukon-modal-backdrop" onclick="closeDeleteModal(event)">
-    <div class="cukon-modal-card" onclick="event.stopPropagation()">
-        <div class="p-6 text-center">
-            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-500">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"/>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                    <line x1="10" y1="11" x2="10" y2="17"/>
-                    <line x1="14" y1="11" x2="14" y2="17"/>
+<!-- Delete Slide Confirmation Modal -->
+<div id="deleteModal" class="cukon-modal-backdrop" onclick="if(event.target === this) closeDeleteModal()">
+    <div class="cukon-modal-card p-6 space-y-4">
+        <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                 </svg>
             </div>
-            <h3 class="mb-2 text-lg font-bold text-gray-900">Hapus Banner Ini?</h3>
-            <p class="mb-6 text-xs text-gray-500 leading-relaxed sm:text-sm">
-                Banner <strong id="deleteBannerTitle" class="text-gray-900 font-semibold">Slide</strong> akan dihapus dari daftar slider. Perubahan akan disimpan permanen ke website setelah Anda menekan tombol simpan.
-            </p>
-            <div class="flex items-center justify-center gap-3">
-                <button type="button" onclick="closeDeleteModal()" class="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-gray-900">
-                    Batal
-                </button>
-                <button type="button" onclick="confirmDeleteSlide()" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
-                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="3 6 5 6 21 6"/>
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                    </svg>
-                    <span>Ya, Hapus Banner</span>
-                </button>
+            <div>
+                <h3 class="text-base font-bold text-gray-900">Hapus Slide Banner?</h3>
+                <p class="text-xs text-gray-500 mt-0.5" id="delete-modal-subtitle">Slide ini akan dihapus dari konfigurasi.</p>
             </div>
+        </div>
+
+        <p class="text-xs text-gray-600 leading-relaxed">
+            Banner ini tidak akan ditampilkan lagi di website setelah Anda menekan tombol Simpan Perubahan. Pastikan Anda sudah yakin.
+        </p>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
+            <button type="button" onclick="closeDeleteModal()" class="rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">
+                Batal
+            </button>
+            <button type="button" onclick="confirmDeleteSlide()" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 transition">
+                Ya, Hapus Slide
+            </button>
         </div>
     </div>
 </div>
 
 <script>
-    let toastTimer = null;
-    let targetSlideCard = null;
+    let cardToDelete = null;
     let isFormDirty = false;
     let isFormSubmitting = false;
 
-    function markFormDirty() {
-        isFormDirty = true;
-        const statusEl = document.getElementById('save-status-text');
-        if (statusEl) {
-            statusEl.innerHTML = `<span class="text-amber-800 font-semibold flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500 animate-pulse"></span> Terdapat perubahan yang belum disimpan. Klik 'Simpan Perubahan' di sebelah kanan.</span>`;
-        }
-        const saveBtn = document.querySelector('button[type="submit"]');
-        if (saveBtn) {
-            saveBtn.classList.add('ring-2', 'ring-[#B8862E]', 'ring-offset-2');
-        }
-    }
+    // Switch between tabs
+    function switchTab(tabId) {
+        const btnSlider = document.getElementById('btn-tab-slider');
+        const btnAbout = document.getElementById('btn-tab-about');
+        const tabSlider = document.getElementById('tab-content-slider');
+        const tabAbout = document.getElementById('tab-content-about');
 
-    function showToast(message, type = 'success') {
-        let toast = document.getElementById('toastNotification');
-        if (toast) {
-            toast.remove();
-        }
-        if (toastTimer) clearTimeout(toastTimer);
-
-        toast = document.createElement('div');
-        toast.id = 'toastNotification';
-        toast.className = `toast-banner toast-${type} toast-visible`;
-        toast.setAttribute('role', 'status');
-        toast.setAttribute('aria-live', 'polite');
-
-        const iconHtml = type === 'success' 
-            ? `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>`
-            : `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
-
-        toast.innerHTML = `${iconHtml}<span>${message}</span>`;
-        document.body.appendChild(toast);
-
-        toastTimer = setTimeout(() => {
-            toast.classList.remove('toast-visible');
-            toast.classList.add('toast-hidden');
-            setTimeout(() => toast.remove(), 300);
-        }, 3500);
-    }
-
-    function toggleSlideActive(checkbox) {
-        const card = checkbox.closest('.slide-card');
-        const statusText = card.querySelector('.status-text');
-        const disabledOverlay = card.querySelector('.disabled-overlay');
-        const simulationOverlay = card.querySelector('.simulation-overlay');
-
-        if (checkbox.checked) {
-            statusText.textContent = 'Aktif';
-            statusText.className = 'status-text ml-1.5 text-xs font-semibold text-emerald-700';
-            disabledOverlay.classList.add('hidden');
-            simulationOverlay.classList.remove('opacity-40');
-            card.classList.remove('opacity-85');
+        if (tabId === 'about') {
+            btnAbout.classList.add('active');
+            btnSlider.classList.remove('active');
+            tabAbout.classList.remove('hidden');
+            tabSlider.classList.add('hidden');
+            history.replaceState(null, '', '?tab=about');
         } else {
-            statusText.textContent = 'Nonaktif';
-            statusText.className = 'status-text ml-1.5 text-xs font-semibold text-gray-400';
-            disabledOverlay.classList.remove('hidden');
-            simulationOverlay.classList.add('opacity-40');
-            card.classList.add('opacity-85');
+            btnSlider.classList.add('active');
+            btnAbout.classList.remove('active');
+            tabSlider.classList.remove('hidden');
+            tabAbout.classList.add('hidden');
+            history.replaceState(null, '', '?tab=slider');
         }
-        updateSaveStatus();
-        markFormDirty();
     }
 
-    function handleImageFileChange(input) {
+    // Handle About Image File Selection
+    function handleAboutFileChange(input) {
+        if (!input.files || !input.files[0]) return;
         const file = input.files[0];
-        const card = input.closest('.slide-card');
-        const preview = card.querySelector('.preview-img');
-        const info = card.querySelector('.file-info');
 
-        if (!file || !preview) return;
-
-        // Check 25 MB Limit
-        const maxBytes = 25 * 1024 * 1024;
-        if (file.size > maxBytes) {
-            showToast('Ukuran file melebihi batas maksimal 25 MB (' + (file.size / (1024 * 1024)).toFixed(1) + ' MB).', 'error');
+        // Size check (25 MB)
+        if (file.size > 25 * 1024 * 1024) {
+            alert('Ukuran file terlalu besar! Maksimal ukuran adalah 25 MB.');
             input.value = '';
-            if (info) info.classList.add('hidden');
             return;
         }
 
-        if (preview.dataset.objectUrl) {
-            URL.revokeObjectURL(preview.dataset.objectUrl);
+        // Live Preview Update
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const previewImg = document.getElementById('about-live-preview-img');
+            if (previewImg) {
+                previewImg.src = e.target.result;
+            }
+        };
+        reader.readAsDataURL(file);
+
+        // Update info badge
+        const infoBox = document.getElementById('about-file-info');
+        const filenameEl = document.getElementById('about-filename');
+        const filesizeEl = document.getElementById('about-filesize');
+        
+        if (infoBox && filenameEl && filesizeEl) {
+            filenameEl.textContent = file.name;
+            filesizeEl.textContent = `• ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+            infoBox.classList.remove('hidden');
+            infoBox.classList.add('flex');
+        }
+    }
+
+    // Cancel About Image File Selection
+    function cancelAboutFile() {
+        const input = document.getElementById('about_image_file');
+        const previewImg = document.getElementById('about-live-preview-img');
+        const infoBox = document.getElementById('about-file-info');
+
+        if (input) input.value = '';
+        if (previewImg) {
+            previewImg.src = previewImg.getAttribute('data-initial') || '';
+        }
+        if (infoBox) {
+            infoBox.classList.add('hidden');
+            infoBox.classList.remove('flex');
+        }
+    }
+
+    // Reset About Modal Handlers
+    function openResetAboutModal() {
+        const modal = document.getElementById('resetAboutModal');
+        if (modal) modal.classList.add('show');
+    }
+    function closeResetAboutModal() {
+        const modal = document.getElementById('resetAboutModal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    // Slider functions
+    function toggleSlideActive(checkbox) {
+        isFormDirty = true;
+        const card = checkbox.closest('.slide-card');
+        const disabledOverlay = card.querySelector('.disabled-overlay');
+        const simulationOverlay = card.querySelector('.simulation-overlay');
+        const statusText = card.querySelector('.status-text');
+
+        if (checkbox.checked) {
+            card.classList.remove('opacity-85');
+            disabledOverlay.classList.add('hidden');
+            simulationOverlay.classList.remove('opacity-40');
+            statusText.textContent = 'Aktif';
+            statusText.className = 'status-text ml-1.5 text-xs font-semibold text-emerald-700';
+        } else {
+            card.classList.add('opacity-85');
+            disabledOverlay.classList.remove('hidden');
+            simulationOverlay.classList.add('opacity-40');
+            statusText.textContent = 'Nonaktif';
+            statusText.className = 'status-text ml-1.5 text-xs font-semibold text-gray-400';
+        }
+        updateSaveStatus();
+    }
+
+    function handleImageFileChange(input) {
+        isFormDirty = true;
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+
+        if (file.size > 25 * 1024 * 1024) {
+            alert('Ukuran file terlalu besar! Maksimal 25 MB.');
+            input.value = '';
+            return;
         }
 
-        const objectUrl = URL.createObjectURL(file);
-        preview.dataset.objectUrl = objectUrl;
-        preview.src = objectUrl;
+        const card = input.closest('.slide-card');
+        const previewImg = card.querySelector('.preview-img');
+        const fileInfo = card.querySelector('.file-info');
+        const filename = card.querySelector('.filename');
+        const filesize = card.querySelector('.filesize');
 
-        if (info) {
-            info.querySelector('.filename').textContent = file.name;
-            info.querySelector('.filesize').textContent = '• ' + (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-            info.classList.remove('hidden');
-            info.classList.add('flex');
-        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
 
-        markFormDirty();
+        filename.textContent = file.name;
+        filesize.textContent = `• ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+        fileInfo.classList.remove('hidden');
+        fileInfo.classList.add('flex');
     }
 
     function cancelImageFile(button) {
+        isFormDirty = true;
         const card = button.closest('.slide-card');
-        const input = card.querySelector('.file-input');
-        const preview = card.querySelector('.preview-img');
-        const info = card.querySelector('.file-info');
+        const fileInput = card.querySelector('.file-input');
+        const previewImg = card.querySelector('.preview-img');
+        const fileInfo = card.querySelector('.file-info');
+        const initialSrc = previewImg.getAttribute('data-initial');
 
-        if (input) input.value = '';
-
-        if (preview) {
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            if (preview.dataset.initial) {
-                preview.src = preview.dataset.initial;
-            }
-        }
-
-        if (info) {
-            info.classList.add('hidden');
-            info.classList.remove('flex');
-        }
+        fileInput.value = '';
+        previewImg.src = initialSrc;
+        fileInfo.classList.add('hidden');
+        fileInfo.classList.remove('flex');
     }
 
     function handleTextareaInput(textarea) {
+        isFormDirty = true;
         const card = textarea.closest('.slide-card');
         const overlayText = card.querySelector('.overlay-text');
-        const counter = card.querySelector('.char-count');
+        const charCount = card.querySelector('.char-count');
+        const text = textarea.value.trim();
 
-        if (overlayText) {
-            overlayText.textContent = textarea.value.trim() ? textarea.value : '(Teks headline banner)';
-        }
-        if (counter) {
-            counter.textContent = textarea.value.length;
-        }
+        charCount.textContent = textarea.value.length;
+        overlayText.textContent = text.length > 0 ? text : '(Teks headline banner)';
+    }
 
-        markFormDirty();
+    function openDeleteModal(button) {
+        cardToDelete = button.closest('.slide-card');
+        const title = cardToDelete.querySelector('.slide-title').textContent;
+        document.getElementById('delete-modal-subtitle').textContent = `Apakah Anda yakin ingin menghapus ${title}?`;
+        document.getElementById('deleteModal').classList.add('show');
+    }
+
+    function closeDeleteModal() {
+        cardToDelete = null;
+        document.getElementById('deleteModal').classList.remove('show');
+    }
+
+    function confirmDeleteSlide() {
+        if (!cardToDelete) return;
+        isFormDirty = true;
+        cardToDelete.remove();
+        closeDeleteModal();
+        reindexSlides();
+        updateSaveStatus();
     }
 
     function addNewSlide() {
+        isFormDirty = true;
         const container = document.getElementById('banners-container');
-        const cards = container.querySelectorAll('.slide-card');
-        const newIndex = cards.length;
-        const newNumber = String(newIndex + 1).padStart(2, '0');
-
         const template = document.getElementById('slide-template').innerHTML;
-        const newHtml = template
-            .replace(/__INDEX__/g, newIndex)
-            .replace(/__NUMBER__/g, newNumber);
+        const nextIndex = container.querySelectorAll('.slide-card').length;
+        const nextNumber = String(nextIndex + 1).padStart(2, '0');
+
+        const html = template
+            .replace(/__INDEX__/g, nextIndex)
+            .replace(/__NUMBER__/g, nextNumber);
 
         const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = newHtml.trim();
+        tempDiv.innerHTML = html.trim();
         const newCard = tempDiv.firstChild;
 
         container.appendChild(newCard);
         reindexSlides();
         updateSaveStatus();
-        markFormDirty();
 
-        showToast('Banner baru berhasil ditambahkan. Klik Simpan untuk menyimpan ke database.', 'success');
-
-        // Smooth scroll to the newly created card
         newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function openDeleteModal(button) {
-        const container = document.getElementById('banners-container');
-        const cards = container.querySelectorAll('.slide-card');
-
-        if (cards.length <= 1) {
-            showToast('Minimal harus menyisakan 1 banner di sistem.', 'error');
-            return;
-        }
-
-        targetSlideCard = button.closest('.slide-card');
-        const titleEl = targetSlideCard.querySelector('.slide-title');
-        const title = titleEl ? titleEl.textContent : 'Slide ini';
-        document.getElementById('deleteBannerTitle').textContent = title;
-
-        const modal = document.getElementById('deleteBannerModal');
-        modal.classList.add('show');
-    }
-
-    function closeDeleteModal(event) {
-        if (event && event.target !== event.currentTarget) return;
-        const modal = document.getElementById('deleteBannerModal');
-        modal.classList.remove('show');
-        targetSlideCard = null;
-    }
-
-    function confirmDeleteSlide() {
-        if (!targetSlideCard) return;
-
-        targetSlideCard.remove();
-        closeDeleteModal();
-        reindexSlides();
-
-        // Langsung simpan otomatis ke database saat banner dihapus!
-        isFormSubmitting = true;
-        document.getElementById('slider-form').submit();
-    }
-
     function reindexSlides() {
-        const container = document.getElementById('banners-container');
-        const cards = container.querySelectorAll('.slide-card');
-        const total = cards.length;
+        const cards = document.querySelectorAll('#banners-container .slide-card');
+        const isOnlyOne = cards.length <= 1;
 
         cards.forEach((card, index) => {
-            const numStr = String(index + 1).padStart(2, '0');
-            card.dataset.index = index;
+            card.setAttribute('data-index', index);
+            const num = String(index + 1).padStart(2, '0');
 
-            // Update badges & labels
             const badge = card.querySelector('.slide-badge');
-            if (badge) badge.textContent = numStr;
+            if (badge) badge.textContent = num;
 
             const title = card.querySelector('.slide-title');
-            if (title) title.textContent = 'Slide ' + numStr;
+            if (title) title.textContent = `Slide ${num}`;
 
             const label = card.querySelector('.slide-label');
-            if (label) {
-                label.textContent = index === 0 ? 'Tampil Pertama (Hero)' : 'Slide Promo';
+            if (label) label.textContent = index === 0 ? 'Tampil Pertama (Hero)' : 'Slide Promo';
+
+            const delBtn = card.querySelector('.delete-btn');
+            if (delBtn) {
+                if (isOnlyOne) delBtn.classList.add('hidden');
+                else delBtn.classList.remove('hidden');
             }
 
-            // Hide delete button if only 1 banner left, otherwise show it
-            const deleteBtn = card.querySelector('.delete-btn');
-            if (deleteBtn) {
-                if (total <= 1) {
-                    deleteBtn.classList.add('hidden');
-                } else {
-                    deleteBtn.classList.remove('hidden');
-                }
-            }
-
-            // Update input names
             const existingInput = card.querySelector('.existing-image-input');
             if (existingInput) existingInput.name = `slides[${index}][existing_image]`;
 
@@ -675,10 +927,15 @@
         }
     }
 
-    // Auto-dismiss initial session toast if any & initialize slide UI
     document.addEventListener('DOMContentLoaded', () => {
         reindexSlides();
         updateSaveStatus();
+
+        // Check URL param for tab
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('tab') === 'about') {
+            switchTab('about');
+        }
 
         const toast = document.getElementById('toastNotification');
         if (toast) {
@@ -689,15 +946,16 @@
             }, 3500);
         }
 
-        const form = document.getElementById('slider-form');
-        if (form) {
-            form.addEventListener('submit', () => {
-                isFormSubmitting = true;
-            });
+        const sliderForm = document.getElementById('slider-form');
+        if (sliderForm) {
+            sliderForm.addEventListener('submit', () => { isFormSubmitting = true; });
+        }
+        const aboutForm = document.getElementById('about-form');
+        if (aboutForm) {
+            aboutForm.addEventListener('submit', () => { isFormSubmitting = true; });
         }
     });
 
-    // Prevent accidental page refresh / exit if there are unsaved changes
     window.addEventListener('beforeunload', (e) => {
         if (isFormDirty && !isFormSubmitting) {
             e.preventDefault();
@@ -705,10 +963,10 @@
         }
     });
 
-    // Close modal on Escape key
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeDeleteModal();
+            closeResetAboutModal();
         }
     });
 </script>
