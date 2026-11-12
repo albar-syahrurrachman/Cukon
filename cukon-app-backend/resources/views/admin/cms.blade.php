@@ -152,7 +152,7 @@
                 <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
                 </svg>
-                <span>Galeri Portofolio</span>
+                <span>Galeri Hasil Cukur</span>
                 <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">4</span>
             </button>
         </div>
@@ -541,7 +541,7 @@
                 <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="18" height="18" x="3" y="3" rx="2"/>
                 </svg>
-                <span>Rasio Ideal: <strong class="text-gray-900">Portrait 4:5</strong></span>
+                <span>Bentuk Foto: <strong class="text-gray-900">Berdiri (Tegak / Portrait 4:5)</strong></span>
             </span>
 
             <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/70 bg-amber-50/80 px-2.5 py-1.5 text-xs font-medium text-[#7A5618] shadow-sm">
@@ -559,11 +559,11 @@
             </span>
         </div>
 
-        <div class="rounded-2xl border border-amber-200/60 bg-amber-50/40 p-4 text-xs text-amber-900 flex items-start gap-3">
-            <span class="text-lg">✨</span>
+        <div class="rounded-2xl border border-amber-200/60 bg-amber-50/50 p-4 text-xs text-amber-900 flex items-start gap-3">
+            <span class="text-xl">✂️</span>
             <div>
-                <p class="font-bold">Galeri Portofolio Landing Page</p>
-                <p class="text-amber-800/80 mt-0.5">Kelola 4 karya pangkas terbaik CUKON. Foto dan judul yang disimpan di sini akan langsung tampil pada seksi <strong>"Portofolio Karya Terbaik"</strong> di landing page website.</p>
+                <p class="font-bold text-sm text-[#7A5618]">Kelola 4 Foto Hasil Cukur di Website</p>
+                <p class="text-amber-800/90 mt-1 leading-relaxed">Di sini Admin bisa mengganti 4 foto contoh hasil cukuran yang tampil di halaman depan website. Tinggal pilih foto dari galeri/komputer, ketik nama model rambut dan layanannya, lalu klik <strong>Simpan Galeri Hasil Cukur</strong>.</p>
             </div>
         </div>
 
@@ -588,7 +588,7 @@
                                 <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-gray-900 text-[11px] font-bold text-white">
                                     {{ sprintf('%02d', $slotNum) }}
                                 </span>
-                                <span class="text-xs font-semibold text-gray-700">Slot Galeri {{ $slotNum }}</span>
+                                <span class="text-xs font-semibold text-gray-700">Foto {{ $slotNum }}</span>
                             </div>
 
                             <!-- Image Preview Frame (Portrait 4:5) -->
@@ -612,7 +612,7 @@
                                     <svg class="h-4 w-4 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
                                     </svg>
-                                    <span>Ganti Foto</span>
+                                    <span>Pilih / Ganti Foto</span>
                                 </label>
 
                                 <div class="gallery-file-info mt-2 hidden items-center justify-between rounded-lg border border-amber-200/70 bg-amber-50/60 px-2.5 py-1.5 text-[11px] text-[#7A5618]">
@@ -628,14 +628,14 @@
 
                             <!-- Title Input -->
                             <div>
-                                <label class="mb-1 block text-[11px] font-semibold text-gray-700">Nama Gaya / Model</label>
-                                <input type="text" name="gallery[{{ $index }}][title]" value="{{ $title }}" maxlength="60" placeholder="misal: Classic Taper Fade" oninput="handleGalleryTitleInput(this)" class="gallery-title-input w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
+                                <label class="mb-1 block text-[11px] font-semibold text-gray-700">Nama Model Rambut</label>
+                                <input type="text" name="gallery[{{ $index }}][title]" value="{{ $title }}" maxlength="60" placeholder="Contoh: Classic Taper Fade" oninput="handleGalleryTitleInput(this)" class="gallery-title-input w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
                             </div>
 
                             <!-- Tag Input -->
                             <div>
-                                <label class="mb-1 block text-[11px] font-semibold text-gray-700">Kategori / Tag</label>
-                                <input type="text" name="gallery[{{ $index }}][tag]" value="{{ $tag }}" maxlength="40" placeholder="misal: Potong Rambut" oninput="handleGalleryTagInput(this)" class="gallery-tag-input w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
+                                <label class="mb-1 block text-[11px] font-semibold text-gray-700">Jenis Layanan</label>
+                                <input type="text" name="gallery[{{ $index }}][tag]" value="{{ $tag }}" maxlength="40" placeholder="Contoh: Potong Rambut / Cukur Jenggot" oninput="handleGalleryTagInput(this)" class="gallery-tag-input w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
                             </div>
                         </div>
                     </div>
@@ -650,7 +650,7 @@
                             <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
                         </svg>
                     </div>
-                    <span>Perubahan foto dan informasi galeri akan langsung tampil di seksi portofolio landing page.</span>
+                    <span>Foto dan nama model rambut yang disimpan akan langsung otomatis tampil di halaman depan website.</span>
                 </div>
 
                 <div class="flex w-full sm:w-auto items-center gap-3">
@@ -658,7 +658,7 @@
                         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>
                         </svg>
-                        <span>Simpan Galeri Portofolio</span>
+                        <span>Simpan Galeri Hasil Cukur</span>
                     </button>
                 </div>
             </div>
@@ -892,7 +892,7 @@
         const card = input.closest('.gallery-card');
         const previewTitle = card.querySelector('.gallery-preview-title');
         const val = input.value.trim();
-        previewTitle.textContent = val.length > 0 ? val : 'Nama Gaya Rambut';
+        previewTitle.textContent = val.length > 0 ? val : 'Nama Model Rambut';
     }
 
     function handleGalleryTagInput(input) {
@@ -900,7 +900,7 @@
         const card = input.closest('.gallery-card');
         const previewTag = card.querySelector('.gallery-preview-tag');
         const val = input.value.trim();
-        previewTag.textContent = val.length > 0 ? val : 'Portofolio';
+        previewTag.textContent = val.length > 0 ? val : 'Potong Rambut';
     }
 
     // Handle About Image File Selection

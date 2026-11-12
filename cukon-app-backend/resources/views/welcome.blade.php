@@ -1506,18 +1506,18 @@
             <div class="text-center max-w-3xl mx-auto mb-16">
                 <div class="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.18em] text-gold-400 uppercase backdrop-blur-md mb-4">
                     <iconify-icon icon="solar:camera-bold" class="text-sm"></iconify-icon>
-                    <span x-show="currentLang === 'id'" x-cloak>Portofolio Karya Terbaik</span>
-                    <span x-show="currentLang === 'en'" x-cloak>Masterpiece Portfolio</span>
+                    <span x-show="currentLang === 'id'" x-cloak>Galeri Hasil Cukur Kami</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Our Haircut Showcase</span>
                 </div>
 
                 <h2 class="font-serif text-3xl font-medium tracking-tight text-white sm:text-4xl lg:text-5xl">
-                    <span x-show="currentLang === 'id'" x-cloak>Inspirasi Gaya &amp; Hasil Pangkas Presisi</span>
-                    <span x-show="currentLang === 'en'" x-cloak>Hairstyle Inspiration &amp; Precision Cuts</span>
+                    <span x-show="currentLang === 'id'" x-cloak>Inspirasi Model &amp; Hasil Cukur Rapi</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Haircut Styles &amp; Clean Results</span>
                 </h2>
 
                 <p class="mt-4 text-[15px] sm:text-base leading-relaxed text-white/60 font-light">
-                    <span x-show="currentLang === 'id'" x-cloak>Koleksi hasil potongan rambut presisi dan grooming pria oleh mitra barber profesional CUKON langsung di lokasi pelanggan.</span>
-                    <span x-show="currentLang === 'en'" x-cloak>A curated showcase of precision haircuts and grooming crafted by verified CUKON barbers right at clients' locations.</span>
+                    <span x-show="currentLang === 'id'" x-cloak>Lihat beberapa contoh hasil cukuran rapi dan keren dari barber profesional CUKON yang melayani langsung di rumah Anda.</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Explore clean and stylish haircuts crafted by professional CUKON barbers right at your home.</span>
                 </p>
             </div>
 
@@ -1548,8 +1548,8 @@
                             </h3>
                             <div class="mt-1.5 flex items-center gap-2 text-xs text-white/50 font-light">
                                 <span class="text-gold-400 text-[11px]">✦</span>
-                                <span x-show="currentLang === 'id'" x-cloak>Standar Pangkas Presisi</span>
-                                <span x-show="currentLang === 'en'" x-cloak>Precision Cut Standard</span>
+                                <span x-show="currentLang === 'id'" x-cloak>Cukur Rapi &amp; Sesuai Wajah</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Clean &amp; Tailored Cut</span>
                             </div>
                         </div>
                     </article>
