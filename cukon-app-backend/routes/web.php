@@ -47,12 +47,48 @@ Route::get('/', function () {
         if ($realReviewCount > 0) {
             $averageRating = round(\App\Models\BarberReview::avg('rating') ?: 4.9, 1);
             $totalReviewCount = $realReviewCount;
-            $realTestimonials = \App\Models\BarberReview::with(['customer', 'barber'])
+            $realTestimonials = \App\Models\BarberReview::with([
+                'customer.activeMembership',
+                'barber',
+                'order.items.service',
+            ])
                 ->whereNotNull('comment')
                 ->where('comment', '!=', '')
                 ->latest()
                 ->take(6)
-                ->get();
+                ->get()
+                ->map(function ($review) {
+                    $serviceName = $review->order?->items?->first()?->service?->name ?? 'Layanan Pangkas Rambut';
+                    $location = 'Panjalu & Sekitarnya';
+                    $addrDetail = $review->order?->address_detail ?? '';
+                    if (!empty($addrDetail)) {
+                        if (stripos($addrDetail, 'panjalu') !== false) {
+                            $location = 'Panjalu';
+                        } elseif (stripos($addrDetail, 'ciamis') !== false) {
+                            $location = 'Ciamis';
+                        } elseif (stripos($addrDetail, 'tasik') !== false) {
+                            $location = 'Tasikmalaya';
+                        } else {
+                            $parts = explode(',', $addrDetail);
+                            $location = trim($parts[0]);
+                            if (strlen($location) > 22) {
+                                $location = substr($location, 0, 20) . '...';
+                            }
+                        }
+                    }
+
+                    $metaLine = $serviceName . ' • ' . $location;
+                    $isPriority = !empty($review->customer?->activeMembership);
+
+                    return (object) [
+                        'rating' => $review->rating ?? 5,
+                        'comment' => $review->comment,
+                        'customer_name' => $review->customer?->name ?? 'Pelanggan CUKON',
+                        'meta_line' => $metaLine,
+                        'is_priority' => $isPriority,
+                        'barber_name' => $review->barber?->name ?? null,
+                    ];
+                });
         }
     } catch (\Throwable $e) {
         // Fallback safely if table/connection is not ready

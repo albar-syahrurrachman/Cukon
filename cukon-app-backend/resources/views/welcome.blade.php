@@ -1416,47 +1416,54 @@
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
                     @foreach($realTestimonials as $review)
                         <article class="flex h-full flex-col rounded-2xl border border-border bg-dark p-7 transition-colors duration-300 hover:border-gold-500/50 sm:p-8">
-                            <div class="mb-5 flex gap-1 text-lg tracking-widest text-gold-500" aria-label="Rating {{ $review->rating }} dari 5">
+                            <div class="mb-5 flex items-center gap-1.5 text-lg tracking-widest text-gold-500" aria-label="Rating {{ $review->rating }} dari 5">
                                 @for($s = 1; $s <= 5; $s++)
                                     <span class="{{ $s <= $review->rating ? 'text-gold-500' : 'text-white/20' }}">★</span>
                                 @endfor
-                                <span class="text-xs text-white/50 ml-1.5 self-center font-mono">{{ number_format($review->rating, 1) }}</span>
+                                <span class="text-xs text-white/60 ml-1 font-mono font-bold">{{ number_format($review->rating, 1) }}</span>
                             </div>
                             <blockquote class="flex-grow text-[14px] font-light leading-7 text-white/70">
                                 “{{ $review->comment }}”
                             </blockquote>
                             <div class="mt-7 border-t border-border pt-5">
-                                <p class="font-semibold text-white">{{ $review->customer->name ?? 'Pelanggan CUKON' }}</p>
-                                <p class="mt-1 text-xs text-gold-500/90">
-                                    @if($review->barber)
-                                        Barber: {{ $review->barber->name }}
-                                    @else
-                                        Layanan Home Service CUKON
-                                    @endif
+                                <p class="font-semibold text-white text-[15px]">{{ $review->customer_name }}</p>
+                                <p class="mt-1 text-xs text-gold-400 font-medium">
+                                    {{ $review->meta_line }}
                                 </p>
-                                <span class="mt-3 inline-flex items-center gap-1.5 text-xs text-white/50">
-                                    <iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon>
-                                    <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
-                                    <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
-                                </span>
+                                <div class="mt-3 flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex items-center gap-1.5 text-xs text-white/50">
+                                        <iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon>
+                                        <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
+                                    </span>
+                                    @if($review->is_priority)
+                                        <span class="inline-flex items-center gap-1 rounded-full border border-gold-500/40 bg-gold-500/10 px-2 py-0.5 text-[10px] font-bold text-gold-400">
+                                            <span>👑</span>
+                                            <span x-show="currentLang === 'id'" x-cloak>Member Prioritas</span>
+                                            <span x-show="currentLang === 'en'" x-cloak>Priority Member</span>
+                                        </span>
+                                    @endif
+                                </div>
                             </div>
                         </article>
                     @endforeach
                 </div>
             @else
-                <!-- Default Curated Testimonials (Fallback Otomatis Jika Belum Ada Ulasan di Database) -->
+                <!-- Default Curated Testimonials (Format Layanan & Wilayah Sesuai Pola Transaksi Asli) -->
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
                     <article class="flex h-full flex-col rounded-2xl border border-border bg-dark p-7 transition-colors duration-300 hover:border-gold-500/50 sm:p-8">
                         <div class="mb-5 flex gap-1 text-xl tracking-widest text-gold-500" aria-label="Rating 5 dari 5">★ ★ ★ ★ ★</div>
                         <blockquote class="flex-grow text-[14px] font-light leading-7 text-white/70">“Potongan rambut sangat rapi dan barber datang tepat waktu. Saya tidak perlu lagi buang waktu di jalan atau antre di barbershop saat akhir pekan.”</blockquote>
                         <div class="mt-7 border-t border-border pt-5">
-                            <p class="font-semibold text-white">Hendrawan S.</p>
-                            <p class="mt-1 text-sm text-gold-500">Pengusaha / Entrepreneur</p>
-                            <span class="mt-3 inline-flex items-center gap-1.5 text-xs text-white/50">
-                                <iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon>
-                                <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
-                                <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
-                            </span>
+                            <p class="font-semibold text-white text-[15px]">Hendrawan S.</p>
+                            <p class="mt-1 text-xs text-gold-400 font-medium">Cukur Reguler • Panjalu</p>
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 text-xs text-white/50">
+                                    <iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon>
+                                    <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
+                                </span>
+                            </div>
                         </div>
                     </article>
 
@@ -1464,13 +1471,15 @@
                         <div class="mb-5 flex gap-1 text-xl tracking-widest text-gold-500" aria-label="Rating 5 dari 5">★ ★ ★ ★ ★</div>
                         <blockquote class="flex-grow text-[14px] font-light leading-7 text-white/70">“Standar kebersihan peralatannya luar biasa, semua steril berstandar medis. Pengalaman potong rambut privat di rumah yang benar-benar sekelas salon bintang lima.”</blockquote>
                         <div class="mt-7 border-t border-border pt-5">
-                            <p class="font-semibold text-white">dr. Arya Pratama</p>
-                            <p class="mt-1 text-sm text-gold-500">Dokter Spesialis</p>
-                            <span class="mt-3 inline-flex items-center gap-1.5 text-xs text-white/50">
-                                <iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon>
-                                <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
-                                <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
-                            </span>
+                            <p class="font-semibold text-white text-[15px]">dr. Arya Pratama</p>
+                            <p class="mt-1 text-xs text-gold-400 font-medium">Cukur + Cuci Rambut • Ciamis</p>
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 text-xs text-white/50">
+                                    <iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon>
+                                    <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
+                                </span>
+                            </div>
                         </div>
                     </article>
 
@@ -1478,13 +1487,20 @@
                         <div class="mb-5 flex gap-1 text-xl tracking-widest text-gold-500" aria-label="Rating 5 dari 5">★ ★ ★ ★ ★</div>
                         <blockquote class="flex-grow text-[14px] font-light leading-7 text-white/70">“Fitur CUKON Prioritas sangat hemat, bebas biaya transport dan dapat diskon 10%. Barbernya ramah, sopan, dan paham betul gaya rambut yang pas dengan bentuk wajah.”</blockquote>
                         <div class="mt-7 border-t border-border pt-5">
-                            <p class="font-semibold text-white">Dimas Wicaksono</p>
-                            <p class="mt-1 text-sm text-gold-500">Tech Professional</p>
-                            <span class="mt-3 inline-flex items-center gap-1.5 text-xs text-white/50">
-                                <iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon>
-                                <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
-                                <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
-                            </span>
+                            <p class="font-semibold text-white text-[15px]">Dimas Wicaksono</p>
+                            <p class="mt-1 text-xs text-gold-400 font-medium">Penataan Rambut + Pomade • Tasikmalaya</p>
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 text-xs text-white/50">
+                                    <iconify-icon icon="solar:verified-check-bold" class="text-gold-500"></iconify-icon>
+                                    <span x-show="currentLang === 'id'" x-cloak>Pelanggan Terverifikasi</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Verified Customer</span>
+                                </span>
+                                <span class="inline-flex items-center gap-1 rounded-full border border-gold-500/40 bg-gold-500/10 px-2 py-0.5 text-[10px] font-bold text-gold-400">
+                                    <span>👑</span>
+                                    <span x-show="currentLang === 'id'" x-cloak>Member Prioritas</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Priority Member</span>
+                                </span>
+                            </div>
                         </div>
                     </article>
                 </div>
