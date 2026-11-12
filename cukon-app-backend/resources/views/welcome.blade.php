@@ -1676,8 +1676,8 @@
                                 <span x-show="currentLang === 'en'" x-cloak>Have more questions about CUKON service?</span>
                             </h4>
                             <p class="text-xs sm:text-sm text-white/60 font-light mt-1">
-                                <span x-show="currentLang === 'id'" x-cloak>Tim Customer Care kami siap membantu menjawab dan memberikan konsultasi setiap hari.</span>
-                                <span x-show="currentLang === 'en'" x-cloak>Our Customer Care team is ready to assist and answer your questions daily.</span>
+                                <span x-show="currentLang === 'id'" x-cloak>Tim Customer Service kami siap membantu menjawab dan memberikan konsultasi setiap hari.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Our Customer Service team is ready to assist and answer your questions daily.</span>
                             </p>
                         </div>
                     </div>
