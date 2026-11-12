@@ -863,7 +863,7 @@
                             <span class="inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/10 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.16em] text-gold-400 backdrop-blur-md uppercase">
                                 <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
                                 <span x-show="currentLang === 'id'" x-cloak>✦ SEGERA HADIR • PROGRAM EKSKLUSIF</span>
-                                <span x-show="currentLang === 'en'" x-cloak>✦ COMING SOON • EXCLUSIVE CLUB</span>
+                                <span x-show="currentLang === 'en'" x-cloak>✦ COMING SOON • EXCLUSIVE PROGRAM</span>
                             </span>
                             <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/70">
                                 <iconify-icon icon="solar:clock-circle-bold" class="text-gold-400 text-xs"></iconify-icon>
@@ -873,13 +873,13 @@
                         </div>
 
                         <h3 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-white leading-tight">
-                            <span x-show="currentLang === 'id'" x-cloak>CUKON Prioritas VIP Club</span>
-                            <span x-show="currentLang === 'en'" x-cloak>CUKON Priority VIP Club</span>
+                            <span x-show="currentLang === 'id'" x-cloak>CUKON Prioritas</span>
+                            <span x-show="currentLang === 'en'" x-cloak>CUKON Priority</span>
                         </h3>
                         
                         <p class="mt-3 text-[15px] sm:text-base leading-relaxed text-gold-400/90 font-light max-w-xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Program loyalitas khusus bagi pelanggan setia. Nikmati Bebas Biaya Transport Rp 0 dan diskon otomatis di setiap pemesanan.</span>
-                            <span x-show="currentLang === 'en'" x-cloak>An exclusive loyalty program for valued clients. Enjoy Rp 0 Transport Fee and automatic discounts on every appointment.</span>
+                            <span x-show="currentLang === 'id'" x-cloak>Program loyalitas khusus bagi pelanggan setia. Nikmati Bebas Biaya Transport Rp 0 & Diskon 10% Semua Layanan.</span>
+                            <span x-show="currentLang === 'en'" x-cloak>Exclusive loyalty program for valued clients. Enjoy Rp 0 Delivery Fee & 10% Discount on All Services.</span>
                         </p>
 
                         <!-- 3 Cards Benefit (Glassmorphism) -->
@@ -967,8 +967,8 @@
                                     <iconify-icon icon="solar:wifi-router-minimalistic-bold" class="text-gold-400/70 text-lg rotate-90"></iconify-icon>
                                 </div>
                                 <div class="text-right">
-                                    <span class="block text-[11px] font-bold tracking-[0.2em] uppercase text-gold-400">CUKON VIP</span>
-                                    <span class="block text-[9px] font-mono tracking-wider text-white/40">BLACK TIER</span>
+                                    <span class="block text-[11px] font-bold tracking-[0.2em] uppercase text-gold-400">CUKON PRIORITAS</span>
+                                    <span class="block text-[9px] font-mono tracking-wider text-white/40">KARTU PRIORITAS</span>
                                 </div>
                             </div>
 
