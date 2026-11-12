@@ -1747,6 +1747,17 @@
                             <iconify-icon icon="bxl:whatsapp" class="text-lg"></iconify-icon>
                         </a>
                     </div>
+
+                    <!-- Didukung Oleh (Supported by Cogline) -->
+                    <div class="pt-4 border-t border-white/10">
+                        <span class="text-[11px] font-bold tracking-[0.18em] text-white/50 uppercase block mb-2.5">
+                            <span x-show="currentLang === 'id'" x-cloak>DIDUKUNG OLEH</span>
+                            <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
+                        </span>
+                        <a href="https://cgn.my.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-2xl bg-white px-5 py-2.5 shadow-md transition-all hover:scale-105 hover:shadow-lg">
+                            <img src="/assets/cogline_logo_2x.png" alt="COGLINE - Line of Future" class="h-6 w-auto object-contain">
+                        </a>
+                    </div>
                 </div>
                 
                 <!-- KOLOM 2: QUICK NAVIGATION (2 COLS) -->
