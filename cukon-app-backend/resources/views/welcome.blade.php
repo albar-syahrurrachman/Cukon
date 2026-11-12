@@ -1005,22 +1005,213 @@
         </div>
     </section>
 
-    <!-- Service Area Section -->
-    <section id="area-layanan" class="border-b border-border bg-panel py-20">
-        <div class="mx-auto max-w-[1100px] px-6 text-center lg:px-10">
-            <span class="mb-4 block text-[12px] font-medium uppercase tracking-[0.2em] text-gold-500">
-                <span x-show="currentLang === 'id'" x-cloak>JANGKAUAN ON-DEMAND</span><span x-show="currentLang === 'en'" x-cloak>ON-DEMAND COVERAGE</span>
-            </span>
-            <h2 class="font-serif text-3xl font-medium leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-                <span x-show="currentLang === 'id'" x-cloak>Barber Profesional Siap Tiba di Depan Pintu Anda</span><span x-show="currentLang === 'en'" x-cloak>Professional Barbers Ready at Your Doorstep</span>
-            </h2>
-            <p class="mx-auto mt-6 max-w-3xl text-[15px] font-light leading-7 text-white/60 sm:text-base">
-                Melayani panggilan langsung ke Rumah, Kantor, Apartemen, dan Hotel di wilayah Panjalu, Ciamis, Tasikmalaya, dan sekitarnya.
-            </p>
-            <div class="mt-8 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-medium text-emerald-300">
-                <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]"></span>
-                Barber Terdekat Tersedia &amp; Siap Meluncur
+    <!-- Service Area & Coverage Section (Upgraded Luxury On-Demand Hub) -->
+    <section id="area-layanan" class="relative border-b border-border bg-[#0d0d10] py-24 sm:py-28 overflow-hidden">
+        <!-- Ambient Background Glows -->
+        <div class="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gold-500/10 blur-[130px] rounded-full"></div>
+        <div class="pointer-events-none absolute -bottom-40 right-10 w-96 h-96 bg-gold-500/5 blur-[120px] rounded-full"></div>
+
+        <div class="relative mx-auto max-w-[1300px] px-6 lg:px-10">
+            <!-- Header Section -->
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.18em] text-gold-400 uppercase backdrop-blur-md mb-4">
+                    <iconify-icon icon="solar:map-point-wave-bold" class="text-sm"></iconify-icon>
+                    <span x-show="currentLang === 'id'" x-cloak>Jangkauan Layanan On-Demand</span>
+                    <span x-show="currentLang === 'en'" x-cloak>On-Demand Coverage &amp; Venues</span>
+                </div>
+                
+                <h2 class="font-serif text-3xl font-medium leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                    <span x-show="currentLang === 'id'" x-cloak>Barber Profesional Siap Tiba di Depan Pintu Anda</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Professional Barbers Ready at Your Doorstep</span>
+                </h2>
+                
+                <p class="mt-4 text-[15px] sm:text-base leading-relaxed text-white/60 font-light">
+                    <span x-show="currentLang === 'id'" x-cloak>Nikmati pengalaman pangkas rambut privat bintang lima tanpa perlu keluar rumah atau mengantre. Barber kami siap meluncur langsung ke berbagai lokasi pilihan Anda.</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Enjoy a private 5-star grooming experience without leaving your comfort. Our barbers dispatch directly to your preferred location.</span>
+                </p>
+
+                <!-- Live Radar Status Pill -->
+                <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                    <div class="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-300 shadow-[0_0_20px_rgba(52,211,153,0.15)]">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        <span x-show="currentLang === 'id'" x-cloak>Radar Barber Terdekat Aktif</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Nearby Barbers Available</span>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-light text-white/70">
+                        <iconify-icon icon="solar:clock-circle-bold" class="text-gold-400 text-sm"></iconify-icon>
+                        <span x-show="currentLang === 'id'" x-cloak>Estimasi Tiba: <strong>15 &ndash; 35 Menit</strong></span>
+                        <span x-show="currentLang === 'en'" x-cloak>Estimated Arrival: <strong>15 &ndash; 35 Mins</strong></span>
+                    </div>
+                </div>
             </div>
+
+            <!-- Wilayah Operasional (Coverage Hub Chips) -->
+            <div class="mt-12 text-center">
+                <span class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-500/80 mb-3.5">
+                    <span x-show="currentLang === 'id'" x-cloak>Wilayah Operasional Aktif</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Active Operational Cities</span>
+                </span>
+
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <div class="inline-flex items-center gap-2 rounded-xl border border-gold-500/40 bg-gold-500/10 px-4 py-2.5 text-xs font-semibold text-gold-300">
+                        <iconify-icon icon="solar:map-pin-bold" class="text-gold-400 text-base"></iconify-icon>
+                        <span>Panjalu</span>
+                        <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200">
+                            <span x-show="currentLang === 'id'" x-cloak>Pusat Layanan</span>
+                            <span x-show="currentLang === 'en'" x-cloak>Primary Hub</span>
+                        </span>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-white/90">
+                        <iconify-icon icon="solar:map-pin-bold" class="text-gold-400 text-base"></iconify-icon>
+                        <span>Ciamis &amp; Sekitarnya</span>
+                        <span class="text-[10px] uppercase font-light text-white/40">Jangkauan Luas</span>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-white/90">
+                        <iconify-icon icon="solar:map-pin-bold" class="text-gold-400 text-base"></iconify-icon>
+                        <span>Tasikmalaya &amp; Sekitarnya</span>
+                        <span class="text-[10px] uppercase font-light text-white/40">Area Sekitar</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Venue Cards Grid (Luxury Dark Cards) -->
+            <div class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Venue 1: Rumah -->
+                <div class="group relative rounded-2xl border border-white/10 bg-gradient-to-b from-[#141418] to-[#0c0c0f] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/50 hover:shadow-[0_15px_35px_rgba(200,166,90,0.12)]">
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-400 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 group-hover:bg-gold-500 group-hover:text-black transition-all duration-300">
+                        <iconify-icon icon="solar:home-smile-bold"></iconify-icon>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400/90 mb-1.5 block">
+                        <span x-show="currentLang === 'id'" x-cloak>Hunian Pribadi</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Private Residence</span>
+                    </span>
+                    <h3 class="font-serif text-lg font-medium text-white mb-2">
+                        <span x-show="currentLang === 'id'" x-cloak>Rumah &amp; Kediaman</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Home &amp; Family</span>
+                    </h3>
+                    <p class="text-[13px] text-white/60 font-light leading-relaxed">
+                        <span x-show="currentLang === 'id'" x-cloak>Pangkas santai di ruang keluarga tanpa repot antre, macet, atau keluar rumah.</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Relaxed haircuts in your living room without traffic or barbershop waiting lines.</span>
+                    </p>
+                </div>
+
+                <!-- Venue 2: Kantor -->
+                <div class="group relative rounded-2xl border border-white/10 bg-gradient-to-b from-[#141418] to-[#0c0c0f] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/50 hover:shadow-[0_15px_35px_rgba(200,166,90,0.12)]">
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-400 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 group-hover:bg-gold-500 group-hover:text-black transition-all duration-300">
+                        <iconify-icon icon="solar:buildings-bold"></iconify-icon>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400/90 mb-1.5 block">
+                        <span x-show="currentLang === 'id'" x-cloak>Ruang Kerja</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Workplace</span>
+                    </span>
+                    <h3 class="font-serif text-lg font-medium text-white mb-2">
+                        <span x-show="currentLang === 'id'" x-cloak>Kantor &amp; Co-Working</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Office &amp; Co-Working</span>
+                    </h3>
+                    <p class="text-[13px] text-white/60 font-light leading-relaxed">
+                        <span x-show="currentLang === 'id'" x-cloak>Tampil prima sebelum meeting penting atau presentasi tanpa meninggalkan meja kerja.</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Look sharp before important meetings or presentations without leaving your desk.</span>
+                    </p>
+                </div>
+
+                <!-- Venue 3: Apartemen & Kost -->
+                <div class="group relative rounded-2xl border border-white/10 bg-gradient-to-b from-[#141418] to-[#0c0c0f] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/50 hover:shadow-[0_15px_35px_rgba(200,166,90,0.12)]">
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-400 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 group-hover:bg-gold-500 group-hover:text-black transition-all duration-300">
+                        <iconify-icon icon="solar:city-bold"></iconify-icon>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400/90 mb-1.5 block">
+                        <span x-show="currentLang === 'id'" x-cloak>Praktis &amp; Privat</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Private Unit</span>
+                    </span>
+                    <h3 class="font-serif text-lg font-medium text-white mb-2">
+                        <span x-show="currentLang === 'id'" x-cloak>Apartemen &amp; Kost</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Apartment &amp; Studio</span>
+                    </h3>
+                    <p class="text-[13px] text-white/60 font-light leading-relaxed">
+                        <span x-show="currentLang === 'id'" x-cloak>Barber tiba langsung ke unit Anda dengan peralatan steril dan jaminan kebersihan total.</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Barber arrives directly at your unit with fully sterile tools and a clean-up guarantee.</span>
+                    </p>
+                </div>
+
+                <!-- Venue 4: Hotel & Penginapan -->
+                <div class="group relative rounded-2xl border border-white/10 bg-gradient-to-b from-[#141418] to-[#0c0c0f] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/50 hover:shadow-[0_15px_35px_rgba(200,166,90,0.12)]">
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-400 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 group-hover:bg-gold-500 group-hover:text-black transition-all duration-300">
+                        <iconify-icon icon="solar:bed-bold"></iconify-icon>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400/90 mb-1.5 block">
+                        <span x-show="currentLang === 'id'" x-cloak>Staycation &amp; Wisata</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Travel &amp; Staycation</span>
+                    </span>
+                    <h3 class="font-serif text-lg font-medium text-white mb-2">
+                        <span x-show="currentLang === 'id'" x-cloak>Hotel &amp; Penginapan</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Hotels &amp; Resorts</span>
+                    </h3>
+                    <p class="text-[13px] text-white/60 font-light leading-relaxed">
+                        <span x-show="currentLang === 'id'" x-cloak>Layanan grooming personal saat sedang dinas luar kota atau staycation di kamar hotel.</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Personal grooming session right inside your hotel room during leisure or business trips.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bottom Quality & Hygiene Assurance Strip -->
+            <div class="mt-12 rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-6 backdrop-blur-md">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center sm:text-left">
+                    <div class="flex items-center gap-3.5 justify-center sm:justify-start">
+                        <div class="w-10 h-10 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center shrink-0">
+                            <iconify-icon icon="solar:broom-bold" class="text-xl"></iconify-icon>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">
+                                <span x-show="currentLang === 'id'" x-cloak>Pembersihan Tuntas</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Mess-Free Guarantee</span>
+                            </h4>
+                            <p class="text-xs text-white/50 font-light">
+                                <span x-show="currentLang === 'id'" x-cloak>Sisa rambut dibersihkan hingga rapi</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Cleaned up spotlessly after grooming</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3.5 justify-center sm:justify-start">
+                        <div class="w-10 h-10 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center shrink-0">
+                            <iconify-icon icon="solar:shield-check-bold" class="text-xl"></iconify-icon>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">
+                                <span x-show="currentLang === 'id'" x-cloak>Peralatan Steril Medis</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Sanitized Equipment</span>
+                            </h4>
+                            <p class="text-xs text-white/50 font-light">
+                                <span x-show="currentLang === 'id'" x-cloak>Silet baru sekali pakai &amp; disinfeksi</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Fresh blade for each client &amp; UV sterilized</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3.5 justify-center sm:justify-start">
+                        <div class="w-10 h-10 rounded-xl bg-gold-500/10 text-gold-400 flex items-center justify-center shrink-0">
+                            <iconify-icon icon="solar:user-check-bold" class="text-xl"></iconify-icon>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">
+                                <span x-show="currentLang === 'id'" x-cloak>Barber Terverifikasi</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Screened Professionals</span>
+                            </h4>
+                            <p class="text-xs text-white/50 font-light">
+                                <span x-show="currentLang === 'id'" x-cloak>Tersertifikasi, sopan, dan beretika</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Skilled, polite, and background-checked</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </section>
 
