@@ -1558,37 +1558,139 @@
         </div>
     </section>
 
-    <!-- FAQ Section -->
-    <section id="faq" class="py-24 bg-panel border-b border-border">
-        <div class="max-w-4xl mx-auto px-6 lg:px-10">
-            <div class="text-center mb-16">
-                <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-white mb-6">
-                    <span x-show="currentLang === 'id'" x-cloak>Pertanyaan yang Sering Diajukan</span><span x-show="currentLang === 'en'" x-cloak>Frequently Asked Questions</span>
+    <!-- Upgraded Executive FAQ Section (Sesuai Sistem CUKON) -->
+    <section id="faq" class="relative py-24 sm:py-32 bg-[#0c0c0f] border-b border-border overflow-hidden">
+        <!-- Ambient Background Glow -->
+        <div class="pointer-events-none absolute -left-28 top-1/2 -translate-y-1/2 h-96 w-96 rounded-full bg-gold-500/10 blur-[130px]"></div>
+
+        <div class="relative max-w-4xl mx-auto px-6 lg:px-10">
+            <!-- Header Section -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <div class="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.18em] text-gold-400 uppercase backdrop-blur-md mb-4">
+                    <iconify-icon icon="solar:question-circle-bold" class="text-sm"></iconify-icon>
+                    <span x-show="currentLang === 'id'" x-cloak>Pertanyaan yang Sering Diajukan</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Frequently Asked Questions</span>
+                </div>
+
+                <h2 class="font-serif text-3xl font-medium tracking-tight text-white sm:text-4xl lg:text-5xl">
+                    <span x-show="currentLang === 'id'" x-cloak>Informasi &amp; Panduan Layanan CUKON</span>
+                    <span x-show="currentLang === 'en'" x-cloak>CUKON Service Guide &amp; Answers</span>
                 </h2>
-                <div class="w-12 h-[1px] bg-gold-500 mx-auto"></div>
+
+                <p class="mt-4 text-[15px] sm:text-base leading-relaxed text-white/60 font-light">
+                    <span x-show="currentLang === 'id'" x-cloak>Segala hal yang perlu Anda ketahui tentang pemesanan barber panggilan, kebersihan peralatan, dan kenyamanan pangkas rambut langsung di tempat Anda.</span>
+                    <span x-show="currentLang === 'en'" x-cloak>Everything you need to know about booking our mobile barbers, hygienic equipment standards, and on-demand grooming.</span>
+                </p>
             </div>
+
             @php
-                $faqDefaults = [
-                    1 => ['q' => 'Bagaimana cara memesan barber CUKON ke rumah atau kantor?', 'a' => 'Unduh aplikasi CUKON di ponsel Anda, pilih layanan yang Anda butuhkan, tentukan alamat lokasi pemesanan, dan sistem cerdas kami akan langsung mencocokkan barber profesional terdekat yang siap meluncur ke tempat Anda.'],
-                    2 => ['q' => 'Apakah barber membawa seluruh peralatan dan perlengkapan sendiri?', 'a' => 'Ya, seluruh mitra barber CUKON dibekali perlengkapan standar barbershop premium lengkap (clipper mesin, gunting presisi, handuk hangat, cape pelindung, dan alas potong). Seluruh alat disterilkan secara higienis sebelum dan sesudah layanan.'],
-                    3 => ['q' => 'Berapa lama estimasi waktu tunggu hingga barber tiba di lokasi?', 'a' => 'Rata-rata barber tiba dalam waktu 15 hingga 30 menit setelah pesanan diterima, bergantung pada radius jarak lokasi Anda dari posisi barber terdekat.'],
-                    4 => ['q' => 'Apa saja metode pembayaran yang tersedia di CUKON?', 'a' => 'Anda dapat melakukan pembayaran langsung secara tunai kepada barber setelah layanan selesai, maupun transfer/pembayaran digital sesuai nominal resmi pesanan yang tertera di aplikasi tanpa biaya tersembunyi.'],
+                $systemFaqs = [
+                    [
+                        'id' => '01',
+                        'q_id' => 'Bagaimana cara memesan barber CUKON ke rumah atau kantor?',
+                        'a_id' => 'Sangat praktis! Cukup unduh aplikasi CUKON di ponsel Android Anda, pilih paket pangkas atau grooming yang diinginkan, lalu tentukan titik alamat lokasi Anda. Sistem aplikasi CUKON akan langsung mencocokkan mitra barber resmi dan terverifikasi terdekat yang siap meluncur ke lokasi Anda.',
+                        'q_en' => 'How do I book a CUKON barber to my home or office?',
+                        'a_en' => 'It is effortless! Simply download the CUKON app on your Android smartphone, choose your desired grooming package, and pin your location. Our app automatically pairs you with the closest verified certified barber ready to arrive at your door.'
+                    ],
+                    [
+                        'id' => '02',
+                        'q_id' => 'Apakah kebersihan alat dan silet terjamin higienis?',
+                        'a_id' => '100% higienis dan terstandarisasi. Silet cukur yang digunakan selalu baru dan dibuka dari segel kemasannya langsung di depan Anda (hanya sekali pakai). Seluruh mesin clipper, gunting presisi, dan sisir selalu disterilkan secara menyeluruh sebelum dan sesudah melayani setiap pelanggan.',
+                        'q_en' => 'Are the barber tools and razor blades strictly hygienic?',
+                        'a_en' => '100% hygienic and standardized. Single-use razor blades are always unsealed in front of your eyes. All clippers, shears, and combs undergo thorough sterilization before and after each service.'
+                    ],
+                    [
+                        'id' => '03',
+                        'q_id' => 'Apakah saya perlu menyiapkan tempat atau membersihkan sisa rambut?',
+                        'a_id' => 'Anda tidak perlu repot sama sekali. Mitra barber CUKON membawa perlengkapan lengkap dari rumah, termasuk alas lantai anti-kotor (grooming mat), kain penutup pelanggan (cape), dan handuk higienis. Setelah treatment selesai, barber akan membersihkan kembali area kerja hingga bersih dan rapi seperti semula.',
+                        'q_en' => 'Do I need to prepare a dedicated area or clean up haircut debris?',
+                        'a_en' => 'Not at all. Every CUKON barber brings a full kit including a floor protective grooming mat, cape, and clean towels. Once finished, the barber sweeps and tidies up the entire area back to pristine condition.'
+                    ],
+                    [
+                        'id' => '04',
+                        'q_id' => 'Wilayah mana saja yang saat ini sudah dilayani oleh CUKON?',
+                        'a_id' => 'Saat ini CUKON aktif melayani pemesanan di wilayah Panjalu (sebagai pusat operasional utama), area Kabupaten Ciamis dan sekitarnya, serta Kota/Kabupaten Tasikmalaya dan sekitarnya. Kami terus memperluas jaringan mitra barber kami ke area-area lainnya.',
+                        'q_en' => 'Which cities and areas are currently covered by CUKON?',
+                        'a_en' => 'CUKON is actively available in Panjalu (our primary operations hub), Ciamis regency & surroundings, and Tasikmalaya city/regency. We are continuously expanding our barber network across more regions.'
+                    ],
+                    [
+                        'id' => '05',
+                        'q_id' => 'Apa saja metode pembayaran yang diterima di sistem CUKON?',
+                        'a_id' => 'Pembayaran sangat fleksibel dan transparan: Anda dapat membayar secara Tunai (Cash) langsung kepada barber setelah pangkas selesai, Transfer Bank digital, maupun menggunakan Saldo Dompet CUKON (Wallet) pada aplikasi resmi tanpa biaya tersembunyi.',
+                        'q_en' => 'What payment methods are supported in the CUKON system?',
+                        'a_en' => 'Payments are completely flexible and transparent: Cash directly to the barber upon completion, Digital Bank Transfer, or via your CUKON in-app Wallet, with no hidden charges.'
+                    ],
                 ];
             @endphp
+
+            <!-- Interactive Accordion Cards -->
             <div class="space-y-4">
-                @for($i=1; $i<=4; $i++)
-                    <div x-data="{ expanded: false }" class="overflow-hidden rounded-xl border border-border bg-dark transition-all duration-300 hover:border-gold-500/50">
-                        <button type="button" @click="expanded = !expanded" :aria-expanded="expanded.toString()" class="flex w-full items-center justify-between px-6 py-6 text-left focus:outline-none lg:px-8">
-                            <span class="pr-4 text-[15px] font-medium text-white lg:text-[16px]">{{ !empty($cms["faq_{$i}_q"]) ? $cms["faq_{$i}_q"] : $faqDefaults[$i]['q'] }}</span>
-                            <iconify-icon :icon="expanded ? 'solar:alt-arrow-up-linear' : 'solar:alt-arrow-down-linear'" class="shrink-0 text-2xl text-gold-500 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></iconify-icon>
+                @foreach($systemFaqs as $faq)
+                    <div x-data="{ expanded: false }" 
+                         class="overflow-hidden rounded-2xl border transition-all duration-300"
+                         :class="expanded ? 'border-gold-500/60 bg-[#16161c] shadow-[0_12px_35px_rgba(200,166,90,0.12)]' : 'border-white/10 bg-[#121216]/85 hover:border-gold-500/40 hover:bg-[#141419]'">
+                        
+                        <button type="button" 
+                                @click="expanded = !expanded" 
+                                :aria-expanded="expanded.toString()" 
+                                class="flex w-full items-center justify-between p-5 sm:p-6 text-left focus:outline-none gap-4">
+                            
+                            <div class="flex items-center gap-3.5 sm:gap-4 flex-1">
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-colors"
+                                      :class="expanded ? 'bg-gold-500 text-black' : 'bg-white/5 border border-white/10 text-gold-400'">
+                                    {{ $faq['id'] }}
+                                </span>
+                                <span class="text-[15px] sm:text-base font-medium text-white transition-colors"
+                                      :class="expanded ? 'text-gold-200' : 'group-hover:text-white'">
+                                    <span x-show="currentLang === 'id'" x-cloak>{{ $faq['q_id'] }}</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>{{ $faq['q_en'] }}</span>
+                                </span>
+                            </div>
+
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300"
+                                 :class="expanded ? 'border-gold-500/50 bg-gold-500/20 text-gold-400 rotate-180' : 'border-white/10 bg-white/5 text-white/50'">
+                                <iconify-icon icon="solar:alt-arrow-down-linear" class="text-lg"></iconify-icon>
+                            </div>
                         </button>
-                        <div x-show="expanded" x-transition>
-                            <div class="px-6 pb-6 text-[14px] font-light leading-[1.7] text-white/60 lg:px-8">
-                                {{ !empty($cms["faq_{$i}_a"]) ? $cms["faq_{$i}_a"] : $faqDefaults[$i]['a'] }}
+
+                        <div x-show="expanded" x-collapse x-cloak>
+                            <div class="border-t border-white/5 px-6 pb-6 pt-4 text-[14px] sm:text-[14.5px] font-light leading-relaxed text-white/70">
+                                <p x-show="currentLang === 'id'" x-cloak>{{ $faq['a_id'] }}</p>
+                                <p x-show="currentLang === 'en'" x-cloak>{{ $faq['a_en'] }}</p>
                             </div>
                         </div>
                     </div>
-                @endfor
+                @endforeach
+            </div>
+
+            <!-- WhatsApp Help Callout Card -->
+            <div class="mt-12 rounded-2xl border border-gold-500/30 bg-gradient-to-r from-gold-500/10 via-black/40 to-transparent p-6 sm:p-8 backdrop-blur-md">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div class="flex items-center gap-4 text-center sm:text-left">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 text-2xl shadow-lg">
+                            <iconify-icon icon="solar:chat-round-dots-bold"></iconify-icon>
+                        </div>
+                        <div>
+                            <h4 class="text-base sm:text-lg font-semibold text-white">
+                                <span x-show="currentLang === 'id'" x-cloak>Masih punya pertanyaan lain seputar layanan CUKON?</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Have more questions about CUKON service?</span>
+                            </h4>
+                            <p class="text-xs sm:text-sm text-white/60 font-light mt-1">
+                                <span x-show="currentLang === 'id'" x-cloak>Tim Customer Care kami siap membantu menjawab dan memberikan konsultasi setiap hari.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Our Customer Care team is ready to assist and answer your questions daily.</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <a href="https://wa.me/6281990608817?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20layanan%20cukur%20ke%20rumah" 
+                       target="_blank" 
+                       rel="noopener noreferrer" 
+                       class="shrink-0 inline-flex items-center gap-2.5 rounded-xl bg-emerald-500 px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-lg transition-all hover:bg-emerald-600 hover:scale-[1.02]">
+                        <iconify-icon icon="bxl:whatsapp" class="text-lg"></iconify-icon>
+                        <span x-show="currentLang === 'id'" x-cloak>Tanya CS via WhatsApp</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Chat with CS on WhatsApp</span>
+                    </a>
+                </div>
             </div>
         </div>
     </section>
