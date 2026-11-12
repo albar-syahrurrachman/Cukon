@@ -1747,17 +1747,6 @@
                             <iconify-icon icon="bxl:whatsapp" class="text-lg"></iconify-icon>
                         </a>
                     </div>
-
-                    <!-- Didukung Oleh (Supported by Cogline) -->
-                    <div class="pt-4 border-t border-white/10">
-                        <span class="text-[11px] font-bold tracking-[0.18em] text-white/50 uppercase block mb-2.5">
-                            <span x-show="currentLang === 'id'" x-cloak>DIDUKUNG OLEH</span>
-                            <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
-                        </span>
-                        <a href="https://cgn.my.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-2xl bg-white px-5 py-2.5 shadow-md transition-all hover:scale-105 hover:shadow-lg">
-                            <img src="/assets/cogline_logo_2x.png" alt="COGLINE - Line of Future" class="h-6 w-auto object-contain">
-                        </a>
-                    </div>
                 </div>
                 
                 <!-- KOLOM 2: QUICK NAVIGATION (2 COLS) -->
@@ -1840,39 +1829,24 @@
                     </ul>
                 </div>
 
-                <!-- KOLOM 4: KARTU APLIKASI & JANGKAUAN WILAYAH (3 COLS) -->
+                <!-- KOLOM 4: DIDUKUNG OLEH (3 COLS) -->
                 <div class="md:col-span-12 lg:col-span-3">
-                    <div class="rounded-2xl border border-gold-500/30 bg-[#121217]/90 p-5 backdrop-blur-md shadow-xl transition-all hover:border-gold-500/50">
-                        <div class="flex items-center gap-2.5 mb-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-gold-500 text-black flex items-center justify-center font-bold text-sm shadow">
-                                <iconify-icon icon="solar:smartphone-bold"></iconify-icon>
-                            </div>
-                            <div>
-                                <h5 class="text-sm font-bold text-white leading-tight">Aplikasi CUKON</h5>
-                                <p class="text-[11px] text-gold-400 font-light">On-Demand Mobile Barber</p>
-                            </div>
+                    <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span x-show="currentLang === 'id'" x-cloak>Didukung Oleh</span>
+                        <span x-show="currentLang === 'en'" x-cloak>Supported By</span>
+                    </h4>
+
+                    <a href="https://cgn.my.id" target="_blank" rel="noopener noreferrer" 
+                       class="group block rounded-2xl border border-white/10 bg-[#121217]/90 p-5 backdrop-blur-md shadow-xl transition-all hover:border-gold-500/50 hover:bg-[#15151c] hover:shadow-[0_12px_30px_rgba(200,166,90,0.12)]">
+                        <div class="flex items-center justify-center py-2">
+                            <img src="/assets/logo-cogline.png" alt="COGLINE - Line of Future" class="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
                         </div>
-
-                        <p class="text-[12px] text-white/60 font-light leading-relaxed mb-4">
-                            Pesan barber profesional ke rumah Anda tanpa macet dan tanpa antre.
-                        </p>
-
-                        <a href="{{ route('download.apk') }}" download="Cukon.apk" 
-                           class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-4 py-2.5 text-xs font-bold text-black transition-all hover:bg-white shadow-[0_4px_16px_rgba(200,166,90,0.22)]">
-                            <iconify-icon icon="solar:download-square-bold" class="text-sm"></iconify-icon>
-                            <span>Unduh Aplikasi (APK)</span>
-                        </a>
-
-                        <!-- Wilayah Jangkauan Aktif -->
-                        <div class="mt-4 pt-3.5 border-t border-white/10">
-                            <span class="text-[10px] uppercase font-bold tracking-wider text-white/40 block mb-2">Wilayah Layanan Aktif:</span>
-                            <div class="flex flex-wrap gap-1.5">
-                                <span class="px-2 py-0.5 rounded-md bg-white/5 text-[11px] font-medium text-white/75 border border-white/10">Panjalu</span>
-                                <span class="px-2 py-0.5 rounded-md bg-white/5 text-[11px] font-medium text-white/75 border border-white/10">Ciamis</span>
-                                <span class="px-2 py-0.5 rounded-md bg-white/5 text-[11px] font-medium text-white/75 border border-white/10">Tasikmalaya</span>
-                            </div>
+                        <div class="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-white/50 group-hover:text-gold-300 transition-colors">
+                            <span class="font-light text-[11.5px]">cgn.my.id</span>
+                            <span class="text-xs">↗</span>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
             </div>
