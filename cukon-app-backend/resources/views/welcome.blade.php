@@ -849,42 +849,159 @@
                 @endif
             </div>
 
-            <div class="relative mt-16 overflow-hidden rounded-3xl border border-gold-500/40 bg-gradient-to-br from-[#17140e] via-[#111111] to-black p-7 shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:p-10 lg:p-14">
-                <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold-500/10 blur-3xl"></div>
-                <div class="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-14">
-                    <div>
-                        <span class="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-2 text-[11px] font-semibold tracking-[0.14em] text-gold-500">
-                            <span x-show="currentLang === 'id'" x-cloak>👑 KEANGGOTAAN EKSKLUSIF</span><span x-show="currentLang === 'en'" x-cloak>👑 EXCLUSIVE MEMBERSHIP</span>
-                        </span>
-                        <h3 class="mt-6 font-serif text-3xl font-medium text-white sm:text-4xl">
-                            <span x-show="currentLang === 'id'" x-cloak>Gabung CUKON Prioritas!</span><span x-show="currentLang === 'en'" x-cloak>Join CUKON Priority!</span>
+            <!-- CUKON CLUB / VIP MEMBERSHIP SECTION (LUXURY EXECUTIVE DESIGN) -->
+            <div class="relative mt-20 overflow-hidden rounded-3xl border border-gold-500/40 bg-gradient-to-br from-[#18140f] via-[#101013] to-[#0a0a0c] p-7 sm:p-10 lg:p-12 shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+                <!-- Ambient luxury glow -->
+                <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold-500/15 blur-[120px]"></div>
+                <div class="pointer-events-none absolute -left-24 -bottom-24 h-72 w-72 rounded-full bg-gold-500/10 blur-[100px]"></div>
+
+                <div class="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+                    
+                    <!-- KIRI: KONTEN TEKS & BENEFIT -->
+                    <div class="lg:col-span-7">
+                        <div class="flex flex-wrap items-center gap-3 mb-5">
+                            <span class="inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/10 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.16em] text-gold-400 backdrop-blur-md uppercase">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
+                                <span x-show="currentLang === 'id'" x-cloak>✦ SEGERA HADIR • PROGRAM EKSKLUSIF</span>
+                                <span x-show="currentLang === 'en'" x-cloak>✦ COMING SOON • EXCLUSIVE CLUB</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/70">
+                                <iconify-icon icon="solar:clock-circle-bold" class="text-gold-400 text-xs"></iconify-icon>
+                                <span x-show="currentLang === 'id'" x-cloak>Tahap Finalisasi</span>
+                                <span x-show="currentLang === 'en'" x-cloak>In Final Development</span>
+                            </span>
+                        </div>
+
+                        <h3 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-white leading-tight">
+                            <span x-show="currentLang === 'id'" x-cloak>CUKON Prioritas VIP Club</span>
+                            <span x-show="currentLang === 'en'" x-cloak>CUKON Priority VIP Club</span>
                         </h3>
-                        <p class="mt-3 max-w-2xl text-lg leading-relaxed text-gold-500">
-                            <span x-show="currentLang === 'id'" x-cloak>Nikmati Bebas Biaya Transport Rp 0 &amp; Diskon 10% Semua Layanan.</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Enjoy Rp 0 Transport Fee &amp; 10% Off All Services.</span>
+                        
+                        <p class="mt-3 text-[15px] sm:text-base leading-relaxed text-gold-400/90 font-light max-w-xl">
+                            <span x-show="currentLang === 'id'" x-cloak>Program loyalitas khusus bagi pelanggan setia. Nikmati Bebas Biaya Transport Rp 0 dan diskon otomatis di setiap pemesanan.</span>
+                            <span x-show="currentLang === 'en'" x-cloak>An exclusive loyalty program for valued clients. Enjoy Rp 0 Transport Fee and automatic discounts on every appointment.</span>
                         </p>
 
-                        <ul class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-                            <li class="flex items-start gap-3">
-                                <iconify-icon icon="solar:check-circle-bold" class="mt-0.5 shrink-0 text-xl text-gold-500"></iconify-icon>
-                                <span class="text-sm leading-6 text-white/70"><strong class="block font-semibold text-white">Bebas Biaya Antar</strong>Gratis ongkos transport barber ke lokasi Anda tanpa syarat jarak minimum.</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <iconify-icon icon="solar:check-circle-bold" class="mt-0.5 shrink-0 text-xl text-gold-500"></iconify-icon>
-                                <span class="text-sm leading-6 text-white/70"><strong class="block font-semibold text-white">Diskon 10% Selamanya</strong>Potongan harga otomatis di setiap booking potong rambut dan grooming.</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <iconify-icon icon="solar:check-circle-bold" class="mt-0.5 shrink-0 text-xl text-gold-500"></iconify-icon>
-                                <span class="text-sm leading-6 text-white/70"><strong class="block font-semibold text-white">Slot Prioritas Utama</strong>Akses jadwal terdepan saat jam sibuk dan akhir pekan.</span>
-                            </li>
-                        </ul>
+                        <!-- 3 Cards Benefit (Glassmorphism) -->
+                        <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div class="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 transition-all duration-300 hover:border-gold-500/40 hover:bg-white/[0.05]">
+                                <div class="w-9 h-9 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center text-lg mb-3">
+                                    <iconify-icon icon="solar:scooter-bold"></iconify-icon>
+                                </div>
+                                <h4 class="font-semibold text-white text-[13px] mb-1">
+                                    <span x-show="currentLang === 'id'" x-cloak>Bebas Ongkir Rp 0</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Rp 0 Delivery Fee</span>
+                                </h4>
+                                <p class="text-[11.5px] text-white/60 leading-relaxed font-light">
+                                    <span x-show="currentLang === 'id'" x-cloak>Gratis biaya transport barber tanpa syarat jarak minimum.</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Free barber transport fee with no minimum distance.</span>
+                                </p>
+                            </div>
+
+                            <div class="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 transition-all duration-300 hover:border-gold-500/40 hover:bg-white/[0.05]">
+                                <div class="w-9 h-9 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center text-lg mb-3">
+                                    <iconify-icon icon="solar:tag-price-bold"></iconify-icon>
+                                </div>
+                                <h4 class="font-semibold text-white text-[13px] mb-1">
+                                    <span x-show="currentLang === 'id'" x-cloak>Diskon 10% Otomatis</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Auto 10% Discount</span>
+                                </h4>
+                                <p class="text-[11.5px] text-white/60 leading-relaxed font-light">
+                                    <span x-show="currentLang === 'id'" x-cloak>Potongan harga langsung di seluruh layanan cukur &amp; grooming.</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Instant discounts on all haircut &amp; grooming services.</span>
+                                </p>
+                            </div>
+
+                            <div class="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 transition-all duration-300 hover:border-gold-500/40 hover:bg-white/[0.05]">
+                                <div class="w-9 h-9 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center text-lg mb-3">
+                                    <iconify-icon icon="solar:crown-bold"></iconify-icon>
+                                </div>
+                                <h4 class="font-semibold text-white text-[13px] mb-1">
+                                    <span x-show="currentLang === 'id'" x-cloak>Slot Prioritas Utama</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Priority Booking Slot</span>
+                                </h4>
+                                <p class="text-[11.5px] text-white/60 leading-relaxed font-light">
+                                    <span x-show="currentLang === 'id'" x-cloak>Alokasi barber tercepat saat jam sibuk dan akhir pekan.</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>Instant barber priority allocation during peak hours.</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Catatan Profesional Transparan & CTA -->
+                        <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-6 border-t border-white/10">
+                            <a href="{{ route('download.apk') }}" download="Cukon.apk" class="inline-flex items-center justify-center gap-2.5 rounded-xl bg-gold-500 px-6 py-3.5 text-center text-sm font-bold text-black transition-all hover:bg-white shadow-[0_10px_25px_rgba(200,166,90,0.25)] hover:shadow-[0_10px_30px_rgba(255,255,255,0.3)]">
+                                <iconify-icon icon="solar:bell-bold" class="text-base"></iconify-icon>
+                                <span x-show="currentLang === 'id'" x-cloak>Nantikan di Aplikasi CUKON</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Stay Tuned in CUKON App</span>
+                            </a>
+                            <p class="text-[12px] text-white/50 font-light flex items-center gap-1.5">
+                                <iconify-icon icon="solar:shield-check-bold" class="text-gold-400 text-sm shrink-0"></iconify-icon>
+                                <span x-show="currentLang === 'id'" x-cloak>Segera diluncurkan untuk seluruh pengguna terdaftar di aplikasi.</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Coming soon for all registered users on the mobile app.</span>
+                            </p>
+                        </div>
                     </div>
-                    <a href="{{ route('download.apk') }}" download="Cukon.apk" class="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-gold-500 px-7 py-4 text-center text-sm font-bold text-black transition-colors hover:bg-white lg:max-w-[260px]">
-                        <span x-show="currentLang === 'id'" x-cloak>Aktifkan Cukon Prioritas di Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Activate Cukon Priority in App</span>
-                        <iconify-icon icon="solar:arrow-right-linear" class="shrink-0 text-xl"></iconify-icon>
-                    </a>
+
+                    <!-- KANAN: MOCKUP KARTU VIRTUAL VIP MEMBER (LUXURY 3D CARD) -->
+                    <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                        <div class="relative w-full max-w-[370px] aspect-[1.586/1] rounded-2xl bg-gradient-to-tr from-[#0a0a0d] via-[#1a1712] to-[#2b2416] border border-gold-500/40 p-6 shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(200,166,90,0.18)] flex flex-col justify-between overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:border-gold-400 group">
+                            <!-- Background card watermark & radial sheen -->
+                            <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-gold-500/10 blur-2xl group-hover:bg-gold-500/20 transition-all"></div>
+                            <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-black/40"></div>
+                            
+                            <!-- Card Header: Chip & Badge -->
+                            <div class="relative z-10 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <!-- EMV Chip Simulation -->
+                                    <div class="w-11 h-8 rounded-md bg-gradient-to-br from-[#ebd38d] via-[#b8862e] to-[#785412] p-[1px] shadow-sm">
+                                        <div class="w-full h-full rounded-[5px] bg-gradient-to-tr from-[#c8a65a] to-[#dfc480] grid grid-cols-3 grid-rows-2 gap-[2px] p-1 border border-yellow-200/40">
+                                            <div class="border border-black/20 rounded-[1px]"></div>
+                                            <div class="border border-black/20 rounded-[1px]"></div>
+                                            <div class="border border-black/20 rounded-[1px]"></div>
+                                            <div class="border border-black/20 rounded-[1px]"></div>
+                                            <div class="border border-black/20 rounded-[1px]"></div>
+                                            <div class="border border-black/20 rounded-[1px]"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Contactless NFC Icon -->
+                                    <iconify-icon icon="solar:wifi-router-minimalistic-bold" class="text-gold-400/70 text-lg rotate-90"></iconify-icon>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block text-[11px] font-bold tracking-[0.2em] uppercase text-gold-400">CUKON VIP</span>
+                                    <span class="block text-[9px] font-mono tracking-wider text-white/40">BLACK TIER</span>
+                                </div>
+                            </div>
+
+                            <!-- Card Middle: Embossed Member ID -->
+                            <div class="relative z-10 my-auto py-2">
+                                <div class="font-mono text-[17px] tracking-[0.22em] text-white/90 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] font-medium">
+                                    •••• •••• •••• 2026
+                                </div>
+                                <div class="text-[9.5px] uppercase tracking-widest text-gold-400/80 mt-1 font-semibold flex items-center gap-1.5">
+                                    <span>EXECUTIVE LOYALTY ACCESS</span>
+                                    <span class="inline-block w-1 h-1 rounded-full bg-emerald-400"></span>
+                                </div>
+                            </div>
+
+                            <!-- Card Footer: Member Name & Logo -->
+                            <div class="relative z-10 flex items-end justify-between pt-2 border-t border-white/10">
+                                <div>
+                                    <span class="block text-[8px] uppercase tracking-widest text-white/40">Cardholder</span>
+                                    <span class="block text-[12px] font-semibold text-white tracking-wider">PRIORITY MEMBER</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 opacity-90">
+                                    <span class="font-serif text-lg font-bold tracking-tight text-white">CUKON</span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
+        </div>
+    </section>
+
         </div>
     </section>
 
