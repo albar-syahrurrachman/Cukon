@@ -564,19 +564,64 @@
                 <div x-show="catalogTab === 'services'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                     @forelse(($services ?? []) as $service)
                         @php
-                            $isPopular = str_contains(strtolower($service->name), 'reguler') || $loop->first;
+                            $sNameLower = strtolower($service->name);
                             $category = $service->category ?? 'Haircut';
-                            $icon = 'solar:scissors-square-bold';
-                            if (str_contains(strtolower($category), 'shav') || str_contains(strtolower($service->name), 'jenggot') || str_contains(strtolower($service->name), 'kumis')) {
-                                $icon = 'solar:eye-bold';
-                            } elseif (str_contains(strtolower($service->name), 'cuci') || str_contains(strtolower($service->name), 'wash')) {
-                                $icon = 'solar:bath-bold';
-                            } elseif (str_contains(strtolower($service->name), 'anak') || str_contains(strtolower($service->name), 'kids')) {
-                                $icon = 'solar:user-bold';
-                            } elseif (str_contains(strtolower($category), 'style') || str_contains(strtolower($service->name), 'pomade')) {
+                            $isPopular = str_contains($sNameLower, 'reguler');
+                            
+                            if (str_contains($sNameLower, 'styling') || str_contains($sNameLower, 'pomade')) {
                                 $icon = 'solar:magic-stick-bold';
-                            } elseif (str_contains(strtolower($service->name), 'full') || str_contains(strtolower($service->name), 'komplit') || str_contains(strtolower($service->name), 'executive')) {
-                                $icon = 'solar:crown-bold';
+                                $descId = 'Penataan rambut pria profesional menggunakan pomade/wax pilihan untuk hasil rapi dan tahan lama.';
+                                $descEn = 'Professional hair styling using quality pomade or wax for a sharp and long-lasting look.';
+                                $features = [
+                                    ['id' => 'Aplikasi pomade / wax berkualitas premium', 'en' => 'Application of premium pomade or styling wax'],
+                                    ['id' => 'Penataan model rambut (Classic, Pompadour, Slick, dll)', 'en' => 'Custom hair styling (Classic, Pompadour, Slick, etc.)'],
+                                    ['id' => 'Finishing rapi, harum, dan tahan lama', 'en' => 'Neat, fragrant, and all-day lasting finish'],
+                                ];
+                            } elseif (str_contains($sNameLower, 'jenggot') || str_contains($sNameLower, 'kumis') || str_contains(strtolower($category), 'shav')) {
+                                $icon = 'solar:eye-bold';
+                                $descId = 'Perapian dan pembentukan garis kontur jenggot serta kumis presisi dengan pisau cukur steril.';
+                                $descEn = 'Precision beard and mustache trim and contour shaping with sterile single-use blades.';
+                                $features = [
+                                    ['id' => 'Pembentukan kontur & garis tepi kumis/jenggot rapi', 'en' => 'Precision mustache and beard contour lines'],
+                                    ['id' => 'Pisau silet baru & steril sekali pakai (100% higienis)', 'en' => 'Brand new single-use sterile razor blades'],
+                                    ['id' => 'Penyegaran kulit dengan handuk hangat & aftershave', 'en' => 'Warm towel compress and refreshing aftershave'],
+                                ];
+                            } elseif (str_contains($sNameLower, 'anak') || str_contains($sNameLower, 'kids')) {
+                                $icon = 'solar:user-bold';
+                                $descId = 'Layanan potong rambut khusus anak dengan pendekatan ramah, sabar, dan peralatan yang aman.';
+                                $descEn = 'Specialized haircut service for kids with a patient, child-friendly and gentle approach.';
+                                $features = [
+                                    ['id' => 'Barber sabar & berpengalaman menangani anak-anak', 'en' => 'Patient barber experienced with handling children'],
+                                    ['id' => 'Clipper halus & gunting berpelindung bebas cemas', 'en' => 'Low-noise clippers and gentle safety scissors'],
+                                    ['id' => 'Model potongan rapi dan keren sesuai keinginan orang tua', 'en' => 'Clean haircut style tailored to parents’ preference'],
+                                ];
+                            } elseif (str_contains($sNameLower, 'cuci') || str_contains($sNameLower, 'wash')) {
+                                $icon = 'solar:bath-bold';
+                                $descId = 'Paket lengkap potong rambut dipadukan keramas bersih dan pijat relaksasi kepala yang menyegarkan.';
+                                $descEn = 'Complete haircut package paired with refreshing hair wash and soothing scalp massage.';
+                                $features = [
+                                    ['id' => 'Semua fasilitas potong rambut presisi Cukur Reguler', 'en' => 'All precision haircut benefits of Regular Haircut'],
+                                    ['id' => 'Keramas bersih (hair wash) dengan shampo khusus pria', 'en' => 'Deep cleansing hair wash with premium shampoo'],
+                                    ['id' => 'Pijat relaksasi kepala ringan, bilas segar & pengeringan', 'en' => 'Gentle scalp massage, refreshing rinse and blow-dry'],
+                                ];
+                            } elseif (str_contains($sNameLower, 'reguler') || str_contains($sNameLower, 'biasa')) {
+                                $icon = 'solar:scissors-square-bold';
+                                $descId = 'Potong rambut pria presisi sesuai gaya favorit Anda langsung dari kenyamanan rumah Anda.';
+                                $descEn = 'Precision men’s haircut tailored to your favorite style in the comfort of your place.';
+                                $features = [
+                                    ['id' => 'Konsultasi gaya rambut sesuai proporsi bentuk wajah', 'en' => 'Haircut style consultation based on face shape'],
+                                    ['id' => 'Potong rambut presisi (teknik gunting & clipper steril)', 'en' => 'Precision cutting (sterile shears & clipper technique)'],
+                                    ['id' => 'Pembersihan sisa rambut rapi & bedak leher higienis', 'en' => 'Neat neck cleaning with fresh powder and tonic'],
+                                ];
+                            } else {
+                                $icon = 'solar:scissors-square-bold';
+                                $descId = 'Layanan barber profesional panggilan langsung ke rumah Anda dengan standar higienis & steril terbaik.';
+                                $descEn = 'Professional on-demand barber service delivered to your door with highest hygiene standards.';
+                                $features = [
+                                    ['id' => 'Konsultasi gaya rambut & bentuk wajah', 'en' => 'Personal haircut consultation & facial styling'],
+                                    ['id' => 'Potong rambut presisi dengan peralatan steril', 'en' => 'Precision haircutting with sterile tools'],
+                                    ['id' => 'Peralatan steril & higienis berstandar medis', 'en' => 'Medically sterilized and hygienic equipment'],
+                                ];
                             }
                         @endphp
                         <div class="relative flex flex-col justify-between overflow-hidden rounded-2xl border {{ $isPopular ? 'border-2 border-gold-500 bg-[#161410] shadow-[0_12px_36px_rgba(212,175,55,0.14)]' : 'border-white/10 bg-[#121215] hover:border-gold-500/60 shadow-[0_12px_36px_rgba(0,0,0,0.6)]' }} p-8 transition-all duration-300 hover:-translate-y-1 group">
@@ -597,7 +642,8 @@
                                     {{ $service->name }}
                                 </h3>
                                 <p class="text-[13px] text-white/60 font-light mb-6">
-                                    Layanan barber profesional panggilan langsung ke rumah Anda dengan standar higienis &amp; steril terbaik.
+                                    <span x-show="currentLang === 'id'" x-cloak>{{ $descId }}</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>{{ $descEn }}</span>
                                 </p>
                                 <div class="mb-6 flex items-baseline justify-between border-b border-white/10 pb-4">
                                     <div>
@@ -611,18 +657,15 @@
                                     </span>
                                 </div>
                                 <ul class="text-[13px] text-white/75 font-light space-y-3 mb-8">
-                                    <li class="flex items-start gap-2.5">
-                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                        <span>Konsultasi gaya rambut &amp; bentuk wajah</span>
-                                    </li>
-                                    <li class="flex items-start gap-2.5">
-                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                        <span>Potong rambut presisi (gunting &amp; clipper steril)</span>
-                                    </li>
-                                    <li class="flex items-start gap-2.5">
-                                        <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
-                                        <span>Peralatan steril &amp; higienis berstandar medis</span>
-                                    </li>
+                                    @foreach($features as $feat)
+                                        <li class="flex items-start gap-2.5">
+                                            <iconify-icon icon="solar:check-circle-bold" class="text-gold-400 text-base mt-0.5 shrink-0"></iconify-icon>
+                                            <span>
+                                                <span x-show="currentLang === 'id'" x-cloak>{{ $feat['id'] }}</span>
+                                                <span x-show="currentLang === 'en'" x-cloak>{{ $feat['en'] }}</span>
+                                            </span>
+                                        </li>
+                                    @endforeach
                                 </ul>
                             </div>
                             <a href="{{ route('download.apk') }}" class="w-full py-3.5 {{ $isPopular ? 'bg-gold-500 text-dark font-semibold hover:bg-white shadow-md' : 'border border-white/20 text-white font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500' }} text-center text-sm transition-all rounded-xl">
