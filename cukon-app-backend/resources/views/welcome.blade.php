@@ -1868,7 +1868,7 @@
             
             <!-- Bottom Copyright & Legal Links -->
             <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-[12.5px] text-white/45 font-light gap-4">
-                <p>© {{ date('Y') }} CUKON. Seluruh Hak Cipta Dilindungi.</p>
+                <p>© 2026 Cukon. All Rights Reserved.</p>
                 <div class="flex items-center gap-6 font-medium">
                     <a href="{{ url('/delete-account') }}" class="text-white/60 hover:text-gold-400 transition-colors">Hapus Akun</a>
                     <span class="text-white/20">•</span>
