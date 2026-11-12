@@ -1615,10 +1615,10 @@
                     ],
                     [
                         'id' => '05',
-                        'q_id' => 'Apa saja metode pembayaran yang diterima di sistem CUKON?',
-                        'a_id' => 'Pembayaran sangat fleksibel dan transparan: Anda dapat membayar secara Tunai (Cash) langsung kepada barber setelah pangkas selesai, Transfer Bank digital, maupun menggunakan Saldo Dompet CUKON (Wallet) pada aplikasi resmi tanpa biaya tersembunyi.',
-                        'q_en' => 'What payment methods are supported in the CUKON system?',
-                        'a_en' => 'Payments are completely flexible and transparent: Cash directly to the barber upon completion, Digital Bank Transfer, or via your CUKON in-app Wallet, with no hidden charges.'
+                        'q_id' => 'Bagaimana metode pembayaran di CUKON?',
+                        'a_id' => 'Untuk saat ini, metode pembayaran dilakukan secara Tunai (Cash) langsung kepada mitra barber setelah seluruh layanan pangkas selesai. Tarif yang dibayarkan sesuai dengan nominal resmi yang tertera di aplikasi tanpa ada biaya tambahan atau biaya tersembunyi.',
+                        'q_en' => 'What payment method is available in CUKON?',
+                        'a_en' => 'Currently, payment is made in Cash directly to the barber partner once your haircut service is fully completed. The amount paid strictly matches the official price shown on the app with zero hidden fees.'
                     ],
                 ];
             @endphp
