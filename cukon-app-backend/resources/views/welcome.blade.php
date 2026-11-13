@@ -1787,6 +1787,12 @@
                                 <span x-show="currentLang === 'en'" x-cloak>FAQ</span>
                             </a>
                         </li>
+                        <li>
+                            <a href="{{ url('/delete-account') }}" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                                <span x-show="currentLang === 'id'" x-cloak>Hapus Akun</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Delete Account</span>
+                            </a>
+                        </li>
                     </ul>
                 </div>
 
@@ -1845,13 +1851,14 @@
 
             </div>
             
-            <!-- Bottom Copyright & Legal Links -->
-            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-[12.5px] text-white/45 font-light gap-4">
-                <p>© 2026 Cukon. All Rights Reserved.</p>
-                <div class="flex items-center gap-6 font-medium">
-                    <a href="{{ url('/delete-account') }}" class="text-white/60 hover:text-gold-400 transition-colors">Hapus Akun</a>
-                    <span class="text-white/20">•</span>
-                    <a href="{{ route('admin.login') }}" class="text-white/40 hover:text-white transition-colors">Masuk Admin</a>
+            <!-- Bottom Copyright & Discreet Admin Access -->
+            <div class="border-t border-white/10 pt-8 flex items-center justify-between text-[12.5px] text-white/45 font-light">
+                <div class="flex items-center gap-2">
+                    <p>© 2026 Cukon. All Rights Reserved.</p>
+                    <!-- Discreet Admin Portal Link (Akses Khusus Admin) -->
+                    <a href="{{ route('admin.login') }}" class="text-white/10 hover:text-gold-400/70 transition-colors p-1" title="Portal Admin" aria-label="Portal Admin">
+                        <iconify-icon icon="solar:lock-password-linear" class="text-xs"></iconify-icon>
+                    </a>
                 </div>
             </div>
         </div>
@@ -1866,5 +1873,13 @@
             <span x-show="currentLang === 'id'" x-cloak>Bantuan CS CUKON</span><span x-show="currentLang === 'en'" x-cloak>CUKON CS Support</span>
         </span>
     </a>
+    <!-- Admin Shortcut (Ctrl + Alt + A) -->
+    <script>
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.altKey && (e.key === 'a' || e.key === 'A')) {
+                window.location.href = "{{ route('admin.login') }}";
+            }
+        });
+    </script>
 </body>
 </html>
