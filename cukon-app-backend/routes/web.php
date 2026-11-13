@@ -167,7 +167,33 @@ Route::get('/clear-view-cache', function () {
         // Silently continue
     }
 
-    return response('<h1>Cache & Kategori Berhasil Diperbarui!</h1><p>Kategori layanan di database telah disinkronkan ke Bahasa Indonesia. Silakan buka <a href="/">Halaman Utama</a></p>');
+    // Sync storage files to public/storage for shared hosting environments
+    $syncCount = 0;
+    try {
+        $pubStorage = public_path('storage');
+        if (is_file($pubStorage) && !is_link($pubStorage)) {
+            @unlink($pubStorage);
+        }
+        $sourceDir = storage_path('app/public/cms');
+        $targetDir = public_path('storage/cms');
+        if (is_dir($sourceDir)) {
+            if (!is_dir($targetDir)) {
+                @mkdir($targetDir, 0755, true);
+            }
+            $files = scandir($sourceDir);
+            foreach ($files as $file) {
+                if ($file !== '.' && $file !== '..') {
+                    if (@copy($sourceDir . '/' . $file, $targetDir . '/' . $file)) {
+                        $syncCount++;
+                    }
+                }
+            }
+        }
+    } catch (\Throwable $e) {
+        // Silently continue
+    }
+
+    return response('<h1>Cache, Kategori & Storage Berhasil Diperbarui!</h1><p>Kategori layanan telah disinkronkan. <b>' . $syncCount . ' foto CMS</b> berhasil disinkronkan ke direktori publik.</p><p><a href="/">Halaman Depan Website</a> | <a href="/admin/cms">Halaman Admin CMS</a></p>');
 });
 
 Route::get('/storage/{path}', function ($path) {

@@ -105,6 +105,7 @@ class CmsController extends Controller
             ]);
 
             $uploaded = $request->file('about_image_file')->store('cms', 'public');
+            $this->syncToPublicStorage($uploaded);
             \App\Models\CmsSetting::updateOrCreate(
                 ['key' => 'about_image'],
                 ['value' => '/storage/' . $uploaded, 'type' => 'image', 'group' => 'about']
@@ -133,6 +134,7 @@ class CmsController extends Controller
 
                 if ($request->hasFile("gallery.$index.image_file")) {
                     $uploaded = $request->file("gallery.$index.image_file")->store('cms', 'public');
+                    $this->syncToPublicStorage($uploaded);
                     $imagePath = '/storage/' . $uploaded;
                 }
 
@@ -191,6 +193,7 @@ class CmsController extends Controller
 
             if ($request->hasFile("slides.$index.image_file")) {
                 $uploaded = $request->file("slides.$index.image_file")->store('cms', 'public');
+                $this->syncToPublicStorage($uploaded);
                 $imagePath = '/storage/' . $uploaded;
             }
 
@@ -239,5 +242,25 @@ class CmsController extends Controller
             })->delete();
 
         return redirect()->route('admin.cms', ['tab' => 'slider'])->with('success', 'Banner promo website berhasil diperbarui.');
+    }
+    private function syncToPublicStorage(string $uploadedPath): void
+    {
+        try {
+            $pubStorage = public_path('storage');
+            if (is_file($pubStorage) && !is_link($pubStorage)) {
+                @unlink($pubStorage);
+            }
+            $targetDir = public_path('storage/' . dirname($uploadedPath));
+            if (!is_dir($targetDir)) {
+                @mkdir($targetDir, 0755, true);
+            }
+            $sourceFile = storage_path('app/public/' . $uploadedPath);
+            $targetFile = public_path('storage/' . $uploadedPath);
+            if (file_exists($sourceFile) && !file_exists($targetFile)) {
+                @copy($sourceFile, $targetFile);
+            }
+        } catch (\Throwable $e) {
+            // Silently fail if permissions deny, Laravel storage route will still handle it
+        }
     }
 }
