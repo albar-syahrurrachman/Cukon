@@ -124,42 +124,40 @@
          class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6"
          x-cloak>
         
-        <!-- Luxury Modal Card -->
-        <div class="relative w-full max-w-lg rounded-2xl overflow-hidden border border-gold-500/30 bg-[#141414] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(212,175,55,0.15)] transition-all"
+        <!-- Luxury Modal Card (Snug Fit: Auto Fits Photo Dimensions with Zero Black Bars) -->
+        <div class="relative inline-flex flex-col w-fit max-w-[92vw] mx-auto rounded-2xl overflow-hidden border border-gold-500/40 bg-[#141414] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95),0_0_40px_rgba(212,175,55,0.2)] transition-all"
              @click.away="popupOpen = false">
             
             <!-- Sleek Close Button -->
             <button type="button" @click="popupOpen = false" 
-                    class="absolute top-3.5 right-3.5 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 hover:bg-black text-white/80 hover:text-white border border-white/20 transition-all duration-200 hover:scale-110 shadow-lg backdrop-blur-sm"
+                    class="absolute top-3 right-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 hover:bg-black text-white/90 hover:text-white border border-white/20 transition-all duration-200 hover:scale-110 shadow-lg backdrop-blur-sm"
                     title="Tutup (Esc)">
                 <iconify-icon icon="solar:close-circle-bold" class="text-xl"></iconify-icon>
             </button>
             
-            <!-- Poster Image -->
-            <div class="relative overflow-hidden bg-black flex items-center justify-center max-h-[72vh]">
-                @php
-                    $popupTargetUrl = (!empty($cms['popup_url']) && $cms['popup_url'] !== '#') ? $cms['popup_url'] : null;
-                @endphp
-                @if($popupTargetUrl)
-                <a href="{{ $popupTargetUrl }}" target="_blank" rel="noopener noreferrer" class="block w-full group">
-                    <img src="{{ $cms['popup_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" 
-                         class="w-full h-auto max-h-[72vh] object-contain transition-transform duration-500 group-hover:scale-[1.01]" 
-                         alt="Promo CUKON">
-                </a>
-                @else
+            <!-- Poster Image (Direct Fit, Edge-to-Edge) -->
+            @php
+                $popupTargetUrl = (!empty($cms['popup_url']) && $cms['popup_url'] !== '#') ? $cms['popup_url'] : null;
+            @endphp
+            @if($popupTargetUrl)
+            <a href="{{ $popupTargetUrl }}" target="_blank" rel="noopener noreferrer" class="block cursor-pointer group">
                 <img src="{{ $cms['popup_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" 
-                     class="w-full h-auto max-h-[72vh] object-contain" 
+                     class="block w-auto h-auto max-w-[92vw] sm:max-w-[460px] max-h-[72vh] object-contain transition-transform duration-500 group-hover:scale-[1.01]" 
                      alt="Promo CUKON">
-                @endif
-            </div>
+            </a>
+            @else
+            <img src="{{ $cms['popup_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" 
+                 class="block w-auto h-auto max-w-[92vw] sm:max-w-[460px] max-h-[72vh] object-contain" 
+                 alt="Promo CUKON">
+            @endif
 
-            <!-- Footer Bar with Action -->
-            <div class="px-5 py-3.5 bg-gradient-to-r from-[#181818] via-[#202020] to-[#181818] border-t border-white/10 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
-                    <span class="text-xs font-medium text-white/80 tracking-wide">Pengumuman &amp; Promo CUKON</span>
+            <!-- Footer Bar with Action (Matches Image Width Exactly) -->
+            <div class="w-full px-4 py-3 bg-[#181818] border-t border-white/10 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-gold-400 shrink-0 animate-pulse"></span>
+                    <span class="text-xs font-medium text-white/80 tracking-wide truncate">Pengumuman &amp; Promo</span>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 shrink-0">
                     @if($popupTargetUrl)
                     <a href="{{ $popupTargetUrl }}" target="_blank" rel="noopener noreferrer" 
                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-black text-xs font-semibold transition-all hover:scale-105 shadow-md">
@@ -168,7 +166,7 @@
                     </a>
                     @endif
                     <button type="button" @click="popupOpen = false" 
-                            class="px-3 py-1.5 rounded-lg border border-white/10 text-xs font-medium text-white/60 hover:text-white hover:bg-white/5 transition-colors">
+                            class="px-2.5 py-1.5 rounded-lg border border-white/10 text-xs font-medium text-white/60 hover:text-white hover:bg-white/5 transition-colors">
                         Tutup
                     </button>
                 </div>
