@@ -1829,23 +1829,17 @@
                     </ul>
                 </div>
 
-                <!-- KOLOM 4: DIDUKUNG OLEH (3 COLS) -->
+                <!-- KOLOM 4: DIDUKUNG OLEH (3 COLS) - CLEAN STYLE -->
                 <div class="md:col-span-12 lg:col-span-3">
-                    <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
-                        <span x-show="currentLang === 'id'" x-cloak>Didukung Oleh</span>
-                        <span x-show="currentLang === 'en'" x-cloak>Supported By</span>
+                    <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-4">
+                        <span x-show="currentLang === 'id'" x-cloak>DIDUKUNG OLEH</span>
+                        <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
                     </h4>
 
                     <a href="https://cgn.my.id" target="_blank" rel="noopener noreferrer" 
-                       class="group block rounded-2xl border border-white/10 bg-[#121217]/90 p-5 backdrop-blur-md shadow-xl transition-all hover:border-gold-500/50 hover:bg-[#15151c] hover:shadow-[0_12px_30px_rgba(200,166,90,0.12)]">
-                        <div class="flex items-center justify-center py-2">
-                            <img src="/assets/logo-cogline.png" alt="COGLINE - Line of Future" class="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
-                        </div>
-                        <div class="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-white/50 group-hover:text-gold-300 transition-colors">
-                            <span class="font-light text-[11.5px]">cgn.my.id</span>
-                            <span class="text-xs">↗</span>
-                        </div>
+                       class="inline-block rounded-2xl bg-white px-5 py-3 shadow-md transition-all hover:opacity-95 hover:scale-105"
+                       title="COGLINE - Line of Future">
+                        <img src="/assets/logo-cogline.png" alt="COGLINE - Line of Future" class="h-7 sm:h-8 w-auto object-contain">
                     </a>
                 </div>
 
