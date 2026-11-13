@@ -805,6 +805,22 @@
 
                     <!-- Pengaturan Teks & URL -->
                     <div class="lg:col-span-7 space-y-5">
+                        <!-- Judul / Label Pop-up -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                                Teks Label Pop-up (Bawah Kiri)
+                            </label>
+                            <input type="text" 
+                                   name="popup_title" 
+                                   value="{{ $popupTitle }}" 
+                                   placeholder="Contoh: Pengumuman & Promo / Layanan Panggilan CUKON" 
+                                   class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
+                            <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
+                                Teks judul di sudut bawah kiri pop-up (sebelah titik emas). Anda bisa mengetik judul promo, misalnya: <b>Layanan Panggilan CUKON</b>, <b>Promo Spesial Pelanggan Baru</b>, atau lainnya.
+                            </p>
+                        </div>
+
+                        <!-- Link Tujuan -->
                         <div>
                             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                                 Link / URL Tujuan Ketika Poster Diklik (Opsional)
@@ -816,6 +832,21 @@
                                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
                             <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
                                 Jika pengunjung mengklik gambar poster di website, browser akan membuka link ini. Anda bisa mengarahkannya ke WhatsApp CS, halaman download aplikasi, atau promo tertentu. Kosongkan jika poster hanya sebagai informasi tanpa link.
+                            </p>
+                        </div>
+
+                        <!-- Teks Tombol Aksi -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                                Teks Tombol Aksi (Opsional)
+                            </label>
+                            <input type="text" 
+                                   name="popup_button_text" 
+                                   value="{{ $popupButtonText }}" 
+                                   placeholder="Contoh: Lihat Detail / Chat CS WhatsApp / Pesan Sekarang" 
+                                   class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
+                            <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
+                                Tulisan pada tombol emas di bawah pop-up jika link tujuan diisi (bawaan: <i>Lihat Detail</i>).
                             </p>
                         </div>
 

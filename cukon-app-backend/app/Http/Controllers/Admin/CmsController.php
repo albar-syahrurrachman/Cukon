@@ -85,8 +85,10 @@ class CmsController extends Controller
         $popupImage = $allSettings->get('popup_image')?->value ?: 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop';
         $popupActive = ($allSettings->get('popup_active')?->value ?? '0') === '1';
         $popupUrl = $allSettings->get('popup_url')?->value ?: '';
+        $popupTitle = $allSettings->get('popup_title')?->value ?: 'Pengumuman & Promo';
+        $popupButtonText = $allSettings->get('popup_button_text')?->value ?: 'Lihat Detail';
 
-        return view('admin.cms', compact('allSettings', 'slides', 'aboutImage', 'galleryItems', 'popupImage', 'popupActive', 'popupUrl'));
+        return view('admin.cms', compact('allSettings', 'slides', 'aboutImage', 'galleryItems', 'popupImage', 'popupActive', 'popupUrl', 'popupTitle', 'popupButtonText'));
     }
 
     public function update(Request $request)
@@ -200,6 +202,20 @@ class CmsController extends Controller
                 \App\Models\CmsSetting::updateOrCreate(
                     ['key' => 'popup_url'],
                     ['value' => trim($request->input('popup_url') ?? '') ?: '#', 'type' => 'text', 'group' => 'popup']
+                );
+            }
+
+            if ($request->has('popup_title')) {
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => 'popup_title'],
+                    ['value' => trim($request->input('popup_title') ?? '') ?: 'Pengumuman & Promo', 'type' => 'text', 'group' => 'popup']
+                );
+            }
+
+            if ($request->has('popup_button_text')) {
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => 'popup_button_text'],
+                    ['value' => trim($request->input('popup_button_text') ?? '') ?: 'Lihat Detail', 'type' => 'text', 'group' => 'popup']
                 );
             }
 

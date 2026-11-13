@@ -155,13 +155,13 @@
             <div class="w-full px-4 py-3 bg-[#181818] border-t border-white/10 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="w-2 h-2 rounded-full bg-gold-400 shrink-0 animate-pulse"></span>
-                    <span class="text-xs font-medium text-white/80 tracking-wide truncate">Pengumuman &amp; Promo</span>
+                    <span class="text-xs font-medium text-white/80 tracking-wide truncate">{{ $cms['popup_title'] ?? 'Pengumuman & Promo' }}</span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     @if($popupTargetUrl)
                     <a href="{{ $popupTargetUrl }}" target="_blank" rel="noopener noreferrer" 
                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-black text-xs font-semibold transition-all hover:scale-105 shadow-md">
-                        <span>Lihat Detail</span>
+                        <span>{{ $cms['popup_button_text'] ?? 'Lihat Detail' }}</span>
                         <iconify-icon icon="solar:arrow-right-linear" class="text-sm"></iconify-icon>
                     </a>
                     @endif
