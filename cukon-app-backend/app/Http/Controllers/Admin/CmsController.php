@@ -81,7 +81,12 @@ class CmsController extends Controller
             $galleryItems = array_values($galleryDefaults);
         }
 
-        return view('admin.cms', compact('allSettings', 'slides', 'aboutImage', 'galleryItems'));
+                // 4. Popup Promo Settings
+        $popupImage = $allSettings->get('popup_image')?->value ?: 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop';
+        $popupActive = ($allSettings->get('popup_active')?->value ?? '0') === '1';
+        $popupUrl = $allSettings->get('popup_url')?->value ?: '';
+
+        return view('admin.cms', compact('allSettings', 'slides', 'aboutImage', 'galleryItems', 'popupImage', 'popupActive', 'popupUrl'));
     }
 
     public function update(Request $request)
@@ -173,6 +178,42 @@ class CmsController extends Controller
             );
 
             return redirect()->route('admin.cms', ['tab' => 'gallery'])->with('success', 'Galeri portofolio berhasil diperbarui dan aktif di website.');
+        }
+
+        // 4. Handle Update Popup Promo (Modal)
+        if ($request->input('target') === 'popup') {
+            $request->validate([
+                'popup_image_file' => 'nullable|file|image|mimes:jpeg,png,jpg,webp|max:25600',
+                'popup_url' => 'nullable|string|max:500',
+            ], [
+                'popup_image_file.max' => 'Ukuran foto poster pop-up tidak boleh lebih dari 25 MB.',
+                'popup_image_file.image' => 'File harus berupa gambar dengan format valid (JPG, PNG, WebP).',
+            ]);
+
+            $isActive = $request->has('popup_active') && $request->input('popup_active') == '1';
+            \App\Models\CmsSetting::updateOrCreate(
+                ['key' => 'popup_active'],
+                ['value' => $isActive ? '1' : '0', 'type' => 'text', 'group' => 'popup']
+            );
+
+            if ($request->has('popup_url')) {
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => 'popup_url'],
+                    ['value' => trim($request->input('popup_url') ?? '') ?: '#', 'type' => 'text', 'group' => 'popup']
+                );
+            }
+
+            if ($request->hasFile('popup_image_file')) {
+                $uploaded = $request->file('popup_image_file')->store('cms', 'public');
+                $this->syncToPublicStorage($uploaded);
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => 'popup_image'],
+                    ['value' => '/storage/' . $uploaded, 'type' => 'image', 'group' => 'popup']
+                );
+            }
+
+            $statusText = $isActive ? 'diaktifkan dan tayang di website' : 'dinonaktifkan';
+            return redirect()->route('admin.cms', ['tab' => 'popup'])->with('success', "Pengaturan Pop-up Promo berhasil diperbarui (Status: $statusText).");
         }
 
         // 3. Handle Update Banner Slider Promo

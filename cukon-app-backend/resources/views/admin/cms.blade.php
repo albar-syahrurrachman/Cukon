@@ -155,6 +155,19 @@
                 <span>Galeri Hasil Cukur</span>
                 <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">4</span>
             </button>
+
+            <button type="button" onclick="switchTab('popup')" id="btn-tab-popup" 
+                    class="cms-tab-btn inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium text-gray-600 {{ $activeTab === 'popup' ? 'active' : '' }}">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/>
+                </svg>
+                <span>Pop-up Promo (Modal)</span>
+                @if($popupActive)
+                    <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">Aktif</span>
+                @else
+                    <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-500">Nonaktif</span>
+                @endif
+            </button>
         </div>
 
         <!-- External Website Link -->
@@ -665,6 +678,187 @@
         </form>
     </div>
 
+    <!-- ========================================== -->
+    <!-- TAB 4: POSTER POP-UP PROMO (MODAL)         -->
+    <!-- ========================================== -->
+    <div id="tab-content-popup" class="{{ $activeTab === 'popup' ? '' : 'hidden' }} space-y-6">
+        
+        <!-- Specs Bar -->
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/>
+                </svg>
+                <span>Bentuk: <strong class="text-gray-900">Poster Vertikal / Portrait</strong></span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/70 bg-amber-50/80 px-2.5 py-1.5 text-xs font-medium text-[#7A5618] shadow-sm">
+                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Ukuran Maksimal: <strong class="text-[#8C6420]">25 MB</strong></span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                <svg class="h-3.5 w-3.5 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                </svg>
+                <span>Format: <strong class="text-gray-900">JPG, PNG, WebP</strong></span>
+            </span>
+        </div>
+
+        <!-- Info Box -->
+        <div class="rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50/90 via-amber-50/40 to-white p-4 shadow-sm">
+            <div class="flex items-start gap-3">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#B8862E] text-white shadow-sm mt-0.5">
+                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-gray-900">Kelola Pop-up Promo &amp; Pengumuman Website</h3>
+                    <p class="text-xs text-gray-600 mt-1 leading-relaxed">
+                        Pop-up ini akan muncul saat pengunjung pertama kali membuka website CUKON. Anda dapat mengaktifkannya saat ada event/promo penting, atau menonaktifkannya agar website tampil bersih.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form id="popup-form" action="{{ route('admin.cms.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            @csrf
+            <input type="hidden" name="target" value="popup">
+
+            <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
+                
+                <!-- Toggle Status Saklar -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-gray-50 border border-gray-200">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-gray-900">Status Pop-up di Website</span>
+                            <span id="popup-status-badge" class="rounded-full {{ $popupActive ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-600' }} px-2 py-0.5 text-xs font-bold">
+                                {{ $popupActive ? 'Aktif (Muncul di Website)' : 'Nonaktif (Mati)' }}
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-500">
+                            Aktifkan saklar di samping untuk memunculkan poster pop-up di website. Jika dimatikan, website akan langsung membuka beranda tanpa pop-up.
+                        </p>
+                    </div>
+
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" name="popup_active" value="1" {{ $popupActive ? 'checked' : '' }} 
+                               id="toggle-popup-active"
+                               onchange="handlePopupToggle(this)"
+                               class="sr-only peer">
+                        <div class="w-14 h-7 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- Pratinjau Foto Poster -->
+                    <div class="lg:col-span-5 space-y-3">
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                            Pratinjau Poster Pop-up
+                        </label>
+                        
+                        <div class="relative w-full max-w-sm mx-auto aspect-[3/4] sm:aspect-[4/5] rounded-2xl overflow-hidden border-2 border-dashed border-gray-300 bg-gray-900 flex items-center justify-center group shadow-md">
+                            <img id="popup-live-preview-img" 
+                                 src="{{ $popupImage }}" 
+                                 alt="Poster Pop-up" 
+                                 class="h-full w-full object-contain bg-black/40 transition-transform duration-300 group-hover:scale-105">
+                            
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4">
+                                <span class="rounded-lg bg-black/80 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+                                    Simulasi Tampilan Pop-up
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Pilih Foto Baru -->
+                        <div class="space-y-2">
+                            <input type="file" 
+                                   id="popup-file-input" 
+                                   name="popup_image_file" 
+                                   accept="image/jpeg,image/png,image/webp" 
+                                   class="hidden" 
+                                   onchange="handlePopupFileSelect(this)">
+                            
+                            <button type="button" 
+                                    onclick="document.getElementById('popup-file-input').click()" 
+                                    class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#B8862E]/30">
+                                <svg class="h-4 w-4 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                                <span>Pilih Foto Poster Baru</span>
+                            </button>
+
+                            <!-- Indikator file terpilih -->
+                            <div id="popup-file-indicator" class="hidden items-center justify-between rounded-lg bg-amber-50 px-3 py-2 border border-amber-200/80 text-xs text-amber-900">
+                                <div class="flex items-center gap-2 truncate">
+                                    <svg class="h-4 w-4 shrink-0 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                    <span id="popup-file-name" class="font-medium truncate">nama_file.jpg</span>
+                                </div>
+                                <button type="button" onclick="cancelPopupFile()" class="text-rose-600 hover:text-rose-800 font-bold ml-2">Batal</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pengaturan Teks & URL -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                                Link / URL Tujuan Ketika Poster Diklik (Opsional)
+                            </label>
+                            <input type="text" 
+                                   name="popup_url" 
+                                   value="{{ $popupUrl }}" 
+                                   placeholder="Contoh: https://wa.me/6281990608817 atau https://cukon.cgn.my.id/#layanan" 
+                                   class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
+                            <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
+                                Jika pengunjung mengklik gambar poster di website, browser akan membuka link ini. Anda bisa mengarahkannya ke WhatsApp CS, halaman download aplikasi, atau promo tertentu. Kosongkan jika poster hanya sebagai informasi tanpa link.
+                            </p>
+                        </div>
+
+                        <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-2">
+                            <h4 class="text-xs font-bold text-gray-800 flex items-center gap-2">
+                                <svg class="h-4 w-4 text-[#B8862E]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                                </svg>
+                                <span>Tips Poster Profesional:</span>
+                            </h4>
+                            <ul class="text-xs text-gray-600 space-y-1 list-disc list-inside">
+                                <li>Gunakan gambar vertikal beresolusi tajam (misal 1080 × 1350 piksel).</li>
+                                <li>Pastikan tulisan promo di dalam gambar terbaca jelas dan tidak tertutup tombol tutup di pojok kanan atas.</li>
+                                <li>Matikan status pop-up jika sedang tidak ada promo aktif agar pengunjung langsung nyaman menjelajahi website.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Bottom Floating Bar -->
+            <div class="sticky bottom-4 z-20 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-amber-200/80 bg-white/95 px-5 py-4 shadow-xl backdrop-blur-md">
+                <div class="flex items-center gap-2 text-xs text-gray-600">
+                    <span class="flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                    <span>Perubahan akan langsung aktif di halaman depan website setelah disimpan.</span>
+                </div>
+
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <button type="submit" 
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#B8862E] to-[#9E7124] px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md transition hover:opacity-95 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#B8862E]">
+                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        <span>Simpan Pengaturan Pop-up Promo</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
 </div>
 
 <!-- Hidden Form for Resetting About Image -->
@@ -823,12 +1017,14 @@
         const btnSlider = document.getElementById('btn-tab-slider');
         const btnAbout = document.getElementById('btn-tab-about');
         const btnGallery = document.getElementById('btn-tab-gallery');
+        const btnPopup = document.getElementById('btn-tab-popup');
         const tabSlider = document.getElementById('tab-content-slider');
         const tabAbout = document.getElementById('tab-content-about');
         const tabGallery = document.getElementById('tab-content-gallery');
+        const tabPopup = document.getElementById('tab-content-popup');
 
-        [btnSlider, btnAbout, btnGallery].forEach(b => b?.classList.remove('active'));
-        [tabSlider, tabAbout, tabGallery].forEach(t => t?.classList.add('hidden'));
+        [btnSlider, btnAbout, btnGallery, btnPopup].forEach(b => b?.classList.remove('active'));
+        [tabSlider, tabAbout, tabGallery, tabPopup].forEach(t => t?.classList.add('hidden'));
 
         if (tabId === 'about') {
             btnAbout?.classList.add('active');
@@ -838,10 +1034,69 @@
             btnGallery?.classList.add('active');
             tabGallery?.classList.remove('hidden');
             history.replaceState(null, '', '?tab=gallery');
+        } else if (tabId === 'popup') {
+            btnPopup?.classList.add('active');
+            tabPopup?.classList.remove('hidden');
+            history.replaceState(null, '', '?tab=popup');
         } else {
             btnSlider?.classList.add('active');
             tabSlider?.classList.remove('hidden');
             history.replaceState(null, '', '?tab=slider');
+        }
+    }
+
+    let originalPopupImgSrc = '{{ $popupImage }}';
+
+    function handlePopupToggle(checkbox) {
+        const badge = document.getElementById('popup-status-badge');
+        if (badge) {
+            if (checkbox.checked) {
+                badge.className = 'rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-xs font-bold';
+                badge.textContent = 'Aktif (Muncul di Website)';
+            } else {
+                badge.className = 'rounded-full bg-gray-200 text-gray-600 px-2 py-0.5 text-xs font-bold';
+                badge.textContent = 'Nonaktif (Mati)';
+            }
+        }
+    }
+
+    function handlePopupFileSelect(input) {
+        const file = input.files?.[0];
+        if (!file) return;
+
+        if (file.size > 25 * 1024 * 1024) {
+            alert('Ukuran file foto maksimal adalah 25 MB.');
+            input.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const preview = document.getElementById('popup-live-preview-img');
+            if (preview) preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+
+        const indicator = document.getElementById('popup-file-indicator');
+        const nameEl = document.getElementById('popup-file-name');
+        if (indicator && nameEl) {
+            nameEl.textContent = file.name;
+            indicator.classList.remove('hidden');
+            indicator.classList.add('flex');
+        }
+    }
+
+    function cancelPopupFile() {
+        const input = document.getElementById('popup-file-input');
+        if (input) input.value = '';
+
+        const preview = document.getElementById('popup-live-preview-img');
+        if (preview) preview.src = originalPopupImgSrc;
+
+        const indicator = document.getElementById('popup-file-indicator');
+        if (indicator) {
+            indicator.classList.add('hidden');
+            indicator.classList.remove('flex');
         }
     }
 
@@ -1144,6 +1399,8 @@
             switchTab('about');
         } else if (urlParams.get('tab') === 'gallery') {
             switchTab('gallery');
+        } else if (urlParams.get('tab') === 'popup') {
+            switchTab('popup');
         }
 
         const toast = document.getElementById('toastNotification');
@@ -1166,6 +1423,10 @@
         const galleryForm = document.getElementById('gallery-form');
         if (galleryForm) {
             galleryForm.addEventListener('submit', () => { isFormSubmitting = true; });
+        }
+        const popupForm = document.getElementById('popup-form');
+        if (popupForm) {
+            popupForm.addEventListener('submit', () => { isFormSubmitting = true; });
         }
     });
 

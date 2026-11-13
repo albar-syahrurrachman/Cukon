@@ -116,24 +116,63 @@
       x-init="updateActiveSection()"
       @scroll.window="scrolled = (window.pageYOffset > 50); updateActiveSection()">
 
-    <!-- Pop Up Poster (NO Shadow, NO Borders, NO Dark Filters on the image) -->
+    <!-- Pop Up Promo (Modern Luxury Modal) -->
     @if(isset($cms['popup_active']) && $cms['popup_active'] == '1')
     <div x-show="popupOpen" 
          x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
-         x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-90"
-         class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+         x-transition:leave="transition ease-in duration-250" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
+         class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6"
+         x-cloak>
         
-        <!-- Clean Container: Only rounded corners, zero shadow, zero border -->
-        <div class="relative w-full max-w-xl rounded-3xl overflow-hidden shadow-none border-none bg-transparent" @click.away="popupOpen = false">
+        <!-- Luxury Modal Card -->
+        <div class="relative w-full max-w-lg rounded-2xl overflow-hidden border border-gold-500/30 bg-[#141414] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(212,175,55,0.15)] transition-all"
+             @click.away="popupOpen = false">
             
-            <button @click="popupOpen = false" 
-                    class="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/80 text-white rounded-full p-2.5 transition-all duration-300 hover:scale-110 hover:rotate-90 group shadow-none border-none backdrop-blur-sm">
-                <iconify-icon icon="solar:close-circle-linear" class="text-2xl group-hover:text-red-500 transition-colors"></iconify-icon>
+            <!-- Sleek Close Button -->
+            <button type="button" @click="popupOpen = false" 
+                    class="absolute top-3.5 right-3.5 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 hover:bg-black text-white/80 hover:text-white border border-white/20 transition-all duration-200 hover:scale-110 shadow-lg backdrop-blur-sm"
+                    title="Tutup (Esc)">
+                <iconify-icon icon="solar:close-circle-bold" class="text-xl"></iconify-icon>
             </button>
             
-            <a href="{{ $cms['popup_url'] ?? '#' }}" class="block overflow-hidden">
-                <img src="{{ $cms['popup_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" class="w-full h-auto object-cover hover:scale-[1.03] transition-transform duration-700 ease-out" alt="Promo">
-            </a>
+            <!-- Poster Image -->
+            <div class="relative overflow-hidden bg-black flex items-center justify-center max-h-[72vh]">
+                @php
+                    $popupTargetUrl = (!empty($cms['popup_url']) && $cms['popup_url'] !== '#') ? $cms['popup_url'] : null;
+                @endphp
+                @if($popupTargetUrl)
+                <a href="{{ $popupTargetUrl }}" target="_blank" rel="noopener noreferrer" class="block w-full group">
+                    <img src="{{ $cms['popup_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" 
+                         class="w-full h-auto max-h-[72vh] object-contain transition-transform duration-500 group-hover:scale-[1.01]" 
+                         alt="Promo CUKON">
+                </a>
+                @else
+                <img src="{{ $cms['popup_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" 
+                     class="w-full h-auto max-h-[72vh] object-contain" 
+                     alt="Promo CUKON">
+                @endif
+            </div>
+
+            <!-- Footer Bar with Action -->
+            <div class="px-5 py-3.5 bg-gradient-to-r from-[#181818] via-[#202020] to-[#181818] border-t border-white/10 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+                    <span class="text-xs font-medium text-white/80 tracking-wide">Pengumuman &amp; Promo CUKON</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    @if($popupTargetUrl)
+                    <a href="{{ $popupTargetUrl }}" target="_blank" rel="noopener noreferrer" 
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-black text-xs font-semibold transition-all hover:scale-105 shadow-md">
+                        <span>Lihat Detail</span>
+                        <iconify-icon icon="solar:arrow-right-linear" class="text-sm"></iconify-icon>
+                    </a>
+                    @endif
+                    <button type="button" @click="popupOpen = false" 
+                            class="px-3 py-1.5 rounded-lg border border-white/10 text-xs font-medium text-white/60 hover:text-white hover:bg-white/5 transition-colors">
+                        Tutup
+                    </button>
+                </div>
+            </div>
             
         </div>
     </div>
