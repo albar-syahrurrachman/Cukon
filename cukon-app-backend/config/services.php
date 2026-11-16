@@ -40,4 +40,9 @@ return [
         'internal_secret' => env('HUB_AUTH_INTERNAL_SECRET'),
     ],
 
+    'fcm' => [
+        'project_id' => env('FCM_PROJECT_ID'),
+        'server_key' => env('FCM_SERVER_KEY'),
+    ],
+
 ];

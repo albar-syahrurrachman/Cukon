@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\WalletController as AdminWalletController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Barber\OrderController as BarberOrderController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\WalletController;
@@ -175,6 +176,22 @@ Route::get('/clear-view-cache', function () {
             ->update([
                 'value' => \Illuminate\Support\Facades\DB::raw("REPLACE(value, '819-9060-8817', '897-6385-872')")
             ]);
+
+        // Auto create push_notifications table if not exists
+        if (!\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
+            \Illuminate\Support\Facades\Schema::create('push_notifications', function (\Illuminate\Database\Schema\Blueprint $table) {
+                $table->id();
+                $table->string('title');
+                $table->text('message');
+                $table->string('category')->default('announcement');
+                $table->string('target')->default('all');
+                $table->unsignedInteger('recipient_count')->default(0);
+                $table->string('action_url')->nullable();
+                $table->string('status')->default('sent');
+                $table->foreignId('sent_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamps();
+            });
+        }
     } catch (\Throwable $e) {
         // Silently continue
     }
@@ -392,6 +409,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin.token')->group(functio
 
     Route::get('/cms', [\App\Http\Controllers\Admin\CmsController::class, 'index'])->name('cms');
     Route::post('/cms', [\App\Http\Controllers\Admin\CmsController::class, 'update'])->name('cms.update');
+
+    // Notifications Management
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::post('/notifications', [NotificationController::class, 'store'])->name('notifications.store');
+    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 
     Route::get('/loyalty', function () {
         return view('admin.loyalty');

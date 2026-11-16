@@ -36,10 +36,10 @@ class SendPushNotificationJob implements ShouldQueue
             return;
         }
 
-        $projectId = config('services.fcm.project_id');
+        $serverKey = config('services.fcm.server_key');
 
-        if (! $projectId) {
-            Log::warning('FCM project_id not configured');
+        if (! $serverKey) {
+            Log::warning('FCM server_key not configured');
 
             return;
         }

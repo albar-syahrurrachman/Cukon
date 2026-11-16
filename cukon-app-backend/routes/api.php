@@ -94,10 +94,30 @@ Route::prefix('v1')->group(function () {
         Route::post('profile/email/confirm', [ProfileController::class, 'confirmEmailChange']);
         Route::post('profile/phone/request', [ProfileController::class, 'requestPhoneChange']);
         Route::post('profile/phone/confirm', [ProfileController::class, 'confirmPhoneChange']);
+        Route::get('notifications', function () {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
+                return response()->json(['success' => true, 'data' => []]);
+            }
+            $notifications = \App\Models\PushNotification::whereIn('target', ['all', 'customer'])
+                ->latest()
+                ->take(30)
+                ->get();
+            return response()->json(['success' => true, 'data' => $notifications]);
+        });
     });
 
     // ── Barber ────────────────────────────────────────────
     Route::prefix('barber')->middleware(['auth:sanctum', 'role:barber'])->group(function () {
+        Route::get('notifications', function () {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
+                return response()->json(['success' => true, 'data' => []]);
+            }
+            $notifications = \App\Models\PushNotification::whereIn('target', ['all', 'barber'])
+                ->latest()
+                ->take(30)
+                ->get();
+            return response()->json(['success' => true, 'data' => $notifications]);
+        });
         Route::post('availability', [AvailabilityController::class, 'toggle']);
         Route::post('location/sync', [BarberLocationController::class, 'sync']);
 
