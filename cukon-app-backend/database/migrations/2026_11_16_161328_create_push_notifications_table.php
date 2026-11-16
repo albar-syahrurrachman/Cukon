@@ -9,17 +9,17 @@ return new class extends Migration
     public function up(): void
     {
         if (!Schema::hasTable('push_notifications')) {
-            Schema::create('push_notifications', function (Blueprint ) {
-                ->id();
-                ->string('title');
-                ->text('message');
-                ->string('category')->default('announcement'); // update, maintenance, promo, announcement
-                ->string('target')->default('all'); // all, customer, barber
-                ->unsignedInteger('recipient_count')->default(0);
-                ->string('action_url')->nullable();
-                ->string('status')->default('sent'); // sent, failed, draft
-                ->foreignId('sent_by')->nullable()->constrained('users')->nullOnDelete();
-                ->timestamps();
+            Schema::create('push_notifications', function (Blueprint $table) {
+                $table->id();
+                $table->string('title');
+                $table->text('message');
+                $table->string('category')->default('announcement'); // update, maintenance, promo, announcement
+                $table->string('target')->default('all'); // all, customer, barber
+                $table->unsignedInteger('recipient_count')->default(0);
+                $table->string('action_url')->nullable();
+                $table->string('status')->default('sent'); // sent, failed, draft
+                $table->foreignId('sent_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamps();
             });
         }
     }
