@@ -133,7 +133,7 @@ Hasil kompilasi APK arsitektur arm64 siap didistribusikan melalui server rilis i
 Untuk kebutuhan integrasi sistem, pelaporan kendala teknis, atau deployment infrastruktur kantor:
 
 - **Tim Operasional IT**: [admincukon@gmail.com](mailto:admincukon@gmail.com)
-- **Koordinator Teknis / Dev Lead**: [albars2020@gmail.com](mailto:albars2020@gmail.com) | [+62 819-9060-8817](https://wa.me/6281990608817)
+- **Koordinator Teknis / Dev Lead**: [albars2020@gmail.com](mailto:albars2020@gmail.com) | [+62 897-6385-872](https://wa.me/628976385872)
 
 ---
 

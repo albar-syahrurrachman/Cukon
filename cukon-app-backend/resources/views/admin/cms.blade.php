@@ -828,7 +828,7 @@
                             <input type="text" 
                                    name="popup_url" 
                                    value="{{ $popupUrl }}" 
-                                   placeholder="Contoh: https://wa.me/6281990608817 atau https://cukon.cgn.my.id/#layanan" 
+                                   placeholder="Contoh: https://wa.me/628976385872 atau https://cukon.cgn.my.id/#layanan" 
                                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-xs sm:text-sm text-gray-900 outline-none transition focus:border-[#B8862E] focus:ring-2 focus:ring-[#B8862E]/20">
                             <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
                                 Jika pengunjung mengklik gambar poster di website, browser akan membuka link ini. Anda bisa mengarahkannya ke WhatsApp CS, halaman download aplikasi, atau promo tertentu. Kosongkan jika poster hanya sebagai informasi tanpa link.

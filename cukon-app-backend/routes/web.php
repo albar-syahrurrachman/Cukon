@@ -163,6 +163,18 @@ Route::get('/clear-view-cache', function () {
 
         \Illuminate\Support\Facades\DB::table('services')->where('name', 'like', '%Hair Styling%')->update(['name' => 'Penataan Rambut + Pomade']);
         \Illuminate\Support\Facades\DB::table('services')->where('name', 'like', '%Hair Wash%')->update(['name' => 'Cukur + Cuci Rambut']);
+
+        // Auto update WhatsApp number in CMS settings
+        \Illuminate\Support\Facades\DB::table('cms_settings')
+            ->where('value', 'like', '%6281990608817%')
+            ->update([
+                'value' => \Illuminate\Support\Facades\DB::raw("REPLACE(value, '6281990608817', '628976385872')")
+            ]);
+        \Illuminate\Support\Facades\DB::table('cms_settings')
+            ->where('value', 'like', '%819-9060-8817%')
+            ->update([
+                'value' => \Illuminate\Support\Facades\DB::raw("REPLACE(value, '819-9060-8817', '897-6385-872')")
+            ]);
     } catch (\Throwable $e) {
         // Silently continue
     }

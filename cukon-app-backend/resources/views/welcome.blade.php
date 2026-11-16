@@ -291,7 +291,7 @@
                     <a href="{{ route('download.apk') }}" download="Cukon.apk" @click="mobileMenu = false" class="flex items-center justify-center rounded-2xl bg-white px-7 py-3 text-center text-[15px] font-semibold text-black transition-colors hover:bg-gold-500">
                         <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                     </a>
-                    <a href="https://wa.me/6281990608817?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20pemesanan%20barber%20ke%20lokasi%20saya" @click="mobileMenu = false" class="flex items-center justify-center gap-2 border border-gold-500/40 text-gold-500 text-[15px] font-semibold px-7 py-3 rounded-2xl text-center hover:bg-gold-500 hover:text-black transition-all">
+                    <a href="https://wa.me/628976385872?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20pemesanan%20barber%20ke%20lokasi%20saya" @click="mobileMenu = false" class="flex items-center justify-center gap-2 border border-gold-500/40 text-gold-500 text-[15px] font-semibold px-7 py-3 rounded-2xl text-center hover:bg-gold-500 hover:text-black transition-all">
                         <iconify-icon icon="solar:chat-round-dots-linear" class="text-xl"></iconify-icon>
                         Bantuan CS WhatsApp
                     </a>
@@ -1719,7 +1719,7 @@
                         </div>
                     </div>
 
-                    <a href="https://wa.me/6281990608817?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20layanan%20cukur%20ke%20rumah" 
+                    <a href="https://wa.me/628976385872?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20layanan%20cukur%20ke%20rumah" 
                        target="_blank" 
                        rel="noopener noreferrer" 
                        class="shrink-0 inline-flex items-center gap-2.5 rounded-xl bg-emerald-500 px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-lg transition-all hover:bg-emerald-600 hover:scale-[1.02]">
@@ -1778,7 +1778,7 @@
                            title="Instagram CUKON (Segera Hadir)">
                             <iconify-icon icon="bxl:instagram" class="text-lg"></iconify-icon>
                         </a>
-                        <a href="https://wa.me/6281990608817" target="_blank" rel="noopener noreferrer" 
+                        <a href="https://wa.me/628976385872" target="_blank" rel="noopener noreferrer" 
                            class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/60 hover:text-emerald-400 hover:border-emerald-500/70 hover:bg-emerald-500/10 transition-all hover:-translate-y-0.5" 
                            title="WhatsApp Customer Service">
                             <iconify-icon icon="bxl:whatsapp" class="text-lg"></iconify-icon>
@@ -1854,8 +1854,8 @@
                             <div class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-400 flex items-center justify-center shrink-0 border border-gold-500/20">
                                 <iconify-icon icon="solar:phone-calling-bold" class="text-sm"></iconify-icon>
                             </div>
-                            <a href="https://wa.me/6281990608817" target="_blank" rel="noopener noreferrer" class="hover:text-gold-400 transition-colors font-medium">
-                                +62 819-9060-8817
+                            <a href="https://wa.me/628976385872" target="_blank" rel="noopener noreferrer" class="hover:text-gold-400 transition-colors font-medium">
+                                +62 897-6385-872
                             </a>
                         </li>
 
@@ -1901,7 +1901,7 @@
         </div>
     </footer>
 
-    <a href="https://wa.me/6281990608817?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20pemesanan%20barber%20ke%20lokasi%20saya"
+    <a href="https://wa.me/628976385872?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20pemesanan%20barber%20ke%20lokasi%20saya"
        target="_blank" rel="noopener noreferrer" aria-label="Bantuan CS CUKON"
        class="group fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-300/40 bg-emerald-600 text-white shadow-[0_8px_30px_rgba(16,185,129,0.35)] transition-all duration-300 hover:scale-105 hover:bg-gold-500 hover:text-black">
         <span class="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping"></span>

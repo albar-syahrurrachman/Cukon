@@ -6,7 +6,7 @@ import '../../shared/widgets/cukon_top_notification.dart';
 class CustomerSupportHelper {
   CustomerSupportHelper._();
 
-  static const String _whatsAppNumber = '6281990608817';
+  static const String _whatsAppNumber = '628976385872';
 
   static Future<void> openWhatsAppSupport({
     required BuildContext context,

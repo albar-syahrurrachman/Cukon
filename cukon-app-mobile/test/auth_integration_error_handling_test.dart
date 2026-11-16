@@ -423,8 +423,8 @@ void main() {
       await repository.login('0812-3456-7890', 'secret');
       expect(sentIdentifier, equals('6281234567890'));
 
-      await repository.login('081990608817', 'secret');
-      expect(sentIdentifier, equals('6281990608817'));
+      await repository.login('08976385872', 'secret');
+      expect(sentIdentifier, equals('628976385872'));
 
       await repository.login('+62 899-111-222', 'secret');
       expect(sentIdentifier, equals('62899111222'));
