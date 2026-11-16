@@ -101,7 +101,8 @@ Route::prefix('v1')->group(function () {
             $notifications = \App\Models\PushNotification::whereIn('target', ['all', 'customer'])
                 ->latest()
                 ->take(30)
-                ->get();
+                ->get()
+                ->makeHidden(['target', 'recipient_count', 'sent_by']);
             return response()->json(['success' => true, 'data' => $notifications]);
         });
     });
@@ -115,7 +116,8 @@ Route::prefix('v1')->group(function () {
             $notifications = \App\Models\PushNotification::whereIn('target', ['all', 'barber'])
                 ->latest()
                 ->take(30)
-                ->get();
+                ->get()
+                ->makeHidden(['target', 'recipient_count', 'sent_by']);
             return response()->json(['success' => true, 'data' => $notifications]);
         });
         Route::post('availability', [AvailabilityController::class, 'toggle']);

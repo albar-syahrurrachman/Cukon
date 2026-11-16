@@ -478,7 +478,6 @@
                                     <img src="{{ asset('assets/cukon.png') }}" alt="CUKON" class="w-full h-full object-contain">
                                 </div>
                                 <span class="text-[11px] font-bold text-gray-800 tracking-tight">CUKON</span>
-                                <span id="previewCatBadge" class="text-[9px] font-bold px-1.5 py-0.2 rounded-full badge-cat-update">Update</span>
                             </div>
                             <span class="text-[10px] text-gray-400 font-medium">Baru saja</span>
                         </div>
@@ -491,13 +490,6 @@
                         {{-- Notification Body --}}
                         <div id="previewBody" class="text-[11px] text-gray-600 mt-1 leading-relaxed line-clamp-3">
                             Segera update aplikasi CUKON Anda ke versi terbaru untuk menikmati fitur dan peningkatan performa layanan.
-                        </div>
-
-                        <div class="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between">
-                            <span id="previewTarget" class="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">👥 Semua Pengguna</span>
-                            <span class="text-[9px] text-[#B8862E] font-bold flex items-center gap-0.5">
-                                Geser untuk buka &rarr;
-                            </span>
                         </div>
                     </div>
 
@@ -740,36 +732,6 @@
         // Update Mockup Title & Body
         document.getElementById('previewTitle').textContent = titleVal || 'Judul Notifikasi Anda Muncul Disini';
         document.getElementById('previewBody').textContent = messageVal || 'Isi pesan push notifikasi akan ditampilkan dengan rapi di sini persis seperti di ponsel pengguna.';
-
-        // Category Badge
-        const cat = document.querySelector('input[name="category"]:checked')?.value || 'announcement';
-        const badge = document.getElementById('previewCatBadge');
-        badge.className = 'text-[9px] font-bold px-1.5 py-0.2 rounded-full ';
-
-        if (cat === 'update') {
-            badge.textContent = '🚀 Update';
-            badge.classList.add('badge-cat-update');
-        } else if (cat === 'maintenance') {
-            badge.textContent = '🛠️ Maintenance';
-            badge.classList.add('badge-cat-maintenance');
-        } else if (cat === 'promo') {
-            badge.textContent = '🎁 Promo';
-            badge.classList.add('badge-cat-promo');
-        } else {
-            badge.textContent = '📢 Pengumuman';
-            badge.classList.add('badge-cat-announcement');
-        }
-
-        // Target label
-        const target = document.querySelector('input[name="target"]:checked')?.value || 'all';
-        const targetEl = document.getElementById('previewTarget');
-        if (target === 'customer') {
-            targetEl.textContent = '👤 Khusus Pelanggan';
-        } else if (target === 'barber') {
-            targetEl.textContent = '💇‍♂️ Khusus Barber';
-        } else {
-            targetEl.textContent = '👥 Semua Pengguna';
-        }
     }
 
     // Modal Confirmation Handlers

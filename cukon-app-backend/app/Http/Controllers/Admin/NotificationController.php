@@ -116,7 +116,6 @@ class NotificationController extends Controller
                 [
                     'notification_id' => (string) $notification->id,
                     'category' => $validated['category'],
-                    'target' => $validated['target'],
                     'action_url' => $validated['action_url'] ?? '',
                     'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
                 ]
