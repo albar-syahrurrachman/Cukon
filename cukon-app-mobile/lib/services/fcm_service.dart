@@ -7,10 +7,20 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../core/constants/api_endpoints.dart';
 
+const FirebaseOptions cukonFirebaseOptions = FirebaseOptions(
+  apiKey: 'AIzaSyALt5ZzbmSzOnZxM9FQ94YyKsqD9w5ZamA',
+  appId: '1:905166713578:android:c035c944c156ec14fc9d93',
+  messagingSenderId: '905166713578',
+  projectId: 'cukon-b3d18',
+  storageBucket: 'cukon-b3d18.firebasestorage.app',
+);
+
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
-    await Firebase.initializeApp();
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(options: cukonFirebaseOptions);
+    }
     debugPrint('FCM background message: ${message.messageId}');
   } catch (e) {
     debugPrint('FCM background handler error: $e');
@@ -21,7 +31,7 @@ class FcmService {
   FcmService._();
   static final FcmService instance = FcmService._();
 
-  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  FirebaseMessaging get _messaging => FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
@@ -39,7 +49,10 @@ class FcmService {
     if (_initialized) return;
 
     try {
-      await Firebase.initializeApp();
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(options: cukonFirebaseOptions);
+      }
+
       FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
       // Request notification permissions
