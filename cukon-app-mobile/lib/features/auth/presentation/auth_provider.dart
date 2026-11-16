@@ -12,6 +12,7 @@ import '../data/auth_repository_impl.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_state.dart';
 import '../../../services/profile_service.dart';
+import '../../../services/fcm_service.dart';
 
 final dioClientProvider = Provider<DioClient>(
   (ref) => DioClient(
@@ -71,7 +72,9 @@ class AuthNotifier extends Notifier<AuthState> {
 
       if (token != null && user != null) {
         state = AuthSuccess(token: token, user: user);
+      unawaited(FcmService.instance.initialize());
         unawaited(refreshProfile());
+        unawaited(FcmService.instance.initialize());
       } else {
         // Tidak ada sesi aktif — pergi ke login
         state = const AuthInitial();
@@ -319,6 +322,7 @@ class AuthNotifier extends Notifier<AuthState> {
         await _dioClient.saveToken(token);
         await _dioClient.saveUserData(user);
         state = AuthSuccess(token: token, user: user);
+      unawaited(FcmService.instance.initialize());
         return true;
       }
 
@@ -358,6 +362,7 @@ class AuthNotifier extends Notifier<AuthState> {
         state = AuthRequiresPasswordChange(identifier);
       } else {
         state = AuthSuccess(token: result.token, user: result.user);
+        unawaited(FcmService.instance.initialize());
       }
     } on PasswordChangeRequiredException catch (e) {
       state = AuthRequiresPasswordChange(e.email); // backward compat
@@ -542,6 +547,7 @@ class AuthNotifier extends Notifier<AuthState> {
         throw StateError('Data sesi login SSO tidak ditemukan.');
       }
       state = AuthSuccess(token: token, user: user);
+      unawaited(FcmService.instance.initialize());
     } on DioException catch (error) {
       state = AuthError(extractErrorMessage(error));
     } catch (error) {

@@ -6,9 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'features/auth/presentation/auth_provider.dart';
+import 'services/fcm_service.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await FcmService.instance.initialize();
+  } catch (e) {
+    debugPrint('FCM init in main failed: $e');
+  }
   runApp(const ProviderScope(child: _SsoDeepLinkHandler(child: CukonApp())));
 }
 

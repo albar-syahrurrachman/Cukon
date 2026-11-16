@@ -1,0 +1,174 @@
+import 'dart:convert';
+import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../core/constants/api_endpoints.dart';
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  try {
+    await Firebase.initializeApp();
+    debugPrint('FCM background message: ${message.messageId}');
+  } catch (e) {
+    debugPrint('FCM background handler error: $e');
+  }
+}
+
+class FcmService {
+  FcmService._();
+  static final FcmService instance = FcmService._();
+
+  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
+
+  static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
+    'cukon_notifications',
+    'Notifikasi CUKON',
+    description: 'Pusat notifikasi resmi aplikasi CUKON',
+    importance: Importance.max,
+    playSound: true,
+  );
+
+  bool _initialized = false;
+
+  Future<void> initialize() async {
+    if (_initialized) return;
+
+    try {
+      await Firebase.initializeApp();
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+      // Request notification permissions
+      final settings = await _messaging.requestPermission(
+        alert: true,
+        announcement: false,
+        badge: true,
+        carPlay: false,
+        criticalAlert: false,
+        provisional: false,
+        sound: true,
+      );
+
+      debugPrint('FCM permission status: ${settings.authorizationStatus}');
+
+      // Setup Local Notifications for foreground heads-up display
+      const initializationSettingsAndroid =
+          AndroidInitializationSettings('@mipmap/ic_launcher');
+      const initializationSettingsDarwin = DarwinInitializationSettings();
+      const initializationSettings = InitializationSettings(
+        android: initializationSettingsAndroid,
+        iOS: initializationSettingsDarwin,
+      );
+
+      await _localNotifications.initialize(
+        settings: initializationSettings,
+        onDidReceiveNotificationResponse: (response) {
+          debugPrint('Notification clicked payload: ${response.payload}');
+        },
+      );
+
+      // Create Android Notification Channel
+      await _localNotifications
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(_channel);
+
+      // Enable foreground notification presentation options for iOS
+      await _messaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      // Listen for foreground FCM messages
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        debugPrint('FCM foreground message received: ${message.notification?.title}');
+        final notification = message.notification;
+        if (notification != null) {
+          _localNotifications.show(
+            id: notification.hashCode,
+            title: notification.title ?? 'CUKON',
+            body: notification.body ?? '',
+            notificationDetails: NotificationDetails(
+              android: AndroidNotificationDetails(
+                _channel.id,
+                _channel.name,
+                channelDescription: _channel.description,
+                importance: Importance.max,
+                priority: Priority.high,
+                icon: '@mipmap/ic_launcher',
+              ),
+              iOS: const DarwinNotificationDetails(),
+            ),
+            payload: jsonEncode(message.data),
+          );
+        }
+      });
+
+      // Get FCM Token and sync with backend
+      // ignore: deprecated_member_use
+      final token = await _messaging.getToken();
+      if (token != null) {
+        debugPrint('FCM Device Token: $token');
+        await syncTokenWithBackend(token);
+      }
+
+      // Listen for token refresh
+      // ignore: deprecated_member_use
+      _messaging.onTokenRefresh.listen((newToken) {
+        debugPrint('FCM Token refreshed: $newToken');
+        syncTokenWithBackend(newToken);
+      });
+
+      _initialized = true;
+    } catch (e, st) {
+      debugPrint('FcmService initialize error: $e');
+      debugPrintStack(stackTrace: st);
+    }
+  }
+
+  Future<void> syncTokenWithBackend(String token) async {
+    try {
+      const storage = FlutterSecureStorage(
+        // ignore: deprecated_member_use
+        aOptions: AndroidOptions(encryptedSharedPreferences: true),
+      );
+      final authToken = await storage.read(key: 'auth_token');
+      if (authToken == null || authToken.isEmpty) {
+        debugPrint('FCM token not synced yet (user not logged in)');
+        return;
+      }
+
+      // Determine endpoint based on role
+      final userStr = await storage.read(key: 'auth_user');
+      String role = 'customer';
+      if (userStr != null) {
+        try {
+          final userJson = jsonDecode(userStr);
+          role = userJson['role'] ?? 'customer';
+        } catch (_) {}
+      }
+
+      final endpoint = role == 'barber'
+          ? '${ApiEndpoints.baseUrl}/barber/fcm-token'
+          : '${ApiEndpoints.baseUrl}/customer/fcm-token';
+
+      final dio = Dio(BaseOptions(
+        headers: {
+          'Authorization': 'Bearer $authToken',
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ));
+
+      final response = await dio.post(endpoint, data: {'fcm_token': token});
+      debugPrint('FCM token synced to backend [$endpoint]: ${response.statusCode}');
+    } catch (e) {
+      debugPrint('FCM token sync error: $e');
+    }
+  }
+}

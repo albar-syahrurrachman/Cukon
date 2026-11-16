@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "905166713578",
+    "project_id": "cukon-b3d18",
+    "storage_bucket": "cukon-b3d18.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:905166713578:android:c035c944c156ec14fc9d93",
+        "android_client_info": {
+          "package_name": "com.pastelindo.cukon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALt5ZzbmSzOnZxM9FQ94YyKsqD9w5ZamA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -94,6 +94,11 @@ Route::prefix('v1')->group(function () {
         Route::post('profile/email/confirm', [ProfileController::class, 'confirmEmailChange']);
         Route::post('profile/phone/request', [ProfileController::class, 'requestPhoneChange']);
         Route::post('profile/phone/confirm', [ProfileController::class, 'confirmPhoneChange']);
+        Route::post('fcm-token', function (\Illuminate\Http\Request $request) {
+            $request->validate(['fcm_token' => 'required|string']);
+            auth()->user()->update(['fcm_token' => $request->fcm_token]);
+            return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);
+        });
         Route::get('notifications', function () {
             if (!\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
                 return response()->json(['success' => true, 'data' => []]);
@@ -109,6 +114,11 @@ Route::prefix('v1')->group(function () {
 
     // ── Barber ────────────────────────────────────────────
     Route::prefix('barber')->middleware(['auth:sanctum', 'role:barber'])->group(function () {
+        Route::post('fcm-token', function (\Illuminate\Http\Request $request) {
+            $request->validate(['fcm_token' => 'required|string']);
+            auth()->user()->update(['fcm_token' => $request->fcm_token]);
+            return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);
+        });
         Route::get('notifications', function () {
             if (!\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
                 return response()->json(['success' => true, 'data' => []]);
