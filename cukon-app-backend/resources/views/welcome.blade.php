@@ -186,7 +186,7 @@
                 : 'w-full max-w-[1400px] bg-transparent border-transparent shadow-none px-6 lg:px-10 h-[90px]'">
             
             <!-- Left: Logo -->
-            <a href="#" class="flex items-center shrink-0 z-10 py-1">
+            <a href="javascript:void(0)" class="flex items-center shrink-0 z-10 py-1 cursor-default select-none">
                 @if(!empty($cms['logo']))
                 <img src="{{ $cms['logo'] }}" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300" :class="scrolled ? 'h-[65px] sm:h-[72px] scale-110 origin-left' : 'h-[90px] sm:h-[100px] scale-110 origin-left'">
                 @else
@@ -1742,7 +1742,7 @@
                 
                 <!-- KOLOM 1: BRAND PROFILE & HIGHLIGHTS (4 COLS) -->
                 <div class="md:col-span-12 lg:col-span-4 space-y-6">
-                    <a href="#" class="inline-block">
+                    <a href="javascript:void(0)" class="inline-block cursor-default select-none">
                         @if(!empty($cms['logo']))
                             <img src="{{ $cms['logo'] }}" alt="CUKON" class="h-14 sm:h-16 w-auto object-contain brightness-0 invert origin-left">
                         @else
@@ -1768,14 +1768,14 @@
 
                     <!-- Social Media Links -->
                     <div class="flex items-center gap-3 pt-2">
-                        <a href="{{ $cms['social_facebook'] ?? 'https://facebook.com/cukon' }}" target="_blank" rel="noopener noreferrer" 
-                           class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:border-gold-500/70 hover:bg-gold-500/10 transition-all hover:-translate-y-0.5" 
-                           title="Facebook CUKON">
+                        <a href="javascript:void(0)" 
+                           class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/40 hover:text-white/60 transition-colors cursor-default select-none" 
+                           title="Facebook CUKON (Segera Hadir)">
                             <iconify-icon icon="bxl:facebook" class="text-lg"></iconify-icon>
                         </a>
-                        <a href="{{ $cms['social_instagram'] ?? 'https://instagram.com/cukon' }}" target="_blank" rel="noopener noreferrer" 
-                           class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:border-gold-500/70 hover:bg-gold-500/10 transition-all hover:-translate-y-0.5" 
-                           title="Instagram CUKON">
+                        <a href="javascript:void(0)" 
+                           class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/40 hover:text-white/60 transition-colors cursor-default select-none" 
+                           title="Instagram CUKON (Segera Hadir)">
                             <iconify-icon icon="bxl:instagram" class="text-lg"></iconify-icon>
                         </a>
                         <a href="https://wa.me/6281990608817" target="_blank" rel="noopener noreferrer" 
@@ -1879,8 +1879,8 @@
                         <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
                     </h4>
 
-                    <a href="https://cgn.my.id" target="_blank" rel="noopener noreferrer" 
-                       class="inline-block rounded-2xl bg-white px-5 py-3 shadow-md transition-all hover:opacity-95 hover:scale-105"
+                    <a href="javascript:void(0)" 
+                       class="inline-block rounded-2xl bg-white px-5 py-3 shadow-md cursor-default select-none transition-all"
                        title="COGLINE - Line of Future">
                         <img src="/assets/logo-cogline.png" alt="COGLINE - Line of Future" class="h-7 sm:h-8 w-auto object-contain">
                     </a>
