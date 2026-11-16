@@ -131,7 +131,7 @@ class _ServiceSelectionScreenState
     if (normalizedCategory.contains('shav') ||
         normalizedCategory.contains('jenggot') ||
         normalizedCategory.contains('kumis')) {
-      return LucideIcons.eye;
+      return Icons.face_retouching_natural;
     }
     if (normalizedCategory.contains('styl') ||
         normalizedCategory.contains('penataan') ||

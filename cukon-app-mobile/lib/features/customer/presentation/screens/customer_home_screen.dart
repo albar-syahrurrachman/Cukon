@@ -43,17 +43,25 @@ class CustomerHomeScreen extends ConsumerWidget {
 
   IconData _categoryIcon(String category) {
     final normalizedCategory = category.toLowerCase();
-    if (normalizedCategory.contains('shav') || normalizedCategory.contains('jenggot') || normalizedCategory.contains('kumis')) return LucideIcons.eye;
-    if (normalizedCategory.contains('styl') || normalizedCategory.contains('penataan') || normalizedCategory.contains('pomade')) return LucideIcons.wind;
+    if (normalizedCategory.contains('shav') ||
+        normalizedCategory.contains('jenggot') ||
+        normalizedCategory.contains('kumis')) {
+      return Icons.face_retouching_natural;
+    }
+    if (normalizedCategory.contains('styl') ||
+        normalizedCategory.contains('penataan') ||
+        normalizedCategory.contains('pomade')) {
+      return LucideIcons.wind;
+    }
     return LucideIcons.scissors;
   }
 
   Color _categoryColor(int index) {
     const colors = [
       AppColors.gold500,
-      AppColors.statusProgress,
-      AppColors.statusSearching,
-      AppColors.gray500,
+      AppColors.gold600,
+      AppColors.gold700,
+      AppColors.gold500,
     ];
     return colors[index % colors.length];
   }
@@ -1062,8 +1070,8 @@ class _CategoryIconState extends State<_CategoryIcon> {
           curve: Curves.easeOut,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 96,
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            width: 98,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
             decoration: BoxDecoration(
               color: _isHovered ? AppColors.gray50 : AppColors.white,
               borderRadius: BorderRadius.circular(12),
@@ -1093,14 +1101,19 @@ class _CategoryIconState extends State<_CategoryIcon> {
                   child: Icon(widget.icon, size: 20, color: widget.color),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  widget.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.gray900,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    widget.label,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.gray900,
+                      height: 1.2,
+                    ),
                   ),
                 ),
               ],
