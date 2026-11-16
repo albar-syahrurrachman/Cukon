@@ -20,8 +20,6 @@ class SendPushNotificationJob implements ShouldQueue
 
     public int $tries = 3;
 
-    public bool $afterCommit = true;
-
     public function __construct(
         public User $user,
         public string $title,

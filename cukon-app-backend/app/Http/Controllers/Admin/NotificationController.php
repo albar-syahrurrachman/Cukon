@@ -107,29 +107,46 @@ class NotificationController extends Controller
             'sent_by' => auth()->id(),
         ]);
 
-        // Dispatch FCM Push Notification job to devices with registered tokens
+        // Send Push Notifications directly to active FCM devices
+        $sentCount = 0;
+        $firebaseService = app(\App\Services\FirebaseService::class);
+
         foreach ($fcmUsers as $user) {
-            SendPushNotificationJob::dispatch(
-                $user,
-                $validated['title'],
-                $validated['message'],
-                [
-                    'notification_id' => (string) $notification->id,
-                    'category' => $validated['category'],
-                    'action_url' => $validated['action_url'] ?? '',
-                    'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
-                ]
-            );
+            try {
+                if (!empty($user->fcm_token)) {
+                    $payload = [
+                        'notification_id' => (string) $notification->id,
+                        'category' => $validated['category'],
+                        'action_url' => $validated['action_url'] ?? '',
+                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+                    ];
+
+                    $isSent = false;
+                    if ($firebaseService->isConfigured()) {
+                        $isSent = $firebaseService->sendToToken(
+                            $user->fcm_token,
+                            $validated['title'],
+                            $validated['message'],
+                            $payload
+                        );
+                    }
+
+                    if ($isSent) {
+                        $sentCount++;
+                    }
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning("FCM broadcast error for user #{$user->id}: " . $e->getMessage());
+            }
         }
 
-        $fcmCount = $fcmUsers->count();
         $targetLabel = match ($validated['target']) {
             'customer' => 'Pelanggan',
             'barber' => 'Mitra Barber',
             default => 'Semua Pengguna',
         };
 
-        return back()->with('success', "Notifikasi berhasil disiarkan ke {$targetLabel} ({$fcmCount} perangkat FCM aktif terhubung).");
+        return back()->with('success', "Notifikasi berhasil disiarkan ke {$targetLabel} ({$sentCount} perangkat FCM menerima siaran).");
     }
 
     public function destroy($id)
