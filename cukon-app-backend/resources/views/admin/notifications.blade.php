@@ -277,7 +277,7 @@
                     <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2.5">
                         Kategori Notifikasi <span class="text-red-500">*</span>
                     </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <label class="cursor-pointer">
                             <input type="radio" name="category" value="update" class="peer sr-only" checked onchange="updatePreview()">
                             <div class="p-3 text-center border-2 border-gray-200 rounded-xl peer-checked:border-sky-500 peer-checked:bg-sky-50/60 hover:bg-gray-50 transition">
@@ -292,14 +292,6 @@
                                 <span class="text-xl block mb-1">🛠️</span>
                                 <span class="text-xs font-bold text-gray-800 peer-checked:text-amber-800 block">Maintenance</span>
                                 <span class="text-[10px] text-gray-400">Pemeliharaan</span>
-                            </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="category" value="promo" class="peer sr-only" onchange="updatePreview()">
-                            <div class="p-3 text-center border-2 border-gray-200 rounded-xl peer-checked:border-[#B8862E] peer-checked:bg-amber-50/40 hover:bg-gray-50 transition">
-                                <span class="text-xl block mb-1">🎁</span>
-                                <span class="text-xs font-bold text-gray-800 peer-checked:text-[#B8862E] block">Promo</span>
-                                <span class="text-[10px] text-gray-400">Diskon/Voucher</span>
                             </div>
                         </label>
                         <label class="cursor-pointer">
@@ -369,8 +361,7 @@
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button" onclick="applyTemplate('update')" class="preset-pill">🚀 Update Versi Baru</button>
                         <button type="button" onclick="applyTemplate('maintenance')" class="preset-pill">🛠️ Jadwal Maintenance</button>
-                        <button type="button" onclick="applyTemplate('promo')" class="preset-pill">🎁 Promo Diskon 20%</button>
-                        <button type="button" onclick="applyTemplate('tips')" class="preset-pill">💡 Pengumuman Operasional</button>
+                        <button type="button" onclick="applyTemplate('tips')" class="preset-pill">📢 Pengumuman Operasional</button>
                     </div>
                 </div>
 
@@ -446,7 +437,7 @@
                 <div class="phone-screen">
                     {{-- Status Bar --}}
                     <div class="phone-bar">
-                        <span id="previewTime">{{ now()->format('H:i') }}</span>
+                        <span id="phoneStatusBarTime">--:--</span>
                         <div class="flex items-center gap-1.5">
                             {{-- Signal --}}
                             <svg class="w-3.5 h-3.5 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
@@ -463,10 +454,10 @@
                         </div>
                     </div>
 
-                    {{-- Mockup Clock on Screen --}}
+                    {{-- Mockup Clock on Screen (Dynamic Real-Time) --}}
                     <div class="text-center my-4">
-                        <div class="text-4xl font-light text-white/90 font-mono tracking-tight">{{ now()->format('H:i') }}</div>
-                        <div class="text-xs text-white/60 font-medium mt-0.5">{{ now()->translatedFormat('l, d F') }}</div>
+                        <div id="phoneClockMain" class="text-4xl font-light text-white/90 font-mono tracking-tight">--:--</div>
+                        <div id="phoneDateMain" class="text-xs text-white/70 font-medium mt-1">--</div>
                     </div>
 
                     {{-- Live Push Notification Card --}}
@@ -554,7 +545,6 @@
                     <option value="all">Semua Kategori</option>
                     <option value="update" {{ request('category') == 'update' ? 'selected' : '' }}>🚀 Update</option>
                     <option value="maintenance" {{ request('category') == 'maintenance' ? 'selected' : '' }}>🛠️ Maintenance</option>
-                    <option value="promo" {{ request('category') == 'promo' ? 'selected' : '' }}>🎁 Promo</option>
                     <option value="announcement" {{ request('category') == 'announcement' ? 'selected' : '' }}>📢 Pengumuman</option>
                 </select>
 
@@ -595,8 +585,6 @@
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold badge-cat-update">🚀 Update</span>
                                 @elseif($notif->category === 'maintenance')
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold badge-cat-maintenance">🛠️ Maintenance</span>
-                                @elseif($notif->category === 'promo')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold badge-cat-promo">🎁 Promo</span>
                                 @else
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold badge-cat-announcement">📢 Pengumuman</span>
                                 @endif
@@ -672,7 +660,7 @@
 </div>
 
 <script>
-    // Templates Presets
+    // Templates Presets (Update, Maintenance, Pengumuman)
     const presets = {
         update: {
             category: 'update',
@@ -685,12 +673,6 @@
             target: 'all',
             title: 'Pemberitahuan Pemeliharaan Sistem',
             message: 'Halo Sobat CUKON, kami akan melakukan pemeliharaan server berkala malam ini pukul 23:00 - 01:00 WIB untuk peningkatan kualitas layanan.'
-        },
-        promo: {
-            category: 'promo',
-            target: 'customer',
-            title: 'Potongan Rp 15.000 Spesial Hari Ini! ✂️',
-            message: 'Gunakan promo CUKONGANTENG saat memesan barber hari ini. Kuota terbatas untuk 50 pelanggan pertama!'
         },
         tips: {
             category: 'announcement',
@@ -734,6 +716,32 @@
         document.getElementById('previewBody').textContent = messageVal || 'Isi pesan push notifikasi akan ditampilkan dengan rapi di sini persis seperti di ponsel pengguna.';
     }
 
+    // Dynamic Live Clock for Phone Mockup
+    function updatePhoneLiveClock() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const timeStr = `${hours}:${minutes}`;
+
+        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        const dayName = days[now.getDay()];
+        const dateNum = now.getDate();
+        const monthName = months[now.getMonth()];
+        const year = now.getFullYear();
+
+        const dateStr = `${dayName}, ${dateNum} ${monthName} ${year}`;
+
+        const statusEl = document.getElementById('phoneStatusBarTime');
+        const clockEl = document.getElementById('phoneClockMain');
+        const dateEl = document.getElementById('phoneDateMain');
+
+        if (statusEl) statusEl.textContent = timeStr;
+        if (clockEl) clockEl.textContent = timeStr;
+        if (dateEl) dateEl.textContent = dateStr;
+    }
+
     // Modal Confirmation Handlers
     function confirmBroadcast() {
         const form = document.getElementById('notificationForm');
@@ -746,7 +754,7 @@
         const target = document.querySelector('input[name="target"]:checked')?.value || 'all';
         const title = document.getElementById('inputTitle').value;
 
-        const catNames = { update: '🚀 Update Aplikasi', maintenance: '🛠️ Maintenance Sistem', promo: '🎁 Promo & Diskon', announcement: '📢 Pengumuman' };
+        const catNames = { update: '🚀 Update Aplikasi', maintenance: '🛠️ Maintenance Sistem', announcement: '📢 Pengumuman' };
         const targetNames = { all: '👥 Semua Pengguna (Pelanggan + Barber)', customer: '👤 Khusus Pelanggan', barber: '💇‍♂️ Khusus Mitra Barber' };
 
         document.getElementById('modalCat').textContent = catNames[cat] || cat;
@@ -776,6 +784,8 @@
     // Initial render
     document.addEventListener('DOMContentLoaded', () => {
         updatePreview();
+        updatePhoneLiveClock();
+        setInterval(updatePhoneLiveClock, 1000);
     });
 </script>
 @endsection

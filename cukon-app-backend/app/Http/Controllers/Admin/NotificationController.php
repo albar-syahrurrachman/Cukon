@@ -75,7 +75,7 @@ class NotificationController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:100',
             'message' => 'required|string|max:1000',
-            'category' => 'required|in:update,maintenance,promo,announcement',
+            'category' => 'required|in:update,maintenance,announcement',
             'target' => 'required|in:all,customer,barber',
             'action_url' => 'nullable|string|max:255',
         ]);
