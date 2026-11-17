@@ -16,6 +16,8 @@ class FirebaseService
             storage_path('firebase-service-account.json'),
             base_path('storage/firebase-service-account.json'),
             storage_path('app/firebase-service-account.json'),
+            app_path('../storage/firebase-service-account.json'),
+            dirname(__DIR__, 2) . '/storage/firebase-service-account.json',
         ];
 
         foreach ($candidates as $path) {
@@ -73,10 +75,12 @@ class FirebaseService
             openssl_sign($toSign, $sig, $sa["private_key"], OPENSSL_ALGO_SHA256);
             $assertion = $toSign . "." . rtrim(strtr(base64_encode($sig), "+/", "-_"), "=");
 
-            $response = Http::asForm()->post("https://oauth2.googleapis.com/token", [
-                "grant_type" => "urn:ietf:params:oauth:grant-type:jwt-bearer",
-                "assertion" => $assertion,
-            ]);
+            $response = Http::withOptions(['verify' => false])
+                ->asForm()
+                ->post("https://oauth2.googleapis.com/token", [
+                    "grant_type" => "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                    "assertion" => $assertion,
+                ]);
 
             if ($response->successful()) {
                 $token = $response->json("access_token");
@@ -118,7 +122,8 @@ class FirebaseService
         }
 
         try {
-            $response = Http::withToken($accessToken)
+            $response = Http::withOptions(['verify' => false])
+                ->withToken($accessToken)
                 ->post($url, [
                     'message' => [
                         'token' => $fcmToken,
