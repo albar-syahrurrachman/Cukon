@@ -391,6 +391,16 @@
                         placeholder="Tuliskan isi pesan notifikasi yang jelas dan menarik untuk pengguna..."
                         class="cukon-input w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-300 rounded-xl text-gray-900 placeholder-gray-400 focus:bg-white transition"
                         oninput="updatePreview()"></textarea>
+                    
+                    {{-- Guidance Badge --}}
+                    <div class="mt-1.5 flex items-center justify-between">
+                        <div id="lengthGuidance" class="inline-flex items-center gap-1.5 text-[11px] text-emerald-600 font-medium">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Panjang Ideal: Tampil rapi 2 baris penuh di layar smartphone pengguna.</span>
+                        </div>
+                    </div>
                 </div>
 
                 {{-- 5. URL Tindakan (Opsional) --}}
@@ -420,12 +430,23 @@
 
         {{-- RIGHT COLUMN: Interactive Smartphone Mockup Preview --}}
         <div class="lg:col-span-5 flex flex-col items-center">
-            <div class="text-center mb-3">
+            <div class="text-center mb-3 w-full flex flex-col items-center">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     Live Device Preview
                 </span>
-                <p class="text-xs text-gray-400 mt-1">Pratinjau tampilan notifikasi di layar smartphone pengguna</p>
+                
+                {{-- Toggle View (Ringkas vs Diperluas) --}}
+                <div class="mt-2 inline-flex items-center bg-gray-200/80 p-0.5 rounded-lg text-[11px] font-semibold text-gray-600">
+                    <button type="button" id="btnPreviewCompact" onclick="setMockupMode('compact')"
+                        class="px-2.5 py-1 rounded-md bg-white text-gray-900 shadow-xs transition">
+                        Ringkas (Default)
+                    </button>
+                    <button type="button" id="btnPreviewExpanded" onclick="setMockupMode('expanded')"
+                        class="px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition">
+                        Diperluas (Expanded)
+                    </button>
+                </div>
             </div>
 
             <div class="phone-mockup">
@@ -461,7 +482,7 @@
                     </div>
 
                     {{-- Live Push Notification Card --}}
-                    <div class="phone-notification-card">
+                    <div class="phone-notification-card cursor-pointer transition-all duration-200" onclick="toggleMockupMode()">
                         <div class="flex items-center justify-between gap-2 mb-1.5">
                             <div class="flex items-center gap-1.5">
                                 {{-- App Icon --}}
@@ -470,16 +491,21 @@
                                 </div>
                                 <span class="text-[11px] font-bold text-gray-800 tracking-tight">CUKON</span>
                             </div>
-                            <span class="text-[10px] text-gray-400 font-medium">Baru saja</span>
+                            <div class="flex items-center gap-1 text-[10px] text-gray-400 font-medium">
+                                <span>Baru saja</span>
+                                <svg id="previewChevron" class="w-3 h-3 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
                         </div>
 
                         {{-- Notification Title --}}
-                        <div id="previewTitle" class="text-xs font-bold text-gray-900 leading-snug line-clamp-2">
+                        <div id="previewTitle" class="text-xs font-bold text-gray-900 leading-snug">
                             Pembaruan Aplikasi CUKON Tersedia!
                         </div>
 
                         {{-- Notification Body --}}
-                        <div id="previewBody" class="text-[11px] text-gray-600 mt-1 leading-relaxed line-clamp-3">
+                        <div id="previewBody" class="text-[11px] text-gray-600 mt-1 leading-relaxed line-clamp-2 transition-all">
                             Segera update aplikasi CUKON Anda ke versi terbaru untuk menikmati fitur dan peningkatan performa layanan.
                         </div>
                     </div>
@@ -660,27 +686,53 @@
 </div>
 
 <script>
-    // Templates Presets (Update, Maintenance, Pengumuman)
+    // Preset Templates (Professional & Bite-Sized Copywriting)
     const presets = {
         update: {
             category: 'update',
             target: 'all',
-            title: 'Pembaruan CUKON v1.2 Siap Diunduh!',
-            message: 'Nikmati performa pencarian barber lebih cepat dan tampilan baru yang lebih mulus. Buka dan perbarui aplikasi Anda sekarang.'
+            title: 'Pembaruan CUKON v1.2 Siap Diunduh! 🚀',
+            message: 'Nikmati kemudahan pesan kapster lebih cepat dan stabil. Buka dan perbarui aplikasimu sekarang.'
         },
         maintenance: {
             category: 'maintenance',
             target: 'all',
-            title: 'Pemberitahuan Pemeliharaan Sistem',
-            message: 'Halo Sobat CUKON, kami akan melakukan pemeliharaan server berkala malam ini pukul 23:00 - 01:00 WIB untuk peningkatan kualitas layanan.'
+            title: 'Jadwal Pemeliharaan Sistem 🛠️',
+            message: 'Layanan dijeda sementara pkl 01:00-03:00 WIB untuk peningkatan kualitas server. Terima kasih atas pengertiannya.'
         },
         tips: {
             category: 'announcement',
             target: 'all',
-            title: 'Pengumuman Operasional CUKON',
-            message: 'Layanan CUKON kini resmi menjangkau area baru di sekitarmu! Temukan mitra barber terbaik kami sekarang juga.'
+            title: 'Kini Hadir di Area Sekitarmu! ✂️',
+            message: 'CUKON resmi menjangkau areamu. Pesan barber profesional langsung ke rumah dengan mudah.'
         }
     };
+
+    let isExpandedMode = false;
+
+    function setMockupMode(mode) {
+        isExpandedMode = (mode === 'expanded');
+        const bodyEl = document.getElementById('previewBody');
+        const btnCompact = document.getElementById('btnPreviewCompact');
+        const btnExpanded = document.getElementById('btnPreviewExpanded');
+        const chevron = document.getElementById('previewChevron');
+
+        if (isExpandedMode) {
+            bodyEl.classList.remove('line-clamp-2');
+            btnExpanded.className = 'px-2.5 py-1 rounded-md bg-white text-gray-900 shadow-xs transition';
+            btnCompact.className = 'px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition';
+            if (chevron) chevron.style.transform = 'rotate(180deg)';
+        } else {
+            bodyEl.classList.add('line-clamp-2');
+            btnCompact.className = 'px-2.5 py-1 rounded-md bg-white text-gray-900 shadow-xs transition';
+            btnExpanded.className = 'px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition';
+            if (chevron) chevron.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    function toggleMockupMode() {
+        setMockupMode(isExpandedMode ? 'compact' : 'expanded');
+    }
 
     function applyTemplate(key) {
         const p = presets[key];
@@ -706,14 +758,37 @@
         const messageInput = document.getElementById('inputMessage');
         const titleVal = titleInput.value.trim();
         const messageVal = messageInput.value.trim();
+        const msgLen = messageInput.value.length;
 
         // Update counters
         document.getElementById('titleCounter').textContent = `${titleInput.value.length} / 60`;
-        document.getElementById('messageCounter').textContent = `${messageInput.value.length} / 200`;
+        document.getElementById('messageCounter').textContent = `${msgLen} / 200`;
 
         // Update Mockup Title & Body
         document.getElementById('previewTitle').textContent = titleVal || 'Judul Notifikasi Anda Muncul Disini';
         document.getElementById('previewBody').textContent = messageVal || 'Isi pesan push notifikasi akan ditampilkan dengan rapi di sini persis seperti di ponsel pengguna.';
+
+        // Real-time Copywriting Guidance
+        const guidanceEl = document.getElementById('lengthGuidance');
+        if (guidanceEl) {
+            if (msgLen <= 90) {
+                guidanceEl.className = 'inline-flex items-center gap-1.5 text-[11px] text-emerald-600 font-medium';
+                guidanceEl.innerHTML = `
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Panjang Ideal: Tampil utuh 2 baris tanpa terpotong di layar smartphone.</span>
+                `;
+            } else {
+                guidanceEl.className = 'inline-flex items-center gap-1.5 text-[11px] text-amber-600 font-medium';
+                guidanceEl.innerHTML = `
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Pesan Panjang (>90 kar.): Pengguna dapat membaca teks lengkap dengan swipe down/expand di Android.</span>
+                `;
+            }
+        }
     }
 
     // Dynamic Live Clock for Phone Mockup
