@@ -102,6 +102,15 @@ class FcmService {
         debugPrint('FCM foreground message received: ${message.notification?.title}');
         final notification = message.notification;
         if (notification != null) {
+          final bigTextStyle = BigTextStyleInformation(
+            notification.body ?? '',
+            htmlFormatBigText: true,
+            contentTitle: notification.title ?? 'CUKON',
+            htmlFormatContentTitle: true,
+            summaryText: 'CUKON',
+            htmlFormatSummaryText: true,
+          );
+
           _localNotifications.show(
             id: notification.hashCode,
             title: notification.title ?? 'CUKON',
@@ -114,6 +123,7 @@ class FcmService {
                 importance: Importance.max,
                 priority: Priority.high,
                 icon: '@mipmap/ic_launcher',
+                styleInformation: bigTextStyle,
               ),
               iOS: const DarwinNotificationDetails(),
             ),
