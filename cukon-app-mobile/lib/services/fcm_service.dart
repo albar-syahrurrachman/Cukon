@@ -46,7 +46,10 @@ class FcmService {
   bool _initialized = false;
 
   Future<void> initialize() async {
-    if (_initialized) return;
+    if (_initialized) {
+      await syncCurrentToken();
+      return;
+    }
 
     try {
       if (Firebase.apps.isEmpty) {
@@ -154,6 +157,19 @@ class FcmService {
     }
   }
 
+  Future<void> syncCurrentToken() async {
+    try {
+      // ignore: deprecated_member_use
+      final token = await _messaging.getToken();
+      if (token != null) {
+        debugPrint('FCM Device Token (sync): $token');
+        await syncTokenWithBackend(token);
+      }
+    } catch (e) {
+      debugPrint('FCM syncCurrentToken error: $e');
+    }
+  }
+
   Future<void> syncTokenWithBackend(String token) async {
     try {
       const storage = FlutterSecureStorage(
@@ -176,9 +192,7 @@ class FcmService {
         } catch (_) {}
       }
 
-      final endpoint = role == 'barber'
-          ? '${ApiEndpoints.baseUrl}/barber/fcm-token'
-          : '${ApiEndpoints.baseUrl}/customer/fcm-token';
+      final endpoint = '${ApiEndpoints.baseUrl}/fcm-token';
 
       final dio = Dio(BaseOptions(
         headers: {

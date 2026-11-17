@@ -54,6 +54,14 @@ Route::prefix('v1')->group(function () {
         });
     });
 
+    // ── Universal FCM Token Registration (Any Authenticated User) ──
+    Route::middleware('auth:sanctum')->post('fcm-token', function (\Illuminate\Http\Request $request) {
+        $request->validate(['fcm_token' => 'required|string']);
+        \App\Models\User::where('id', auth()->id())->update(['fcm_token' => $request->fcm_token]);
+        \Illuminate\Support\Facades\Log::info("FCM token registered for User #" . auth()->id() . " (" . (auth()->user()?->role ?? 'unknown') . ")");
+        return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);
+    });
+
     // ── Customer ──────────────────────────────────────────
     Route::put('customer/profile/hub-auth', [ProfileController::class, 'updateFromHubAuth']);
     Route::post('customer/profile/hub-auth', [ProfileController::class, 'updateFromHubAuth']);
