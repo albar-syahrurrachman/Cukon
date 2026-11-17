@@ -21,6 +21,23 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    protected $fillable = [
+        'uuid',
+        'name',
+        'email',
+        'phone',
+        'date_of_birth',
+        'gender',
+        'marital_status',
+        'password',
+        'role',
+        'status',
+        'photo_url',
+        'fcm_token',
+        'must_change_password',
+        'otp_verified_at',
+    ];
+
     protected function casts(): array
     {
         return [

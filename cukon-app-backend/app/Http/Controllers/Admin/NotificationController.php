@@ -146,7 +146,13 @@ class NotificationController extends Controller
             default => 'Semua Pengguna',
         };
 
-        return back()->with('success', "Notifikasi berhasil disiarkan ke {$targetLabel} ({$sentCount} perangkat FCM menerima siaran).");
+        if ($sentCount > 0) {
+            $message = "Notifikasi berhasil disiarkan ke {$targetLabel} ({$sentCount} perangkat FCM menerima siaran).";
+        } else {
+            $message = "Notifikasi berhasil disimpan ke riwayat. Belum ada perangkat {$targetLabel} dengan token FCM valid yang terhubung (0 perangkat terkirim). Pastikan pengguna sudah membuka aplikasi versi terbaru dan login.";
+        }
+
+        return back()->with('success', $message);
     }
 
     public function destroy($id)

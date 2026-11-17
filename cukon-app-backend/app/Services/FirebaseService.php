@@ -26,6 +26,9 @@ class FirebaseService
         }
     }
 
+    protected static ?string $cachedToken = null;
+    protected static int $tokenExpiresAt = 0;
+
     public function isConfigured(): bool
     {
         return !empty($this->serviceAccount) && !empty($this->serviceAccount['private_key']);
@@ -34,42 +37,67 @@ class FirebaseService
     public function getAccessToken(): ?string
     {
         if (!$this->isConfigured()) {
+            Log::warning("FCM serviceAccount not configured or missing private_key");
             return null;
         }
 
-        return Cache::remember('fcm_v1_access_token', 3500, function () {
-            try {
-                $sa = $this->serviceAccount;
-                $header = rtrim(strtr(base64_encode(json_encode(["alg" => "RS256", "typ" => "JWT"])), "+/", "-_"), "=");
-                $now = time();
-                $claims = [
-                    "iss" => $sa["client_email"],
-                    "scope" => "https://www.googleapis.com/auth/firebase.messaging",
-                    "aud" => "https://oauth2.googleapis.com/token",
-                    "exp" => $now + 3600,
-                    "iat" => $now,
-                ];
-                $payload = rtrim(strtr(base64_encode(json_encode($claims)), "+/", "-_"), "=");
-                $toSign = $header . "." . $payload;
-                openssl_sign($toSign, $sig, $sa["private_key"], OPENSSL_ALGO_SHA256);
-                $assertion = $toSign . "." . rtrim(strtr(base64_encode($sig), "+/", "-_"), "=");
+        // 1. In-memory static cache
+        if (self::$cachedToken && time() < self::$tokenExpiresAt) {
+            return self::$cachedToken;
+        }
 
-                $response = Http::asForm()->post("https://oauth2.googleapis.com/token", [
-                    "grant_type" => "urn:ietf:params:oauth:grant-type:jwt-bearer",
-                    "assertion" => $assertion,
-                ]);
-
-                if ($response->successful()) {
-                    return $response->json("access_token");
-                }
-
-                Log::error("FCM OAuth2 Token Error: " . $response->body());
-                return null;
-            } catch (\Throwable $e) {
-                Log::error("FCM OAuth2 Exception: " . $e->getMessage());
-                return null;
+        // 2. File-based cache (independent of DB/Cache driver)
+        $cacheFile = storage_path('app/fcm_v1_token.json');
+        if (file_exists($cacheFile)) {
+            $cached = @json_decode(file_get_contents($cacheFile), true);
+            if (!empty($cached['token']) && !empty($cached['expires_at']) && time() < ($cached['expires_at'] - 60)) {
+                self::$cachedToken = $cached['token'];
+                self::$tokenExpiresAt = (int) $cached['expires_at'];
+                return self::$cachedToken;
             }
-        });
+        }
+
+        try {
+            $sa = $this->serviceAccount;
+            $header = rtrim(strtr(base64_encode(json_encode(["alg" => "RS256", "typ" => "JWT"])), "+/", "-_"), "=");
+            $now = time();
+            $claims = [
+                "iss" => $sa["client_email"],
+                "scope" => "https://www.googleapis.com/auth/firebase.messaging",
+                "aud" => "https://oauth2.googleapis.com/token",
+                "exp" => $now + 3600,
+                "iat" => $now,
+            ];
+            $payload = rtrim(strtr(base64_encode(json_encode($claims)), "+/", "-_"), "=");
+            $toSign = $header . "." . $payload;
+            openssl_sign($toSign, $sig, $sa["private_key"], OPENSSL_ALGO_SHA256);
+            $assertion = $toSign . "." . rtrim(strtr(base64_encode($sig), "+/", "-_"), "=");
+
+            $response = Http::asForm()->post("https://oauth2.googleapis.com/token", [
+                "grant_type" => "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                "assertion" => $assertion,
+            ]);
+
+            if ($response->successful()) {
+                $token = $response->json("access_token");
+                $expiresIn = (int) $response->json("expires_in", 3600);
+                self::$cachedToken = $token;
+                self::$tokenExpiresAt = time() + $expiresIn;
+
+                @file_put_contents($cacheFile, json_encode([
+                    'token' => $token,
+                    'expires_at' => self::$tokenExpiresAt,
+                ]));
+
+                return $token;
+            }
+
+            Log::error("FCM OAuth2 Token Error: " . $response->body());
+            return null;
+        } catch (\Throwable $e) {
+            Log::error("FCM OAuth2 Exception: " . $e->getMessage());
+            return null;
+        }
     }
 
     public function sendToToken(string $fcmToken, string $title, string $body, array $data = []): bool
