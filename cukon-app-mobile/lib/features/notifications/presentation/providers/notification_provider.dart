@@ -1,0 +1,130 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/constants/api_endpoints.dart';
+import '../../../auth/domain/auth_state.dart';
+import '../../../auth/presentation/auth_provider.dart';
+import '../../domain/cukon_notification.dart';
+
+class NotificationState {
+  final List<CukonNotification> notifications;
+  final bool isLoading;
+  final String? error;
+
+  const NotificationState({
+    this.notifications = const [],
+    this.isLoading = false,
+    this.error,
+  });
+
+  int get unreadCount => notifications.where((n) => !n.isRead).length;
+
+  NotificationState copyWith({
+    List<CukonNotification>? notifications,
+    bool? isLoading,
+    String? error,
+  }) {
+    return NotificationState(
+      notifications: notifications ?? this.notifications,
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+    );
+  }
+}
+
+class NotificationNotifier extends Notifier<NotificationState> {
+  static const _readIdsKey = 'cukon_read_notification_ids';
+
+  @override
+  NotificationState build() {
+    Future.microtask(() => fetchNotifications());
+    return const NotificationState();
+  }
+
+  Future<Set<String>> _getReadIds() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = prefs.getStringList(_readIdsKey) ?? [];
+      return list.toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> _saveReadIds(Set<String> ids) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_readIdsKey, ids.toList());
+    } catch (_) {}
+  }
+
+  Future<void> fetchNotifications() async {
+    state = state.copyWith(isLoading: true, error: null);
+
+    try {
+      final dioClient = ref.read(dioClientProvider);
+      final authState = ref.read(authProvider);
+
+      String role = 'customer';
+      if (authState is AuthSuccess) {
+        role = authState.user['role']?.toString().toLowerCase() ?? 'customer';
+      }
+
+      final endpoint = role == 'barber'
+          ? '${ApiEndpoints.baseUrl}/barber/notifications'
+          : '${ApiEndpoints.baseUrl}/customer/notifications';
+
+      final response = await dioClient.dio.get(endpoint);
+      final readIds = await _getReadIds();
+
+      if (response.statusCode == 200 && response.data != null) {
+        final List<dynamic> data = response.data['data'] is List ? response.data['data'] : [];
+        final items = data.map((json) {
+          final notifMap = json is Map ? Map<String, dynamic>.from(json) : <String, dynamic>{};
+          final idStr = notifMap['id']?.toString() ?? '0';
+          final isRead = readIds.contains(idStr);
+          return CukonNotification.fromJson(notifMap, isRead: isRead);
+        }).toList();
+
+        state = state.copyWith(
+          notifications: items,
+          isLoading: false,
+        );
+      } else {
+        state = state.copyWith(isLoading: false);
+      }
+    } catch (e) {
+      debugPrint('fetchNotifications error: $e');
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
+  }
+
+  Future<void> markAllAsRead() async {
+    final readIds = await _getReadIds();
+    for (final n in state.notifications) {
+      readIds.add(n.id.toString());
+    }
+    await _saveReadIds(readIds);
+
+    final updated = state.notifications.map((n) => n.copyWith(isRead: true)).toList();
+    state = state.copyWith(notifications: updated);
+  }
+
+  Future<void> markAsRead(int id) async {
+    final readIds = await _getReadIds();
+    readIds.add(id.toString());
+    await _saveReadIds(readIds);
+
+    final updated = state.notifications.map((n) {
+      if (n.id == id) {
+        return n.copyWith(isRead: true);
+      }
+      return n;
+    }).toList();
+    state = state.copyWith(notifications: updated);
+  }
+}
+
+final notificationProvider = NotifierProvider<NotificationNotifier, NotificationState>(
+  NotificationNotifier.new,
+);

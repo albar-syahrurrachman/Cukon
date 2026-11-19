@@ -80,7 +80,11 @@ class NotificationController extends Controller
             'action_url' => 'nullable|string|max:255',
         ]);
 
-        $usersQuery = User::query()->where('status', 'active');
+        $usersQuery = User::query()->where(function ($q) {
+            $q->where('status', 'active')
+              ->orWhereNull('status')
+              ->orWhere('status', '');
+        });
 
         if ($validated['target'] === 'customer') {
             $usersQuery->where('role', 'customer');

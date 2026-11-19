@@ -1825,6 +1825,12 @@
                             </a>
                         </li>
                         <li>
+                            <a href="{{ url('/privacy-policy') }}" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                                <span x-show="currentLang === 'id'" x-cloak>Kebijakan Privasi</span>
+                                <span x-show="currentLang === 'en'" x-cloak>Privacy Policy</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="{{ url('/delete-account') }}" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Hapus Akun</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Delete Account</span>

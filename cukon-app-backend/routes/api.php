@@ -62,6 +62,20 @@ Route::prefix('v1')->group(function () {
         return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);
     });
 
+    // ── Universal Notifications List (Any Authenticated User) ──
+    Route::middleware('auth:sanctum')->get('notifications', function () {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
+            return response()->json(['success' => true, 'data' => []]);
+        }
+        $role = auth()->user()?->role ?? 'customer';
+        $notifications = \App\Models\PushNotification::whereIn('target', ['all', $role])
+            ->latest()
+            ->take(50)
+            ->get()
+            ->makeHidden(['recipient_count', 'sent_by']);
+        return response()->json(['success' => true, 'data' => $notifications]);
+    });
+
     // ── Customer ──────────────────────────────────────────
     Route::put('customer/profile/hub-auth', [ProfileController::class, 'updateFromHubAuth']);
     Route::post('customer/profile/hub-auth', [ProfileController::class, 'updateFromHubAuth']);

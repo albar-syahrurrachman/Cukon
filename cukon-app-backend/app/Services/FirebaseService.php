@@ -149,7 +149,13 @@ class FirebaseService
                 Log::info("FCM v1 push sent successfully: " . $response->body());
                 return true;
             } else {
-                Log::warning("FCM v1 push failed [{$response->status()}]: " . $response->body());
+                $bodyStr = $response->body();
+                Log::warning("FCM v1 push failed [{$response->status()}]: " . $bodyStr);
+                if ($response->status() === 404 || str_contains($bodyStr, 'UNREGISTERED')) {
+                    // Clean up stale token so database stays accurate
+                    \App\Models\User::where('fcm_token', $fcmToken)->update(['fcm_token' => null]);
+                    Log::info("Cleaned up expired/unregistered FCM token from database.");
+                }
                 return false;
             }
         } catch (\Throwable $e) {

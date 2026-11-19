@@ -104,7 +104,7 @@
         padding: 0 8px 16px 8px;
     }
     .phone-notification-card {
-        background: rgba(255, 255, 255, 0.92);
+        background: rgba(255, 255, 255, 0.94);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
         color: #1A1A1D;
@@ -114,6 +114,10 @@
         border: 1px solid rgba(255, 255, 255, 0.3);
         transition: all 0.25s ease;
         animation: notificationPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        max-height: 250px;
+        box-sizing: border-box;
     }
     @keyframes notificationPop {
         0% { transform: scale(0.92) translateY(-8px); opacity: 0; }
@@ -500,12 +504,12 @@
                         </div>
 
                         {{-- Notification Title --}}
-                        <div id="previewTitle" class="text-xs font-bold text-gray-900 leading-snug">
+                        <div id="previewTitle" class="text-xs font-bold text-gray-900 leading-snug" style="word-break: break-word; overflow-wrap: anywhere;">
                             Pembaruan Aplikasi CUKON Tersedia!
                         </div>
 
                         {{-- Notification Body --}}
-                        <div id="previewBody" class="text-[11px] text-gray-600 mt-1 leading-relaxed line-clamp-2 transition-all">
+                        <div id="previewBody" class="text-[11px] text-gray-600 mt-1 leading-relaxed line-clamp-2 transition-all max-h-[140px] overflow-y-auto pr-1" style="word-break: break-word; overflow-wrap: anywhere;">
                             Segera update aplikasi CUKON Anda ke versi terbaru untuk menikmati fitur dan peningkatan performa layanan.
                         </div>
                     </div>
