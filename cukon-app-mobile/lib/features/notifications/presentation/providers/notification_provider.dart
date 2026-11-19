@@ -33,28 +33,53 @@ class NotificationState {
 }
 
 class NotificationNotifier extends Notifier<NotificationState> {
-  static const _readIdsKey = 'cukon_read_notification_ids';
+  String _getReadIdsKey(String userId) {
+    if (userId.isEmpty) return 'cukon_read_notification_ids_guest';
+    return 'cukon_read_notification_ids_$userId';
+  }
+
+  String _getCurrentUserId() {
+    final authState = ref.read(authProvider);
+    if (authState is AuthSuccess) {
+      return authState.user['id']?.toString() ?? '';
+    }
+    return '';
+  }
 
   @override
   NotificationState build() {
+    // Dengarkan perubahan sesi login/logout/ganti akun
+    ref.listen<AuthState>(authProvider, (previous, next) {
+      final prevId = previous is AuthSuccess ? previous.user['id']?.toString() : null;
+      final nextId = next is AuthSuccess ? next.user['id']?.toString() : null;
+
+      // Jika user berganti akun atau logout, reset state
+      if (prevId != nextId) {
+        state = const NotificationState();
+        if (next is AuthSuccess) {
+          Future.microtask(() => fetchNotifications());
+        }
+      }
+    });
+
     Future.microtask(() => fetchNotifications());
     return const NotificationState();
   }
 
-  Future<Set<String>> _getReadIds() async {
+  Future<Set<String>> _getReadIds(String userId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final list = prefs.getStringList(_readIdsKey) ?? [];
+      final list = prefs.getStringList(_getReadIdsKey(userId)) ?? [];
       return list.toSet();
     } catch (_) {
       return {};
     }
   }
 
-  Future<void> _saveReadIds(Set<String> ids) async {
+  Future<void> _saveReadIds(String userId, Set<String> ids) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_readIdsKey, ids.toList());
+      await prefs.setStringList(_getReadIdsKey(userId), ids.toList());
     } catch (_) {}
   }
 
@@ -66,8 +91,10 @@ class NotificationNotifier extends Notifier<NotificationState> {
       final authState = ref.read(authProvider);
 
       String role = 'customer';
+      String userId = '';
       if (authState is AuthSuccess) {
         role = authState.user['role']?.toString().toLowerCase() ?? 'customer';
+        userId = authState.user['id']?.toString() ?? '';
       }
 
       final endpoint = role == 'barber'
@@ -75,22 +102,30 @@ class NotificationNotifier extends Notifier<NotificationState> {
           : '${ApiEndpoints.baseUrl}/customer/notifications';
 
       final response = await dioClient.dio.get(endpoint);
-      final readIds = await _getReadIds();
+      final localReadIds = await _getReadIds(userId);
 
       if (response.statusCode == 200 && response.data != null) {
         final List<dynamic> data = response.data['data'] is List ? response.data['data'] : [];
         final items = data.map((json) {
           final notifMap = json is Map ? Map<String, dynamic>.from(json) : <String, dynamic>{};
           final idStr = notifMap['id']?.toString() ?? '0';
-          final isReadLocally = readIds.contains(idStr);
-          final item = NotificationItem.fromJson(notifMap, isRead: isReadLocally);
-          if (item.isRead) {
-            readIds.add(idStr);
+
+          // Status dibaca dari server khusus untuk user ini
+          final serverIsRead = notifMap['is_read'] == true ||
+              notifMap['is_read'] == 1 ||
+              notifMap['is_read'] == '1';
+
+          final isReadLocally = localReadIds.contains(idStr);
+          final isRead = serverIsRead || isReadLocally;
+
+          if (isRead) {
+            localReadIds.add(idStr);
           }
-          return item;
+
+          return NotificationItem.fromJson(notifMap, isRead: isRead);
         }).toList();
 
-        await _saveReadIds(readIds);
+        await _saveReadIds(userId, localReadIds);
 
         state = state.copyWith(
           notifications: items,
@@ -106,16 +141,17 @@ class NotificationNotifier extends Notifier<NotificationState> {
   }
 
   Future<void> markAllAsRead() async {
-    final readIds = await _getReadIds();
+    final userId = _getCurrentUserId();
+    final readIds = await _getReadIds(userId);
     for (final n in state.notifications) {
       readIds.add(n.id.toString());
     }
-    await _saveReadIds(readIds);
+    await _saveReadIds(userId, readIds);
 
     final updated = state.notifications.map((n) => n.copyWith(isRead: true)).toList();
     state = state.copyWith(notifications: updated);
 
-    // Sync ke server backend
+    // Sync ke server backend untuk user ini
     try {
       final dioClient = ref.read(dioClientProvider);
       await dioClient.dio.post('${ApiEndpoints.baseUrl}/notifications/mark-all-read');
@@ -125,9 +161,10 @@ class NotificationNotifier extends Notifier<NotificationState> {
   }
 
   Future<void> markAsRead(int id) async {
-    final readIds = await _getReadIds();
+    final userId = _getCurrentUserId();
+    final readIds = await _getReadIds(userId);
     readIds.add(id.toString());
-    await _saveReadIds(readIds);
+    await _saveReadIds(userId, readIds);
 
     final updated = state.notifications.map((n) {
       if (n.id == id) {
@@ -137,7 +174,7 @@ class NotificationNotifier extends Notifier<NotificationState> {
     }).toList();
     state = state.copyWith(notifications: updated);
 
-    // Sync ke server backend
+    // Sync ke server backend untuk user ini
     try {
       final dioClient = ref.read(dioClientProvider);
       await dioClient.dio.post('${ApiEndpoints.baseUrl}/notifications/$id/read');

@@ -17,7 +17,7 @@ class NotificationItem {
     this.isRead = false,
   });
 
-  factory NotificationItem.fromJson(Map<String, dynamic> json, {bool isRead = false}) {
+  factory NotificationItem.fromJson(Map<String, dynamic> json, {bool? isRead}) {
     DateTime parsedDate;
     try {
       parsedDate = json['created_at'] != null
@@ -28,7 +28,7 @@ class NotificationItem {
     }
 
     final bool readFromJson = json['is_read'] == true || json['is_read'] == 1 || json['is_read'] == '1';
-    final bool resolvedIsRead = isRead || readFromJson;
+    final bool resolvedIsRead = isRead ?? readFromJson;
 
     return NotificationItem(
       id: json['id'] is num ? (json['id'] as num).toInt() : int.tryParse(json['id']?.toString() ?? '0') ?? 0,

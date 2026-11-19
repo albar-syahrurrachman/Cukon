@@ -723,43 +723,46 @@
         </div>
     </main>
 
-    <!-- ================= FOOTER (PERSIS 100% SEPERTI FOTO 2) ================= -->
-    <footer class="border-t border-white/10 bg-[#0B0B0B] pt-16 pb-12 text-white">
-        <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-8 pb-12">
+    <!-- Upgraded Executive Footer (Sama Percis 100% Seperti Beranda Foto 2) -->
+    <footer class="relative bg-[#08080b] border-t border-white/10 pt-20 pb-12 overflow-hidden text-white">
+        <!-- Ambient Background Glow -->
+        <div class="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-gold-500/5 blur-[140px]"></div>
+
+        <div class="relative max-w-[1400px] mx-auto px-6 lg:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 mb-16">
                 
-                <!-- KOLOM 1: BRAND, DESKRIPSI, BADGES & SOSMED (4 COLS) -->
-                <div class="md:col-span-12 lg:col-span-4 space-y-5">
-                    <a href="https://cukon.cgn.my.id/" class="inline-block" aria-label="CUKON">
-                        <img src="https://cukon.cgn.my.id/assets/logo_cukon.png" alt="CUKON" class="h-9 sm:h-10 w-auto object-contain brightness-0 invert">
+                <!-- KOLOM 1: BRAND PROFILE & HIGHLIGHTS (4 COLS) -->
+                <div class="md:col-span-12 lg:col-span-4 space-y-6">
+                    <a href="https://cukon.cgn.my.id" class="inline-block cursor-default select-none">
+                        <img src="/assets/logo_cukon.png" alt="CUKON" class="h-14 sm:h-16 w-auto object-contain brightness-0 invert origin-left">
                     </a>
 
-                    <p class="text-sm leading-relaxed text-white/60 font-light max-w-sm">
+                    <p class="text-[14px] text-white/60 font-light leading-[1.8] max-w-sm">
                         Platform Executive Barbershop on-demand pertama di Priangan Timur. Layanan pangkas rambut dan grooming eksklusif langsung hadir ke rumah, kantor, atau apartemen Anda.
                     </p>
 
-                    <!-- Trust Badges (Sesuai Foto 2) -->
+                    <!-- Trust Chips -->
                     <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/80">
-                            <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-gold-500/30 bg-gold-500/10 px-3 py-1 text-[11px] font-semibold text-gold-300">
+                            <span class="h-1.5 w-1.5 rounded-full bg-gold-400"></span>
                             Barber Terverifikasi
                         </span>
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/80">
-                            <iconify-icon icon="solar:shield-check-bold" class="text-gold-400 text-xs"></iconify-icon>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/70">
+                            <iconify-icon icon="solar:shield-check-bold" class="text-xs text-gold-400"></iconify-icon>
                             100% Higienis &amp; Steril
                         </span>
                     </div>
 
-                    <!-- Social Icons (Sesuai Foto 2) -->
+                    <!-- Social Media Links -->
                     <div class="flex items-center gap-3 pt-2">
                         <a href="javascript:void(0)" 
                            class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/40 hover:text-white/60 transition-colors cursor-default select-none" 
-                           title="Facebook CUKON">
+                           title="Facebook CUKON (Segera Hadir)">
                             <iconify-icon icon="bxl:facebook" class="text-lg"></iconify-icon>
                         </a>
                         <a href="javascript:void(0)" 
                            class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/40 hover:text-white/60 transition-colors cursor-default select-none" 
-                           title="Instagram CUKON">
+                           title="Instagram CUKON (Segera Hadir)">
                             <iconify-icon icon="bxl:instagram" class="text-lg"></iconify-icon>
                         </a>
                         <a href="https://wa.me/628976385872" target="_blank" rel="noopener noreferrer" 
@@ -769,53 +772,53 @@
                         </a>
                     </div>
                 </div>
-
-                <!-- KOLOM 2: NAVIGASI (2 COLS) (Sesuai Foto 2) -->
+                
+                <!-- KOLOM 2: QUICK NAVIGATION (2 COLS) -->
                 <div class="md:col-span-6 lg:col-span-2">
                     <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] inline-block shrink-0"></span>
                         <span x-show="currentLang === 'id'" x-cloak>Navigasi</span>
                         <span x-show="currentLang === 'en'" x-cloak>Navigation</span>
                     </h4>
                     <ul class="space-y-3.5 text-[14px] text-white/60 font-light">
                         <li>
-                            <a href="https://cukon.cgn.my.id/#layanan" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="https://cukon.cgn.my.id/#layanan" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Layanan Cukur</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Services</span>
                             </a>
                         </li>
                         <li>
-                            <a href="https://cukon.cgn.my.id/#cara-kerja" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="https://cukon.cgn.my.id/#cara-kerja" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Cara Kerja</span>
                                 <span x-show="currentLang === 'en'" x-cloak>How It Works</span>
                             </a>
                         </li>
                         <li>
-                            <a href="https://cukon.cgn.my.id/#keunggulan" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="https://cukon.cgn.my.id/#keunggulan" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Keunggulan</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Why Choose Us</span>
                             </a>
                         </li>
                         <li>
-                            <a href="https://cukon.cgn.my.id/#galeri" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="https://cukon.cgn.my.id/#galeri" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Galeri Hasil Cukur</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Haircut Showcase</span>
                             </a>
                         </li>
                         <li>
-                            <a href="https://cukon.cgn.my.id/#faq" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="https://cukon.cgn.my.id/#faq" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Tanya Jawab (FAQ)</span>
                                 <span x-show="currentLang === 'en'" x-cloak>FAQ</span>
                             </a>
                         </li>
                         <li>
-                            <a href="https://cukon.cgn.my.id/privacy-policy" class="transition-colors text-gold-400 font-medium hover:underline decoration-gold-500/40">
+                            <a href="https://cukon.cgn.my.id/privacy-policy" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Kebijakan Privasi</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Privacy Policy</span>
                             </a>
                         </li>
                         <li>
-                            <a href="https://cukon.cgn.my.id/delete-account" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="https://cukon.cgn.my.id/delete-account" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Hapus Akun</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Delete Account</span>
                             </a>
@@ -823,10 +826,10 @@
                     </ul>
                 </div>
 
-                <!-- KOLOM 3: KONTAK & OPERASIONAL (3 COLS) (Sesuai Foto 2) -->
+                <!-- KOLOM 3: KONTAK & JAM OPERASIONAL (3 COLS) -->
                 <div class="md:col-span-6 lg:col-span-3">
                     <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] inline-block shrink-0"></span>
                         <span x-show="currentLang === 'id'" x-cloak>Kontak &amp; Operasional</span>
                         <span x-show="currentLang === 'en'" x-cloak>Contact &amp; Hours</span>
                     </h4>
@@ -844,8 +847,8 @@
                             <div class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-400 flex items-center justify-center shrink-0 border border-gold-500/20">
                                 <iconify-icon icon="solar:phone-calling-bold" class="text-sm"></iconify-icon>
                             </div>
-                            <a href="https://wa.me/628976385872" target="_blank" rel="noopener noreferrer" class="hover:text-gold-400 transition-colors font-medium">
-                                +62 897-6385-872
+                            <a href="https://wa.me/628976385872" target="_blank" rel="noopener noreferrer" class="hover:text-[#D4AF37] transition-colors font-medium">
+                                +62 897–6385–872
                             </a>
                         </li>
 
@@ -856,16 +859,16 @@
                             </div>
                             <div>
                                 <p class="text-white font-medium text-[13px]">Buka Setiap Hari</p>
-                                <p class="text-gold-400 font-bold text-xs mt-0.5">08.00 – 22.00 WIB</p>
+                                <p class="text-[#D4AF37] font-bold text-xs mt-0.5">08.00 – 22.00 WIB</p>
                             </div>
                         </li>
                     </ul>
                 </div>
 
-                <!-- KOLOM 4: DIDUKUNG OLEH (3 COLS) (Sesuai Foto 2) -->
+                <!-- KOLOM 4: DIDUKUNG OLEH (3 COLS) - CLEAN STYLE -->
                 <div class="md:col-span-12 lg:col-span-3">
                     <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] inline-block shrink-0"></span>
                         <span x-show="currentLang === 'id'" x-cloak>DIDUKUNG OLEH</span>
                         <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
                     </h4>
@@ -873,13 +876,13 @@
                     <a href="javascript:void(0)" 
                        class="inline-block rounded-2xl bg-white px-5 py-3 shadow-md cursor-default select-none transition-all"
                        title="COGLINE - Line of Future">
-                        <img src="https://cukon.cgn.my.id/assets/logo-cogline.png" alt="COGLINE - Line of Future" class="h-7 sm:h-8 w-auto object-contain">
+                        <img src="/assets/logo-cogline.png" alt="COGLINE - Line of Future" class="h-7 sm:h-8 w-auto object-contain">
                     </a>
                 </div>
 
             </div>
-
-            <!-- Bottom Copyright (Sesuai Foto 2) -->
+            
+            <!-- Bottom Copyright & Discreet Admin Access -->
             <div class="border-t border-white/10 pt-8 flex items-center justify-between text-[12.5px] text-white/45 font-light">
                 <div class="flex items-center gap-2">
                     <p>© 2026 Cukon. All Rights Reserved.</p>

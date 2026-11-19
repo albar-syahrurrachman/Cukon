@@ -1811,57 +1811,45 @@
                         <span x-show="currentLang === 'id'" x-cloak>Navigasi</span>
                         <span x-show="currentLang === 'en'" x-cloak>Navigation</span>
                     </h4>
-                    <ul class="space-y-3.5 text-[14px] font-light">
+                    <ul class="space-y-3.5 text-[14px] text-white/60 font-light">
                         <li>
-                            <a href="#layanan" @click="activeSection = 'layanan'"
-                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
-                               :class="activeSection === 'layanan' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
+                            <a href="#layanan" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Layanan Cukur</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Services</span>
                             </a>
                         </li>
                         <li>
-                            <a href="#cara-kerja" @click="activeSection = 'cara-kerja'"
-                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
-                               :class="activeSection === 'cara-kerja' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
+                            <a href="#cara-kerja" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Cara Kerja</span>
                                 <span x-show="currentLang === 'en'" x-cloak>How It Works</span>
                             </a>
                         </li>
                         <li>
-                            <a href="#keunggulan" @click="activeSection = 'keunggulan'"
-                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
-                               :class="activeSection === 'keunggulan' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
+                            <a href="#keunggulan" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Keunggulan</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Why Choose Us</span>
                             </a>
                         </li>
                         <li>
-                            <a href="#galeri" @click="activeSection = 'galeri'"
-                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
-                               :class="activeSection === 'galeri' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
+                            <a href="#galeri" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Galeri Hasil Cukur</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Haircut Showcase</span>
                             </a>
                         </li>
                         <li>
-                            <a href="#faq" @click="activeSection = 'faq'"
-                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
-                               :class="activeSection === 'faq' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
+                            <a href="#faq" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Tanya Jawab (FAQ)</span>
                                 <span x-show="currentLang === 'en'" x-cloak>FAQ</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/privacy-policy') }}"
-                               class="transition-colors text-white/60 hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
+                            <a href="{{ url('/privacy-policy') }}" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Kebijakan Privasi</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Privacy Policy</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/delete-account') }}"
-                               class="transition-colors text-white/60 hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
+                            <a href="{{ url('/delete-account') }}" class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Hapus Akun</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Delete Account</span>
                             </a>
