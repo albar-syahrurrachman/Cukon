@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\Customer\MembershipController;
 use App\Http\Controllers\Api\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\Api\Customer\ProfileController;
 use App\Http\Controllers\Api\Customer\ReviewController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,18 +63,11 @@ Route::prefix('v1')->group(function () {
         return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);
     });
 
-    // ── Universal Notifications List (Any Authenticated User) ──
-    Route::middleware('auth:sanctum')->get('notifications', function () {
-        if (!\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
-            return response()->json(['success' => true, 'data' => []]);
-        }
-        $role = auth()->user()?->role ?? 'customer';
-        $notifications = \App\Models\PushNotification::whereIn('target', ['all', $role])
-            ->latest()
-            ->take(50)
-            ->get()
-            ->makeHidden(['recipient_count', 'sent_by']);
-        return response()->json(['success' => true, 'data' => $notifications]);
+    // ── Universal Notifications List & Read Sync (Any Authenticated User) ──
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::post('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereNumber('id');
+        Route::post('notifications/mark-all-read', [NotificationController::class, 'markAllRead']);
     });
 
     // ── Customer ──────────────────────────────────────────
@@ -122,17 +116,9 @@ Route::prefix('v1')->group(function () {
             \Illuminate\Support\Facades\Log::info("FCM token registered for Customer #" . auth()->id());
             return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);
         });
-        Route::get('notifications', function () {
-            if (!\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
-                return response()->json(['success' => true, 'data' => []]);
-            }
-            $notifications = \App\Models\PushNotification::whereIn('target', ['all', 'customer'])
-                ->latest()
-                ->take(30)
-                ->get()
-                ->makeHidden(['target', 'recipient_count', 'sent_by']);
-            return response()->json(['success' => true, 'data' => $notifications]);
-        });
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::post('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereNumber('id');
+        Route::post('notifications/mark-all-read', [NotificationController::class, 'markAllRead']);
     });
 
     // ── Barber ────────────────────────────────────────────
@@ -143,17 +129,9 @@ Route::prefix('v1')->group(function () {
             \Illuminate\Support\Facades\Log::info("FCM token registered for Barber #" . auth()->id());
             return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);
         });
-        Route::get('notifications', function () {
-            if (!\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
-                return response()->json(['success' => true, 'data' => []]);
-            }
-            $notifications = \App\Models\PushNotification::whereIn('target', ['all', 'barber'])
-                ->latest()
-                ->take(30)
-                ->get()
-                ->makeHidden(['target', 'recipient_count', 'sent_by']);
-            return response()->json(['success' => true, 'data' => $notifications]);
-        });
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::post('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereNumber('id');
+        Route::post('notifications/mark-all-read', [NotificationController::class, 'markAllRead']);
         Route::post('availability', [AvailabilityController::class, 'toggle']);
         Route::post('location/sync', [BarberLocationController::class, 'sync']);
 

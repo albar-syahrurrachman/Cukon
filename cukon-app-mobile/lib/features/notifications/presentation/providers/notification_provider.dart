@@ -7,7 +7,7 @@ import '../../../auth/presentation/auth_provider.dart';
 import '../../domain/cukon_notification.dart';
 
 class NotificationState {
-  final List<CukonNotification> notifications;
+  final List<NotificationItem> notifications;
   final bool isLoading;
   final String? error;
 
@@ -20,7 +20,7 @@ class NotificationState {
   int get unreadCount => notifications.where((n) => !n.isRead).length;
 
   NotificationState copyWith({
-    List<CukonNotification>? notifications,
+    List<NotificationItem>? notifications,
     bool? isLoading,
     String? error,
   }) {
@@ -82,9 +82,15 @@ class NotificationNotifier extends Notifier<NotificationState> {
         final items = data.map((json) {
           final notifMap = json is Map ? Map<String, dynamic>.from(json) : <String, dynamic>{};
           final idStr = notifMap['id']?.toString() ?? '0';
-          final isRead = readIds.contains(idStr);
-          return CukonNotification.fromJson(notifMap, isRead: isRead);
+          final isReadLocally = readIds.contains(idStr);
+          final item = NotificationItem.fromJson(notifMap, isRead: isReadLocally);
+          if (item.isRead) {
+            readIds.add(idStr);
+          }
+          return item;
         }).toList();
+
+        await _saveReadIds(readIds);
 
         state = state.copyWith(
           notifications: items,
@@ -108,6 +114,14 @@ class NotificationNotifier extends Notifier<NotificationState> {
 
     final updated = state.notifications.map((n) => n.copyWith(isRead: true)).toList();
     state = state.copyWith(notifications: updated);
+
+    // Sync ke server backend
+    try {
+      final dioClient = ref.read(dioClientProvider);
+      await dioClient.dio.post('${ApiEndpoints.baseUrl}/notifications/mark-all-read');
+    } catch (e) {
+      debugPrint('markAllAsRead server sync error: $e');
+    }
   }
 
   Future<void> markAsRead(int id) async {
@@ -122,6 +136,14 @@ class NotificationNotifier extends Notifier<NotificationState> {
       return n;
     }).toList();
     state = state.copyWith(notifications: updated);
+
+    // Sync ke server backend
+    try {
+      final dioClient = ref.read(dioClientProvider);
+      await dioClient.dio.post('${ApiEndpoints.baseUrl}/notifications/$id/read');
+    } catch (e) {
+      debugPrint('markAsRead server sync error: $e');
+    }
   }
 }
 

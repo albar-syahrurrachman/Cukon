@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../domain/cukon_notification.dart';
 import '../providers/notification_provider.dart';
+import 'notification_detail_screen.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -19,7 +21,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   @override
   void initState() {
     super.initState();
-    // Refresh notifikasi saat halaman dibuka
     Future.microtask(() {
       ref.read(notificationProvider.notifier).fetchNotifications();
     });
@@ -37,19 +38,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     final m = dateTime.month.toString().padLeft(2, '0');
     final y = dateTime.year;
     return '$d/$m/$y';
-  }
-
-  String _formatFullDate(DateTime dateTime) {
-    const months = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-    ];
-    final day = dateTime.day;
-    final month = months[dateTime.month - 1];
-    final year = dateTime.year;
-    final hour = dateTime.hour.toString().padLeft(2, '0');
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-    return '$day $month $year • $hour:$minute WIB';
   }
 
   IconData _getCategoryIcon(String category) {
@@ -88,192 +76,11 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     }
   }
 
-  void _showNotificationDetail(BuildContext context, CukonNotification item) {
-    // Tandai notifikasi spesifik ini telah dibaca jika sebelumnya belum dibaca
-    if (!item.isRead) {
-      ref.read(notificationProvider.notifier).markAsRead(item.id);
-    }
-
-    final catColor = _getCategoryColor(item.category);
-    final catIcon = _getCategoryIcon(item.category);
-    final catLabel = _getCategoryLabel(item.category);
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: EdgeInsets.fromLTRB(
-            20,
-            12,
-            20,
-            MediaQuery.of(ctx).padding.bottom + 20,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD1D5DB),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-
-              // Category & Timestamp Row
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: catColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(catIcon, size: 14, color: catColor),
-                        const SizedBox(width: 6),
-                        Text(
-                          catLabel,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: catColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    _formatTimeAgo(item.createdAt),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF6B7280),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Title
-              Text(
-                item.title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF111827),
-                  height: 1.3,
-                ),
-              ),
-              const SizedBox(height: 6),
-
-              // Detailed Date
-              Text(
-                _formatFullDate(item.createdAt),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF9CA3AF),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Divider(height: 1, thickness: 1, color: Color(0xFFF3F4F6)),
-              const SizedBox(height: 16),
-
-              // Message Body
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(ctx).size.height * 0.45,
-                ),
-                child: SingleChildScrollView(
-                  child: Text(
-                    item.message,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF374151),
-                      height: 1.55,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Action Buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Clipboard.setData(
-                          ClipboardData(text: '${item.title}\n\n${item.message}'),
-                        );
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Pesan notifikasi berhasil disalin.'),
-                            duration: Duration(seconds: 2),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: const BorderSide(color: Color(0xFFD1D5DB)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      icon: const Icon(LucideIcons.copy, size: 16, color: Color(0xFF4B5563)),
-                      label: const Text(
-                        'Salin Teks',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF4B5563),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.gold500,
-                        foregroundColor: AppColors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'Tutup',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+  void _markAllRead() {
+    ref.read(notificationProvider.notifier).markAllAsRead();
+    CukonNotification.showSuccess(
+      context,
+      message: 'Semua notifikasi telah ditandai dibaca.',
     );
   }
 
@@ -299,7 +106,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          'Pusat Notifikasi',
+          'Notifikasi',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -316,16 +123,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                   borderRadius: BorderRadius.circular(20),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),
-                    onTap: () {
-                      ref.read(notificationProvider.notifier).markAllAsRead();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Semua notifikasi telah ditandai dibaca.'),
-                          duration: Duration(seconds: 2),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
+                    onTap: _markAllRead,
                     child: const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       child: Row(
@@ -485,7 +283,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     );
   }
 
-  Widget _buildNotificationCard(CukonNotification item) {
+  Widget _buildNotificationCard(NotificationItem item) {
     final catColor = _getCategoryColor(item.category);
     final catIcon = _getCategoryIcon(item.category);
     final catLabel = _getCategoryLabel(item.category);
@@ -494,36 +292,27 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => _showNotificationDetail(context, item),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => NotificationDetailScreen(notification: item),
+            ),
+          );
+        },
         borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: BoxDecoration(
-            color: isUnread ? const Color(0xFFFFFDF5) : AppColors.white,
+            color: AppColors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border(
-              left: BorderSide(
-                color: isUnread ? AppColors.gold500 : const Color(0xFFE5E7EB),
-                width: isUnread ? 4 : 1,
-              ),
-              top: BorderSide(
-                color: isUnread ? AppColors.gold300.withValues(alpha: 0.6) : const Color(0xFFE5E7EB),
-                width: 1,
-              ),
-              right: BorderSide(
-                color: isUnread ? AppColors.gold300.withValues(alpha: 0.6) : const Color(0xFFE5E7EB),
-                width: 1,
-              ),
-              bottom: BorderSide(
-                color: isUnread ? AppColors.gold300.withValues(alpha: 0.6) : const Color(0xFFE5E7EB),
-                width: 1,
-              ),
+            border: Border.all(
+              color: isUnread ? AppColors.gold300 : const Color(0xFFE5E7EB),
+              width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: isUnread
-                    ? AppColors.gold500.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.03),
-                blurRadius: isUnread ? 10 : 6,
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
             ],
@@ -533,7 +322,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Row: Category Pill, "Baru" Badge (if unread), and Timestamp
+                // Top Row: Category Pill & Timestamp (+ Unread Indicator Dot)
                 Row(
                   children: [
                     Container(
@@ -558,39 +347,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                         ],
                       ),
                     ),
-                    if (isUnread) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: const Color(0xFFEF4444).withValues(alpha: 0.3),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              LucideIcons.sparkle,
-                              size: 10,
-                              color: Color(0xFFEF4444),
-                            ),
-                            SizedBox(width: 3),
-                            Text(
-                              'Baru',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFFEF4444),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
                     const Spacer(),
                     Text(
                       _formatTimeAgo(item.createdAt),
@@ -601,12 +357,12 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                       ),
                     ),
                     if (isUnread) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Container(
                         width: 7,
                         height: 7,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFEF4444),
+                          color: AppColors.gold500,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -620,14 +376,14 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                   item.title,
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: isUnread ? FontWeight.w800 : FontWeight.w600,
-                    color: isUnread ? const Color(0xFF111827) : const Color(0xFF374151),
+                    fontWeight: isUnread ? FontWeight.w700 : FontWeight.w600,
+                    color: isUnread ? const Color(0xFF111827) : const Color(0xFF4B5563),
                     height: 1.3,
                   ),
                 ),
                 const SizedBox(height: 6),
 
-                // Message Body (With maxLines 3 and tap to expand in bottom sheet)
+                // Message Body (With maxLines 3 and clean typography)
                 Text(
                   item.message,
                   maxLines: 3,

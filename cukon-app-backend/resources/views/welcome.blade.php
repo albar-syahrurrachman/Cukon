@@ -1825,7 +1825,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/privacy-policy') }}" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="{{ url('/privacy-policy') }}" class="transition-colors text-gold-400 font-medium hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Kebijakan Privasi</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Privacy Policy</span>
                             </a>
@@ -1852,7 +1852,7 @@
                             <div class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-400 flex items-center justify-center shrink-0 border border-gold-500/20 mt-0.5">
                                 <iconify-icon icon="solar:map-point-bold" class="text-sm"></iconify-icon>
                             </div>
-                            <span class="leading-relaxed">{{ $cms['contact_address'] ?? 'Dusun Simpar, RT.064/RW.028, Panjalu, Kec. Panjalu, Kabupaten Ciamis, Jawa Barat 46264' }}</span>
+                            <span class="leading-relaxed">{{ $cms['contact_address'] ?? 'DUSUN SIMPAR, RT.064/RW.028, Panjalu, Kec. Panjalu, Kabupaten Ciamis, Jawa Barat 46264' }}</span>
                         </li>
 
                         <!-- WhatsApp -->
@@ -1861,7 +1861,7 @@
                                 <iconify-icon icon="solar:phone-calling-bold" class="text-sm"></iconify-icon>
                             </div>
                             <a href="https://wa.me/628976385872" target="_blank" rel="noopener noreferrer" class="hover:text-gold-400 transition-colors font-medium">
-                                +62 897-6385-872
+                                +62 897–6385–872
                             </a>
                         </li>
 
@@ -1880,7 +1880,11 @@
 
                 <!-- KOLOM 4: DIDUKUNG OLEH (3 COLS) - CLEAN STYLE -->
                 <div class="md:col-span-12 lg:col-span-3">
-                    <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-4">
+                    <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span x-show="currentLang === 'id'" x-cloak>DIDUKUNG OLEH</span>
+                        <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
+                    </h4>
                         <span x-show="currentLang === 'id'" x-cloak>DIDUKUNG OLEH</span>
                         <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
                     </h4>
