@@ -181,7 +181,7 @@ class _NotificationDetailScreenState extends ConsumerState<NotificationDetailScr
               ),
               const SizedBox(height: 14),
 
-              // Decorative Brand Accent
+              // Decorative Brand Accent Line
               Row(
                 children: [
                   Container(
@@ -212,100 +212,6 @@ class _NotificationDetailScreenState extends ConsumerState<NotificationDetailScr
                   color: Color(0xFF374151),
                   height: 1.7,
                   letterSpacing: 0.1,
-                ),
-              ),
-              const SizedBox(height: 40),
-
-              // Official CUKON Verified Signature Card
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFAF7F0),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: const Color(0xFFE8DCC4),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.gold600, AppColors.gold500],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.gold500.withValues(alpha: 0.25),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        LucideIcons.shieldCheck,
-                        color: AppColors.white,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Pemberitahuan Resmi CUKON',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF1F2937),
-                            ),
-                          ),
-                          SizedBox(height: 3),
-                          Text(
-                            'Pesan ini dikirimkan langsung oleh sistem manajemen CUKON kepada seluruh pengguna terdaftar.',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: Color(0xFF6B7280),
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Back Navigation Button
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1F2937),
-                    foregroundColor: AppColors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  icon: const Icon(LucideIcons.arrowLeft, size: 16),
-                  label: const Text(
-                    'Kembali ke Notifikasi',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
                 ),
               ),
             ],

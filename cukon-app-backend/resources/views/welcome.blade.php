@@ -21,7 +21,7 @@
                         serif: ['"Playfair Display"', 'serif'],
                     },
                     colors: {
-                        gold: { 500: '#C8A65A', 600: '#A68948' },
+                        gold: { 400: '#D4AF37', 500: '#C8A65A', 600: '#A68948' },
                         dark: '#0B0B0B',
                         darker: '#050505',
                         panel: '#111111',
@@ -104,16 +104,34 @@
           updateActiveSection() {
               const sectionIds = ['cara-kerja', 'layanan', 'keunggulan', 'galeri', 'faq'];
               const threshold = window.innerHeight * 0.35;
-              this.activeSection = 'hero';
+              let found = 'hero';
               sectionIds.forEach((id) => {
                   const section = document.getElementById(id);
                   if (section && section.getBoundingClientRect().top <= threshold) {
-                      this.activeSection = id;
+                      found = id;
                   }
               });
+              this.activeSection = found;
           }
       }"
-      x-init="updateActiveSection()"
+      x-init="
+          if (window.location.hash) {
+              const hashId = window.location.hash.replace('#', '');
+              if (['cara-kerja', 'layanan', 'keunggulan', 'galeri', 'faq'].includes(hashId)) {
+                  activeSection = hashId;
+              }
+          } else {
+              updateActiveSection();
+          }
+      "
+      @hashchange.window="
+          if (window.location.hash) {
+              const hashId = window.location.hash.replace('#', '');
+              if (['cara-kerja', 'layanan', 'keunggulan', 'galeri', 'faq'].includes(hashId)) {
+                  activeSection = hashId;
+              }
+          }
+      "
       @scroll.window="scrolled = (window.pageYOffset > 50); updateActiveSection()">
 
     <!-- Pop Up Promo (Modern Luxury Modal) -->
@@ -197,11 +215,11 @@
             <!-- Center: Links -->
             <div class="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-10 font-medium transition-colors duration-300 z-10"
                  :class="scrolled ? 'text-[14px] text-white/70' : 'text-[15px] text-white/90'">
-                <a href="#layanan" class="hover:text-gold-500 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Layanan</span><span x-show="currentLang === 'en'" x-cloak>Services</span></a>
-                <a href="#cara-kerja" class="hover:text-gold-500 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span></a>
-                <a href="#keunggulan" class="hover:text-gold-500 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Keunggulan</span><span x-show="currentLang === 'en'" x-cloak>Why Us</span></a>
-                <a href="#galeri" class="hover:text-gold-500 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Galeri</span><span x-show="currentLang === 'en'" x-cloak>Gallery</span></a>
-                <a href="#faq" class="hover:text-gold-500 transition-colors" :class="activeSection === 'faq' ? 'text-gold-500 font-semibold' : ''">FAQ</a>
+                <a href="#layanan" @click="activeSection = 'layanan'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Layanan</span><span x-show="currentLang === 'en'" x-cloak>Services</span></a>
+                <a href="#cara-kerja" @click="activeSection = 'cara-kerja'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span></a>
+                <a href="#keunggulan" @click="activeSection = 'keunggulan'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Keunggulan</span><span x-show="currentLang === 'en'" x-cloak>Why Us</span></a>
+                <a href="#galeri" @click="activeSection = 'galeri'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Galeri</span><span x-show="currentLang === 'en'" x-cloak>Gallery</span></a>
+                <a href="#faq" @click="activeSection = 'faq'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'faq' ? 'text-gold-500 font-semibold' : ''">FAQ</a>
             </div>
             
             <!-- Right: Actions -->
@@ -1789,49 +1807,61 @@
                 <!-- KOLOM 2: QUICK NAVIGATION (2 COLS) -->
                 <div class="md:col-span-6 lg:col-span-2">
                     <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] inline-block shrink-0"></span>
                         <span x-show="currentLang === 'id'" x-cloak>Navigasi</span>
                         <span x-show="currentLang === 'en'" x-cloak>Navigation</span>
                     </h4>
-                    <ul class="space-y-3.5 text-[14px] text-white/60 font-light">
+                    <ul class="space-y-3.5 text-[14px] font-light">
                         <li>
-                            <a href="#layanan" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="#layanan" @click="activeSection = 'layanan'"
+                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
+                               :class="activeSection === 'layanan' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
                                 <span x-show="currentLang === 'id'" x-cloak>Layanan Cukur</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Services</span>
                             </a>
                         </li>
                         <li>
-                            <a href="#cara-kerja" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="#cara-kerja" @click="activeSection = 'cara-kerja'"
+                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
+                               :class="activeSection === 'cara-kerja' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
                                 <span x-show="currentLang === 'id'" x-cloak>Cara Kerja</span>
                                 <span x-show="currentLang === 'en'" x-cloak>How It Works</span>
                             </a>
                         </li>
                         <li>
-                            <a href="#keunggulan" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="#keunggulan" @click="activeSection = 'keunggulan'"
+                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
+                               :class="activeSection === 'keunggulan' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
                                 <span x-show="currentLang === 'id'" x-cloak>Keunggulan</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Why Choose Us</span>
                             </a>
                         </li>
                         <li>
-                            <a href="#galeri" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="#galeri" @click="activeSection = 'galeri'"
+                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
+                               :class="activeSection === 'galeri' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
                                 <span x-show="currentLang === 'id'" x-cloak>Galeri Hasil Cukur</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Haircut Showcase</span>
                             </a>
                         </li>
                         <li>
-                            <a href="#faq" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="#faq" @click="activeSection = 'faq'"
+                               class="transition-colors hover:text-[#D4AF37] hover:underline decoration-gold-500/40"
+                               :class="activeSection === 'faq' ? 'text-[#D4AF37] font-medium' : 'text-white/60'">
                                 <span x-show="currentLang === 'id'" x-cloak>Tanya Jawab (FAQ)</span>
                                 <span x-show="currentLang === 'en'" x-cloak>FAQ</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/privacy-policy') }}" class="transition-colors text-gold-400 font-medium hover:underline decoration-gold-500/40">
+                            <a href="{{ url('/privacy-policy') }}"
+                               class="transition-colors text-white/60 hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Kebijakan Privasi</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Privacy Policy</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/delete-account') }}" class="transition-colors hover:text-gold-400 hover:underline decoration-gold-500/40">
+                            <a href="{{ url('/delete-account') }}"
+                               class="transition-colors text-white/60 hover:text-[#D4AF37] hover:underline decoration-gold-500/40">
                                 <span x-show="currentLang === 'id'" x-cloak>Hapus Akun</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Delete Account</span>
                             </a>
@@ -1842,7 +1872,7 @@
                 <!-- KOLOM 3: KONTAK & JAM OPERASIONAL (3 COLS) -->
                 <div class="md:col-span-6 lg:col-span-3">
                     <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] inline-block shrink-0"></span>
                         <span x-show="currentLang === 'id'" x-cloak>Kontak &amp; Operasional</span>
                         <span x-show="currentLang === 'en'" x-cloak>Contact &amp; Hours</span>
                     </h4>
@@ -1860,7 +1890,7 @@
                             <div class="w-7 h-7 rounded-lg bg-gold-500/10 text-gold-400 flex items-center justify-center shrink-0 border border-gold-500/20">
                                 <iconify-icon icon="solar:phone-calling-bold" class="text-sm"></iconify-icon>
                             </div>
-                            <a href="https://wa.me/628976385872" target="_blank" rel="noopener noreferrer" class="hover:text-gold-400 transition-colors font-medium">
+                            <a href="https://wa.me/628976385872" target="_blank" rel="noopener noreferrer" class="hover:text-[#D4AF37] transition-colors font-medium">
                                 +62 897–6385–872
                             </a>
                         </li>
@@ -1872,7 +1902,7 @@
                             </div>
                             <div>
                                 <p class="text-white font-medium text-[13px]">Buka Setiap Hari</p>
-                                <p class="text-gold-400 font-bold text-xs mt-0.5">08.00 – 22.00 WIB</p>
+                                <p class="text-[#D4AF37] font-bold text-xs mt-0.5">08.00 – 22.00 WIB</p>
                             </div>
                         </li>
                     </ul>
@@ -1881,10 +1911,7 @@
                 <!-- KOLOM 4: DIDUKUNG OLEH (3 COLS) - CLEAN STYLE -->
                 <div class="md:col-span-12 lg:col-span-3">
                     <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
-                        <span x-show="currentLang === 'id'" x-cloak>DIDUKUNG OLEH</span>
-                        <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
-                    </h4>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] inline-block shrink-0"></span>
                         <span x-show="currentLang === 'id'" x-cloak>DIDUKUNG OLEH</span>
                         <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
                     </h4>
