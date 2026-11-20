@@ -567,6 +567,120 @@
             color: #9A9CA3;
             font-size: 13px;
         }
+        /* Global Operational Notification Bell & Alerts */
+        @keyframes adminBellRing {
+            0% { transform: rotate(0); }
+            15% { transform: rotate(14deg); }
+            30% { transform: rotate(-14deg); }
+            45% { transform: rotate(10deg); }
+            60% { transform: rotate(-8deg); }
+            75% { transform: rotate(4deg); }
+            85% { transform: rotate(-2deg); }
+            100% { transform: rotate(0); }
+        }
+        .bell-ringing {
+            animation: adminBellRing 0.8s ease-in-out infinite;
+            transform-origin: top center;
+        }
+        .bell-ringing svg {
+            stroke: #B8862E !important;
+        }
+        @keyframes adminPulseBadge {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .admin-badge-pulse {
+            animation: adminPulseBadge 2s infinite;
+        }
+        @keyframes adminDropdownSlide {
+            0% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .admin-notif-dropdown {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 10px);
+            width: 380px;
+            background: #FFFFFF;
+            border: 1px solid #E5E5E7;
+            border-radius: 16px;
+            box-shadow: 0 16px 40px -6px rgba(0, 0, 0, 0.16), 0 4px 12px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            overflow: hidden;
+            display: none;
+            animation: adminDropdownSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .admin-notif-dropdown.show {
+            display: block;
+        }
+        .admin-notif-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #F3F3F5;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: background 0.15s ease;
+            text-decoration: none;
+            cursor: pointer;
+            position: relative;
+        }
+        .admin-notif-item:hover {
+            background: #FCFBF9;
+        }
+        .admin-notif-item.unread {
+            background: #FAF6ED;
+        }
+        .admin-notif-item.unread:hover {
+            background: #F5EFE3;
+        }
+        .admin-notif-unread-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #B8862E;
+            flex-shrink: 0;
+            margin-top: 6px;
+        }
+        @keyframes adminToastSlide {
+            0% { opacity: 0; transform: translateX(50px) scale(0.95); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes adminToastFadeOut {
+            0% { opacity: 1; transform: translateX(0) scale(1); }
+            100% { opacity: 0; transform: translateX(50px) scale(0.95); }
+        }
+        .admin-toast-item {
+            pointer-events: auto;
+            background: #FFFFFF;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.15), 0 6px 10px -4px rgba(0, 0, 0, 0.08);
+            border: 1px solid #E5E5E7;
+            padding: 12px 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            position: relative;
+            animation: adminToastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .admin-toast-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px -4px rgba(0, 0, 0, 0.2);
+        }
+        .admin-toast-item.dismissing {
+            animation: adminToastFadeOut 0.25s ease forwards;
+        }
+        @media (max-width: 640px) {
+            .topbar-actions .date-display {
+                display: none;
+            }
+            .admin-notif-dropdown {
+                width: 310px !important;
+                right: -55px !important;
+            }
+        }
         /* Responsive */
         @media (max-width: 1024px) {
             .kpi-grid {
@@ -773,6 +887,50 @@
             </div>
             <div class="topbar-actions">
                 <span class="date-display" id="dateDisplay" style="margin-right:4px;"></span>
+                <!-- Operational Notification Bell & Popover -->
+                <div class="admin-notif-container" id="adminNotifContainer" style="position:relative;">
+                    <button type="button" id="adminNotifBellBtn" onclick="window.AdminNotif.toggleDropdown()" 
+                        title="Aktivitas Pesanan Real-Time"
+                        style="background:#FFFFFF;border:1px solid #E5E5E7;cursor:pointer;color:#1A1A1D;padding:8px 12px;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;transition:all 0.2s;outline:none;">
+                        <span id="adminNotifBellIcon" style="display:flex;align-items:center;color:#4B4D52;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                        </span>
+                        <!-- Pulsating Unread Badge -->
+                        <span id="adminNotifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#EF4444;color:#FFFFFF;font-size:10px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;height:18px;min-width:18px;padding:0 5px;border-radius:9px;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 0 0 1px rgba(239,68,68,0.3);line-height:1;">
+                            0
+                        </span>
+                    </button>
+
+                    <!-- Notification Popover Dropdown -->
+                    <div id="adminNotifDropdown" class="admin-notif-dropdown">
+                        <!-- Dropdown Header -->
+                        <div style="padding:13px 16px;border-bottom:1px solid #F0F0F2;display:flex;align-items:center;justify-content:space-between;background:#FAF8F5;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;color:#1A1A1D;">Aktivitas Operasional</span>
+                                <span id="adminNotifUnreadCountBadge" style="background:#B8862E;color:#FFFFFF;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;display:none;">0 Baru</span>
+                            </div>
+                            <button type="button" onclick="window.AdminNotif.markAllRead()" style="background:none;border:none;color:#A9782F;font-size:11px;font-weight:700;cursor:pointer;padding:4px 6px;border-radius:4px;transition:background 0.15s;font-family:'Manrope',sans-serif;" onmouseover="this.style.background='#F3E8D6'" onmouseout="this.style.background='transparent'">
+                                Tandai Dibaca
+                            </button>
+                        </div>
+
+                        <!-- Notification List Items -->
+                        <div id="adminNotifList" style="max-height:360px;overflow-y:auto;overscroll-behavior:contain;">
+                            <!-- Populated dynamically by AdminNotif -->
+                        </div>
+
+                        <!-- Dropdown Footer -->
+                        <div style="padding:10px 16px;border-top:1px solid #F0F0F2;background:#FFFFFF;text-align:center;">
+                            <a href="/admin/orders" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#A9782F;text-decoration:none;">
+                                <span>Lihat Semua Pesanan</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
                 <button type="button" id="adminSoundToggleBtn" onclick="window.AdminSound.toggle()" style="background:#FFFFFF;border:1px solid #E5E5E7;cursor:pointer;color:#1A1A1D;font-weight:600;font-size:13px;font-family:'Manrope',sans-serif;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;transition:all 0.2s;margin-right:4px;">
                     <span id="adminSoundIcon" style="display:flex;align-items:center;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A9782F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
@@ -941,6 +1099,398 @@
 
         // Initialize UI state
         window.AdminSound.updateUI();
+
+        // Global Operational Notification Center
+        window.AdminNotif = {
+            notifications: [],
+            knownOrders: {}, // { [id]: status }
+            unreadCount: 0,
+            pollingTimer: null,
+            ringTimer: null,
+            isFirstPoll: true,
+
+            init() {
+                try {
+                    const savedNotifs = localStorage.getItem('admin_recent_notifs');
+                    if (savedNotifs) this.notifications = JSON.parse(savedNotifs) || [];
+                    const savedKnown = localStorage.getItem('admin_known_orders');
+                    if (savedKnown) {
+                        this.knownOrders = JSON.parse(savedKnown) || {};
+                        this.isFirstPoll = false;
+                    }
+                } catch (e) {
+                    console.debug('Failed to parse admin_recent_notifs', e);
+                }
+                this.updateBadge();
+                this.renderDropdown();
+
+                // Outside click dismisses dropdown
+                document.addEventListener('click', (e) => {
+                    const container = document.getElementById('adminNotifContainer');
+                    const dropdown = document.getElementById('adminNotifDropdown');
+                    if (dropdown && container && !container.contains(e.target)) {
+                        dropdown.classList.remove('show');
+                    }
+                });
+
+                // Global silent poller
+                this.poll();
+                this.pollingTimer = setInterval(() => {
+                    this.poll();
+                }, 5000);
+            },
+
+            toggleDropdown() {
+                const dropdown = document.getElementById('adminNotifDropdown');
+                if (!dropdown) return;
+                const isOpen = dropdown.classList.toggle('show');
+                if (isOpen) {
+                    this.renderDropdown();
+                }
+            },
+
+            markAllRead() {
+                this.notifications.forEach(n => n.read = true);
+                this.unreadCount = 0;
+                this.save();
+                this.updateBadge();
+                this.renderDropdown();
+            },
+
+            markAsRead(id) {
+                const item = this.notifications.find(n => n.id === id);
+                if (item && !item.read) {
+                    item.read = true;
+                    this.save();
+                    this.updateBadge();
+                    this.renderDropdown();
+                }
+            },
+
+            save() {
+                try {
+                    if (this.notifications.length > 30) {
+                        this.notifications = this.notifications.slice(0, 30);
+                    }
+                    localStorage.setItem('admin_recent_notifs', JSON.stringify(this.notifications));
+                    localStorage.setItem('admin_known_orders', JSON.stringify(this.knownOrders));
+                } catch (e) {
+                    console.debug('Failed to save admin notifs', e);
+                }
+            },
+
+            updateBadge() {
+                this.unreadCount = this.notifications.filter(n => !n.read).length;
+                const badge = document.getElementById('adminNotifBadge');
+                const headerBadge = document.getElementById('adminNotifUnreadCountBadge');
+                if (badge) {
+                    if (this.unreadCount > 0) {
+                        badge.textContent = this.unreadCount > 9 ? '9+' : this.unreadCount;
+                        badge.style.display = 'flex';
+                        badge.classList.add('admin-badge-pulse');
+                    } else {
+                        badge.style.display = 'none';
+                        badge.classList.remove('admin-badge-pulse');
+                    }
+                }
+                if (headerBadge) {
+                    if (this.unreadCount > 0) {
+                        headerBadge.textContent = this.unreadCount + ' Baru';
+                        headerBadge.style.display = 'inline-block';
+                    } else {
+                        headerBadge.style.display = 'none';
+                    }
+                }
+            },
+
+            triggerBellRing() {
+                const bellIcon = document.getElementById('adminNotifBellIcon');
+                if (!bellIcon) return;
+                bellIcon.classList.add('bell-ringing');
+                if (this.ringTimer) clearTimeout(this.ringTimer);
+                this.ringTimer = setTimeout(() => {
+                    bellIcon.classList.remove('bell-ringing');
+                }, 4000);
+            },
+
+            formatTimeAgo(timestamp) {
+                const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+                if (diffSec < 60) return 'Baru saja';
+                const diffMin = Math.floor(diffSec / 60);
+                if (diffMin < 60) return diffMin + ' mnt lalu';
+                const diffHour = Math.floor(diffMin / 60);
+                if (diffHour < 24) return diffHour + ' jam lalu';
+                return Math.floor(diffHour / 24) + ' hari lalu';
+            },
+
+            renderDropdown() {
+                const list = document.getElementById('adminNotifList');
+                if (!list) return;
+
+                if (this.notifications.length === 0) {
+                    list.innerHTML = `
+                        <div style="padding:36px 20px;text-align:center;color:#9A9CA3;">
+                            <div style="width:48px;height:48px;border-radius:50%;background:#F4F4F6;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:#9A9CA3;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                            </div>
+                            <div style="font-weight:600;font-size:13px;color:#1A1A1D;margin-bottom:4px;">Belum Ada Aktivitas Baru</div>
+                            <div style="font-size:12px;color:#71717A;">Semua operasional pesanan cukur berjalan lancar.</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                list.innerHTML = this.notifications.map(item => {
+                    const isUnread = !item.read;
+                    let iconBg = '#F3F4F6';
+                    let iconColor = '#4B5563';
+                    let iconSvg = '';
+
+                    if (item.type === 'new_order') {
+                        iconBg = 'rgba(184, 134, 46, 0.12)';
+                        iconColor = '#B8862E';
+                        iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+                    } else if (item.type === 'order_canceled') {
+                        iconBg = 'rgba(239, 68, 68, 0.12)';
+                        iconColor = '#EF4444';
+                        iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+                    } else if (item.type === 'order_completed') {
+                        iconBg = 'rgba(16, 185, 129, 0.12)';
+                        iconColor = '#10B981';
+                        iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+                    }
+
+                    return `
+                        <div class="admin-notif-item ${isUnread ? 'unread' : ''}" onclick="window.AdminNotif.handleItemClick('${item.id}', ${item.orderId || 'null'})">
+                            <div style="width:36px;height:36px;border-radius:10px;background:${iconBg};color:${iconColor};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                ${iconSvg}
+                            </div>
+                            <div style="flex:1;min-width:0;">
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;">
+                                    <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:12.5px;color:#1A1A1D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.title}</span>
+                                    <span style="font-size:11px;color:#9A9CA3;flex-shrink:0;">${this.formatTimeAgo(item.time)}</span>
+                                </div>
+                                <div style="font-size:12px;color:#4B4D52;line-height:1.4;margin-bottom:2px;">${item.message}</div>
+                                ${item.detail ? `<div style="font-size:11px;color:#8A8C93;">${item.detail}</div>` : ''}
+                            </div>
+                            ${isUnread ? '<div class="admin-notif-unread-dot"></div>' : ''}
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            handleItemClick(notifId, orderId) {
+                this.markAsRead(notifId);
+                const dropdown = document.getElementById('adminNotifDropdown');
+                if (dropdown) dropdown.classList.remove('show');
+                if (orderId) {
+                    window.location.href = '/admin/orders?search=' + orderId;
+                } else {
+                    window.location.href = '/admin/orders';
+                }
+            },
+
+            showToast({ type, title, message, orderId }) {
+                const container = document.getElementById('adminToastContainer');
+                if (!container) return;
+
+                let borderLeft = '#B8862E';
+                let iconColor = '#B8862E';
+                let iconBg = 'rgba(184, 134, 46, 0.12)';
+                let iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+
+                if (type === 'order_canceled') {
+                    borderLeft = '#EF4444';
+                    iconColor = '#EF4444';
+                    iconBg = 'rgba(239, 68, 68, 0.12)';
+                    iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+                } else if (type === 'order_completed') {
+                    borderLeft = '#10B981';
+                    iconColor = '#10B981';
+                    iconBg = 'rgba(16, 185, 129, 0.12)';
+                    iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+                }
+
+                const toast = document.createElement('div');
+                toast.className = 'admin-toast-item';
+                toast.style.borderLeft = `4px solid ${borderLeft}`;
+                toast.innerHTML = `
+                    <div style="width:36px;height:36px;border-radius:10px;background:${iconBg};color:${iconColor};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        ${iconSvg}
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;color:#1A1A1D;margin-bottom:2px;">${title}</div>
+                        <div style="font-size:12px;color:#4B4D52;line-height:1.4;">${message}</div>
+                    </div>
+                    <button type="button" style="background:none;border:none;color:#9A9CA3;font-size:18px;cursor:pointer;padding:0 4px;line-height:1;transition:color 0.15s;" onmouseover="this.style.color='#1A1A1D'" onmouseout="this.style.color='#9A9CA3'">&times;</button>
+                `;
+
+                // Dismiss button
+                const closeBtn = toast.querySelector('button');
+                closeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    toast.classList.add('dismissing');
+                    setTimeout(() => toast.remove(), 250);
+                };
+
+                // Click navigates to orders
+                toast.onclick = () => {
+                    if (orderId) {
+                        window.location.href = '/admin/orders?search=' + orderId;
+                    } else {
+                        window.location.href = '/admin/orders';
+                    }
+                };
+
+                container.appendChild(toast);
+
+                // Auto dismiss after 6 seconds
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.classList.add('dismissing');
+                        setTimeout(() => toast.remove(), 250);
+                    }
+                }, 6000);
+            },
+
+            processOrders(recentOrders) {
+                if (!Array.isArray(recentOrders)) return;
+
+                if (this.isFirstPoll) {
+                    recentOrders.forEach(o => {
+                        this.knownOrders[o.id] = o.status;
+                    });
+                    this.isFirstPoll = false;
+                    this.save();
+                    return;
+                }
+
+                let hasNewOrder = false;
+                let hasCancelled = false;
+                let hasCompleted = false;
+
+                recentOrders.forEach(o => {
+                    const prevStatus = this.knownOrders[o.id];
+                    const custName = o.customer?.name || 'Pelanggan';
+                    const priceFormatted = 'Rp ' + Number(o.total_price || 0).toLocaleString('id-ID');
+                    const orderNum = '#' + String(o.id).padStart(6, '0');
+
+                    if (prevStatus === undefined) {
+                        this.knownOrders[o.id] = o.status;
+                        hasNewOrder = true;
+
+                        const notif = {
+                            id: 'ord_' + o.id + '_' + Date.now(),
+                            orderId: o.id,
+                            type: 'new_order',
+                            title: `Pesanan Baru Masuk ${orderNum}`,
+                            message: `${custName} • ${priceFormatted}`,
+                            detail: o.items?.[0]?.service?.name || 'Layanan Cukur Cukon',
+                            time: Date.now(),
+                            read: false
+                        };
+                        this.notifications.unshift(notif);
+
+                        this.showToast({
+                            type: 'new_order',
+                            title: `🛍️ Pesanan Baru Masuk! ${orderNum}`,
+                            message: `${custName} telah memesan (${priceFormatted})`,
+                            orderId: o.id
+                        });
+                    } else if (prevStatus !== o.status) {
+                        this.knownOrders[o.id] = o.status;
+
+                        if (['canceled', 'cancelled'].includes(o.status) && !['canceled', 'cancelled'].includes(prevStatus)) {
+                            hasCancelled = true;
+                            const reason = o.cancel_reason ? ` (${o.cancel_reason})` : '';
+                            const notif = {
+                                id: 'cancel_' + o.id + '_' + Date.now(),
+                                orderId: o.id,
+                                type: 'order_canceled',
+                                title: `Pesanan Dibatalkan ${orderNum}`,
+                                message: `${custName}${reason}`,
+                                detail: 'Status diubah ke dibatalkan',
+                                time: Date.now(),
+                                read: false
+                            };
+                            this.notifications.unshift(notif);
+
+                            this.showToast({
+                                type: 'order_canceled',
+                                title: `❌ Pesanan Dibatalkan ${orderNum}`,
+                                message: `Pesanan oleh ${custName} telah dibatalkan`,
+                                orderId: o.id
+                            });
+                        } else if (o.status === 'completed' && prevStatus !== 'completed') {
+                            hasCompleted = true;
+                            const notif = {
+                                id: 'comp_' + o.id + '_' + Date.now(),
+                                orderId: o.id,
+                                type: 'order_completed',
+                                title: `Pesanan Selesai ${orderNum}`,
+                                message: `${custName} telah selesai dicukur`,
+                                detail: priceFormatted,
+                                time: Date.now(),
+                                read: false
+                            };
+                            this.notifications.unshift(notif);
+
+                            this.showToast({
+                                type: 'order_completed',
+                                title: `✅ Pesanan Selesai! ${orderNum}`,
+                                message: `${custName} telah selesai dilayani`,
+                                orderId: o.id
+                            });
+                        }
+                    }
+                });
+
+                if (hasNewOrder) {
+                    if (window.AdminSound) window.AdminSound.playNewOrder();
+                    this.triggerBellRing();
+                } else if (hasCancelled) {
+                    if (window.AdminSound) window.AdminSound.playOrderCancelled();
+                } else if (hasCompleted) {
+                    if (window.AdminSound) window.AdminSound.playOrderCompleted();
+                }
+
+                if (hasNewOrder || hasCancelled || hasCompleted) {
+                    this.save();
+                    this.updateBadge();
+                    this.renderDropdown();
+                }
+            },
+
+            async poll() {
+                // If dashboard component is actively syncing, it will feed processOrders directly
+                if (window.isDashboardViewActive) return;
+
+                const token = localStorage.getItem('admin_token');
+                if (!token) return;
+
+                try {
+                    const res = await fetch(`/api/v1/admin/orders/dashboard?_t=${Date.now()}`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Cache-Control': 'no-cache',
+                            'Pragma': 'no-cache'
+                        },
+                        cache: 'no-store'
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.success && data.data && data.data.recent_orders) {
+                            this.processOrders(data.data.recent_orders);
+                        }
+                    }
+                } catch (e) {
+                    console.debug('AdminNotif silent poll error:', e);
+                }
+            }
+        };
+
+        // Initialize Admin Notification Center
+        window.AdminNotif.init();
     </script>
     @if(session('admin_token'))
     <script>
@@ -949,5 +1499,7 @@
     </script>
     @endif
     @stack('scripts')
+    <!-- Floating Toast Alert Notification Container -->
+    <div id="adminToastContainer" style="position:fixed;top:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:380px;width:calc(100% - 40px);"></div>
 </body>
 </html>

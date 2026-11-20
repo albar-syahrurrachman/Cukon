@@ -360,47 +360,13 @@ document.addEventListener('alpine:init', () => {
         isInitialOrdersLoaded: false,
 
         detectOrderEvents(freshOrders) {
-            if (!this.isInitialOrdersLoaded) {
-                freshOrders.forEach(o => {
-                    this.knownOrderIds.add(o.id);
-                    this.knownOrderStatuses.set(o.id, o.status);
-                });
-                this.isInitialOrdersLoaded = true;
-                return;
-            }
-
-            let newCount = 0;
-            let completedCount = 0;
-            let cancelledCount = 0;
-
-            freshOrders.forEach(o => {
-                if (!this.knownOrderIds.has(o.id)) {
-                    newCount++;
-                    this.knownOrderIds.add(o.id);
-                    this.knownOrderStatuses.set(o.id, o.status);
-                } else {
-                    const prevStatus = this.knownOrderStatuses.get(o.id);
-                    if (prevStatus !== o.status) {
-                        this.knownOrderStatuses.set(o.id, o.status);
-                        if (o.status === 'completed' && prevStatus !== 'completed') {
-                            completedCount++;
-                        } else if (['canceled', 'cancelled'].includes(o.status) && !['canceled', 'cancelled'].includes(prevStatus)) {
-                            cancelledCount++;
-                        }
-                    }
-                }
-            });
-
-            if (newCount > 0) {
-                if (window.AdminSound) window.AdminSound.playNewOrder();
-            } else if (cancelledCount > 0) {
-                if (window.AdminSound) window.AdminSound.playOrderCancelled();
-            } else if (completedCount > 0) {
-                if (window.AdminSound) window.AdminSound.playOrderCompleted();
+            if (window.AdminNotif) {
+                window.AdminNotif.processOrders(freshOrders);
             }
         },
 
         async init() {
+            window.isDashboardViewActive = true;
             await this.fetchDashboard();
             this.initMap();
             this.listenEcho();
@@ -426,6 +392,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         destroy() {
+            window.isDashboardViewActive = false;
             window.clearInterval(this.dashboardSyncTimer);
         },
 
