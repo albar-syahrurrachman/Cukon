@@ -83,8 +83,37 @@ class NotificationNotifier extends Notifier<NotificationState> {
     } catch (_) {}
   }
 
-  Future<void> fetchNotifications() async {
-    state = state.copyWith(isLoading: true, error: null);
+  void addNotificationFromPayload({
+    required String title,
+    required String message,
+    String? category,
+    String? actionUrl,
+  }) {
+    final newItem = NotificationItem(
+      id: DateTime.now().millisecondsSinceEpoch,
+      title: title,
+      message: message,
+      category: category ?? 'order',
+      actionUrl: actionUrl,
+      createdAt: DateTime.now(),
+      isRead: false,
+    );
+
+    final exists = state.notifications.any((n) =>
+        n.title == title &&
+        n.message == message &&
+        DateTime.now().difference(n.createdAt).inSeconds.abs() < 10);
+    if (!exists) {
+      state = state.copyWith(
+        notifications: [newItem, ...state.notifications],
+      );
+    }
+  }
+
+  Future<void> fetchNotifications({bool silent = false}) async {
+    if (!silent && state.notifications.isEmpty) {
+      state = state.copyWith(isLoading: true, error: null);
+    }
 
     try {
       final dioClient = ref.read(dioClientProvider);
@@ -136,7 +165,11 @@ class NotificationNotifier extends Notifier<NotificationState> {
       }
     } catch (e) {
       debugPrint('fetchNotifications error: $e');
-      state = state.copyWith(isLoading: false, error: e.toString());
+      if (!silent) {
+        state = state.copyWith(isLoading: false, error: e.toString());
+      } else {
+        state = state.copyWith(isLoading: false);
+      }
     }
   }
 

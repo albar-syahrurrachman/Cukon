@@ -13,6 +13,7 @@ import '../../domain/catalog_state.dart';
 import '../order_provider.dart';
 import '../../domain/order_state.dart';
 import '../../../membership/presentation/providers/membership_provider.dart';
+import '../../../notifications/presentation/providers/notification_provider.dart';
 import 'customer_order_history_screen.dart';
 
 class BookingSummaryScreen extends ConsumerStatefulWidget {
@@ -197,6 +198,13 @@ class _BookingSummaryScreenState extends ConsumerState<BookingSummaryScreen> {
         CukonNotification.showError(context, message: next.message);
       } else if (next is OrderCreated) {
         ref.invalidate(customerOrderHistoryProvider);
+        ref.read(notificationProvider.notifier).addNotificationFromPayload(
+          title: 'Pesanan Berhasil Dibuat',
+          message: 'Pesanan cukur Anda telah diterima sistem. Kami sedang mencarikan kapster terbaik untuk Anda.',
+          category: 'order',
+          actionUrl: '/orders/',
+        );
+        ref.read(notificationProvider.notifier).fetchNotifications(silent: true);
         if (_isNavigatingToSuccess) return;
         _isNavigatingToSuccess = true;
         ref.read(bookingCartProvider.notifier).clearCart();

@@ -22,7 +22,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(notificationProvider.notifier).fetchNotifications();
+      ref.read(notificationProvider.notifier).fetchNotifications(silent: true);
     });
   }
 

@@ -30,6 +30,7 @@ import 'features/customer/presentation/screens/barber_detail_screen.dart';
 import 'features/customer/presentation/screens/service_selection_screen.dart';
 import 'features/membership/presentation/screens/cukon_club_screen.dart';
 import 'features/notifications/presentation/screens/notification_screen.dart';
+import 'features/notifications/presentation/providers/notification_provider.dart';
 import 'services/fcm_service.dart';
 
 class CukonApp extends ConsumerStatefulWidget {
@@ -68,6 +69,21 @@ class _CukonAppState extends ConsumerState<CukonApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    FcmService.onForegroundMessage = (message) {
+      final title = message.notification?.title ?? message.data['title'] ?? 'Notifikasi CUKON';
+      final body = message.notification?.body ?? message.data['body'] ?? '';
+      final category = message.data['category'] ?? message.data['type'] ?? 'order';
+      final orderId = message.data['order_id'];
+      final actionUrl = message.data['action_url'] ?? (orderId != null ? '/orders/$orderId' : null);
+
+      ref.read(notificationProvider.notifier).addNotificationFromPayload(
+        title: title,
+        message: body,
+        category: category,
+        actionUrl: actionUrl,
+      );
+      unawaited(ref.read(notificationProvider.notifier).fetchNotifications(silent: true));
+    };
   }
 
   @override
@@ -83,6 +99,7 @@ class _CukonAppState extends ConsumerState<CukonApp>
       final authState = ref.read(authProvider);
       if (authState is AuthSuccess) {
         unawaited(ref.read(authProvider.notifier).fetchProfile());
+        unawaited(ref.read(notificationProvider.notifier).fetchNotifications(silent: true));
       }
     }
   }

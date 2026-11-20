@@ -45,6 +45,7 @@ class FcmService {
   );
 
   static bool hasPendingNotification = false;
+  static void Function(RemoteMessage message)? onForegroundMessage;
 
   static void navigateToNotifications() {
     final nav = CukonApp.navigatorKey.currentState;
@@ -144,6 +145,11 @@ class FcmService {
       // Listen for foreground FCM messages
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('FCM foreground message received: ${message.notification?.title}');
+        try {
+          onForegroundMessage?.call(message);
+        } catch (e) {
+          debugPrint('Error invoking onForegroundMessage callback: $e');
+        }
         final notification = message.notification;
         if (notification != null) {
           final bigTextStyle = BigTextStyleInformation(
