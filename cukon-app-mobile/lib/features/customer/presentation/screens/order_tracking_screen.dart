@@ -17,6 +17,7 @@ import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../order_provider.dart';
+import '../../../../app.dart';
 import 'customer_order_history_screen.dart';
 
 class OrderTrackingScreen extends ConsumerStatefulWidget {
@@ -473,21 +474,22 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     try {
       final repo = ref.read(orderRepositoryProvider);
       await repo.cancelOrder(orderId, 'Dibatalkan oleh pelanggan');
-      if (mounted) {
-        setState(() {
-          _status = 'cancelled';
-          _isCancelling = false;
-        });
-        CukonNotification.showSuccess(
-          context,
-          message: 'Pesanan berhasil dibatalkan.',
-        );
-      }
+      if (!mounted) return;
+      ref.invalidate(customerOrderHistoryProvider);
+      CukonApp.navigatorKey.currentState?.popUntil((route) => route.isFirst);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final keyContext = CukonApp.navigatorKey.currentContext;
+        if (keyContext != null) {
+          CukonNotification.showSuccess(
+            keyContext,
+            message: 'Pesanan berhasil dibatalkan.',
+          );
+        }
+      });
     } catch (e) {
-      if (mounted) {
-        setState(() => _isCancelling = false);
-        CukonNotification.showError(context, message: e.toString());
-      }
+      if (!mounted) return;
+      setState(() => _isCancelling = false);
+      CukonNotification.showError(context, message: e.toString());
     }
   }
 
