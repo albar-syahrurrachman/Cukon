@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Events\OrderStatusUpdated;
+use App\Jobs\SendPushNotificationJob;
 use App\Models\Order;
 use App\Models\OrderStatusLog;
 use App\Models\Setting;
@@ -49,6 +50,24 @@ class ExpireSearchingOrder implements ShouldQueue
                 broadcast(new OrderStatusUpdated($order->fresh(['items', 'barber'])));
             } catch (\Throwable $e) {
                 Log::warning('Broadcast OrderStatusUpdated (expired) failed: '.$e->getMessage());
+            }
+
+            // Push notification to Customer
+            try {
+                $customer = $order->customer;
+                if ($customer && !empty($customer->fcm_token)) {
+                    SendPushNotificationJob::dispatch(
+                        $customer,
+                        'Pesanan Dibatalkan',
+                        'Mohon maaf, saat ini belum ada kapster yang dapat menerima pesanan Anda. Anda dapat melakukan pemesanan ulang melalui aplikasi CUKON.',
+                        [
+                            'order_id' => (string) $order->id,
+                            'type' => 'order_expired',
+                        ]
+                    );
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Push notification expired order failed: '.$e->getMessage());
             }
 
             Log::info('Expired searching order: #'.$order->id);

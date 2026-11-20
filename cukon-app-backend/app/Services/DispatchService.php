@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Events\OrderCreated;
 use App\Events\OrderStatusUpdated;
 use App\Jobs\CalculatePlatformFeeJob;
+use App\Jobs\SendPushNotificationJob;
 use App\Models\CancellationDebt;
 use App\Models\Order;
 use App\Models\OrderStatusLog;
@@ -59,6 +60,52 @@ class DispatchService
             } catch (\Throwable $e) {
                 Log::warning('Broadcast OrderCreated failed: '.$e->getMessage());
             }
+
+            // Push Notification to online barbers
+            try {
+                $eligibleBarbers = User::whereIn('id', $barberIds)
+                    ->whereNotNull('fcm_token')
+                    ->where('fcm_token', '!=', '')
+                    ->get();
+
+                foreach ($eligibleBarbers as $barberUser) {
+                    SendPushNotificationJob::dispatch(
+                        $barberUser,
+                        'Pesanan Baru Masuk',
+                        'Pelanggan di sekitar Anda membutuhkan layanan cukur. Buka CUKON untuk mengambil pesanan.',
+                        [
+                            'order_id' => (string) $order->id,
+                            'type' => 'new_order',
+                        ]
+                    );
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Push notification new order to barbers failed: '.$e->getMessage());
+            }
+        }
+
+        // Push notification if order was assigned to a specific barber
+        if ($order->barber_id) {
+            try {
+                $directBarber = User::where('id', $order->barber_id)
+                    ->whereNotNull('fcm_token')
+                    ->where('fcm_token', '!=', '')
+                    ->first();
+
+                if ($directBarber) {
+                    SendPushNotificationJob::dispatch(
+                        $directBarber,
+                        'Pesanan Baru Masuk',
+                        'Pelanggan di sekitar Anda membutuhkan layanan cukur. Buka CUKON untuk mengambil pesanan.',
+                        [
+                            'order_id' => (string) $order->id,
+                            'type' => 'new_order',
+                        ]
+                    );
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Push notification direct barber failed: '.$e->getMessage());
+            }
         }
     }
 
@@ -106,6 +153,25 @@ class DispatchService
                 broadcast(new OrderStatusUpdated($order->fresh(['items', 'barber'])));
             } catch (\Throwable $e) {
                 Log::warning('Broadcast OrderStatusUpdated failed: '.$e->getMessage());
+            }
+
+            // Push notification to Customer
+            try {
+                $customer = $order->customer;
+                if ($customer && !empty($customer->fcm_token)) {
+                    $barberName = $barber->name ?? 'Kapster';
+                    SendPushNotificationJob::dispatch(
+                        $customer,
+                        'Pesanan Diterima Barber',
+                        "Kapster {$barberName} telah menerima pesanan Anda dan sedang bersiap.",
+                        [
+                            'order_id' => (string) $order->id,
+                            'type' => 'order_accepted',
+                        ]
+                    );
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Push notification order accepted failed: '.$e->getMessage());
             }
 
             return $order;
@@ -159,12 +225,54 @@ class DispatchService
             CalculatePlatformFeeJob::dispatchSync($order);
         }
 
-        $order->load('barber');
+        $order->load(['barber', 'customer']);
 
         try {
             broadcast(new OrderStatusUpdated($order->fresh(['items', 'barber'])));
         } catch (\Throwable) {
             // broadcast failure doesn't block
+        }
+
+        // Push notification to Customer based on newStatus
+        try {
+            $customer = $order->customer;
+            if ($customer && !empty($customer->fcm_token)) {
+                $barberName = $order->barber?->name ?? 'Kapster';
+
+                $notifData = match ($newStatus) {
+                    'on_the_way' => [
+                        'title' => 'Barber Menuju Lokasi',
+                        'body' => "Kapster {$barberName} sedang dalam perjalanan menuju alamat Anda. Mohon persiapkan tempat cukur Anda.",
+                    ],
+                    'arrived' => [
+                        'title' => 'Barber Tiba di Lokasi',
+                        'body' => "Kapster {$barberName} telah sampai di lokasi tujuan Anda. Silakan temui kapster Anda.",
+                    ],
+                    'in_progress' => [
+                        'title' => 'Layanan Cukur Dimulai',
+                        'body' => 'Layanan cukur Anda sedang berlangsung. Selamat menikmati pelayanan dari CUKON.',
+                    ],
+                    'completed' => [
+                        'title' => 'Pesanan Selesai',
+                        'body' => 'Terima kasih telah menggunakan layanan CUKON. Silakan berikan ulasan dan penilaian untuk kapster Anda.',
+                    ],
+                    default => null,
+                };
+
+                if ($notifData) {
+                    SendPushNotificationJob::dispatch(
+                        $customer,
+                        $notifData['title'],
+                        $notifData['body'],
+                        [
+                            'order_id' => (string) $order->id,
+                            'type' => "order_{$newStatus}",
+                        ]
+                    );
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Push notification update status failed: '.$e->getMessage());
         }
 
         return $order;
@@ -247,6 +355,24 @@ class DispatchService
             // broadcast failure doesn't block
         }
 
+        // Push notification to Barber if assigned
+        try {
+            $order->load(['barber', 'customer']);
+            if ($order->barber && !empty($order->barber->fcm_token)) {
+                SendPushNotificationJob::dispatch(
+                    $order->barber,
+                    'Pesanan Dibatalkan',
+                    'Pelanggan telah membatalkan pesanan. Anda kini kembali berstatus online dan siap menerima pesanan berikutnya.',
+                    [
+                        'order_id' => (string) $order->id,
+                        'type' => 'order_canceled',
+                    ]
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Push notification cancelByCustomer failed: '.$e->getMessage());
+        }
+
         return $order;
     }
 
@@ -293,6 +419,25 @@ class DispatchService
             // broadcast failure doesn't block
         }
 
+        // Push notification to Customer
+        try {
+            $order->load(['customer', 'barber']);
+            if ($order->customer && !empty($order->customer->fcm_token)) {
+                $reasonText = $reason ? " ({$reason})" : '';
+                SendPushNotificationJob::dispatch(
+                    $order->customer,
+                    'Pesanan Dibatalkan',
+                    "Mohon maaf, pesanan Anda dibatalkan{$reasonText}. Anda dapat melakukan pemesanan ulang melalui aplikasi CUKON.",
+                    [
+                        'order_id' => (string) $order->id,
+                        'type' => 'order_canceled',
+                    ]
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Push notification cancelByBarber failed: '.$e->getMessage());
+        }
+
         return $order;
     }
 
@@ -300,7 +445,8 @@ class DispatchService
     {
         $allowed = [
             'on_the_way' => ['accepted'],
-            'in_progress' => ['on_the_way'],
+            'arrived' => ['on_the_way'],
+            'in_progress' => ['on_the_way', 'arrived'],
             'completed' => ['in_progress'],
         ];
 

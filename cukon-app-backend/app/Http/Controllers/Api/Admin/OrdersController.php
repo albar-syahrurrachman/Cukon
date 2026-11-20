@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Events\OrderCreated;
 use App\Http\Resources\OrderResource;
+use App\Jobs\SendPushNotificationJob;
 use App\Models\Order;
 use App\Models\PlatformFee;
 use App\Models\User;
@@ -176,6 +177,34 @@ class OrdersController extends Controller
             'canceled_at' => now(),
         ]);
 
+        $order->load(['customer', 'barber']);
+
+        if ($order->customer && !empty($order->customer->fcm_token)) {
+            try {
+                SendPushNotificationJob::dispatch(
+                    $order->customer,
+                    'Pesanan Dibatalkan',
+                    'Mohon maaf, pesanan Anda dibatalkan oleh Admin. Anda dapat melakukan pemesanan ulang melalui aplikasi CUKON.',
+                    ['order_id' => (string) $order->id, 'type' => 'order_canceled']
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Push notification admin cancelOrder to customer failed: '.$e->getMessage());
+            }
+        }
+
+        if ($order->barber && !empty($order->barber->fcm_token)) {
+            try {
+                SendPushNotificationJob::dispatch(
+                    $order->barber,
+                    'Pesanan Dibatalkan',
+                    'Pesanan telah dibatalkan oleh Admin. Anda kini kembali berstatus online dan siap menerima pesanan berikutnya.',
+                    ['order_id' => (string) $order->id, 'type' => 'order_canceled']
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Push notification admin cancelOrder to barber failed: '.$e->getMessage());
+            }
+        }
+
         return response()->json([
             'success' => true,
             'data' => new OrderResource($order->fresh()),
@@ -248,6 +277,20 @@ class OrdersController extends Controller
             broadcast(new OrderCreated($orderWithItems, [$barber->id]));
         } catch (\Throwable $e) {
             Log::warning('Broadcast OrderCreated failed: '.$e->getMessage());
+        }
+
+        // Push notification to assigned barber
+        if ($barber && !empty($barber->fcm_token)) {
+            try {
+                SendPushNotificationJob::dispatch(
+                    $barber,
+                    'Pesanan Baru Masuk',
+                    'Anda telah ditugaskan untuk pesanan potong rambut baru oleh Admin. Buka CUKON untuk melihat pesanan.',
+                    ['order_id' => (string) $orderId, 'type' => 'new_order']
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Push notification admin reassign to barber failed: '.$e->getMessage());
+            }
         }
 
         return response()->json([

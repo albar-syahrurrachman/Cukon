@@ -416,7 +416,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
         _profileOverrides = {..._profileOverrides, ...updatedUser};
         _advancePhotoCacheBuster();
       });
-      _showPhotoMessage('Profil Anda berhasil diperbarui.');
+      _showPhotoMessage('Foto profil berhasil diperbarui.');
     } catch (error) {
       if (!mounted) return;
       setState(() => _isUploadingPhoto = false);
