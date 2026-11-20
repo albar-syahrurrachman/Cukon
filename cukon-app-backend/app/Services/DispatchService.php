@@ -110,8 +110,8 @@ class DispatchService
 
         // Push notification to Customer (Konfirmasi Pesanan Berhasil Dibuat)
         try {
-            $customer = $order->customer;
-            if ($customer && !empty($customer->fcm_token)) {
+            $customer = User::find($order->customer_id);
+            if ($customer) {
                 SendPushNotificationJob::dispatch(
                     $customer,
                     'Pesanan Berhasil Dibuat',
@@ -481,23 +481,24 @@ class DispatchService
     private function getOnlineBarberIds(Order $order): array
     {
         try {
-            if (!$order->address_lat || !$order->address_lng) {
-                return Redis::smembers('barbers:online');
+            // 1. Check MySQL barber_profiles with availability_status = 'online'
+            $onlineBarberIds = \App\Models\BarberProfile::where('availability_status', 'online')
+                ->pluck('user_id')
+                ->map(fn($id) => (int) $id)
+                ->toArray();
+
+            // 2. Fallback: If no barber has explicitly toggled online, broadcast to all active barbers
+            if (empty($onlineBarberIds)) {
+                $onlineBarberIds = User::where('role', 'barber')
+                    ->where('status', 'active')
+                    ->pluck('id')
+                    ->map(fn($id) => (int) $id)
+                    ->toArray();
             }
 
-            $nearbyBarbers = Redis::georadius(
-                'barbers:locations',
-                $order->address_lng,
-                $order->address_lat,
-                10,
-                'km'
-            );
-
-            $onlineBarbers = Redis::smembers('barbers:online');
-            
-            return array_values(array_intersect($nearbyBarbers, $onlineBarbers));
+            return $onlineBarberIds;
         } catch (\Throwable $e) {
-            Log::error('Georadius dispatch failed: '.$e->getMessage());
+            Log::error('getOnlineBarberIds failed: '.$e->getMessage());
             return [];
         }
     }

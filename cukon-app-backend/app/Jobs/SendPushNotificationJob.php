@@ -4,21 +4,14 @@ namespace App\Jobs;
 
 use App\Models\User;
 use App\Services\FirebaseService;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-class SendPushNotificationJob implements ShouldQueue
+class SendPushNotificationJob
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-
-    public int $timeout = 10;
-
-    public int $tries = 3;
+    use Dispatchable, SerializesModels;
 
     public function __construct(
         public User $user,
@@ -27,11 +20,13 @@ class SendPushNotificationJob implements ShouldQueue
         public array $data = [],
     ) {}
 
-    public function handle(FirebaseService $firebaseService): void
+    public function handle(?FirebaseService $firebaseService = null): void
     {
-        $fcmToken = $this->user->fcm_token;
+        $firebaseService = $firebaseService ?? app(FirebaseService::class);
+        $fcmToken = $this->user->fcm_token ?? User::where('id', $this->user->id)->value('fcm_token');
 
         if (! $fcmToken) {
+            Log::info("Push notification skipped: User #{$this->user->id} has no FCM token in database.");
             return;
         }
 
@@ -39,7 +34,7 @@ class SendPushNotificationJob implements ShouldQueue
         if ($firebaseService->isConfigured()) {
             $sent = $firebaseService->sendToToken($fcmToken, $this->title, $this->body, $this->data);
             if ($sent) {
-                Log::info("Push notification (FCM v1) sent to user #{$this->user->id}");
+                Log::info("Push notification (FCM v1) sent to user #{$this->user->id} [{$this->title}]");
                 return;
             }
         }
