@@ -107,6 +107,24 @@ class DispatchService
                 Log::warning('Push notification direct barber failed: '.$e->getMessage());
             }
         }
+
+        // Push notification to Customer (Konfirmasi Pesanan Berhasil Dibuat)
+        try {
+            $customer = $order->customer;
+            if ($customer && !empty($customer->fcm_token)) {
+                SendPushNotificationJob::dispatch(
+                    $customer,
+                    'Pesanan Berhasil Dibuat',
+                    'Pesanan cukur Anda telah diterima sistem. Kami sedang mencarikan kapster terbaik untuk Anda.',
+                    [
+                        'order_id' => (string) $order->id,
+                        'type' => 'order_created',
+                    ]
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Push notification order created to customer failed: '.$e->getMessage());
+        }
     }
 
     public function acceptOrder(int $orderId, User $barber): Order
