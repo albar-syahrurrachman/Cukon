@@ -29,6 +29,8 @@ import 'features/customer/presentation/screens/customer_loyalty_screen.dart';
 import 'features/customer/presentation/screens/barber_detail_screen.dart';
 import 'features/customer/presentation/screens/service_selection_screen.dart';
 import 'features/membership/presentation/screens/cukon_club_screen.dart';
+import 'features/notifications/presentation/screens/notification_screen.dart';
+import 'services/fcm_service.dart';
 
 class CukonApp extends ConsumerStatefulWidget {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -99,6 +101,11 @@ class _CukonAppState extends ConsumerState<CukonApp>
 
       if (enteredAuthenticatedState || enteredPasswordChangeState) {
         _navKey.currentState?.popUntil((route) => route.isFirst);
+        if (FcmService.hasPendingNotification) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            FcmService.triggerPendingNavigation();
+          });
+        }
       } else if (previous is AuthSuccess && next is! AuthSuccess) {
         _navKey.currentState?.popUntil((route) => route.isFirst);
         if (next is AuthError && _navKey.currentContext != null) {
@@ -157,6 +164,7 @@ class _CukonAppState extends ConsumerState<CukonApp>
         '/loyalty': (_) => const CustomerLoyaltyScreen(),
         '/barber-detail': (_) => const BarberDetailScreen(),
         '/cukon-club': (_) => const CukonClubScreen(),
+        '/notifications': (_) => const NotificationScreen(),
       },
     );
   }

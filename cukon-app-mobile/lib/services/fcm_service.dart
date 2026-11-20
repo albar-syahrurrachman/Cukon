@@ -2,9 +2,10 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../app.dart';
 import '../core/constants/api_endpoints.dart';
 
 const FirebaseOptions cukonFirebaseOptions = FirebaseOptions(
@@ -42,6 +43,45 @@ class FcmService {
     importance: Importance.max,
     playSound: true,
   );
+
+  static bool hasPendingNotification = false;
+
+  static void navigateToNotifications() {
+    final nav = CukonApp.navigatorKey.currentState;
+    if (nav != null && nav.mounted) {
+      nav.pushNamed('/notifications');
+    } else {
+      hasPendingNotification = true;
+      _dispatchNotificationNavigation();
+    }
+  }
+
+  static void triggerPendingNavigation() {
+    if (!hasPendingNotification) return;
+    hasPendingNotification = false;
+    final nav = CukonApp.navigatorKey.currentState;
+    if (nav != null && nav.mounted) {
+      nav.pushNamed('/notifications');
+    }
+  }
+
+  static void _dispatchNotificationNavigation() {
+    int attempts = 0;
+    void tryPush() {
+      final nav = CukonApp.navigatorKey.currentState;
+      if (nav != null && nav.mounted) {
+        hasPendingNotification = false;
+        nav.pushNamed('/notifications');
+      } else if (attempts < 20) {
+        attempts++;
+        Future.delayed(const Duration(milliseconds: 300), tryPush);
+      }
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      tryPush();
+    });
+  }
 
   bool _initialized = false;
 
@@ -84,6 +124,7 @@ class FcmService {
         settings: initializationSettings,
         onDidReceiveNotificationResponse: (response) {
           debugPrint('Notification clicked payload: ${response.payload}');
+          navigateToNotifications();
         },
       );
 
@@ -135,6 +176,24 @@ class FcmService {
         }
       });
 
+      // Handle user tapping notification when app is in background
+      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        debugPrint('FCM onMessageOpenedApp: ${message.messageId}');
+        navigateToNotifications();
+      });
+
+      // Handle user tapping notification when app was terminated
+      final initialMessage = await _messaging.getInitialMessage();
+      if (initialMessage != null) {
+        debugPrint('FCM getInitialMessage: ${initialMessage.messageId}');
+        hasPendingNotification = true;
+        Future.delayed(const Duration(milliseconds: 2500), () {
+          if (hasPendingNotification) {
+            triggerPendingNavigation();
+          }
+        });
+      }
+
       // Get FCM Token and sync with backend
       // ignore: deprecated_member_use
       final token = await _messaging.getToken();
@@ -180,16 +239,6 @@ class FcmService {
       if (authToken == null || authToken.isEmpty) {
         debugPrint('FCM token not synced yet (user not logged in)');
         return;
-      }
-
-      // Determine endpoint based on role
-      final userStr = await storage.read(key: 'auth_user');
-      String role = 'customer';
-      if (userStr != null) {
-        try {
-          final userJson = jsonDecode(userStr);
-          role = userJson['role'] ?? 'customer';
-        } catch (_) {}
       }
 
       final endpoint = '${ApiEndpoints.baseUrl}/fcm-token';

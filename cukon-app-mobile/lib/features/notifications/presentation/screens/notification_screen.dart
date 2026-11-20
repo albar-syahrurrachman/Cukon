@@ -395,6 +395,23 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                     height: 1.45,
                   ),
                 ),
+                if (item.actionUrl != null && item.actionUrl!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(LucideIcons.link2, size: 12, color: AppColors.gold600),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Tautan dilampirkan',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.gold600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
