@@ -26,7 +26,12 @@ class NotificationController extends Controller
             ]);
         }
 
-        $query = PushNotification::with('sender')->latest();
+        $query = PushNotification::with('sender')
+            ->where(function ($q) {
+                $q->whereNull('target')
+                  ->orWhereIn('target', ['all', 'customer', 'barber']);
+            })
+            ->latest();
 
         if ($request->filled('category') && $request->category !== 'all') {
             $query->where('category', $request->category);
@@ -46,8 +51,9 @@ class NotificationController extends Controller
 
         $notifications = $query->paginate(15)->withQueryString();
 
-        $totalSent = PushNotification::count();
-        $thisMonthCount = PushNotification::whereMonth('created_at', now()->month)
+        $totalSent = PushNotification::whereIn('target', ['all', 'customer', 'barber'])->count();
+        $thisMonthCount = PushNotification::whereIn('target', ['all', 'customer', 'barber'])
+            ->whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
             ->count();
 

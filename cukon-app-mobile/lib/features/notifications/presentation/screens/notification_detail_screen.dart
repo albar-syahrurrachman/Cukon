@@ -46,6 +46,9 @@ class _NotificationDetailScreenState extends ConsumerState<NotificationDetailScr
 
   IconData _getCategoryIcon(String category) {
     switch (category.toLowerCase()) {
+      case 'order':
+      case 'pesanan':
+        return LucideIcons.scissors;
       case 'update':
         return LucideIcons.rocket;
       case 'maintenance':
@@ -58,6 +61,9 @@ class _NotificationDetailScreenState extends ConsumerState<NotificationDetailScr
 
   Color _getCategoryColor(String category) {
     switch (category.toLowerCase()) {
+      case 'order':
+      case 'pesanan':
+        return AppColors.gold600;
       case 'update':
         return const Color(0xFF0284C7);
       case 'maintenance':
@@ -70,6 +76,9 @@ class _NotificationDetailScreenState extends ConsumerState<NotificationDetailScr
 
   String _getCategoryLabel(String category) {
     switch (category.toLowerCase()) {
+      case 'order':
+      case 'pesanan':
+        return 'Pesanan';
       case 'update':
         return 'Pembaruan';
       case 'maintenance':

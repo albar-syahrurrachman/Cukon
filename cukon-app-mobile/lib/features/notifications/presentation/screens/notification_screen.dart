@@ -42,6 +42,9 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
   IconData _getCategoryIcon(String category) {
     switch (category.toLowerCase()) {
+      case 'order':
+      case 'pesanan':
+        return LucideIcons.scissors;
       case 'update':
         return LucideIcons.rocket;
       case 'maintenance':
@@ -54,6 +57,9 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
   Color _getCategoryColor(String category) {
     switch (category.toLowerCase()) {
+      case 'order':
+      case 'pesanan':
+        return AppColors.gold600;
       case 'update':
         return const Color(0xFF0284C7);
       case 'maintenance':
@@ -66,6 +72,9 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
   String _getCategoryLabel(String category) {
     switch (category.toLowerCase()) {
+      case 'order':
+      case 'pesanan':
+        return 'Pesanan';
       case 'update':
         return 'Pembaruan';
       case 'maintenance':
@@ -91,7 +100,13 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
     final filteredItems = _selectedFilter == 'all'
         ? allItems
-        : allItems.where((n) => n.category.toLowerCase() == _selectedFilter).toList();
+        : allItems.where((n) {
+            final cat = n.category.toLowerCase();
+            if (_selectedFilter == 'order') {
+              return cat == 'order' || cat == 'pesanan';
+            }
+            return cat == _selectedFilter;
+          }).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
@@ -185,6 +200,18 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                   _buildFilterChip('all', 'Semua', allItems.length),
                   const SizedBox(width: 8),
                   _buildFilterChip(
+                    'order',
+                    '✂️ Pesanan',
+                    allItems.where((n) => n.category.toLowerCase() == 'order' || n.category.toLowerCase() == 'pesanan').length,
+                  ),
+                  const SizedBox(width: 8),
+                  _buildFilterChip(
+                    'announcement',
+                    '📢 Pengumuman',
+                    allItems.where((n) => n.category.toLowerCase() == 'announcement').length,
+                  ),
+                  const SizedBox(width: 8),
+                  _buildFilterChip(
                     'update',
                     '🚀 Update',
                     allItems.where((n) => n.category.toLowerCase() == 'update').length,
@@ -194,12 +221,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                     'maintenance',
                     '🛠️ Maintenance',
                     allItems.where((n) => n.category.toLowerCase() == 'maintenance').length,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    'announcement',
-                    '📢 Pengumuman',
-                    allItems.where((n) => n.category.toLowerCase() == 'announcement').length,
                   ),
                   const SizedBox(width: 16),
                 ],

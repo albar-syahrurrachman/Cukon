@@ -49,7 +49,10 @@ class NotificationController extends Controller
             ->map(fn($id) => (int)$id)
             ->toArray();
 
-        $notifications = PushNotification::whereIn('target', ['all', $role])
+        $notifications = PushNotification::where(function ($q) use ($role, $userId) {
+                $q->whereIn('target', ['all', $role])
+                  ->orWhere('target', "user:{$userId}");
+            })
             ->latest()
             ->take(50)
             ->get()
@@ -93,8 +96,14 @@ class NotificationController extends Controller
         $this->ensureTableExists();
 
         if (Schema::hasTable('push_notifications')) {
-            $role = auth()->user()?->role ?? 'customer';
-            $notifIds = PushNotification::whereIn('target', ['all', $role])->pluck('id');
+            $user = auth()->user();
+            $role = $user?->role ?? 'customer';
+            $userId = $user?->id ?? 0;
+            $notifIds = PushNotification::where(function ($q) use ($role, $userId) {
+                    $q->whereIn('target', ['all', $role])
+                      ->orWhere('target', "user:{$userId}");
+                })
+                ->pluck('id');
 
             $rows = [];
             $userId = auth()->id();
