@@ -493,37 +493,11 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     }
   }
 
-  Future<void> _confirmExitTracking() async {
-    final exit = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Keluar dari Pelacakan?'),
-        content: const Text(
-          'Anda akan diarahkan kembali ke beranda.',
-          style: TextStyle(fontSize: 14, color: AppColors.gray500),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Tetap di Sini',
-              style: TextStyle(color: AppColors.gray500),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Ke Beranda',
-              style: TextStyle(
-                color: AppColors.statusDanger,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (exit == true && mounted) {
+  void _handleBackNavigation() {
+    ref.invalidate(customerOrderHistoryProvider);
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    } else {
       Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
     }
   }
@@ -532,18 +506,15 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
+      onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        await _confirmExitTracking();
+        _handleBackNavigation();
       },
       child: Scaffold(
         backgroundColor: AppColors.gray50,
         appBar: AppBar(
           leading: IconButton(
-            onPressed: () {
-              ref.invalidate(customerOrderHistoryProvider);
-              _confirmExitTracking();
-            },
+            onPressed: _handleBackNavigation,
             icon: const Icon(Icons.arrow_back, color: AppColors.white),
             tooltip: 'Kembali',
           ),

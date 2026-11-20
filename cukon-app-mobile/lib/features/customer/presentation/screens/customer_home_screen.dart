@@ -29,6 +29,254 @@ class CustomerHomeScreen extends ConsumerWidget {
     {'id': 5, 'name': 'Penataan Rambut + Pomade', 'price': 5000},
   ];
 
+  void _showActiveOrdersSheet(BuildContext context, List<dynamic> orders) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetContext).padding.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.gray300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.gold50,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        LucideIcons.clipboardList,
+                        size: 20,
+                        color: AppColors.gold500,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Pesanan Aktif (${orders.length})',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.charcoal950,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Pilih pesanan yang ingin Anda pantau',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.gray500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, size: 20, color: AppColors.gray500),
+                      onPressed: () => Navigator.pop(sheetContext),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: AppColors.gray200),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(sheetContext).size.height * 0.55,
+                ),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  itemCount: orders.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final ord = orders[index];
+                    if (ord is! Map) return const SizedBox.shrink();
+                    final mapOrd = Map<String, dynamic>.from(ord);
+                    final id = mapOrd['id']?.toString() ?? '-';
+                    final status = mapOrd['status']?.toString().toLowerCase().trim() ?? '';
+                    final totalPrice = mapOrd['total_price'];
+                    
+                    final statusTitle = switch (status) {
+                      'searching' || 'pending' || 'created' => 'Menunggu Barber',
+                      'accepted' => 'Barber Dikonfirmasi',
+                      'on_the_way' => 'Menuju Lokasi',
+                      'arrived' => 'Tiba di Lokasi',
+                      'in_progress' => 'Sedang Dicukur',
+                      _ => 'Sedang Diproses',
+                    };
+
+                    final statusColor = switch (status) {
+                      'on_the_way' || 'accepted' => const Color(0xFF2563EB),
+                      'in_progress' || 'arrived' => AppColors.statusSuccess,
+                      _ => AppColors.gold500,
+                    };
+
+                    String serviceName = 'Layanan Cukur Cukon';
+                    final items = mapOrd['items'];
+                    if (items is List && items.isNotEmpty && items.first is Map) {
+                      final firstItem = items.first as Map;
+                      if (firstItem['service'] is Map && firstItem['service']['name'] != null) {
+                        serviceName = firstItem['service']['name'].toString();
+                      } else if (firstItem['name'] != null) {
+                        serviceName = firstItem['name'].toString();
+                      }
+                    }
+
+                    return Material(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.pop(sheetContext);
+                          Navigator.pushNamed(
+                            context,
+                            '/order-tracking',
+                            arguments: {'order_id': id},
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.gold200),
+                            color: AppColors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.charcoal950.withValues(alpha: 0.04),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              _PulsingStatusDot(color: statusColor),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'Pesanan #${id.padLeft(7, '0')}',
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.charcoal950,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: statusColor.withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            statusTitle,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: statusColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      serviceName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.gray600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      _formatPrice(totalPrice),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.gold600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: AppColors.gold50,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Lacak',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.gold700,
+                                      ),
+                                    ),
+                                    SizedBox(width: 2),
+                                    Icon(
+                                      LucideIcons.chevronRight,
+                                      size: 14,
+                                      color: AppColors.gold700,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   String _formatPrice(dynamic priceVal) {
     final num price = priceVal is num
         ? priceVal
@@ -330,13 +578,17 @@ class CustomerHomeScreen extends ConsumerWidget {
                           order: latestOrder,
                           activeOrdersCount: activeOrdersCount,
                           onTap: () {
-                            Navigator.pushNamed(
-                              context,
-                              '/order-tracking',
-                              arguments: {
-                                'order_id': latestOrder['id'].toString(),
-                              },
-                            );
+                            if (activeOrdersCount > 1) {
+                              _showActiveOrdersSheet(context, sortedActiveOrders);
+                            } else {
+                              Navigator.pushNamed(
+                                context,
+                                '/order-tracking',
+                                arguments: {
+                                  'order_id': latestOrder['id'].toString(),
+                                },
+                              );
+                            }
                           },
                         ),
                         const SizedBox(height: 12),
@@ -456,8 +708,9 @@ class CustomerHomeScreen extends ConsumerWidget {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                if (activeOrdersCount > 0 &&
-                                    latestOrder != null) {
+                                if (activeOrdersCount > 1) {
+                                  _showActiveOrdersSheet(context, sortedActiveOrders);
+                                } else if (activeOrdersCount == 1 && latestOrder != null) {
                                   Navigator.pushNamed(
                                     context,
                                     '/order-tracking',
