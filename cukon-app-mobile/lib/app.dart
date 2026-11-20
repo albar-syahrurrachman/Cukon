@@ -119,7 +119,7 @@ class _CukonAppState extends ConsumerState<CukonApp>
       if (enteredAuthenticatedState || enteredPasswordChangeState) {
         _navKey.currentState?.popUntil((route) => route.isFirst);
         if (FcmService.hasPendingNotification) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
+          Future.delayed(const Duration(milliseconds: 500), () {
             FcmService.triggerPendingNavigation();
           });
         }

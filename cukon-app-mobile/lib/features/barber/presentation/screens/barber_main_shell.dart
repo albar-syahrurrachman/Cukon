@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../services/fcm_service.dart';
 import 'barber_dispatch_screen.dart';
 import 'barber_order_history_screen.dart';
 import 'barber_wallet_screen.dart';
@@ -17,6 +18,18 @@ class BarberMainShell extends StatefulWidget {
 
 class _BarberMainShellState extends State<BarberMainShell> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (FcmService.hasPendingNotification) {
+        Future.delayed(const Duration(milliseconds: 400), () {
+          FcmService.triggerPendingNavigation();
+        });
+      }
+    });
+  }
 
   final List<Widget> _pages = const [
     BarberDispatchScreen(),

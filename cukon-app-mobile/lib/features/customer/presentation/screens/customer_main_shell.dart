@@ -7,6 +7,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:upgrader/upgrader.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../services/fcm_service.dart';
 import 'customer_home_screen.dart';
 import 'customer_order_history_screen.dart';
 import 'customer_profile_screen.dart';
@@ -26,6 +27,11 @@ class _CustomerMainShellState extends ConsumerState<CustomerMainShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndRequestPermissions();
+      if (FcmService.hasPendingNotification) {
+        Future.delayed(const Duration(milliseconds: 400), () {
+          FcmService.triggerPendingNavigation();
+        });
+      }
     });
   }
 

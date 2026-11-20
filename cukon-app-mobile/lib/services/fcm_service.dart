@@ -53,35 +53,16 @@ class FcmService {
       nav.pushNamed('/notifications');
     } else {
       hasPendingNotification = true;
-      _dispatchNotificationNavigation();
     }
   }
 
   static void triggerPendingNavigation() {
     if (!hasPendingNotification) return;
-    hasPendingNotification = false;
     final nav = CukonApp.navigatorKey.currentState;
     if (nav != null && nav.mounted) {
+      hasPendingNotification = false;
       nav.pushNamed('/notifications');
     }
-  }
-
-  static void _dispatchNotificationNavigation() {
-    int attempts = 0;
-    void tryPush() {
-      final nav = CukonApp.navigatorKey.currentState;
-      if (nav != null && nav.mounted) {
-        hasPendingNotification = false;
-        nav.pushNamed('/notifications');
-      } else if (attempts < 20) {
-        attempts++;
-        Future.delayed(const Duration(milliseconds: 300), tryPush);
-      }
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      tryPush();
-    });
   }
 
   bool _initialized = false;
@@ -193,11 +174,13 @@ class FcmService {
       if (initialMessage != null) {
         debugPrint('FCM getInitialMessage: ${initialMessage.messageId}');
         hasPendingNotification = true;
-        Future.delayed(const Duration(milliseconds: 2500), () {
-          if (hasPendingNotification) {
-            triggerPendingNavigation();
-          }
-        });
+      }
+
+      final localLaunchDetails =
+          await _localNotifications.getNotificationAppLaunchDetails();
+      if (localLaunchDetails?.didNotificationLaunchApp ?? false) {
+        debugPrint('LocalNotification didNotificationLaunchApp: true');
+        hasPendingNotification = true;
       }
 
       // Get FCM Token and sync with backend
