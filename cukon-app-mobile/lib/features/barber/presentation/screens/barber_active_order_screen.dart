@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -27,82 +26,38 @@ class BarberActiveOrderScreen extends ConsumerStatefulWidget {
 
 class _BarberActiveOrderScreenState
     extends ConsumerState<BarberActiveOrderScreen> {
+  // Lokasi fisik barbershop CUKON: 150 Jl. Raya Timur Panjalu (seberang BRI Unit Panjalu)
+  static const LatLng _cukonPhysicalShopLocation =
+      LatLng(-7.134823, 108.2732828);
+
   bool _isLoading = false;
   String? _error;
   final MapController _mapController = MapController();
   String? _statusOverride;
-  LatLng? _barberLocation;
   List<LatLng> _routePoints = [];
   bool _isFetchingRoute = false;
   bool _hasInitialCameraFit = false;
-  StreamSubscription<Position>? _positionSubscription;
 
   @override
   void initState() {
     super.initState();
-    _initBarberLocationAndRoute();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAndFetchRoute();
+    });
   }
 
   @override
-  void dispose() {
-    _positionSubscription?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _initBarberLocationAndRoute() async {
-    try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (serviceEnabled) {
-        final last = await Geolocator.getLastKnownPosition();
-        if (last != null && mounted) {
-          setState(() {
-            _barberLocation = LatLng(last.latitude, last.longitude);
-          });
-          _checkAndFetchRoute();
-        }
-
-        try {
-          final current = await Geolocator.getCurrentPosition(
-            desiredAccuracy: LocationAccuracy.high,
-            timeLimit: const Duration(seconds: 5),
-          );
-          if (mounted) {
-            setState(() {
-              _barberLocation = LatLng(current.latitude, current.longitude);
-            });
-            _checkAndFetchRoute();
-          }
-        } catch (_) {}
-      }
-
-      _positionSubscription = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: 15,
-        ),
-      ).listen((pos) {
-        if (!mounted) return;
-        final newLoc = LatLng(pos.latitude, pos.longitude);
-        final wasNull = _barberLocation == null;
-        setState(() {
-          _barberLocation = newLoc;
-        });
-        if (wasNull) {
-          _checkAndFetchRoute();
-        }
-      });
-    } catch (e) {
-      debugPrint('Error tracking barber location: ');
-    }
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _checkAndFetchRoute();
   }
 
   void _checkAndFetchRoute() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final barber = _barberLocation;
       final customer = _customerLocation;
-      if (barber != null && customer != null) {
-        _fetchRoadRoute(barber, customer);
+      if (customer != null && _routePoints.isEmpty && !_isFetchingRoute) {
+        _fetchRoadRoute(_cukonPhysicalShopLocation, customer);
       }
     });
   }
@@ -113,12 +68,12 @@ class _BarberActiveOrderScreenState
     try {
       final url = Uri.parse(
         'https://router.project-osrm.org/route/v1/driving/'
-        '\,\;'
-        '\,'
+        '${start.longitude},${start.latitude};'
+        '${destination.longitude},${destination.latitude}'
         '?overview=full&geometries=geojson',
       );
       final client = HttpClient();
-      client.connectionTimeout = const Duration(seconds: 4);
+      client.connectionTimeout = const Duration(seconds: 8);
       final request = await client.getUrl(url);
       request.headers.set(HttpHeaders.userAgentHeader, 'CukonApp/1.0');
       final response = await request.close();
@@ -146,9 +101,15 @@ class _BarberActiveOrderScreenState
         }
       }
     } catch (e) {
-      debugPrint('Gagal mengambil rute jalan: ');
+      debugPrint('Gagal mengambil rute jalan: $e');
     } finally {
-      _isFetchingRoute = false;
+      if (mounted) {
+        setState(() {
+          _isFetchingRoute = false;
+        });
+      } else {
+        _isFetchingRoute = false;
+      }
     }
   }
 
@@ -157,22 +118,17 @@ class _BarberActiveOrderScreenState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final customer = _customerLocation;
-      final barber = _barberLocation;
       if (customer == null) return;
 
-      if (barber != null) {
-        final fitPoints = _routePoints.isNotEmpty
-            ? _routePoints
-            : [barber, customer];
-        _mapController.fitCamera(
-          CameraFit.coordinates(
-            coordinates: fitPoints,
-            padding: const EdgeInsets.all(48),
-          ),
-        );
-      } else {
-        _mapController.move(customer, 15.5);
-      }
+      final fitPoints = _routePoints.isNotEmpty
+          ? _routePoints
+          : [_cukonPhysicalShopLocation, customer];
+      _mapController.fitCamera(
+        CameraFit.coordinates(
+          coordinates: fitPoints,
+          padding: const EdgeInsets.all(48),
+        ),
+      );
       _hasInitialCameraFit = true;
     });
   }
@@ -328,11 +284,11 @@ class _BarberActiveOrderScreenState
     }
 
     final nativeNavUri = Uri.parse(
-      'google.navigation:q=\,\&mode=d',
+      'google.navigation:q=${location.latitude},${location.longitude}&mode=d',
     );
     final fallbackWebUri = Uri.https('www.google.com', '/maps/dir/', {
       'api': '1',
-      'destination': '\,',
+      'destination': '${location.latitude},${location.longitude}',
       'travelmode': 'driving',
     });
 
@@ -343,7 +299,7 @@ class _BarberActiveOrderScreenState
         await launchUrl(fallbackWebUri, mode: LaunchMode.externalApplication);
       }
     } catch (error) {
-      debugPrint('Gagal membuka peta navigasi: ');
+      debugPrint('Gagal membuka peta navigasi: $error');
       await _launchExternalUri(fallbackWebUri, 'Tidak dapat membuka navigasi peta.');
     }
   }
@@ -1014,9 +970,8 @@ class _BarberActiveOrderScreenState
                   FlutterMap(
                     mapController: _mapController,
                     options: MapOptions(
-                      initialCenter:
-                          _customerLocation ?? const LatLng(-7.1352, 108.2831),
-                      initialZoom: 15.0,
+                      initialCenter: _cukonPhysicalShopLocation,
+                      initialZoom: 14.5,
                       minZoom: 10,
                       maxZoom: 18,
                     ),
@@ -1027,20 +982,16 @@ class _BarberActiveOrderScreenState
                         userAgentPackageName: 'com.cukon.app',
                         maxZoom: 18,
                       ),
-                      if (_barberLocation != null && _customerLocation != null)
+                      if (_customerLocation != null && _routePoints.isNotEmpty)
                         PolylineLayer(
                           polylines: [
                             Polyline(
-                              points: _routePoints.isNotEmpty
-                                  ? _routePoints
-                                  : [_barberLocation!, _customerLocation!],
+                              points: _routePoints,
                               strokeWidth: 6.5,
                               color: Colors.white.withValues(alpha: 0.95),
                             ),
                             Polyline(
-                              points: _routePoints.isNotEmpty
-                                  ? _routePoints
-                                  : [_barberLocation!, _customerLocation!],
+                              points: _routePoints,
                               strokeWidth: 4.0,
                               color: const Color(0xFFD4AF37),
                             ),
@@ -1056,14 +1007,13 @@ class _BarberActiveOrderScreenState
                               alignment: Alignment.center,
                               child: _buildCustomerMarker(),
                             ),
-                          if (_barberLocation != null)
-                            Marker(
-                              point: _barberLocation!,
-                              width: 80,
-                              height: 80,
-                              alignment: Alignment.center,
-                              child: _buildBarberMarker(),
-                            ),
+                          Marker(
+                            point: _cukonPhysicalShopLocation,
+                            width: 80,
+                            height: 80,
+                            alignment: Alignment.center,
+                            child: _buildBarberMarker(),
+                          ),
                         ],
                       ),
                     ],
