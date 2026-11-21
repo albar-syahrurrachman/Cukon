@@ -27,7 +27,6 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
 
   final MapController _mapController = MapController();
   late LatLng _selectedLocation;
-  bool _isSatellite = false;
   bool _isLoadingLocation = false;
   bool _isLoadingAddress = false;
   String? _resolvedAddress;
@@ -289,9 +288,8 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tileUrl = _isSatellite
-        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const tileUrl =
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
     return Scaffold(
       backgroundColor: AppColors.gray50,
@@ -353,55 +351,6 @@ class _CukonLocationPickerScreenState extends State<CukonLocationPickerScreen> {
                     color: Colors.black38,
                     blurRadius: 5,
                     offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Material(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    elevation: 3,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () {
-                        setState(() => _isSatellite = !_isSatellite);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 11,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              _isSatellite
-                                  ? LucideIcons.map
-                                  : LucideIcons.layers,
-                              color: AppColors.gold700,
-                              size: 17,
-                            ),
-                            const SizedBox(width: 7),
-                            Text(
-                              _isSatellite ? 'Satelit' : 'Peta',
-                              style: const TextStyle(
-                                color: AppColors.gray900,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   ),
                 ],
               ),

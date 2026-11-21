@@ -50,7 +50,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   List<LatLng> _routePoints = [];
   bool _isFetchingRoute = false;
   bool _hasInitialCameraFit = false;
-  bool _isSatelliteMode = true;
   final MapController _mapController = MapController();
   late final AnimationController _radarController;
   Timer? _pollTimer;
@@ -1030,9 +1029,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                 ),
                 children: [
                   TileLayer(
-                    urlTemplate: _isSatelliteMode
-                        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-                        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+                    urlTemplate:
+                        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
                     userAgentPackageName: 'com.cukon.app',
                     maxZoom: 18,
                   ),
@@ -1077,50 +1075,6 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                     ],
                   ),
                 ],
-              ),
-              // Layer Switcher Pill (Top Left)
-              Positioned(
-                top: 10,
-                left: 10,
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.94),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.16),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildLayerTab(
-                        icon: LucideIcons.globe,
-                        label: 'Satelit',
-                        isSelected: _isSatelliteMode,
-                        onTap: () {
-                          if (!_isSatelliteMode) {
-                            setState(() => _isSatelliteMode = true);
-                          }
-                        },
-                      ),
-                      _buildLayerTab(
-                        icon: LucideIcons.map,
-                        label: 'Jalan',
-                        isSelected: !_isSatelliteMode,
-                        onTap: () {
-                          if (_isSatelliteMode) {
-                            setState(() => _isSatelliteMode = false);
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
               ),
               // Floating Action Buttons (Right: Recenter + Zoom)
               Positioned(
@@ -1420,40 +1374,4 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     );
   }
 
-  Widget _buildLayerTab({
-    required IconData icon,
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF1E293B) : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 13,
-              color: isSelected ? Colors.white : AppColors.gray600,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.gray600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -27,6 +31,151 @@ class _BarberActiveOrderScreenState
   String? _error;
   final MapController _mapController = MapController();
   String? _statusOverride;
+  LatLng? _barberLocation;
+  List<LatLng> _routePoints = [];
+  bool _isFetchingRoute = false;
+  bool _hasInitialCameraFit = false;
+  StreamSubscription<Position>? _positionSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _initBarberLocationAndRoute();
+  }
+
+  @override
+  void dispose() {
+    _positionSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _initBarberLocationAndRoute() async {
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (serviceEnabled) {
+        final last = await Geolocator.getLastKnownPosition();
+        if (last != null && mounted) {
+          setState(() {
+            _barberLocation = LatLng(last.latitude, last.longitude);
+          });
+          _checkAndFetchRoute();
+        }
+
+        try {
+          final current = await Geolocator.getCurrentPosition(
+            desiredAccuracy: LocationAccuracy.high,
+            timeLimit: const Duration(seconds: 5),
+          );
+          if (mounted) {
+            setState(() {
+              _barberLocation = LatLng(current.latitude, current.longitude);
+            });
+            _checkAndFetchRoute();
+          }
+        } catch (_) {}
+      }
+
+      _positionSubscription = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 15,
+        ),
+      ).listen((pos) {
+        if (!mounted) return;
+        final newLoc = LatLng(pos.latitude, pos.longitude);
+        final wasNull = _barberLocation == null;
+        setState(() {
+          _barberLocation = newLoc;
+        });
+        if (wasNull) {
+          _checkAndFetchRoute();
+        }
+      });
+    } catch (e) {
+      debugPrint('Error tracking barber location: ');
+    }
+  }
+
+  void _checkAndFetchRoute() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final barber = _barberLocation;
+      final customer = _customerLocation;
+      if (barber != null && customer != null) {
+        _fetchRoadRoute(barber, customer);
+      }
+    });
+  }
+
+  Future<void> _fetchRoadRoute(LatLng start, LatLng destination) async {
+    if (_isFetchingRoute) return;
+    _isFetchingRoute = true;
+    try {
+      final url = Uri.parse(
+        'https://router.project-osrm.org/route/v1/driving/'
+        '\,\;'
+        '\,'
+        '?overview=full&geometries=geojson',
+      );
+      final client = HttpClient();
+      client.connectionTimeout = const Duration(seconds: 4);
+      final request = await client.getUrl(url);
+      request.headers.set(HttpHeaders.userAgentHeader, 'CukonApp/1.0');
+      final response = await request.close();
+      if (response.statusCode == 200) {
+        final responseBody = await response.transform(utf8.decoder).join();
+        final jsonMap = jsonDecode(responseBody) as Map<String, dynamic>;
+        if (jsonMap['code'] == 'Ok' && jsonMap['routes'] is List) {
+          final routes = jsonMap['routes'] as List;
+          if (routes.isNotEmpty && routes.first['geometry'] is Map) {
+            final coords = routes.first['geometry']['coordinates'] as List;
+            final points = coords.map<LatLng>((coord) {
+              final list = coord as List;
+              return LatLng(
+                (list[1] as num).toDouble(),
+                (list[0] as num).toDouble(),
+              );
+            }).toList();
+            if (mounted && points.isNotEmpty) {
+              setState(() {
+                _routePoints = points;
+              });
+              _fitCameraBounds();
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Gagal mengambil rute jalan: ');
+    } finally {
+      _isFetchingRoute = false;
+    }
+  }
+
+  void _fitCameraBounds({bool force = false}) {
+    if (!force && _hasInitialCameraFit) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final customer = _customerLocation;
+      final barber = _barberLocation;
+      if (customer == null) return;
+
+      if (barber != null) {
+        final fitPoints = _routePoints.isNotEmpty
+            ? _routePoints
+            : [barber, customer];
+        _mapController.fitCamera(
+          CameraFit.coordinates(
+            coordinates: fitPoints,
+            padding: const EdgeInsets.all(48),
+          ),
+        );
+      } else {
+        _mapController.move(customer, 15.5);
+      }
+      _hasInitialCameraFit = true;
+    });
+  }
 
   String get _status =>
       _statusOverride ?? (_orderData['status'] as String? ?? 'accepted');
@@ -178,11 +327,25 @@ class _BarberActiveOrderScreenState
       return;
     }
 
-    final uri = Uri.https('www.google.com', '/maps/search/', {
+    final nativeNavUri = Uri.parse(
+      'google.navigation:q=\,\&mode=d',
+    );
+    final fallbackWebUri = Uri.https('www.google.com', '/maps/dir/', {
       'api': '1',
-      'query': '${location.latitude},${location.longitude}',
+      'destination': '\,',
+      'travelmode': 'driving',
     });
-    await _launchExternalUri(uri, 'Tidak dapat membuka peta rute.');
+
+    try {
+      if (await canLaunchUrl(nativeNavUri)) {
+        await launchUrl(nativeNavUri, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(fallbackWebUri, mode: LaunchMode.externalApplication);
+      }
+    } catch (error) {
+      debugPrint('Gagal membuka peta navigasi: ');
+      await _launchExternalUri(fallbackWebUri, 'Tidak dapat membuka navigasi peta.');
+    }
   }
 
   Future<void> _launchExternalUri(Uri uri, String errorMessage) async {
@@ -386,6 +549,195 @@ class _BarberActiveOrderScreenState
     };
   }
 
+  String? get _customerPhotoUrl {
+    final photo = _customerData['photo_url'] ??
+        _customerData['photo'] ??
+        _customerData['avatar'] ??
+        _customerData['avatar_url'] ??
+        _customerData['profile_photo_url'];
+    final str = photo?.toString().trim();
+    if (str == null || str.isEmpty || str == 'null') return null;
+    return str;
+  }
+
+  Widget _buildCustomerAvatar(String initial) {
+    final photoUrl = _customerPhotoUrl;
+    if (photoUrl != null && photoUrl.isNotEmpty) {
+      return Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.gold500, width: 1.5),
+        ),
+        child: ClipOval(
+          child: Image.network(
+            photoUrl,
+            width: 44,
+            height: 44,
+            fit: BoxFit.cover,
+            errorBuilder: (ctx, err, stack) => _buildFallbackInitialAvatar(initial),
+            loadingBuilder: (ctx, child, progress) {
+              if (progress == null) return child;
+              return Container(
+                width: 44,
+                height: 44,
+                color: AppColors.gold50,
+                child: const Center(
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.gold500,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    }
+    return _buildFallbackInitialAvatar(initial);
+  }
+
+  Widget _buildFallbackInitialAvatar(String initial) {
+    return CircleAvatar(
+      radius: 22,
+      backgroundColor: AppColors.gold50,
+      child: Text(
+        initial,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: AppColors.gold700,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCustomerMarker() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.gray200, width: 0.8),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: const Text(
+            'Pelanggan',
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.gray900,
+            ),
+          ),
+        ),
+        const SizedBox(height: 3),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFD4AF37), Color(0xFFA9782F)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2.2),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFA9782F).withValues(alpha: 0.45),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: const Icon(LucideIcons.home, color: Colors.white, size: 18),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBarberMarker() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1E293B),
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 5,
+                height: 5,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF22C55E),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Text(
+                'Posisi Anda',
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 3),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2.2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.35),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: const Icon(LucideIcons.navigation, color: Colors.white, size: 18),
+        ),
+      ],
+    );
+  }
+
   Widget _buildCustomerCard() {
     final locationAvailable = _customerLocation != null;
     final phoneAvailable = _cleanPhoneNumber(_customerPhone) != null;
@@ -412,18 +764,7 @@ class _BarberActiveOrderScreenState
           const SizedBox(height: 12),
           Row(
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: AppColors.gold50,
-                child: Text(
-                  initial,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.gold700,
-                  ),
-                ),
-              ),
+              _buildCustomerAvatar(initial),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -668,51 +1009,155 @@ class _BarberActiveOrderScreenState
             SizedBox(
               height: 250,
               width: double.infinity,
-              child: FlutterMap(
-                mapController: _mapController,
-                options: MapOptions(
-                  initialCenter:
-                      _customerLocation ?? const LatLng(-7.1352, 108.2831),
-                  initialZoom: 15.0,
-                ),
+              child: Stack(
                 children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.cukon.app',
+                  FlutterMap(
+                    mapController: _mapController,
+                    options: MapOptions(
+                      initialCenter:
+                          _customerLocation ?? const LatLng(-7.1352, 108.2831),
+                      initialZoom: 15.0,
+                      minZoom: 10,
+                      maxZoom: 18,
+                    ),
+                    children: [
+                      TileLayer(
+                        urlTemplate:
+                            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                        userAgentPackageName: 'com.cukon.app',
+                        maxZoom: 18,
+                      ),
+                      if (_barberLocation != null && _customerLocation != null)
+                        PolylineLayer(
+                          polylines: [
+                            Polyline(
+                              points: _routePoints.isNotEmpty
+                                  ? _routePoints
+                                  : [_barberLocation!, _customerLocation!],
+                              strokeWidth: 6.5,
+                              color: Colors.white.withValues(alpha: 0.95),
+                            ),
+                            Polyline(
+                              points: _routePoints.isNotEmpty
+                                  ? _routePoints
+                                  : [_barberLocation!, _customerLocation!],
+                              strokeWidth: 4.0,
+                              color: const Color(0xFFD4AF37),
+                            ),
+                          ],
+                        ),
+                      MarkerLayer(
+                        markers: [
+                          if (_customerLocation != null)
+                            Marker(
+                              point: _customerLocation!,
+                              width: 80,
+                              height: 80,
+                              alignment: Alignment.center,
+                              child: _buildCustomerMarker(),
+                            ),
+                          if (_barberLocation != null)
+                            Marker(
+                              point: _barberLocation!,
+                              width: 80,
+                              height: 80,
+                              alignment: Alignment.center,
+                              child: _buildBarberMarker(),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
-                  if (_customerLocation != null)
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: _customerLocation!,
-                          width: 44,
-                          height: 44,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.gold500,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.white,
-                                width: 2,
+                  Positioned(
+                    right: 10,
+                    bottom: 12,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Material(
+                          color: Colors.white,
+                          shape: const CircleBorder(),
+                          elevation: 3,
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => _fitCameraBounds(force: true),
+                            child: const Padding(
+                              padding: EdgeInsets.all(8),
+                              child: Icon(
+                                LucideIcons.locate,
+                                size: 18,
+                                color: AppColors.gold700,
                               ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 6,
-                                  offset: Offset(0, 2),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.15),
+                                blurRadius: 4,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              InkWell(
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(10),
                                 ),
-                              ],
-                            ),
-                            child: const Icon(
-                              LucideIcons.mapPin,
-                              color: AppColors.white,
-                              size: 24,
-                            ),
+                                onTap: () {
+                                  final currentZoom = _mapController.camera.zoom;
+                                  _mapController.move(
+                                    _mapController.camera.center,
+                                    (currentZoom + 1).clamp(10.0, 18.0),
+                                  );
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.all(7),
+                                  child: Icon(
+                                    LucideIcons.plus,
+                                    size: 17,
+                                    color: AppColors.gray800,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                width: 22,
+                                height: 0.8,
+                                color: AppColors.gray200,
+                              ),
+                              InkWell(
+                                borderRadius: const BorderRadius.vertical(
+                                  bottom: Radius.circular(10),
+                                ),
+                                onTap: () {
+                                  final currentZoom = _mapController.camera.zoom;
+                                  _mapController.move(
+                                    _mapController.camera.center,
+                                    (currentZoom - 1).clamp(10.0, 18.0),
+                                  );
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.all(7),
+                                  child: Icon(
+                                    LucideIcons.minus,
+                                    size: 17,
+                                    color: AppColors.gray800,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
+                  ),
                 ],
               ),
             ),
