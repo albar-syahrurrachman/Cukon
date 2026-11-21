@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -34,16 +35,26 @@ class _BarberActiveOrderScreenState
   String? _error;
   final MapController _mapController = MapController();
   String? _statusOverride;
+  LatLng _barberLocation = _cukonPhysicalShopLocation;
   List<LatLng> _routePoints = [];
   bool _isFetchingRoute = false;
   bool _hasInitialCameraFit = false;
+  StreamSubscription<Position>? _positionSubscription;
+  DateTime? _lastLocationSendTime;
 
   @override
   void initState() {
     super.initState();
+    _startLiveLocationTracking();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndFetchRoute();
     });
+  }
+
+  @override
+  void dispose() {
+    _positionSubscription?.cancel();
+    super.dispose();
   }
 
   @override
@@ -52,12 +63,74 @@ class _BarberActiveOrderScreenState
     _checkAndFetchRoute();
   }
 
+  Future<void> _startLiveLocationTracking() async {
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return;
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return;
+      }
+
+      _positionSubscription = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 10,
+        ),
+      ).listen((Position position) {
+        _onBarberMoved(LatLng(position.latitude, position.longitude));
+      });
+    } catch (e) {
+      debugPrint('Error starting live barber location tracking: $e');
+    }
+  }
+
+  void _onBarberMoved(LatLng newLocation) {
+    if (!mounted) return;
+
+    final dist = const Distance().as(
+      LengthUnit.Meter,
+      _barberLocation,
+      newLocation,
+    );
+    if (dist < 10) return;
+
+    setState(() {
+      _barberLocation = newLocation;
+    });
+
+    if (dist >= 25 && _customerLocation != null) {
+      _fetchRoadRoute(newLocation, _customerLocation!);
+    }
+
+    final now = DateTime.now();
+    if (_lastLocationSendTime == null ||
+        now.difference(_lastLocationSendTime!).inSeconds >= 4) {
+      _lastLocationSendTime = now;
+      _sendLocationToServer(newLocation);
+    }
+  }
+
+  Future<void> _sendLocationToServer(LatLng location) async {
+    try {
+      final repo = ref.read(barberRepositoryProvider);
+      await repo.updateLocation(_orderId, location.latitude, location.longitude);
+    } catch (e) {
+      debugPrint('Gagal mengirim live location barber ke server: $e');
+    }
+  }
+
   void _checkAndFetchRoute() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final customer = _customerLocation;
       if (customer != null && _routePoints.isEmpty && !_isFetchingRoute) {
-        _fetchRoadRoute(_cukonPhysicalShopLocation, customer);
+        _fetchRoadRoute(_barberLocation, customer);
       }
     });
   }
@@ -122,7 +195,7 @@ class _BarberActiveOrderScreenState
 
       final fitPoints = _routePoints.isNotEmpty
           ? _routePoints
-          : [_cukonPhysicalShopLocation, customer];
+          : [_barberLocation, customer];
       _mapController.fitCamera(
         CameraFit.coordinates(
           coordinates: fitPoints,
@@ -1008,7 +1081,7 @@ class _BarberActiveOrderScreenState
                               child: _buildCustomerMarker(),
                             ),
                           Marker(
-                            point: _cukonPhysicalShopLocation,
+                            point: _barberLocation,
                             width: 80,
                             height: 80,
                             alignment: Alignment.center,

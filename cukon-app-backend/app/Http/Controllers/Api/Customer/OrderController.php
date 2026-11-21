@@ -139,8 +139,8 @@ class OrderController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $barberLat = $order->barber?->barberProfile?->last_lat ?? -7.134823;
-        $barberLng = $order->barber?->barberProfile?->last_lng ?? 108.2732828;
+        $barberLat = $order->barber_lat ?? $order->barber?->barberProfile?->last_lat ?? -7.134823;
+        $barberLng = $order->barber_lng ?? $order->barber?->barberProfile?->last_lng ?? 108.2732828;
 
         $etaMinutes = null;
         if ($barberLat && $barberLng && $order->address_lat && $order->address_lng) {

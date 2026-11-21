@@ -277,19 +277,25 @@ class OrderController extends Controller
             ->whereIn('status', ['accepted', 'on_the_way', 'in_progress'])
             ->findOrFail($orderId);
 
-        // $barberProfile = $request->user()->barberProfile;
+        $order->update([
+            'barber_lat' => $request->lat,
+            'barber_lng' => $request->lng,
+        ]);
 
-        // if ($barberProfile) {
-        //     $barberProfile->update([
-        //         'last_lat' => $request->lat,
-        //         'last_lng' => $request->lng,
-        //     ]);
-        // }
-
-        \Illuminate\Support\Facades\Redis::geoadd('barbers:locations', $request->lng, $request->lat, $request->user()->id);
+        $barberProfile = $request->user()->barberProfile;
+        if ($barberProfile) {
+            $barberProfile->update([
+                'last_lat' => $request->lat,
+                'last_lng' => $request->lng,
+            ]);
+        }
 
         try {
-            broadcast(new BarberLocationUpdated($order, $request->lat, $request->lng));
+            \Illuminate\Support\Facades\Redis::geoadd('barbers:locations', (float) $request->lng, (float) $request->lat, $request->user()->id);
+        } catch (\Throwable) {}
+
+        try {
+            broadcast(new BarberLocationUpdated($order, (float) $request->lat, (float) $request->lng));
         } catch (\Throwable $e) {
             Log::warning('Broadcast BarberLocationUpdated failed: '.$e->getMessage());
         }

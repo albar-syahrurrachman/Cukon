@@ -22,6 +22,8 @@ class OrderResource extends JsonResource
             'address_lat' => $this->address_lat,
             'address_lng' => $this->address_lng,
             'address_detail' => $this->address_detail,
+            'barber_lat' => $this->barber_lat ?? $this->barber?->barberProfile?->last_lat,
+            'barber_lng' => $this->barber_lng ?? $this->barber?->barberProfile?->last_lng,
             'service_price_subtotal' => $this->service_price_subtotal,
             'travel_fee' => $this->travel_fee,
             'total_price' => $this->total_price,
