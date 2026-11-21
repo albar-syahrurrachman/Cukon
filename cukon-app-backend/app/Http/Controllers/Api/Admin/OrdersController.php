@@ -279,17 +279,35 @@ class OrdersController extends Controller
             Log::warning('Broadcast OrderCreated failed: '.$e->getMessage());
         }
 
-        // Push notification to assigned barber
+        $orderNum = '#' . str_pad($orderId, 7, '0', STR_PAD_LEFT);
+        $custName = $orderWithItems->customer?->name ?? 'Pelanggan';
+        $serviceName = $orderWithItems->items->first()?->service?->name ?? 'Layanan Cukur';
+
+        // 1. Push notification to the ASSIGNED barber only
         if ($barber && !empty($barber->fcm_token)) {
             try {
                 SendPushNotificationJob::dispatch(
                     $barber,
-                    'Pesanan Baru Masuk',
-                    'Anda telah ditugaskan untuk pesanan potong rambut baru oleh Admin. Buka CUKON untuk melihat pesanan.',
+                    'Penugasan Pesanan Baru',
+                    "Admin telah menugaskan Anda untuk pesanan {$orderNum} dari {$custName} ({$serviceName}). Silakan buka CUKON untuk melihat detail dan konfirmasi pesanan.",
                     ['order_id' => (string) $orderId, 'type' => 'new_order']
                 );
             } catch (\Throwable $e) {
                 Log::warning('Push notification admin reassign to barber failed: '.$e->getMessage());
+            }
+        }
+
+        // 2. Push notification to Customer (Memberitahu bahwa kapster telah ditugaskan oleh admin)
+        if ($orderWithItems->customer && !empty($orderWithItems->customer->fcm_token)) {
+            try {
+                SendPushNotificationJob::dispatch(
+                    $orderWithItems->customer,
+                    'Kapster Telah Ditugaskan',
+                    "Admin telah menugaskan Kapster {$barber->name} untuk pesanan Anda {$orderNum}. Menunggu konfirmasi kapster.",
+                    ['order_id' => (string) $orderId, 'type' => 'barber_assigned']
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Push notification admin reassign to customer failed: '.$e->getMessage());
             }
         }
 

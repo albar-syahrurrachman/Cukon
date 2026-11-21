@@ -51,40 +51,18 @@ class DispatchService
             Log::warning('Broadcast OrderStatusUpdated (searching) failed: '.$e->getMessage());
         }
 
-        $barberIds = $this->getOnlineBarberIds($order);
-
-        if (! empty($barberIds)) {
-            try {
-                $orderWithItems = $order->fresh(['items.service', 'customer']);
-                broadcast(new OrderCreated($orderWithItems, $barberIds));
-            } catch (\Throwable $e) {
-                Log::warning('Broadcast OrderCreated failed: '.$e->getMessage());
-            }
-
-            // Push Notification to online barbers
-            try {
-                $eligibleBarbers = User::whereIn('id', $barberIds)
-                    ->whereNotNull('fcm_token')
-                    ->where('fcm_token', '!=', '')
-                    ->get();
-
-                foreach ($eligibleBarbers as $barberUser) {
-                    SendPushNotificationJob::dispatch(
-                        $barberUser,
-                        'Pesanan Baru Masuk',
-                        'Pelanggan di sekitar Anda membutuhkan layanan cukur. Buka CUKON untuk mengambil pesanan.',
-                        [
-                            'order_id' => (string) $order->id,
-                            'type' => 'new_order',
-                        ]
-                    );
-                }
-            } catch (\Throwable $e) {
-                Log::warning('Push notification new order to barbers failed: '.$e->getMessage());
-            }
+        // Broadcast order to Admin Dashboard only. Barbers do NOT receive public order broadcasts
+        try {
+            $orderWithItems = $order->fresh(['items.service', 'customer']);
+            broadcast(new OrderCreated($orderWithItems, []));
+        } catch (\Throwable $e) {
+            Log::warning('Broadcast OrderCreated failed: '.$e->getMessage());
         }
 
-        // Push notification if order was assigned to a specific barber
+        $orderNum = '#' . str_pad($order->id, 7, '0', STR_PAD_LEFT);
+        $custName = $order->customer?->name ?? 'Pelanggan';
+
+        // Push notification if order was assigned directly to a specific barber
         if ($order->barber_id) {
             try {
                 $directBarber = User::where('id', $order->barber_id)
@@ -95,8 +73,8 @@ class DispatchService
                 if ($directBarber) {
                     SendPushNotificationJob::dispatch(
                         $directBarber,
-                        'Pesanan Baru Masuk',
-                        'Pelanggan di sekitar Anda membutuhkan layanan cukur. Buka CUKON untuk mengambil pesanan.',
+                        'Penugasan Pesanan Baru',
+                        "Admin telah menugaskan Anda untuk pesanan {$orderNum} dari {$custName}. Silakan buka CUKON untuk melihat detail dan konfirmasi pesanan.",
                         [
                             'order_id' => (string) $order->id,
                             'type' => 'new_order',
@@ -115,7 +93,7 @@ class DispatchService
                 SendPushNotificationJob::dispatch(
                     $customer,
                     'Pesanan Berhasil Dibuat',
-                    'Pesanan cukur Anda telah diterima sistem. Kami sedang mencarikan kapster terbaik untuk Anda.',
+                    "Pesanan cukur Anda {$orderNum} telah diterima. Admin sedang menugaskan kapster terbaik untuk Anda.",
                     [
                         'order_id' => (string) $order->id,
                         'type' => 'order_created',
@@ -178,10 +156,11 @@ class DispatchService
                 $customer = $order->customer;
                 if ($customer && !empty($customer->fcm_token)) {
                     $barberName = $barber->name ?? 'Kapster';
+                    $orderNum = '#' . str_pad($order->id, 7, '0', STR_PAD_LEFT);
                     SendPushNotificationJob::dispatch(
                         $customer,
-                        'Pesanan Diterima Barber',
-                        "Kapster {$barberName} telah menerima pesanan Anda dan sedang bersiap.",
+                        'Pesanan Dikonfirmasi Kapster',
+                        "Kapster {$barberName} telah mengonfirmasi pesanan Anda {$orderNum} dan sedang bersiap.",
                         [
                             'order_id' => (string) $order->id,
                             'type' => 'order_accepted',
@@ -377,10 +356,12 @@ class DispatchService
         try {
             $order->load(['barber', 'customer']);
             if ($order->barber && !empty($order->barber->fcm_token)) {
+                $orderNum = '#' . str_pad($order->id, 7, '0', STR_PAD_LEFT);
+                $custName = $order->customer?->name ?? 'Pelanggan';
                 SendPushNotificationJob::dispatch(
                     $order->barber,
                     'Pesanan Dibatalkan',
-                    'Pelanggan telah membatalkan pesanan. Anda kini kembali berstatus online dan siap menerima pesanan berikutnya.',
+                    "Pelanggan {$custName} telah membatalkan pesanan {$orderNum}. Anda kini kembali online dan siap menerima penugasan berikutnya.",
                     [
                         'order_id' => (string) $order->id,
                         'type' => 'order_canceled',
