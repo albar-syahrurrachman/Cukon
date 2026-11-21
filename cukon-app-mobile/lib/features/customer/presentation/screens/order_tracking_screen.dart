@@ -50,7 +50,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   List<LatLng> _routePoints = [];
   bool _isFetchingRoute = false;
   bool _hasInitialCameraFit = false;
-  bool _isSatelliteMode = false;
+  bool _isSatelliteMode = true;
   final MapController _mapController = MapController();
   late final AnimationController _radarController;
   Timer? _pollTimer;
@@ -1099,22 +1099,22 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _buildLayerTab(
-                        icon: LucideIcons.map,
-                        label: 'Jalan',
-                        isSelected: !_isSatelliteMode,
-                        onTap: () {
-                          if (_isSatelliteMode) {
-                            setState(() => _isSatelliteMode = false);
-                          }
-                        },
-                      ),
-                      _buildLayerTab(
                         icon: LucideIcons.globe,
                         label: 'Satelit',
                         isSelected: _isSatelliteMode,
                         onTap: () {
                           if (!_isSatelliteMode) {
                             setState(() => _isSatelliteMode = true);
+                          }
+                        },
+                      ),
+                      _buildLayerTab(
+                        icon: LucideIcons.map,
+                        label: 'Jalan',
+                        isSelected: !_isSatelliteMode,
+                        onTap: () {
+                          if (_isSatelliteMode) {
+                            setState(() => _isSatelliteMode = false);
                           }
                         },
                       ),
