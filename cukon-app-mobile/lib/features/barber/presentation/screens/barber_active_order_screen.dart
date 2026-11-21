@@ -37,10 +37,16 @@ class _BarberActiveOrderScreenState
   String? _statusOverride;
   LatLng _barberLocation = _cukonPhysicalShopLocation;
   List<LatLng> _routePoints = [];
+  List<LatLng> _fullRouteCoordinates = [];
   bool _isFetchingRoute = false;
   bool _hasInitialCameraFit = false;
   StreamSubscription<Position>? _positionSubscription;
   DateTime? _lastLocationSendTime;
+
+  // Mode Simulasi Perjalanan (Demo/Testing di Kantor)
+  bool _isSimulating = false;
+  Timer? _simulationTimer;
+  int _simulationIndex = 0;
 
   @override
   void initState() {
@@ -54,6 +60,7 @@ class _BarberActiveOrderScreenState
   @override
   void dispose() {
     _positionSubscription?.cancel();
+    _simulationTimer?.cancel();
     super.dispose();
   }
 
@@ -83,7 +90,10 @@ class _BarberActiveOrderScreenState
           distanceFilter: 10,
         ),
       ).listen((Position position) {
-        _onBarberMoved(LatLng(position.latitude, position.longitude));
+        // Hanya kirim GPS jika tidak sedang dalam mode simulasi dan status 'on_the_way'
+        if (!_isSimulating && _status == 'on_the_way') {
+          _onBarberMoved(LatLng(position.latitude, position.longitude));
+        }
       });
     } catch (e) {
       debugPrint('Error starting live barber location tracking: $e');
@@ -91,7 +101,7 @@ class _BarberActiveOrderScreenState
   }
 
   void _onBarberMoved(LatLng newLocation) {
-    if (!mounted) return;
+    if (!mounted || _status != 'on_the_way') return;
 
     final dist = const Distance().as(
       LengthUnit.Meter,
@@ -123,6 +133,95 @@ class _BarberActiveOrderScreenState
     } catch (e) {
       debugPrint('Gagal mengirim live location barber ke server: $e');
     }
+  }
+
+  void _toggleSimulation() {
+    if (_isSimulating) {
+      _pauseSimulation();
+    } else {
+      _startSimulation();
+    }
+  }
+
+  void _startSimulation() {
+    if (_fullRouteCoordinates.isEmpty) {
+      CukonNotification.showError(
+        context,
+        message: 'Rute perjalanan belum siap. Memuat rute...',
+      );
+      if (_customerLocation != null) {
+        _fetchRoadRoute(_barberLocation, _customerLocation!);
+      }
+      return;
+    }
+
+    setState(() {
+      _isSimulating = true;
+    });
+
+    _simulationTimer?.cancel();
+    final totalPoints = _fullRouteCoordinates.length;
+    final stepSize = (totalPoints / 25).ceil().clamp(1, 10);
+
+    _simulationTimer = Timer.periodic(const Duration(milliseconds: 1400), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+
+      _simulationIndex += stepSize;
+      if (_simulationIndex >= totalPoints - 1) {
+        _simulationIndex = totalPoints - 1;
+        timer.cancel();
+        final finalPos = _fullRouteCoordinates[_simulationIndex];
+        setState(() {
+          _isSimulating = false;
+          _barberLocation = finalPos;
+          _routePoints = [finalPos, _customerLocation ?? finalPos];
+        });
+        _mapController.move(finalPos, 16.5);
+        _sendLocationToServer(finalPos);
+        CukonNotification.showSuccess(
+          context,
+          message: 'Simulasi selesai! Kapster telah tiba di lokasi pelanggan.',
+        );
+        return;
+      }
+
+      final nextPos = _fullRouteCoordinates[_simulationIndex];
+      setState(() {
+        _barberLocation = nextPos;
+        _routePoints = _fullRouteCoordinates.sublist(_simulationIndex);
+      });
+
+      _mapController.move(nextPos, _mapController.camera.zoom);
+      _sendLocationToServer(nextPos);
+    });
+  }
+
+  void _pauseSimulation() {
+    _simulationTimer?.cancel();
+    setState(() {
+      _isSimulating = false;
+    });
+  }
+
+  void _resetSimulation() {
+    _simulationTimer?.cancel();
+    setState(() {
+      _isSimulating = false;
+      _simulationIndex = 0;
+      _barberLocation = _cukonPhysicalShopLocation;
+      if (_fullRouteCoordinates.isNotEmpty) {
+        _routePoints = List<LatLng>.from(_fullRouteCoordinates);
+      }
+    });
+    _fitCameraBounds(force: true);
+    _sendLocationToServer(_cukonPhysicalShopLocation);
+    CukonNotification.showSuccess(
+      context,
+      message: 'Simulasi di-reset ke Ruko CUKON Panjalu.',
+    );
   }
 
   void _checkAndFetchRoute() {
@@ -166,6 +265,7 @@ class _BarberActiveOrderScreenState
             }).toList();
             if (mounted && points.isNotEmpty) {
               setState(() {
+                _fullRouteCoordinates = List<LatLng>.from(points);
                 _routePoints = points;
               });
               _fitCameraBounds();
@@ -1091,6 +1191,83 @@ class _BarberActiveOrderScreenState
                       ),
                     ],
                   ),
+                  // Simulation Control Pill (Top Left)
+                  if (_status == 'on_the_way' || _isSimulating)
+                    Positioned(
+                      top: 10,
+                      left: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1E293B).withValues(alpha: 0.94),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: const Color(0xFFD4AF37),
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.25),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            InkWell(
+                              onTap: _toggleSimulation,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _isSimulating
+                                        ? LucideIcons.pause
+                                        : LucideIcons.play,
+                                    color: const Color(0xFFD4AF37),
+                                    size: 15,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    _isSimulating
+                                        ? 'Jeda Simulasi'
+                                        : 'Simulasi Perjalanan',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (_simulationIndex > 0) ...[
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                width: 1,
+                                height: 14,
+                                color: Colors.white24,
+                              ),
+                              InkWell(
+                                onTap: _resetSimulation,
+                                child: const Icon(
+                                  LucideIcons.rotateCcw,
+                                  color: AppColors.gray300,
+                                  size: 14,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+
                   Positioned(
                     right: 10,
                     bottom: 12,

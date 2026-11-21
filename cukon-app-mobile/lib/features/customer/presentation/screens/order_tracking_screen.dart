@@ -382,19 +382,26 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           if (mounted) {
             final location = _parseLocation(d['latitude'], d['longitude']);
             if (location != null) {
-              final shouldMove =
-                  _barberLocation == null ||
-                  _distanceInMeters(_barberLocation!, location) >= 15;
               final eta = _estimateArrivalMinutes(location, _customerLocation);
-              if (location != _barberLocation ||
-                  eta != _estimatedArrivalMinutes) {
-                setState(() {
-                  _barberLocation = location;
-                  _estimatedArrivalMinutes = eta;
-                });
-                _fetchRoadRoute(location, _customerLocation);
-              }
-              if (shouldMove) _moveMapToLocations();
+              setState(() {
+                _barberLocation = location;
+                _estimatedArrivalMinutes = eta;
+                // Memotong rute dari belakang kapster secara halus dan real-time
+                if (_routePoints.length > 3) {
+                  int closestIndex = 0;
+                  double minDistance = double.infinity;
+                  for (int i = 0; i < _routePoints.length; i++) {
+                    final dist = _distanceInMeters(_routePoints[i], location);
+                    if (dist < minDistance) {
+                      minDistance = dist;
+                      closestIndex = i;
+                    }
+                  }
+                  if (minDistance < 100 && closestIndex > 0) {
+                    _routePoints = _routePoints.sublist(closestIndex);
+                  }
+                }
+              });
             }
           }
         });
