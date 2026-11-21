@@ -513,6 +513,10 @@ class _BarberActiveOrderScreenState
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
+      leading: IconButton(
+        icon: const Icon(LucideIcons.arrowLeft),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
       title: Text(
         'Pesanan #${_orderId.toString().padLeft(7, '0')}',
         style: const TextStyle(
@@ -596,33 +600,6 @@ class _BarberActiveOrderScreenState
     } finally {
       if (mounted) setState(() => _isCancelling = false);
     }
-  }
-
-  Future<void> _confirmExit() async {
-    final action = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Batalkan Pesanan?'),
-        content: const Text(
-          'Pesanan masih berjalan. Apakah Anda yakin ingin membatalkan pesanan ini?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tetap di Halaman'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, 'cancel'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.statusDanger,
-            ),
-            child: const Text('Batalkan Pesanan'),
-          ),
-        ],
-      ),
-    );
-
-    if (action == 'cancel') await _performCancel('Dibatalkan oleh barber');
   }
 
   Future<void> _handleUpdateStatus() async {
@@ -1126,10 +1103,7 @@ class _BarberActiveOrderScreenState
     }
 
     return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) _confirmExit();
-      },
+      canPop: true,
       child: Scaffold(
         backgroundColor: AppColors.gray50,
         appBar: _buildAppBar(),
