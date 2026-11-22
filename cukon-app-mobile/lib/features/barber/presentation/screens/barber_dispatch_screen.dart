@@ -346,6 +346,7 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
           const {
             'accepted',
             'on_the_way',
+            'arrived',
             'in_progress',
           }.contains(order['status']?.toString().toLowerCase().trim())) {
         activeOngoingOrder = Map<String, dynamic>.from(order);

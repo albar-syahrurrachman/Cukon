@@ -183,7 +183,7 @@ class _BarberActiveOrderScreenState
         _sendLocationToServer(finalPos);
         CukonNotification.showSuccess(
           context,
-          message: 'Simulasi selesai! Kapster telah tiba di lokasi pelanggan.',
+          message: 'Simulasi selesai! Silakan klik "Saya Sudah Sampai di Lokasi".',
         );
         return;
       }
@@ -385,7 +385,8 @@ class _BarberActiveOrderScreenState
   String get _buttonLabel {
     return switch (_status) {
       'accepted' => 'Menuju Lokasi Pelanggan',
-      'arrived' || 'on_the_way' => 'Mulai Cukur',
+      'on_the_way' => 'Saya Sudah Sampai di Lokasi',
+      'arrived' => 'Mulai Cukur',
       'in_progress' => 'Selesai & Terima Pembayaran Tunai',
       _ => 'Lanjutkan',
     };
@@ -394,7 +395,8 @@ class _BarberActiveOrderScreenState
   IconData get _buttonIcon {
     return switch (_status) {
       'accepted' => LucideIcons.navigation,
-      'arrived' || 'on_the_way' => LucideIcons.scissors,
+      'on_the_way' => LucideIcons.mapPin,
+      'arrived' => LucideIcons.scissors,
       'in_progress' => LucideIcons.banknote,
       _ => LucideIcons.arrowRight,
     };
@@ -403,8 +405,8 @@ class _BarberActiveOrderScreenState
   String get _nextStatus {
     return switch (_status) {
       'accepted' => 'on_the_way',
+      'on_the_way' => 'arrived',
       'arrived' => 'in_progress',
-      'on_the_way' => 'in_progress',
       'in_progress' => 'completed',
       _ => '',
     };
@@ -636,8 +638,8 @@ class _BarberActiveOrderScreenState
   Color get _statusColor {
     return switch (_status) {
       'accepted' => AppColors.statusProgress,
-      'arrived' => AppColors.statusSearching,
       'on_the_way' => AppColors.statusSearching,
+      'arrived' => AppColors.gold600,
       'in_progress' => AppColors.gold500,
       'completed' => AppColors.statusSuccess,
       _ => AppColors.gray500,

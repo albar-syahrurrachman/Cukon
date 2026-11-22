@@ -1514,16 +1514,18 @@ class _ActiveOrderCard extends StatelessWidget {
       'searching' || 'pending' => 'Menunggu Penugasan Barber',
       'accepted' => 'Barber Dikonfirmasi',
       'on_the_way' => 'Barber Menuju Lokasi Anda',
+      'arrived' => 'Barber Sampai di Lokasi',
       'in_progress' => 'Sedang Dicukur',
       _ => 'Pesanan sedang diproses',
     };
     final actionLabel = switch (status) {
-      'on_the_way' => 'Lacak Barber',
+      'on_the_way' || 'arrived' => 'Lacak Barber',
       'in_progress' => 'Detail Cukur',
       _ => 'Cek Status',
     };
     final actionIcon = switch (status) {
       'on_the_way' => LucideIcons.navigation,
+      'arrived' => LucideIcons.mapPin,
       'in_progress' => LucideIcons.scissors,
       _ => LucideIcons.chevronRight,
     };

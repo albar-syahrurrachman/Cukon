@@ -113,6 +113,8 @@ class _CustomerOrderDetailScreenState
       'canceled' || 'cancelled' => 'Dibatalkan',
       'accepted' => 'Diterima',
       'on_the_way' => 'Menuju Lokasi',
+      'arrived' => 'Sampai di Lokasi',
+      'in_progress' => 'Sedang Cukur',
       'searching' || 'pending' => 'Menunggu Barber',
       _ => status.replaceAll('_', ' '),
     };
@@ -124,6 +126,8 @@ class _CustomerOrderDetailScreenState
       'canceled' || 'cancelled' => 'Pesanan Dibatalkan',
       'accepted' => 'Pesanan Diterima',
       'on_the_way' => 'Barber Menuju Lokasi',
+      'arrived' => 'Barber Tiba di Lokasi',
+      'in_progress' => 'Layanan Cukur Berlangsung',
       'searching' || 'pending' => 'Mencari Barber',
       _ => 'Status Pesanan ${_statusLabel(status)}',
     };
@@ -133,7 +137,8 @@ class _CustomerOrderDetailScreenState
     return switch (status.toLowerCase().trim()) {
       'completed' => LucideIcons.checkCircle2,
       'canceled' || 'cancelled' => LucideIcons.xCircle,
-      'accepted' || 'on_the_way' => LucideIcons.clock3,
+      'accepted' || 'on_the_way' || 'arrived' => LucideIcons.clock3,
+      'in_progress' => LucideIcons.scissors,
       _ => LucideIcons.search,
     };
   }

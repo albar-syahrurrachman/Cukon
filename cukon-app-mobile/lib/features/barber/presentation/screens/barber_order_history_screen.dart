@@ -127,6 +127,7 @@ class _BarberOrderHistoryScreenState
       'completed' => 'Selesai',
       'canceled' || 'cancelled' => 'Dibatalkan',
       'in_progress' => 'Sedang Cukur',
+      'arrived' => 'Sampai di Lokasi',
       'accepted' => 'Diterima',
       'on_the_way' => 'Menuju Lokasi',
       'searching' => 'Menunggu Diterima',
@@ -140,7 +141,7 @@ class _BarberOrderHistoryScreenState
       'completed' => AppColors.statusSuccess,
       'canceled' || 'cancelled' => AppColors.statusDanger,
       'in_progress' => AppColors.statusProgress,
-      'accepted' || 'on_the_way' => AppColors.gold600,
+      'accepted' || 'on_the_way' || 'arrived' => AppColors.gold600,
       'searching' => AppColors.gold500,
       _ => AppColors.gray500,
     };

@@ -461,7 +461,7 @@ class _BarberOrderDetailScreenState
       );
     }
 
-    if (const {'accepted', 'on_the_way', 'in_progress'}.contains(status)) {
+    if (const {'accepted', 'on_the_way', 'arrived', 'in_progress'}.contains(status)) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 14),
         child: SizedBox(
