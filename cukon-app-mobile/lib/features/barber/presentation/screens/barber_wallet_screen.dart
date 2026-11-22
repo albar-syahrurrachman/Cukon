@@ -503,19 +503,19 @@ class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
                                         ? AppColors.statusSuccess.withValues(
                                             alpha: 0.10,
                                           )
-                                        : AppColors.statusSearching.withValues(
-                                            alpha: 0.10,
+                                        : AppColors.gold500.withValues(
+                                            alpha: 0.12,
                                           ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Icon(
                                     isSettledFee
                                         ? LucideIcons.checkCircle
-                                        : LucideIcons.clock,
+                                        : LucideIcons.banknote,
                                     size: 16,
                                     color: isSettledFee
                                         ? AppColors.statusSuccess
-                                        : AppColors.statusSearching,
+                                        : AppColors.gold700,
                                   ),
                                 ),
                                 title: Text(
