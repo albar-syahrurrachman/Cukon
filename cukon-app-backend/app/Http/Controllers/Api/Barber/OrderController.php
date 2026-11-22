@@ -159,7 +159,7 @@ class OrderController extends Controller
                 'note' => "Penugasan ditolak oleh Barber {$barberName}",
             ]);
 
-            return ['order_id' => $order->id];
+            return ['order_id' => $order->id, 'barber_name' => $barberName];
         });
 
         if (isset($result['error']) && $result['error'] === 'status') {
@@ -176,9 +176,46 @@ class OrderController extends Controller
             ], Response::HTTP_FORBIDDEN);
         }
 
-        $order = Order::with(['customer', 'items.service', 'statusLogs'])->findOrFail($result['order_id']);
+        // 1. Bersihkan notifikasi penugasan pesanan ini dari inbox barber yang menolak
         try {
-            broadcast(new OrderStatusUpdated($order->fresh(['items', 'barber'])));
+            \App\Models\PushNotification::where('target', "user:{$request->user()->id}")
+                ->where(function ($q) use ($orderId) {
+                    $q->where('action_url', "/orders/{$orderId}")
+                      ->orWhere('message', 'like', "%#%{$orderId}%");
+                })
+                ->delete();
+        } catch (\Throwable $e) {
+            Log::warning('Cleanup barber notification on reject failed: '.$e->getMessage());
+        }
+
+        $order = Order::with(['customer', 'items.service', 'statusLogs'])->findOrFail($result['order_id']);
+
+        // 2. Perbarui notifikasi di inbox pelanggan agar mengalihkan ke pencarian kapster pengganti (tanpa pesan kasar)
+        try {
+            $orderNum = '#' . str_pad($order->id, 7, '0', STR_PAD_LEFT);
+            if ($order->customer_id) {
+                \App\Models\PushNotification::where('target', "user:{$order->customer_id}")
+                    ->where(function ($q) use ($orderId) {
+                        $q->where('action_url', "/orders/{$orderId}")
+                          ->orWhere('message', 'like', "%#%{$orderId}%");
+                    })
+                    ->where(function ($q) {
+                        $q->where('title', 'like', '%Ditugaskan%')
+                          ->orWhere('title', 'like', '%Kapster%');
+                    })
+                    ->update([
+                        'title' => 'Mencari Kapster Pengganti',
+                        'message' => "Admin sedang mencarikan kapster terbaik lainnya untuk pesanan Anda {$orderNum}.",
+                        'updated_at' => now(),
+                        'created_at' => now(),
+                    ]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Update customer notification on reject failed: '.$e->getMessage());
+        }
+
+        try {
+            broadcast(new OrderStatusUpdated($order->fresh(['items', 'barber']), $result['barber_name'] ?? null));
         } catch (\Throwable $e) {
             Log::warning('Broadcast OrderStatusUpdated after barber rejection failed: '.$e->getMessage());
         }

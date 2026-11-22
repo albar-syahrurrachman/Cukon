@@ -150,7 +150,7 @@ class OrdersController extends Controller
                 'online_barbers' => $onlineBarbers,
                 'recent_orders' => OrderResource::collection(
                     Order::with(['customer', 'barber', 'items.service'])
-                        ->orderBy('created_at', 'desc')
+                        ->orderBy('updated_at', 'desc')
                         ->take(10)
                         ->get()
                 ),

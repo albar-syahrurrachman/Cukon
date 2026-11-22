@@ -15,6 +15,7 @@ class OrderStatusUpdated implements ShouldBroadcastNow
 
     public function __construct(
         public Order $order,
+        public ?string $rejectedBarberName = null,
     ) {}
 
     public function broadcastOn(): array
@@ -40,6 +41,7 @@ class OrderStatusUpdated implements ShouldBroadcastNow
             'total_price' => $this->order->total_price,
             'is_reviewed' => (bool) ($this->order->review ?? false),
             'cancel_reason' => $this->order->cancel_reason,
+            'rejected_barber_name' => $this->rejectedBarberName,
         ];
     }
 }

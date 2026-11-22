@@ -1304,6 +1304,11 @@
                     iconColor = '#EF4444';
                     iconBg = 'rgba(239, 68, 68, 0.12)';
                     iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+                } else if (type === 'order_rejected') {
+                    borderLeft = '#F59E0B';
+                    iconColor = '#D97706';
+                    iconBg = 'rgba(245, 158, 11, 0.15)';
+                    iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
                 } else if (type === 'order_completed') {
                     borderLeft = '#10B981';
                     iconColor = '#10B981';
@@ -1358,7 +1363,11 @@
 
                 if (this.isFirstPoll) {
                     recentOrders.forEach(o => {
-                        this.knownOrders[o.id] = o.status;
+                        this.knownOrders[o.id] = {
+                            status: o.status,
+                            barber_id: o.barber_id,
+                            barber_name: o.barber?.name || null
+                        };
                     });
                     this.isFirstPoll = false;
                     this.save();
@@ -1368,15 +1377,24 @@
                 let hasNewOrder = false;
                 let hasCancelled = false;
                 let hasCompleted = false;
+                let hasRejected = false;
 
                 recentOrders.forEach(o => {
-                    const prevStatus = this.knownOrders[o.id];
+                    const prev = this.knownOrders[o.id];
+                    const prevStatus = typeof prev === 'object' && prev !== null ? prev.status : prev;
+                    const prevBarberId = typeof prev === 'object' && prev !== null ? prev.barber_id : null;
+                    const prevBarberName = typeof prev === 'object' && prev !== null ? prev.barber_name : null;
+
                     const custName = o.customer?.name || 'Pelanggan';
                     const priceFormatted = 'Rp ' + Number(o.total_price || 0).toLocaleString('id-ID');
                     const orderNum = '#' + String(o.id).padStart(6, '0');
 
                     if (prevStatus === undefined) {
-                        this.knownOrders[o.id] = o.status;
+                        this.knownOrders[o.id] = {
+                            status: o.status,
+                            barber_id: o.barber_id,
+                            barber_name: o.barber?.name || null
+                        };
                         hasNewOrder = true;
 
                         const notif = {
@@ -1397,56 +1415,91 @@
                             message: `${custName} telah memesan (${priceFormatted})`,
                             orderId: o.id
                         });
-                    } else if (prevStatus !== o.status) {
-                        this.knownOrders[o.id] = o.status;
-
-                        if (['canceled', 'cancelled'].includes(o.status) && !['canceled', 'cancelled'].includes(prevStatus)) {
-                            hasCancelled = true;
-                            const reason = o.cancel_reason ? ` (${o.cancel_reason})` : '';
+                    } else {
+                        // Cek apakah ada penolakan tugas oleh barber (sebelumnya ada barber_id, sekarang jadi null)
+                        if (prevBarberId && !o.barber_id && o.status === 'searching') {
+                            hasRejected = true;
+                            const barberName = prevBarberName || 'Kapster';
                             const notif = {
-                                id: 'cancel_' + o.id + '_' + Date.now(),
+                                id: 'rej_' + o.id + '_' + Date.now(),
                                 orderId: o.id,
-                                type: 'order_canceled',
-                                title: `Pesanan Dibatalkan ${orderNum}`,
-                                message: `${custName}${reason}`,
-                                detail: 'Status diubah ke dibatalkan',
+                                type: 'order_rejected',
+                                title: `Penugasan Ditolak ${orderNum}`,
+                                message: `Barber ${barberName} menolak pesanan ini.`,
+                                detail: 'Silakan pilih kapster pengganti',
                                 time: Date.now(),
                                 read: false
                             };
                             this.notifications.unshift(notif);
 
                             this.showToast({
-                                type: 'order_canceled',
-                                title: `❌ Pesanan Dibatalkan ${orderNum}`,
-                                message: `Pesanan oleh ${custName} telah dibatalkan`,
-                                orderId: o.id
-                            });
-                        } else if (o.status === 'completed' && prevStatus !== 'completed') {
-                            hasCompleted = true;
-                            const notif = {
-                                id: 'comp_' + o.id + '_' + Date.now(),
-                                orderId: o.id,
-                                type: 'order_completed',
-                                title: `Pesanan Selesai ${orderNum}`,
-                                message: `${custName} telah selesai dicukur`,
-                                detail: priceFormatted,
-                                time: Date.now(),
-                                read: false
-                            };
-                            this.notifications.unshift(notif);
-
-                            this.showToast({
-                                type: 'order_completed',
-                                title: `✅ Pesanan Selesai! ${orderNum}`,
-                                message: `${custName} telah selesai dilayani`,
+                                type: 'order_rejected',
+                                title: `⚠️ Penugasan Ditolak! ${orderNum}`,
+                                message: `Barber ${barberName} menolak penugasan. Segera pilih kapster lain.`,
                                 orderId: o.id
                             });
                         }
+
+                        // Cek perubahan status pesanan
+                        if (prevStatus !== o.status) {
+                            if (['canceled', 'cancelled'].includes(o.status) && !['canceled', 'cancelled'].includes(prevStatus)) {
+                                hasCancelled = true;
+                                const reason = o.cancel_reason ? ` (${o.cancel_reason})` : '';
+                                const notif = {
+                                    id: 'cancel_' + o.id + '_' + Date.now(),
+                                    orderId: o.id,
+                                    type: 'order_canceled',
+                                    title: `Pesanan Dibatalkan ${orderNum}`,
+                                    message: `${custName}${reason}`,
+                                    detail: 'Status diubah ke dibatalkan',
+                                    time: Date.now(),
+                                    read: false
+                                };
+                                this.notifications.unshift(notif);
+
+                                this.showToast({
+                                    type: 'order_canceled',
+                                    title: `❌ Pesanan Dibatalkan ${orderNum}`,
+                                    message: `Pesanan oleh ${custName} telah dibatalkan`,
+                                    orderId: o.id
+                                });
+                            } else if (o.status === 'completed' && prevStatus !== 'completed') {
+                                hasCompleted = true;
+                                const notif = {
+                                    id: 'comp_' + o.id + '_' + Date.now(),
+                                    orderId: o.id,
+                                    type: 'order_completed',
+                                    title: `Pesanan Selesai ${orderNum}`,
+                                    message: `${custName} telah selesai dicukur`,
+                                    detail: priceFormatted,
+                                    time: Date.now(),
+                                    read: false
+                                };
+                                this.notifications.unshift(notif);
+
+                                this.showToast({
+                                    type: 'order_completed',
+                                    title: `✅ Pesanan Selesai! ${orderNum}`,
+                                    message: `${custName} telah selesai dilayani`,
+                                    orderId: o.id
+                                });
+                            }
+                        }
+
+                        // Update current state
+                        this.knownOrders[o.id] = {
+                            status: o.status,
+                            barber_id: o.barber_id,
+                            barber_name: o.barber?.name || null
+                        };
                     }
                 });
 
                 if (hasNewOrder) {
                     if (window.AdminSound) window.AdminSound.playNewOrder();
+                    this.triggerBellRing();
+                } else if (hasRejected) {
+                    if (window.AdminSound) window.AdminSound.playOrderCancelled();
                     this.triggerBellRing();
                 } else if (hasCancelled) {
                     if (window.AdminSound) window.AdminSound.playOrderCancelled();
@@ -1454,7 +1507,7 @@
                     if (window.AdminSound) window.AdminSound.playOrderCompleted();
                 }
 
-                if (hasNewOrder || hasCancelled || hasCompleted) {
+                if (hasNewOrder || hasRejected || hasCancelled || hasCompleted) {
                     this.save();
                     this.updateBadge();
                     this.renderDropdown();

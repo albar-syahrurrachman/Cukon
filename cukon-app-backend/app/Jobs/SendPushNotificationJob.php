@@ -26,16 +26,50 @@ class SendPushNotificationJob
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
                 $category = $this->data['category'] ?? 'order';
-                \App\Models\PushNotification::create([
-                    'title' => $this->title,
-                    'message' => $this->body,
-                    'category' => $category,
-                    'target' => "user:{$this->user->id}",
-                    'recipient_count' => 1,
-                    'action_url' => $this->data['action_url'] ?? null,
-                    'status' => 'sent',
-                    'sent_by' => null,
-                ]);
+                $orderId = $this->data['order_id'] ?? null;
+                $actionUrl = $this->data['action_url'] ?? ($orderId ? "/orders/{$orderId}" : null);
+
+                // Smart Deduplication: Cegah notifikasi dobel di inbox untuk pesanan yang sama
+                $existing = null;
+                if ($orderId) {
+                    $existing = \App\Models\PushNotification::where('target', "user:{$this->user->id}")
+                        ->where(function ($q) use ($orderId, $actionUrl) {
+                            if ($actionUrl) {
+                                $q->where('action_url', $actionUrl);
+                            }
+                            $q->orWhere('message', 'like', "%#%{$orderId}%");
+                        })
+                        ->where(function ($q) {
+                            $q->where('title', $this->title)
+                              ->orWhere('title', 'like', '%Ditugaskan%')
+                              ->orWhere('title', 'like', '%Penugasan%')
+                              ->orWhere('title', 'like', '%Kapster%');
+                        })
+                        ->first();
+                }
+
+                if ($existing) {
+                    $existing->update([
+                        'title' => $this->title,
+                        'message' => $this->body,
+                        'category' => $category,
+                        'action_url' => $actionUrl,
+                        'status' => 'sent',
+                        'updated_at' => now(),
+                        'created_at' => now(),
+                    ]);
+                } else {
+                    \App\Models\PushNotification::create([
+                        'title' => $this->title,
+                        'message' => $this->body,
+                        'category' => $category,
+                        'target' => "user:{$this->user->id}",
+                        'recipient_count' => 1,
+                        'action_url' => $actionUrl,
+                        'status' => 'sent',
+                        'sent_by' => null,
+                    ]);
+                }
             }
         } catch (\Throwable $e) {
             Log::warning("Failed saving in-app notification for user #{$this->user->id}: {$e->getMessage()}");
