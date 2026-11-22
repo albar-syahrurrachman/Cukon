@@ -99,6 +99,23 @@ class NotificationNotifier extends Notifier<NotificationState> {
       isRead: false,
     );
 
+    // Jika ada notifikasi sebelumnya untuk order & topik yang sama (misal penugasan ulang), ganti/perbarui
+    final existingIndex = state.notifications.indexWhere((n) {
+      if (actionUrl != null && actionUrl.isNotEmpty && n.actionUrl == actionUrl) {
+        return n.title == title ||
+            n.title.contains('Ditugaskan') ||
+            n.title.contains('Penugasan');
+      }
+      return false;
+    });
+
+    if (existingIndex != -1) {
+      final updatedList = List<NotificationItem>.from(state.notifications);
+      updatedList.removeAt(existingIndex);
+      state = state.copyWith(notifications: [newItem, ...updatedList]);
+      return;
+    }
+
     final exists = state.notifications.any((n) =>
         n.title == title &&
         n.message == message &&
@@ -156,8 +173,24 @@ class NotificationNotifier extends Notifier<NotificationState> {
 
         await _saveReadIds(userId, localReadIds);
 
+        // Smart Deduplication: Saring duplikasi notifikasi order yang sama agar tampilan bersih & rapi
+        final seenOrderKeys = <String>{};
+        final deduplicatedItems = <NotificationItem>[];
+
+        for (final item in items) {
+          final actionUrl = item.actionUrl?.trim() ?? '';
+          if (actionUrl.startsWith('/orders/')) {
+            final key = '$actionUrl:${item.title}';
+            if (seenOrderKeys.contains(key)) {
+              continue; // Abaikan item duplikat yang lebih lama
+            }
+            seenOrderKeys.add(key);
+          }
+          deduplicatedItems.add(item);
+        }
+
         state = state.copyWith(
-          notifications: items,
+          notifications: deduplicatedItems,
           isLoading: false,
         );
       } else {

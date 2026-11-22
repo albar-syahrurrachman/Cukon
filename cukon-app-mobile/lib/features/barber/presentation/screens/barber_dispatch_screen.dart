@@ -1067,11 +1067,19 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
                                   child: OutlinedButton(
                                     onPressed: isAccepting
                                         ? null
-                                        : () => ref
-                                              .read(
-                                                barberDispatchProvider.notifier,
-                                              )
-                                              .rejectOrder(order.orderId),
+                                        : () async {
+                                            final ok = await ref
+                                                .read(
+                                                  barberDispatchProvider.notifier,
+                                                )
+                                                .rejectOrder(order.orderId);
+                                            if (context.mounted && ok) {
+                                              CukonNotification.showSuccess(
+                                                context,
+                                                message: 'Penugasan pesanan berhasil ditolak.',
+                                              );
+                                            }
+                                          },
                                     style: OutlinedButton.styleFrom(
                                       backgroundColor: AppColors.white,
                                       foregroundColor: AppColors.statusDanger,
