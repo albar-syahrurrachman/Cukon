@@ -27,17 +27,20 @@ class SendPushNotificationJob
             if (\Illuminate\Support\Facades\Schema::hasTable('push_notifications')) {
                 $category = $this->data['category'] ?? 'order';
                 $orderId = $this->data['order_id'] ?? null;
-                $actionUrl = $this->data['action_url'] ?? ($orderId ? "/orders/{$orderId}" : null);
+                $rawActionUrl = $this->data['action_url'] ?? null;
+                // Hanya simpan action_url jika benar-benar URL web eksternal (http/https)
+                $actionUrl = ($rawActionUrl && (str_starts_with($rawActionUrl, 'http://') || str_starts_with($rawActionUrl, 'https://')))
+                    ? $rawActionUrl
+                    : null;
 
                 // Smart Deduplication: Cegah notifikasi dobel di inbox untuk pesanan yang sama
                 $existing = null;
                 if ($orderId) {
                     $existing = \App\Models\PushNotification::where('target', "user:{$this->user->id}")
-                        ->where(function ($q) use ($orderId, $actionUrl) {
-                            if ($actionUrl) {
-                                $q->where('action_url', $actionUrl);
-                            }
-                            $q->orWhere('message', 'like', "%#%{$orderId}%");
+                        ->where(function ($q) use ($orderId) {
+                            $q->where('message', 'like', "%#%{$orderId}%")
+                              ->orWhere('message', 'like', "%#%0{$orderId}%")
+                              ->orWhere('title', 'like', "%#%{$orderId}%");
                         })
                         ->where(function ($q) {
                             $q->where('title', $this->title)
