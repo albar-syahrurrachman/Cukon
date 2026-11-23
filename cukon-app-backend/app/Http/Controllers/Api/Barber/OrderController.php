@@ -9,6 +9,7 @@ use App\Http\Requests\CancelOrderRequest;
 use App\Http\Requests\ReportNoShowRequest;
 use App\Http\Requests\UpdateBarberLocationRequest;
 use App\Http\Resources\OrderResource;
+use App\Jobs\SendPushNotificationJob;
 use App\Models\Order;
 use App\Services\DispatchService;
 use App\Services\SettingsService;
@@ -209,6 +210,20 @@ class OrderController extends Controller
                         'updated_at' => now(),
                         'created_at' => now(),
                     ]);
+
+                // Kirim push notifikasi ke HP pelanggan agar notifikasi di drawer status bar Android
+                // langsung tergantikan (replace) oleh notifikasi pencarian kapster pengganti
+                if ($order->customer && !empty($order->customer->fcm_token)) {
+                    SendPushNotificationJob::dispatch(
+                        $order->customer,
+                        'Mencari Kapster Pengganti',
+                        "Admin sedang mencarikan kapster terbaik lainnya untuk pesanan Anda {$orderNum}.",
+                        [
+                            'order_id' => (string) $order->id,
+                            'type' => 'assignment_searching',
+                        ]
+                    );
+                }
             }
         } catch (\Throwable $e) {
             Log::warning('Update customer notification on reject failed: '.$e->getMessage());
