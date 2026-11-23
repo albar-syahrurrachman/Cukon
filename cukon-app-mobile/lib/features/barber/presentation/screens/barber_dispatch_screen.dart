@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../services/fcm_service.dart';
 import '../../../../services/websocket_provider.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
@@ -1068,6 +1069,7 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
                                     onPressed: isAccepting
                                         ? null
                                         : () async {
+                                            unawaited(FcmService.cancelOrderNotification(order.orderId));
                                             final ok = await ref
                                                 .read(
                                                   barberDispatchProvider.notifier,

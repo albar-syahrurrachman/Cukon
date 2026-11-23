@@ -65,6 +65,21 @@ class FcmService {
     }
   }
 
+  static Future<void> cancelOrderNotification(dynamic orderId) async {
+    try {
+      if (orderId == null) return;
+      final idStr = orderId.toString().replaceAll(RegExp(r'\D'), '');
+      final intId = int.tryParse(idStr);
+      if (intId != null) {
+        await instance._localNotifications.cancel(id: intId % 100000, tag: 'order_$intId');
+        await instance._localNotifications.cancel(id: intId, tag: 'order_$intId');
+        await instance._localNotifications.cancel(id: intId);
+      }
+    } catch (e) {
+      debugPrint('Error cancelling notification: $e');
+    }
+  }
+
   bool _initialized = false;
 
   Future<void> initialize() async {
@@ -133,19 +148,29 @@ class FcmService {
         }
         final notification = message.notification;
         if (notification != null) {
+          final titleText = notification.title ?? 'CUKON';
+          final bodyText = notification.body ?? '';
+
+          // Ekstrak order ID untuk replacement tag agar notifikasi tidak menumpuk di status bar
+          final orderMatch = RegExp(r'#(\d+)').firstMatch('$titleText $bodyText');
+          final orderIdStr = message.data['order_id']?.toString() ?? orderMatch?.group(1);
+          final orderIdInt = orderIdStr != null ? int.tryParse(orderIdStr) : null;
+          final notifId = orderIdInt != null ? (orderIdInt % 100000) : notification.hashCode;
+          final notifTag = orderIdInt != null ? 'order_$orderIdInt' : null;
+
           final bigTextStyle = BigTextStyleInformation(
-            notification.body ?? '',
+            bodyText,
             htmlFormatBigText: true,
-            contentTitle: notification.title ?? 'CUKON',
+            contentTitle: titleText,
             htmlFormatContentTitle: true,
             summaryText: 'CUKON',
             htmlFormatSummaryText: true,
           );
 
           _localNotifications.show(
-            id: notification.hashCode,
-            title: notification.title ?? 'CUKON',
-            body: notification.body ?? '',
+            id: notifId,
+            title: titleText,
+            body: bodyText,
             notificationDetails: NotificationDetails(
               android: AndroidNotificationDetails(
                 _channel.id,
@@ -155,6 +180,7 @@ class FcmService {
                 priority: Priority.high,
                 icon: '@mipmap/ic_launcher',
                 styleInformation: bigTextStyle,
+                tag: notifTag,
               ),
               iOS: const DarwinNotificationDetails(),
             ),

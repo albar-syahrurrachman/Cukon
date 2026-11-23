@@ -99,19 +99,33 @@ class NotificationNotifier extends Notifier<NotificationState> {
       isRead: false,
     );
 
-    // Jika ada notifikasi sebelumnya untuk order & topik yang sama (misal penugasan ulang), ganti/perbarui
-    final existingIndex = state.notifications.indexWhere((n) {
-      if (actionUrl != null && actionUrl.isNotEmpty && n.actionUrl == actionUrl) {
-        return n.title == title ||
-            n.title.contains('Ditugaskan') ||
-            n.title.contains('Penugasan');
-      }
-      return false;
-    });
+    final fullText = '$title $message';
+    final match = RegExp(r'#(\d+)').firstMatch(fullText);
+    final orderNum = match?.group(1);
+    final orderId = orderNum != null ? (int.tryParse(orderNum) ?? orderNum) : null;
 
-    if (existingIndex != -1) {
-      final updatedList = List<NotificationItem>.from(state.notifications);
-      updatedList.removeAt(existingIndex);
+    final isAssignmentStatus = title.contains('Ditugaskan') ||
+        title.contains('Penugasan') ||
+        title.contains('Pengganti') ||
+        title.contains('Kapster');
+
+    if (orderId != null && isAssignmentStatus) {
+      final updatedList = state.notifications.where((n) {
+        final nText = '${n.title} ${n.message}';
+        final nMatch = RegExp(r'#(\d+)').firstMatch(nText);
+        final nOrderNum = nMatch?.group(1);
+        final nOrderId = nOrderNum != null ? (int.tryParse(nOrderNum) ?? nOrderNum) : null;
+
+        if (nOrderId == orderId) {
+          final nIsAssignment = n.title.contains('Ditugaskan') ||
+              n.title.contains('Penugasan') ||
+              n.title.contains('Pengganti') ||
+              n.title.contains('Kapster');
+          return !nIsAssignment;
+        }
+        return true;
+      }).toList();
+
       state = state.copyWith(notifications: [newItem, ...updatedList]);
       return;
     }
@@ -173,19 +187,30 @@ class NotificationNotifier extends Notifier<NotificationState> {
 
         await _saveReadIds(userId, localReadIds);
 
-        // Smart Deduplication: Saring duplikasi notifikasi order yang sama agar tampilan bersih & rapi
-        final seenOrderKeys = <String>{};
+        // Smart Deduplication: Saring duplikasi notifikasi penugasan order yang sama agar tampilan bersih & rapi
+        final seenOrderStages = <String>{};
         final deduplicatedItems = <NotificationItem>[];
 
         for (final item in items) {
-          final actionUrl = item.actionUrl?.trim() ?? '';
-          if (actionUrl.startsWith('/orders/')) {
-            final key = '$actionUrl:${item.title}';
-            if (seenOrderKeys.contains(key)) {
-              continue; // Abaikan item duplikat yang lebih lama
+          final fullText = '${item.title} ${item.message}';
+          final match = RegExp(r'#(\d+)').firstMatch(fullText);
+          final orderNum = match?.group(1);
+
+          if (orderNum != null) {
+            final isAssignmentStatus = item.title.contains('Ditugaskan') ||
+                item.title.contains('Penugasan') ||
+                item.title.contains('Pengganti') ||
+                item.title.contains('Kapster');
+
+            if (isAssignmentStatus) {
+              final stageKey = 'order_${int.tryParse(orderNum) ?? orderNum}_assignment';
+              if (seenOrderStages.contains(stageKey)) {
+                continue; // Lewati status penugasan lama untuk order ini!
+              }
+              seenOrderStages.add(stageKey);
             }
-            seenOrderKeys.add(key);
           }
+
           deduplicatedItems.add(item);
         }
 
