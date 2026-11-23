@@ -121,6 +121,23 @@ class FirebaseService
             $stringData[(string) $k] = is_scalar($v) ? (string) $v : json_encode($v);
         }
 
+        $orderId = $data['order_id'] ?? null;
+        if (!$orderId && preg_match('/#(\d+)/', $title . ' ' . $body, $m)) {
+            $orderId = (int) $m[1];
+        }
+
+        $androidNotification = [
+            'channel_id' => 'cukon_notifications',
+            'sound' => 'default',
+            'notification_priority' => 'PRIORITY_HIGH',
+            'default_sound' => true,
+            'default_vibrate_timings' => true,
+        ];
+        if ($orderId) {
+            $normalizedOrderId = (int) $orderId;
+            $androidNotification['tag'] = "order_{$normalizedOrderId}";
+        }
+
         try {
             $response = Http::withOptions(['verify' => false])
                 ->withToken($accessToken)
@@ -134,13 +151,7 @@ class FirebaseService
                         'data' => (object) $stringData,
                         'android' => [
                             'priority' => 'high',
-                            'notification' => [
-                                'channel_id' => 'cukon_notifications',
-                                'sound' => 'default',
-                                'notification_priority' => 'PRIORITY_HIGH',
-                                'default_sound' => true,
-                                'default_vibrate_timings' => true,
-                            ],
+                            'notification' => $androidNotification,
                         ],
                     ],
                 ]);
