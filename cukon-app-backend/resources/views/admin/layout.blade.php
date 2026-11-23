@@ -1103,7 +1103,8 @@
         // Global Operational Notification Center
         window.AdminNotif = {
             notifications: [],
-            knownOrders: {}, // { [id]: status }
+            knownOrders: {}, // { [id]: { status, barber_id, barber_name } }
+            processedEvents: {}, // { [orderId_type]: timestamp }
             unreadCount: 0,
             pollingTimer: null,
             ringTimer: null,
@@ -1133,7 +1134,7 @@
                     }
                 });
 
-                // Global silent poller
+                // Global silent poller (runs only when no dedicated view poller is active)
                 this.poll();
                 this.pollingTimer = setInterval(() => {
                     this.poll();
@@ -1177,6 +1178,22 @@
                 } catch (e) {
                     console.debug('Failed to save admin notifs', e);
                 }
+            },
+
+            shouldProcessEvent(orderId, type) {
+                if (!orderId) return false;
+                const key = `${orderId}_${type}`;
+                const now = Date.now();
+                if (this.processedEvents[key] && (now - this.processedEvents[key]) < 60000) {
+                    return false;
+                }
+                const alreadyInList = this.notifications.some(n => n.orderId == orderId && n.type === type && (now - (n.time || 0)) < 120000);
+                if (alreadyInList) {
+                    this.processedEvents[key] = now;
+                    return false;
+                }
+                this.processedEvents[key] = now;
+                return true;
             },
 
             updateBadge() {
@@ -1298,6 +1315,12 @@
                 const container = document.getElementById('adminToastContainer');
                 if (!container) return;
 
+                const toastKey = orderId ? `${orderId}_${type}` : null;
+                if (toastKey) {
+                    const existingToast = container.querySelector(`[data-order-toast="${toastKey}"]`);
+                    if (existingToast) return; // Prevent duplicate toast in UI
+                }
+
                 let borderLeft = '#B8862E';
                 let iconColor = '#B8862E';
                 let iconBg = 'rgba(184, 134, 46, 0.12)';
@@ -1322,6 +1345,7 @@
 
                 const toast = document.createElement('div');
                 toast.className = 'admin-toast-item';
+                if (toastKey) toast.setAttribute('data-order-toast', toastKey);
                 toast.style.borderLeft = `4px solid ${borderLeft}`;
                 toast.innerHTML = `
                     <div style="width:36px;height:36px;border-radius:10px;background:${iconBg};color:${iconColor};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
@@ -1362,6 +1386,50 @@
                 }, 6000);
             },
 
+            handleEchoOrderCreated(e) {
+                if (!e) return;
+                const orderId = e.order_id || e.id;
+                if (!orderId) return;
+
+                if (!this.shouldProcessEvent(orderId, 'new_order')) return;
+
+                const custName = e.customer?.name || 'Pelanggan';
+                const priceFormatted = 'Rp ' + Number(e.total_price || 0).toLocaleString('id-ID');
+                const orderNum = '#' + String(orderId).padStart(6, '0');
+                const serviceName = e.items?.[0]?.service_name || 'Layanan Cukur Cukon';
+
+                this.knownOrders[orderId] = {
+                    status: 'searching',
+                    barber_id: null,
+                    barber_name: null
+                };
+
+                const notif = {
+                    id: 'ord_' + orderId + '_' + Date.now(),
+                    orderId: orderId,
+                    type: 'new_order',
+                    title: `Pesanan Baru Masuk ${orderNum}`,
+                    message: `${custName} • ${priceFormatted}`,
+                    detail: serviceName,
+                    time: Date.now(),
+                    read: false
+                };
+                this.notifications.unshift(notif);
+                this.save();
+                this.updateBadge();
+                this.renderDropdown();
+
+                if (window.AdminSound) window.AdminSound.playNewOrder();
+                this.triggerBellRing();
+
+                this.showToast({
+                    type: 'new_order',
+                    title: `🛍️ Pesanan Baru Masuk! ${orderNum}`,
+                    message: `${custName} telah memesan (${priceFormatted})`,
+                    orderId: orderId
+                });
+            },
+
             processOrders(recentOrders) {
                 if (!Array.isArray(recentOrders)) return;
 
@@ -1399,94 +1467,103 @@
                             barber_id: o.barber_id,
                             barber_name: o.barber?.name || null
                         };
-                        hasNewOrder = true;
 
-                        const notif = {
-                            id: 'ord_' + o.id + '_' + Date.now(),
-                            orderId: o.id,
-                            type: 'new_order',
-                            title: `Pesanan Baru Masuk ${orderNum}`,
-                            message: `${custName} • ${priceFormatted}`,
-                            detail: o.items?.[0]?.service?.name || 'Layanan Cukur Cukon',
-                            time: Date.now(),
-                            read: false
-                        };
-                        this.notifications.unshift(notif);
+                        if (this.shouldProcessEvent(o.id, 'new_order')) {
+                            hasNewOrder = true;
 
-                        this.showToast({
-                            type: 'new_order',
-                            title: `🛍️ Pesanan Baru Masuk! ${orderNum}`,
-                            message: `${custName} telah memesan (${priceFormatted})`,
-                            orderId: o.id
-                        });
-                    } else {
-                        // Cek apakah ada penolakan tugas oleh barber (sebelumnya ada barber_id, sekarang jadi null)
-                        if (prevBarberId && !o.barber_id && o.status === 'searching') {
-                            hasRejected = true;
-                            const barberName = prevBarberName || 'Kapster';
                             const notif = {
-                                id: 'rej_' + o.id + '_' + Date.now(),
+                                id: 'ord_' + o.id + '_' + Date.now(),
                                 orderId: o.id,
-                                type: 'order_rejected',
-                                title: `Penugasan Ditolak ${orderNum}`,
-                                message: `Barber ${barberName} menolak pesanan ini.`,
-                                detail: 'Silakan pilih kapster pengganti',
+                                type: 'new_order',
+                                title: `Pesanan Baru Masuk ${orderNum}`,
+                                message: `${custName} • ${priceFormatted}`,
+                                detail: o.items?.[0]?.service?.name || 'Layanan Cukur Cukon',
                                 time: Date.now(),
                                 read: false
                             };
                             this.notifications.unshift(notif);
 
                             this.showToast({
-                                type: 'order_rejected',
-                                title: `⚠️ Penugasan Ditolak! ${orderNum}`,
-                                message: `Barber ${barberName} menolak penugasan. Segera pilih kapster lain.`,
+                                type: 'new_order',
+                                title: `🛍️ Pesanan Baru Masuk! ${orderNum}`,
+                                message: `${custName} telah memesan (${priceFormatted})`,
                                 orderId: o.id
                             });
+                        }
+                    } else {
+                        // Cek apakah ada penolakan tugas oleh barber (sebelumnya ada barber_id, sekarang jadi null)
+                        if (prevBarberId && !o.barber_id && o.status === 'searching') {
+                            if (this.shouldProcessEvent(o.id, 'order_rejected')) {
+                                hasRejected = true;
+                                const barberName = prevBarberName || 'Kapster';
+                                const notif = {
+                                    id: 'rej_' + o.id + '_' + Date.now(),
+                                    orderId: o.id,
+                                    type: 'order_rejected',
+                                    title: `Penugasan Ditolak ${orderNum}`,
+                                    message: `Barber ${barberName} menolak pesanan ini.`,
+                                    detail: 'Silakan pilih kapster pengganti',
+                                    time: Date.now(),
+                                    read: false
+                                };
+                                this.notifications.unshift(notif);
+
+                                this.showToast({
+                                    type: 'order_rejected',
+                                    title: `⚠️ Penugasan Ditolak! ${orderNum}`,
+                                    message: `Barber ${barberName} menolak penugasan. Segera pilih kapster lain.`,
+                                    orderId: o.id
+                                });
+                            }
                         }
 
                         // Cek perubahan status pesanan
                         if (prevStatus !== o.status) {
                             if (['canceled', 'cancelled'].includes(o.status) && !['canceled', 'cancelled'].includes(prevStatus)) {
-                                hasCancelled = true;
-                                const reason = o.cancel_reason ? ` (${o.cancel_reason})` : '';
-                                const notif = {
-                                    id: 'cancel_' + o.id + '_' + Date.now(),
-                                    orderId: o.id,
-                                    type: 'order_canceled',
-                                    title: `Pesanan Dibatalkan ${orderNum}`,
-                                    message: `${custName}${reason}`,
-                                    detail: 'Status diubah ke dibatalkan',
-                                    time: Date.now(),
-                                    read: false
-                                };
-                                this.notifications.unshift(notif);
+                                if (this.shouldProcessEvent(o.id, 'order_canceled')) {
+                                    hasCancelled = true;
+                                    const reason = o.cancel_reason ? ` (${o.cancel_reason})` : '';
+                                    const notif = {
+                                        id: 'cancel_' + o.id + '_' + Date.now(),
+                                        orderId: o.id,
+                                        type: 'order_canceled',
+                                        title: `Pesanan Dibatalkan ${orderNum}`,
+                                        message: `${custName}${reason}`,
+                                        detail: 'Status diubah ke dibatalkan',
+                                        time: Date.now(),
+                                        read: false
+                                    };
+                                    this.notifications.unshift(notif);
 
-                                this.showToast({
-                                    type: 'order_canceled',
-                                    title: `❌ Pesanan Dibatalkan ${orderNum}`,
-                                    message: `Pesanan oleh ${custName} telah dibatalkan`,
-                                    orderId: o.id
-                                });
+                                    this.showToast({
+                                        type: 'order_canceled',
+                                        title: `❌ Pesanan Dibatalkan ${orderNum}`,
+                                        message: `Pesanan oleh ${custName} telah dibatalkan`,
+                                        orderId: o.id
+                                    });
+                                }
                             } else if (o.status === 'completed' && prevStatus !== 'completed') {
-                                hasCompleted = true;
-                                const notif = {
-                                    id: 'comp_' + o.id + '_' + Date.now(),
-                                    orderId: o.id,
-                                    type: 'order_completed',
-                                    title: `Pesanan Selesai ${orderNum}`,
-                                    message: `${custName} telah selesai dicukur`,
-                                    detail: priceFormatted,
-                                    time: Date.now(),
-                                    read: false
-                                };
-                                this.notifications.unshift(notif);
+                                if (this.shouldProcessEvent(o.id, 'order_completed')) {
+                                    hasCompleted = true;
+                                    const notif = {
+                                        id: 'comp_' + o.id + '_' + Date.now(),
+                                        orderId: o.id,
+                                        type: 'order_completed',
+                                        title: `Pesanan Selesai ${orderNum}`,
+                                        message: `${custName} telah selesai dicukur`,
+                                        detail: priceFormatted,
+                                        time: Date.now(),
+                                        read: false
+                                    };
+                                    this.notifications.unshift(notif);
 
-                                this.showToast({
-                                    type: 'order_completed',
-                                    title: `✅ Pesanan Selesai! ${orderNum}`,
-                                    message: `${custName} telah selesai dilayani`,
-                                    orderId: o.id
-                                });
+                                    this.showToast({
+                                        type: 'order_completed',
+                                        title: `✅ Pesanan Selesai! ${orderNum}`,
+                                        message: `${custName} telah selesai dilayani`,
+                                        orderId: o.id
+                                    });
+                                }
                             }
                         }
 
@@ -1519,8 +1596,8 @@
             },
 
             async poll() {
-                // If dashboard component is actively syncing, it will feed processOrders directly
-                if (window.isDashboardViewActive) return;
+                // If dashboard component or orders component is actively syncing, it will feed processOrders directly
+                if (window.isDashboardViewActive || window.isOrdersViewActive) return;
 
                 const token = localStorage.getItem('admin_token');
                 if (!token) return;

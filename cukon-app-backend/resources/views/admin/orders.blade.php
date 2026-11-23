@@ -555,50 +555,13 @@ document.addEventListener('alpine:init', () => {
         isInitialOrdersLoaded: false,
 
         detectOrderEvents(freshOrders) {
-            if (!this.isInitialOrdersLoaded) {
-                freshOrders.forEach(o => {
-                    this.knownOrderIds.add(o.id);
-                    this.knownOrderStatuses.set(o.id, o.status);
-                });
-                this.isInitialOrdersLoaded = true;
-                return;
-            }
-
-            let newCount = 0;
-            let completedCount = 0;
-            let cancelledCount = 0;
-
-            freshOrders.forEach(o => {
-                if (!this.knownOrderIds.has(o.id)) {
-                    newCount++;
-                    this.knownOrderIds.add(o.id);
-                    this.knownOrderStatuses.set(o.id, o.status);
-                } else {
-                    const prevStatus = this.knownOrderStatuses.get(o.id);
-                    if (prevStatus !== o.status) {
-                        this.knownOrderStatuses.set(o.id, o.status);
-                        if (o.status === 'completed' && prevStatus !== 'completed') {
-                            completedCount++;
-                        } else if (['canceled', 'cancelled'].includes(o.status) && !['canceled', 'cancelled'].includes(prevStatus)) {
-                            cancelledCount++;
-                        }
-                    }
-                }
-            });
-
-            if (newCount > 0) {
-                if (window.AdminSound) window.AdminSound.playNewOrder();
-                this.showToast(newCount === 1 ? 'Pesanan baru masuk!' : `${newCount} pesanan baru masuk!`, 'success');
-            } else if (cancelledCount > 0) {
-                if (window.AdminSound) window.AdminSound.playOrderCancelled();
-                this.showToast('Pesanan telah dibatalkan.', 'error');
-            } else if (completedCount > 0) {
-                if (window.AdminSound) window.AdminSound.playOrderCompleted();
-                this.showToast('Pesanan telah selesai.', 'success');
+            if (window.AdminNotif && Array.isArray(freshOrders)) {
+                window.AdminNotif.processOrders(freshOrders);
             }
         },
 
         async init() {
+            window.isOrdersViewActive = true;
             await this.fetchOrders();
             this.listenEcho();
             this.fetchBarbers();
@@ -608,6 +571,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         destroy() {
+            window.isOrdersViewActive = false;
             window.clearInterval(this.silentSyncTimer);
         },
 
@@ -705,17 +669,13 @@ document.addEventListener('alpine:init', () => {
         listenEcho() {
             if (window.Echo) {
                 window.Echo.private('admin.dashboard')
-                    .listen('OrderCreated', () => {
-                        if (window.AdminSound) window.AdminSound.playNewOrder();
-                        this.showToast('Pesanan baru masuk!', 'success');
+                    .listen('OrderCreated', (e) => {
+                        if (window.AdminNotif) {
+                            window.AdminNotif.handleEchoOrderCreated(e);
+                        }
                         this.fetchOrdersSilent();
                     })
-                    .listen('OrderStatusUpdated', (e) => {
-                        if (e && e.status === 'completed') {
-                            if (window.AdminSound) window.AdminSound.playOrderCompleted();
-                        } else if (e && ['canceled', 'cancelled'].includes(e.status)) {
-                            if (window.AdminSound) window.AdminSound.playOrderCancelled();
-                        }
+                    .listen('OrderStatusUpdated', () => {
                         this.fetchOrdersSilent();
                     });
             }

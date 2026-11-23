@@ -579,16 +579,13 @@ document.addEventListener('alpine:init', () => {
         listenEcho() {
             if (window.Echo) {
                 window.Echo.private('admin.dashboard')
-                    .listen('OrderCreated', () => {
-                        if (window.AdminSound) window.AdminSound.playNewOrder();
+                    .listen('OrderCreated', (e) => {
+                        if (window.AdminNotif) {
+                            window.AdminNotif.handleEchoOrderCreated(e);
+                        }
                         this.fetchDashboard({ silent: true });
                     })
-                    .listen('OrderStatusUpdated', (e) => {
-                        if (e && e.status === 'completed') {
-                            if (window.AdminSound) window.AdminSound.playOrderCompleted();
-                        } else if (e && ['canceled', 'cancelled'].includes(e.status)) {
-                            if (window.AdminSound) window.AdminSound.playOrderCancelled();
-                        }
+                    .listen('OrderStatusUpdated', () => {
                         this.fetchDashboard({ silent: true });
                     })
                     .listen('BarberAvailabilityUpdated', () => {
