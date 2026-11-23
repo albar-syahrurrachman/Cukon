@@ -6,6 +6,7 @@ import '../../auth/domain/auth_state.dart';
 import '../../auth/presentation/auth_provider.dart';
 import '../data/barber_repository.dart';
 import '../domain/barber_state.dart';
+import '../../../services/fcm_service.dart';
 import '../../../services/websocket_service.dart';
 import '../../../services/websocket_provider.dart';
 
@@ -276,6 +277,7 @@ class BarberDispatchNotifier extends Notifier<BarberDispatchState> {
     state = state.copyWith(clearError: true);
     try {
       await _repository.rejectOrder(orderId);
+      await FcmService.cancelOrderNotification(orderId);
     } on DioException catch (e) {
       final msg = e.response?.data is Map
           ? (e.response!.data as Map)['message']?.toString()

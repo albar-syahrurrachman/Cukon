@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/cukon_top_notification.dart';
+import '../../../../services/fcm_service.dart';
 import '../barber_dispatch_provider.dart';
 import 'barber_order_history_screen.dart';
 
@@ -239,6 +240,7 @@ class _BarberOrderDetailScreenState
       final rejected = await ref
           .read(barberDispatchProvider.notifier)
           .rejectOrder(orderId);
+      await FcmService.cancelOrderNotification(orderId);
       if (!mounted) return;
 
       if (!rejected) {

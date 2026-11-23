@@ -71,7 +71,9 @@ class FcmService {
       final idStr = orderId.toString().replaceAll(RegExp(r'\D'), '');
       final intId = int.tryParse(idStr);
       if (intId != null) {
-        await instance._localNotifications.cancel(id: intId % 100000, tag: 'order_$intId');
+        final modId = intId % 100000;
+        await instance._localNotifications.cancel(id: modId, tag: 'order_$intId');
+        await instance._localNotifications.cancel(id: modId);
         await instance._localNotifications.cancel(id: intId, tag: 'order_$intId');
         await instance._localNotifications.cancel(id: intId);
       }
