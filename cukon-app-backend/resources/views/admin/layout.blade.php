@@ -1388,20 +1388,28 @@
 
             handleEchoOrderCreated(e) {
                 if (!e) return;
-                const orderId = e.order_id || e.id;
+                const src = e.order || e;
+                const orderId = src.order_id || src.id;
                 if (!orderId) return;
 
                 if (!this.shouldProcessEvent(orderId, 'new_order')) return;
 
-                const custName = e.customer?.name || 'Pelanggan';
-                const priceFormatted = 'Rp ' + Number(e.total_price || 0).toLocaleString('id-ID');
+                const custName = (typeof src.customer === 'object' && src.customer !== null ? src.customer.name : src.customer) || 'Pelanggan';
+                const rawPrice = src.total_price ?? src.total ?? 0;
+                const priceFormatted = 'Rp ' + Number(rawPrice).toLocaleString('id-ID');
                 const orderNum = '#' + String(orderId).padStart(6, '0');
-                const serviceName = e.items?.[0]?.service_name || 'Layanan Cukur Cukon';
+
+                let serviceName = 'Layanan Cukur Cukon';
+                if (typeof src.services === 'string' && src.services.trim() !== '') {
+                    serviceName = src.services;
+                } else if (Array.isArray(src.items) && src.items.length > 0) {
+                    serviceName = src.items[0].service_name || src.items[0].service?.name || 'Layanan Cukur Cukon';
+                }
 
                 this.knownOrders[orderId] = {
-                    status: 'searching',
-                    barber_id: null,
-                    barber_name: null
+                    status: src.status || 'searching',
+                    barber_id: src.barber_id || null,
+                    barber_name: src.barber?.name || null
                 };
 
                 const notif = {
@@ -1457,9 +1465,29 @@
                     const prevBarberId = typeof prev === 'object' && prev !== null ? prev.barber_id : null;
                     const prevBarberName = typeof prev === 'object' && prev !== null ? prev.barber_name : null;
 
-                    const custName = o.customer?.name || 'Pelanggan';
-                    const priceFormatted = 'Rp ' + Number(o.total_price || 0).toLocaleString('id-ID');
+                    const custName = (typeof o.customer === 'object' && o.customer !== null ? o.customer.name : o.customer) || 'Pelanggan';
+                    const rawPrice = o.total_price ?? o.total ?? 0;
+                    const priceFormatted = 'Rp ' + Number(rawPrice).toLocaleString('id-ID');
                     const orderNum = '#' + String(o.id).padStart(6, '0');
+
+                    let serviceName = 'Layanan Cukur Cukon';
+                    if (typeof o.services === 'string' && o.services.trim() !== '') {
+                        serviceName = o.services;
+                    } else if (Array.isArray(o.items) && o.items.length > 0) {
+                        serviceName = o.items[0].service_name || o.items[0].service?.name || 'Layanan Cukur Cukon';
+                    }
+
+                    // Auto-heal notification card if it was saved with placeholder data
+                    const existingNotif = this.notifications.find(n => n.orderId == o.id && n.type === 'new_order');
+                    if (existingNotif && (existingNotif.message.includes('Rp 0') || existingNotif.message.includes('Pelanggan'))) {
+                        if (custName !== 'Pelanggan' || rawPrice > 0) {
+                            existingNotif.message = `${custName} • ${priceFormatted}`;
+                            if (serviceName && serviceName !== 'Layanan Cukur Cukon') {
+                                existingNotif.detail = serviceName;
+                            }
+                            hasNewOrder = true;
+                        }
+                    }
 
                     if (prevStatus === undefined) {
                         this.knownOrders[o.id] = {
@@ -1477,7 +1505,7 @@
                                 type: 'new_order',
                                 title: `Pesanan Baru Masuk ${orderNum}`,
                                 message: `${custName} • ${priceFormatted}`,
-                                detail: o.items?.[0]?.service?.name || 'Layanan Cukur Cukon',
+                                detail: serviceName,
                                 time: Date.now(),
                                 read: false
                             };

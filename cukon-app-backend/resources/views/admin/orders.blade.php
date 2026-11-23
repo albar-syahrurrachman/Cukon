@@ -584,9 +584,9 @@ document.addEventListener('alpine:init', () => {
                 });
                 const data = await res.json();
                 if (data.success) {
-                    const freshOrders = (data.data.orders || []).map(o => this.formatOrderSummary(o));
-                    this.detectOrderEvents(freshOrders);
-                    this.orders = freshOrders;
+                    const rawOrders = data.data.orders || [];
+                    this.detectOrderEvents(rawOrders);
+                    this.orders = rawOrders.map(o => this.formatOrderSummary(o));
                 }
             } catch (e) {
                 console.error('Fetch orders error:', e);
@@ -606,10 +606,11 @@ document.addEventListener('alpine:init', () => {
                 const data = await res.json();
                 if (!data.success) return;
 
-                const freshOrders = (data.data.orders || []).map(order =>
+                const rawOrders = data.data.orders || [];
+                this.detectOrderEvents(rawOrders);
+                const freshOrders = rawOrders.map(order =>
                     this.formatOrderSummary(order)
                 );
-                this.detectOrderEvents(freshOrders);
                 this.orders.splice(0, this.orders.length, ...freshOrders);
 
                 const modalOrder = this.detailModal.order;
@@ -630,12 +631,12 @@ document.addEventListener('alpine:init', () => {
                     }
                 }
             } catch (e) {
-                console.debug('Silent orders sync failed:', e);
+                console.debug('Silent sync orders error:', e);
             } finally {
                 this.silentSyncInFlight = false;
             }
         },
-        
+
         async fetchBarbers() {
             const token = localStorage.getItem('admin_token');
             try {
