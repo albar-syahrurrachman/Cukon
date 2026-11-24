@@ -227,13 +227,13 @@
     .order-hero-card {
         background: #FFFFFF;
         border: 1px solid #E5E7EB;
-        border-radius: 16px;
-        padding: 22px 28px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        border-radius: 14px;
+        padding: 16px 22px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
+        gap: 16px;
         flex-wrap: wrap;
     }
     .order-hero-left {
@@ -243,9 +243,9 @@
         flex-wrap: wrap;
     }
     .order-hero-icon-box {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -256,18 +256,18 @@
     }
     .order-hero-id {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 24px;
-        font-weight: 800;
+        font-size: 19px;
+        font-weight: 700;
         color: #111827;
-        letter-spacing: -0.5px;
+        letter-spacing: -0.3px;
     }
     .order-hero-meta {
         display: flex;
         align-items: center;
         gap: 8px;
-        margin-top: 4px;
+        margin-top: 3px;
         color: #6B7280;
-        font-size: 13px;
+        font-size: 12px;
         flex-wrap: wrap;
     }
     .order-hero-meta-dot {
@@ -407,41 +407,41 @@
         color: #111827;
     }
 
-    /* Intelligent Stepper Timeline */
+    /* Clean Minimalist Activity Feed Timeline */
     .order-stepper {
         position: relative;
-        padding-left: 36px;
+        padding-left: 32px;
     }
     .order-stepper::before {
         content: '';
         position: absolute;
-        top: 14px;
-        bottom: 14px;
-        left: 14px;
+        top: 10px;
+        bottom: 10px;
+        left: 11px;
         width: 2px;
         background: #E5E7EB;
     }
     .order-stepper-item {
         position: relative;
-        padding-bottom: 24px;
+        padding-bottom: 18px;
     }
     .order-stepper-item:last-child {
         padding-bottom: 0;
     }
     .order-stepper-icon-node {
         position: absolute;
-        left: -36px;
-        top: 0;
-        width: 30px;
-        height: 30px;
+        left: -32px;
+        top: 2px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         background: #FFFFFF;
-        border: 2px solid #E5E7EB;
+        border: 2px solid #D1D5DB;
         display: flex;
         align-items: center;
         justify-content: center;
         color: #6B7280;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
         transition: all 0.2s ease;
     }
     .order-stepper-icon-node.node-gold {
@@ -459,26 +459,21 @@
         background: #FEF2F2;
         color: #EF4444;
     }
-    .order-stepper-card {
-        background: #FFFFFF;
-        border: 1px solid #F3F4F6;
-        border-radius: 12px;
-        padding: 12px 16px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-        transition: border-color 0.15s ease;
-    }
-    .order-stepper-card:hover {
-        border-color: #E5E7EB;
+    .order-stepper-content {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 2px 0;
     }
     .order-stepper-title-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 12px;
         flex-wrap: wrap;
     }
-    .order-stepper-title {
-        font-size: 13.5px;
+    .order-stepper-event-name {
+        font-size: 13px;
         font-weight: 700;
         color: #111827;
         display: flex;
@@ -489,21 +484,16 @@
         font-size: 11.5px;
         color: #9CA3AF;
         font-weight: 500;
+        white-space: nowrap;
     }
-    .order-stepper-note {
-        font-size: 12.5px;
-        color: #4B5563;
-        margin-top: 6px;
-        padding: 6px 10px;
-        background: #F9FAFB;
-        border-radius: 6px;
-        border-left: 3px solid #D1D5DB;
+    .order-stepper-detail-text {
+        font-size: 12px;
+        color: #6B7280;
         line-height: 1.4;
     }
-    .order-stepper-note.note-alert {
-        border-left-color: #F59E0B;
-        background: #FFFBEB;
-        color: #92400E;
+    .order-stepper-detail-text.is-alert {
+        color: #B45309;
+        font-weight: 600;
     }
 
     /* Right Column Sticky Container */
@@ -854,10 +844,6 @@
                     </button>
 
                     <div class="order-header-actions">
-                        <button type="button" class="btn-outline-print" onclick="window.print()">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                            <span>Cetak Ringkasan</span>
-                        </button>
                         <template x-if="selectedOrder.status === 'searching' && !selectedOrder.barber_id">
                             <button type="button" class="btn btn-primary" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;padding:8px 18px;border-radius:10px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;" @click="openReassignModal(selectedOrder.id)">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
@@ -876,7 +862,7 @@
                 <div class="order-hero-card">
                     <div class="order-hero-left">
                         <div class="order-hero-icon-box">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                         </div>
                         <div>
                             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -893,7 +879,7 @@
 
                     <div>
                         <div style="font-size:12px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;text-align:right;">Total Transaksi</div>
-                        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:#B8862E;text-align:right;margin-top:2px;" x-text="formatMoney(selectedOrder.total_price)"></div>
+                        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:19px;font-weight:700;color:#B8862E;text-align:right;margin-top:2px;" x-text="formatMoney(selectedOrder.total_price)"></div>
                     </div>
                 </div>
 
@@ -993,44 +979,42 @@
                                 <span style="font-size:12px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:4px 10px;border-radius:999px;" x-text="(selectedOrder.status_logs?.length || 0) + ' Tahap Tercatat'"></span>
                             </div>
 
-                            <div class="order-panel-body">
+                            <div class="order-panel-body" style="padding:18px 22px;">
                                 <div class="order-stepper">
                                     <template x-for="(log, idx) in (selectedOrder.status_logs || [])" :key="log.id || idx">
                                         <div class="order-stepper-item">
-                                            <!-- Intelligent Stepper Icon Node -->
+                                            <!-- Mini Stepper Node -->
                                             <div class="order-stepper-icon-node" :class="{
                                                 'node-green': (log.to_status || log.from_status) === 'completed',
                                                 'node-red': (log.to_status || log.from_status) === 'canceled' || (log.note && log.note.toLowerCase().includes('ditolak')),
                                                 'node-gold': ['on_the_way', 'arrived', 'in_progress', 'accepted'].includes(log.to_status || log.from_status)
                                             }">
                                                 <template x-if="(log.to_status || log.from_status) === 'completed'">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                                                 </template>
                                                 <template x-if="(log.note && log.note.toLowerCase().includes('ditolak')) || (log.to_status || log.from_status) === 'canceled'">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                                                 </template>
                                                 <template x-if="!(log.note && log.note.toLowerCase().includes('ditolak')) && (log.to_status || log.from_status) !== 'completed' && (log.to_status || log.from_status) !== 'canceled'">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
                                                 </template>
                                             </div>
 
-                                            <!-- Stepper Card -->
-                                            <div class="order-stepper-card">
+                                            <!-- Clean Feed Content -->
+                                            <div class="order-stepper-content">
                                                 <div class="order-stepper-title-row">
-                                                    <div class="order-stepper-title">
-                                                        <span x-html="getStatusBadge(log.to_status || log.from_status)"></span>
-                                                        <span x-text="getStatusDescription(log.to_status || log.from_status)"></span>
+                                                    <div class="order-stepper-event-name">
+                                                        <span x-html="getTimelineBadge(log)"></span>
+                                                        <span x-text="getTimelineTitle(log)"></span>
                                                     </div>
                                                     <div class="order-stepper-time" x-text="formatDate(log.created_at)"></div>
                                                 </div>
-                                                <template x-if="log.note">
-                                                    <div class="order-stepper-note" :class="{'note-alert': log.note.toLowerCase().includes('ditolak')}" x-text="log.note"></div>
-                                                </template>
+                                                <div class="order-stepper-detail-text" :class="{'is-alert': log.note && log.note.toLowerCase().includes('ditolak')}" x-text="getTimelineDescription(log)"></div>
                                             </div>
                                         </div>
                                     </template>
                                     <template x-if="!selectedOrder.status_logs || selectedOrder.status_logs.length === 0">
-                                        <div style="text-align:center;padding:24px;color:#9CA3AF;font-size:13px;">Belum ada riwayat aktivitas tercatat.</div>
+                                        <div style="text-align:center;padding:20px;color:#9CA3AF;font-size:13px;">Belum ada riwayat aktivitas tercatat.</div>
                                     </template>
                                 </div>
                             </div>
@@ -1408,6 +1392,55 @@ document.addEventListener('alpine:init', () => {
                 'canceled': '<span class="badge badge-danger" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;">Dibatalkan</span>',
             };
             return map[status] || '<span class="badge badge-neutral">' + status + '</span>';
+        },
+
+        getTimelineBadge(log) {
+            const note = (log.note || '').toLowerCase();
+            const status = log.to_status || log.from_status || '';
+            if (note.includes('ditolak')) {
+                return '<span class="badge" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;font-size:10.5px;padding:2px 7px;">Ditolak</span>';
+            }
+            if (note.includes('ditugaskan oleh admin')) {
+                return '<span class="badge" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;font-size:10.5px;padding:2px 7px;">Penugasan</span>';
+            }
+            return this.getStatusBadge(status);
+        },
+
+        getTimelineTitle(log) {
+            const note = (log.note || '').toLowerCase();
+            const status = log.to_status || log.from_status || '';
+            if (note.includes('ditolak')) return 'Penugasan Ditolak Mitra Barber';
+            if (note.includes('ditugaskan oleh admin')) return 'Penugasan Barber oleh Admin';
+            
+            const titles = {
+                'created': 'Pesanan Dibuat oleh Pelanggan',
+                'searching': 'Mencari Barber Tersedia',
+                'accepted': 'Barber Mengonfirmasi Penugasan',
+                'on_the_way': 'Barber Menuju Lokasi Pelanggan',
+                'arrived': 'Barber Tiba di Lokasi Tujuan',
+                'in_progress': 'Layanan Cukur Sedang Berlangsung',
+                'completed': 'Pesanan Selesai & Kas Tunai Diterima',
+                'canceled': 'Pesanan Dibatalkan',
+            };
+            return titles[status] || 'Status Pesanan Diperbarui';
+        },
+
+        getTimelineDescription(log) {
+            if (log.note && log.note.trim()) {
+                return log.note;
+            }
+            const status = log.to_status || log.from_status || '';
+            const desc = {
+                'created': 'Pelanggan berhasil membuat reservasi layanan pangkas rambut.',
+                'searching': 'Sistem mencari dan menyiarkan pesanan ke barber terdekat.',
+                'accepted': 'Kapster menyetujui dan siap melayani pesanan ini.',
+                'on_the_way': 'Kapster sedang berkendara menuju alamat pemesan.',
+                'arrived': 'Kapster telah sampai di titik alamat penjemputan.',
+                'in_progress': 'Pengerjaan potong dan perawatan rambut sedang dilakukan.',
+                'completed': 'Seluruh layanan selesai dan kas tunai telah diserahkan oleh pelanggan.',
+                'canceled': 'Pesanan telah dibatalkan dari sistem operasional.',
+            };
+            return desc[status] || '';
         },
 
         getStatusDescription(status) {
