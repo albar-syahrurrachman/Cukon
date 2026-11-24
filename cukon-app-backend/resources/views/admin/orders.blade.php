@@ -5,6 +5,9 @@
 
 @section('content')
 <style>
+    /* ======================================================== */
+    /* 1. GLOBAL & TABLE LIST STYLES                           */
+    /* ======================================================== */
     .orders-summary-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -18,9 +21,9 @@
         min-width: 0;
         padding: 18px 20px;
         background: #FFFFFF;
-        border: 1px solid #E5E5E7;
+        border: 1px solid #E5E7EB;
         border-radius: 14px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
     }
     .orders-summary-icon {
         display: flex;
@@ -42,11 +45,10 @@
         font-size: 22px;
         font-weight: 700;
         line-height: 1.2;
-        overflow-wrap: anywhere;
     }
     .orders-summary-label {
         margin-top: 3px;
-        color: #777A82;
+        color: #6B7280;
         font-size: 11px;
         font-weight: 600;
         letter-spacing: 0.5px;
@@ -70,7 +72,7 @@
         left: 13px;
         width: 17px;
         height: 17px;
-        color: #8A8D95;
+        color: #9CA3AF;
         transform: translateY(-50%);
         pointer-events: none;
     }
@@ -78,19 +80,21 @@
         width: 100%;
         min-height: 42px;
         padding-left: 40px !important;
-        border: 1px solid #E0E1E4 !important;
+        border: 1px solid #E5E7EB !important;
         border-radius: 10px !important;
+        background: #FFFFFF;
     }
     .filter-select {
         appearance: none;
         -webkit-appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B6E76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
         background-repeat: no-repeat;
         background-position: right 14px center;
-        border: 1px solid #E0E1E4 !important;
+        border: 1px solid #E5E7EB !important;
         border-radius: 10px !important;
         padding-right: 38px !important;
         cursor: pointer;
+        background-color: #FFFFFF;
     }
     .orders-customer, .orders-barber {
         display: flex;
@@ -107,10 +111,11 @@
         flex: 0 0 38px;
         overflow: hidden;
         border-radius: 50%;
-        background: #FBF3E3;
+        background: #FDF8ED;
         color: #B8862E;
         font-size: 13px;
         font-weight: 700;
+        border: 1px solid #F1DEC0;
     }
     .orders-customer-avatar img, .orders-barber-avatar img {
         width: 100%;
@@ -120,20 +125,21 @@
     .orders-customer-name, .orders-barber-name {
         color: #1A1A1D;
         font-weight: 700;
+        font-size: 13.5px;
     }
     .orders-customer-phone {
-        margin-top: 3px;
-        color: #8A8D95;
+        margin-top: 2px;
+        color: #6B7280;
         font-size: 11px;
         white-space: nowrap;
     }
     .orders-unassigned {
         display: inline-flex;
         align-items: center;
-        padding: 5px 9px;
+        padding: 4px 10px;
         border: 1px solid #E5E7EB;
         border-radius: 999px;
-        background: #F3F4F6;
+        background: #F9FAFB;
         color: #6B7280;
         font-size: 11px;
         font-weight: 600;
@@ -145,17 +151,18 @@
         padding: 5px 9px;
         border-radius: 7px;
         background: #F3F4F6;
-        color: #3F4148;
+        color: #374151;
+        font-family: 'Plus Jakarta Sans', monospace;
         font-size: 12px;
         font-weight: 700;
         white-space: nowrap;
     }
-    .orders-total { color: #1A1A1D; font-weight: 700; white-space: nowrap; }
+    .orders-total { color: #1A1A1D; font-weight: 700; white-space: nowrap; font-family: 'Plus Jakarta Sans', sans-serif; }
     .orders-detail-button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 6px 12px;
+        padding: 6px 14px;
         border: 1px solid #B8862E;
         border-radius: 8px;
         background: #FDF8ED;
@@ -165,183 +172,420 @@
         font-weight: 700;
         white-space: nowrap;
         cursor: pointer;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition: all 0.15s ease;
     }
     .orders-detail-button:hover { background: #B8862E; color: #FFFFFF; }
-    
-    /* Full Page Order Detail Styles */
-    .orders-detail-view {
+
+    /* ======================================================== */
+    /* 2. ENTERPRISE FULL PAGE ORDER DETAIL STYLES             */
+    /* ======================================================== */
+    .order-page-wrapper {
         display: flex;
         flex-direction: column;
         gap: 20px;
         animation: fadeIn 0.2s ease-in-out;
     }
-    .orders-detail-header-card {
-        background: #FFFFFF;
-        border: 1px solid #E5E5E7;
-        border-radius: 14px;
-        padding: 20px 24px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-    }
-    .orders-detail-nav {
+
+    /* Top Breadcrumb & Actions Bar */
+    .order-breadcrumb-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        margin-bottom: 16px;
         flex-wrap: wrap;
     }
-    .orders-back-btn {
+    .order-back-btn {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 14px;
+        padding: 8px 16px;
         background: #FFFFFF;
-        border: 1px solid #E5E5E7;
+        border: 1px solid #E5E7EB;
         border-radius: 10px;
-        color: #4B4D52;
+        color: #374151;
         font-family: 'Manrope', sans-serif;
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.15s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
-    .orders-back-btn:hover {
-        background: #F7F7F8;
-        border-color: #D1D2D5;
-        color: #1A1A1D;
+    .order-back-btn:hover {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+        color: #111827;
+        transform: translateX(-2px);
     }
-    .orders-detail-title-row {
+    .order-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    /* Hero Header Card */
+    .order-hero-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 16px;
+        padding: 22px 28px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+    .order-hero-left {
+        display: flex;
+        align-items: center;
         gap: 16px;
         flex-wrap: wrap;
     }
-    .orders-detail-main-title {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 22px;
-        font-weight: 700;
-        color: #1A1A1D;
+    .order-hero-icon-box {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
         display: flex;
         align-items: center;
-        gap: 12px;
+        justify-content: center;
+        background: #FDF8ED;
+        border: 1px solid #F1DEC0;
+        color: #B8862E;
+        flex-shrink: 0;
     }
-    .orders-detail-subtitle {
-        color: #777A82;
-        font-size: 13px;
-        margin-top: 4px;
+    .order-hero-id {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        color: #111827;
+        letter-spacing: -0.5px;
+    }
+    .order-hero-meta {
         display: flex;
         align-items: center;
         gap: 8px;
+        margin-top: 4px;
+        color: #6B7280;
+        font-size: 13px;
         flex-wrap: wrap;
     }
-    .orders-detail-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
+    .order-hero-meta-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #D1D5DB;
     }
-    .orders-detail-grid {
+
+    /* 4-Column Metric Ribbon */
+    .order-metric-ribbon {
         display: grid;
-        grid-template-columns: 1.65fr 1fr;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .order-metric-chip {
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 14px 18px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    .order-metric-chip-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6B7280;
+        margin-bottom: 4px;
+    }
+    .order-metric-chip-value {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        color: #111827;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .order-metric-chip-sub {
+        font-size: 11.5px;
+        color: #9CA3AF;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Main 2-Column Balanced Grid */
+    .order-content-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
         gap: 20px;
         align-items: start;
     }
-    .order-detail-card {
+
+    /* Card Panels */
+    .order-panel-card {
         background: #FFFFFF;
-        border: 1px solid #E5E5E7;
-        border-radius: 14px;
-        padding: 22px 24px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        border: 1px solid #E5E7EB;
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
         margin-bottom: 20px;
     }
-    .order-detail-card:last-child {
+    .order-panel-card:last-child {
         margin-bottom: 0;
     }
-    .order-detail-card-title {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 15px;
-        font-weight: 700;
-        color: #1A1A1D;
-        margin-bottom: 16px;
+    .order-panel-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #F3F4F6;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        background: #FFFFFF;
     }
-    .order-detail-card-title span {
+    .order-panel-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        color: #111827;
         display: flex;
         align-items: center;
         gap: 10px;
     }
-    
-    /* Full Page Timeline (NO scrollbar) */
-    .order-full-timeline {
-        position: relative;
-        padding-left: 28px;
-        margin-top: 12px;
+    .order-panel-title svg {
+        color: #B8862E;
     }
-    .order-full-timeline::before {
+    .order-panel-body {
+        padding: 20px 22px;
+    }
+
+    /* Invoice Items Table (Seamless) */
+    .order-invoice-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    .order-invoice-table th {
+        background: #F9FAFB;
+        color: #6B7280;
+        font-weight: 600;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 10px 14px;
+        border-bottom: 1px solid #E5E7EB;
+    }
+    .order-invoice-table td {
+        padding: 14px;
+        border-bottom: 1px solid #F3F4F6;
+        color: #374151;
+    }
+    .order-invoice-item-name {
+        font-weight: 700;
+        color: #111827;
+        font-size: 13.5px;
+    }
+    .order-invoice-summary {
+        background: #FAFAFB;
+        border-top: 1px solid #E5E7EB;
+        padding: 16px 20px;
+    }
+    .order-invoice-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        margin-bottom: 10px;
+        color: #4B5563;
+    }
+    .order-invoice-row.total-row {
+        border-top: 1px dashed #D1D5DB;
+        padding-top: 12px;
+        margin-top: 12px;
+        margin-bottom: 0;
+        color: #111827;
+    }
+
+    /* Intelligent Stepper Timeline */
+    .order-stepper {
+        position: relative;
+        padding-left: 36px;
+    }
+    .order-stepper::before {
         content: '';
         position: absolute;
-        top: 8px;
-        bottom: 8px;
-        left: 7px;
+        top: 14px;
+        bottom: 14px;
+        left: 14px;
         width: 2px;
-        background: #E5E5E7;
+        background: #E5E7EB;
     }
-    .order-timeline-step {
+    .order-stepper-item {
         position: relative;
-        padding-bottom: 22px;
+        padding-bottom: 24px;
     }
-    .order-timeline-step:last-child {
+    .order-stepper-item:last-child {
         padding-bottom: 0;
     }
-    .order-timeline-marker {
+    .order-stepper-icon-node {
         position: absolute;
-        left: -28px;
-        top: 2px;
-        width: 16px;
-        height: 16px;
+        left: -36px;
+        top: 0;
+        width: 30px;
+        height: 30px;
         border-radius: 50%;
         background: #FFFFFF;
-        border: 3px solid #B8862E;
-        box-shadow: 0 0 0 3px rgba(184, 134, 46, 0.15);
+        border: 2px solid #E5E7EB;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6B7280;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        transition: all 0.2s ease;
     }
-    .order-timeline-marker.completed {
+    .order-stepper-icon-node.node-gold {
+        border-color: #B8862E;
+        background: #FDF8ED;
+        color: #B8862E;
+    }
+    .order-stepper-icon-node.node-green {
         border-color: #10B981;
-        background: #10B981;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        background: #ECFDF5;
+        color: #10B981;
     }
-    .order-timeline-marker.canceled {
+    .order-stepper-icon-node.node-red {
         border-color: #EF4444;
-        background: #EF4444;
-        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+        background: #FEF2F2;
+        color: #EF4444;
     }
-    .btn-whatsapp-chat {
+    .order-stepper-card {
+        background: #FFFFFF;
+        border: 1px solid #F3F4F6;
+        border-radius: 12px;
+        padding: 12px 16px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        transition: border-color 0.15s ease;
+    }
+    .order-stepper-card:hover {
+        border-color: #E5E7EB;
+    }
+    .order-stepper-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .order-stepper-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #111827;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .order-stepper-time {
+        font-size: 11.5px;
+        color: #9CA3AF;
+        font-weight: 500;
+    }
+    .order-stepper-note {
+        font-size: 12.5px;
+        color: #4B5563;
+        margin-top: 6px;
+        padding: 6px 10px;
+        background: #F9FAFB;
+        border-radius: 6px;
+        border-left: 3px solid #D1D5DB;
+        line-height: 1.4;
+    }
+    .order-stepper-note.note-alert {
+        border-left-color: #F59E0B;
+        background: #FFFBEB;
+        color: #92400E;
+    }
+
+    /* Right Column Sticky Container */
+    .order-sticky-sidebar {
+        position: sticky;
+        top: 88px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Action Buttons (Enterprise) */
+    .btn-action-wa {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 12px;
-        background: #EBFBF0;
-        border: 1px solid #A6E9B8;
-        color: #0E7036;
-        border-radius: 8px;
-        font-size: 12px;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 9px 16px;
+        background: #25D366;
+        color: #FFFFFF !important;
+        border-radius: 9px;
+        font-size: 12.5px;
         font-weight: 700;
         text-decoration: none;
         transition: all 0.15s ease;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(37, 211, 102, 0.2);
     }
-    .btn-whatsapp-chat:hover {
-        background: #25D366;
-        color: #FFFFFF;
-        border-color: #25D366;
+    .btn-action-wa:hover {
+        background: #20BD5A;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(37, 211, 102, 0.3);
     }
-    
+    .btn-action-maps {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 9px 16px;
+        background: #F3F4F6;
+        color: #2563EB !important;
+        border: 1px solid #E5E7EB;
+        border-radius: 9px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+    .btn-action-maps:hover {
+        background: #EFF6FF;
+        border-color: #BFDBFE;
+    }
+
+    .btn-outline-print {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        color: #374151;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .btn-outline-print:hover {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+        color: #111827;
+    }
+
+    /* Modal Backdrop */
     .cukon-modal-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(18, 18, 18, 0.6);
+        background: rgba(17, 24, 39, 0.6);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
         z-index: 1050;
@@ -354,7 +598,7 @@
         background: #FFFFFF;
         border-radius: 16px;
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-        border: 1px solid #EFEFEF;
+        border: 1px solid #E5E7EB;
         overflow: hidden;
         animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -376,24 +620,39 @@
     }
     .toast-success { background: #10B981; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35); }
     .toast-error { background: #EF4444; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.35); }
+
     @keyframes modalPop {
-        from { opacity: 0; transform: scale(0.95); }
+        from { opacity: 0; transform: scale(0.96); }
         to { opacity: 1; transform: scale(1); }
     }
     @keyframes fadeIn {
         from { opacity: 0; transform: translateY(4px); }
         to { opacity: 1; transform: translateY(0); }
     }
+
     @media (max-width: 992px) {
         .orders-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .orders-detail-grid { grid-template-columns: 1fr; }
+        .order-metric-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .order-content-grid { grid-template-columns: 1fr; }
+        .order-sticky-sidebar { position: static; }
     }
     @media (max-width: 600px) {
         .orders-summary-grid { gap: 10px; }
         .orders-summary-card { gap: 10px; padding: 14px; }
+        .order-metric-ribbon { grid-template-columns: 1fr; }
         .orders-filter-row { align-items: stretch; flex-direction: column; }
         .orders-filter-row .filter-select { width: 100% !important; }
-        .orders-detail-title-row { flex-direction: column; align-items: flex-start; }
+        .order-hero-card { padding: 18px 20px; }
+        .order-hero-left { gap: 12px; }
+        .order-hero-id { font-size: 20px; }
+    }
+
+    /* Print Stylesheet for Official Invoice */
+    @media print {
+        body { background: #FFFFFF !important; }
+        .sidebar, .topbar, .order-breadcrumb-bar, .btn-action-wa, .btn-action-maps, .btn-outline-print { display: none !important; }
+        .order-content-grid { display: block !important; }
+        .order-panel-card { border: 1px solid #CCCCCC !important; box-shadow: none !important; margin-bottom: 24px !important; }
     }
 </style>
 
@@ -572,262 +831,320 @@
     </div>
 
     <!-- ==================================================== -->
-    <!-- VIEW 2: HALAMAN PENUH DETAIL PESANAN (ENTERPRISE UX) -->
+    <!-- VIEW 2: HALAMAN PENUH DETAIL PESANAN (ULTRA CLEAN UX) -->
     <!-- ==================================================== -->
-    <div x-show="currentView === 'detail'" class="orders-detail-view" style="display:none;">
+    <div x-show="currentView === 'detail'" class="order-page-wrapper" style="display:none;">
         <!-- Loading State -->
         <template x-if="loadingDetail">
-            <div class="card" style="padding:48px;text-align:center;">
-                <div style="display:inline-block;width:36px;height:36px;border:3px solid #E5E5E7;border-top-color:#B8862E;border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:12px;"></div>
-                <div style="font-size:15px;font-weight:600;color:#6B6E76;">Memuat detail pesanan...</div>
+            <div class="card" style="padding:60px;text-align:center;border-radius:16px;">
+                <div style="display:inline-block;width:40px;height:40px;border:3px solid #E5E7EB;border-top-color:#B8862E;border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:16px;"></div>
+                <div style="font-size:15px;font-weight:700;color:#111827;">Memuat Detail Pesanan...</div>
+                <div style="font-size:13px;color:#6B7280;margin-top:4px;">Mengambil data transaksi dan log aktivitas terkini</div>
             </div>
         </template>
 
         <!-- Order Content -->
         <template x-if="!loadingDetail && selectedOrder">
-            <div>
-                <!-- Header Card with Back Button, Status & Actions -->
-                <div class="orders-detail-header-card" style="margin-bottom:20px;">
-                    <div class="orders-detail-nav">
-                        <button type="button" class="orders-back-btn" @click="backToList()">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                            <span>Kembali ke Daftar Pesanan</span>
-                        </button>
-                        
-                        <div class="orders-detail-actions">
-                            <template x-if="selectedOrder.status === 'searching' && !selectedOrder.barber_id">
-                                <button type="button" class="btn btn-primary" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;" @click="openReassignModal(selectedOrder.id)">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-                                    Tugaskan Barber
-                                </button>
-                            </template>
-                            <template x-if="selectedOrder.status === 'searching' && selectedOrder.barber_id">
-                                <span style="font-size:12px;font-weight:700;color:#B8862E;padding:7px 14px;background:#FDF8ED;border-radius:8px;border:1px solid #F1DEC0;">
-                                    Menunggu Konfirmasi Barber
-                                </span>
-                            </template>
-                            <template x-if="!['completed', 'canceled', 'expired'].includes(selectedOrder.status)">
-                                <button type="button" class="btn btn-danger" style="padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;" @click="cancelOrder(selectedOrder.id)">
-                                    Batalkan Pesanan
-                                </button>
-                            </template>
-                        </div>
-                    </div>
+            <div style="display:flex;flex-direction:column;gap:20px;">
+                <!-- 1. Breadcrumbs & Top Action Bar -->
+                <div class="order-breadcrumb-bar">
+                    <button type="button" class="order-back-btn" @click="backToList()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        <span>Kembali ke Daftar Pesanan</span>
+                    </button>
 
-                    <div class="orders-detail-title-row">
-                        <div>
-                            <div class="orders-detail-main-title">
-                                <span x-text="'Pesanan #' + String(selectedOrder.id || '').padStart(7, '0')"></span>
-                                <span x-html="getStatusBadge(selectedOrder.status)"></span>
-                            </div>
-                            <div class="orders-detail-subtitle">
-                                <span>Waktu Pemesanan: <strong x-text="formatDate(selectedOrder.created_at)"></strong></span>
-                                <span>•</span>
-                                <span>Metode: <strong x-text="getPaymentMethodLabel(selectedOrder.payment_method)"></strong></span>
-                                <span>•</span>
-                                <span>Total: <strong style="color:#B8862E;" x-text="formatMoney(selectedOrder.total_price)"></strong></span>
-                            </div>
-                        </div>
+                    <div class="order-header-actions">
+                        <button type="button" class="btn-outline-print" onclick="window.print()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                            <span>Cetak Ringkasan</span>
+                        </button>
+                        <template x-if="selectedOrder.status === 'searching' && !selectedOrder.barber_id">
+                            <button type="button" class="btn btn-primary" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;padding:8px 18px;border-radius:10px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;" @click="openReassignModal(selectedOrder.id)">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                                <span>Tugaskan Barber</span>
+                            </button>
+                        </template>
+                        <template x-if="!['completed', 'canceled', 'expired'].includes(selectedOrder.status)">
+                            <button type="button" class="btn btn-danger" style="padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;" @click="cancelOrder(selectedOrder.id)">
+                                Batalkan Pesanan
+                            </button>
+                        </template>
                     </div>
                 </div>
 
-                <!-- 2-Column Responsive Layout -->
-                <div class="orders-detail-grid">
-                    <!-- LEFT COLUMN (Items & Timeline) -->
-                    <div>
-                        <!-- Card: Layanan & Produk Dipesan -->
-                        <div class="order-detail-card">
-                            <div class="order-detail-card-title">
-                                <span>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-                                    Rincian Layanan & Produk Dipesan
-                                </span>
-                            </div>
-
-                            <div style="border:1px solid #E5E5E7;border-radius:10px;overflow:hidden;margin-bottom:16px;">
-                                <table style="width:100%;border-collapse:collapse;font-size:13px;">
-                                    <thead>
-                                        <tr style="background:#F7F7F8;border-bottom:1px solid #E5E5E7;text-align:left;color:#777A82;">
-                                            <th style="padding:10px 14px;font-weight:600;">Layanan / Produk</th>
-                                            <th style="padding:10px 14px;font-weight:600;text-align:right;">Harga Satuan</th>
-                                            <th style="padding:10px 14px;font-weight:600;text-align:right;">Subtotal</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template x-for="item in (selectedOrder.items || [])" :key="item.id">
-                                            <tr style="border-bottom:1px solid #F0F0F2;">
-                                                <td style="padding:12px 14px;font-weight:600;color:#1A1A1D;">
-                                                    <div x-text="item.service_name || 'Layanan Cukur'"></div>
-                                                </td>
-                                                <td style="padding:12px 14px;text-align:right;color:#6B6E76;" x-text="formatMoney(item.price_at_order)"></td>
-                                                <td style="padding:12px 14px;text-align:right;font-weight:700;color:#1A1A1D;" x-text="formatMoney(item.price_at_order)"></td>
-                                            </tr>
-                                        </template>
-                                        <template x-if="!selectedOrder.items || selectedOrder.items.length === 0">
-                                            <tr>
-                                                <td colspan="3" style="padding:16px;text-align:center;color:#9A9CA3;">Tidak ada rincian item.</td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <!-- Cost Breakdown Box -->
-                            <div style="background:#F7F7F8;border:1px solid #EFEFEF;border-radius:10px;padding:16px;">
-                                <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px;">
-                                    <span style="color:#6B6E76;">Subtotal Layanan</span>
-                                    <span style="font-weight:600;" x-text="formatMoney(selectedOrder.service_price_subtotal)"></span>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px;">
-                                    <span style="color:#6B6E76;">Biaya Perjalanan (Ongkir)</span>
-                                    <span style="font-weight:600;" x-text="formatMoney(selectedOrder.travel_fee)"></span>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;border-top:1px solid #E2E2E5;padding-top:12px;margin-top:6px;">
-                                    <div>
-                                        <div style="font-size:14px;font-weight:700;color:#1A1A1D;">Total Pembayaran</div>
-                                        <div style="font-size:12px;color:#777A82;margin-top:2px;">
-                                            Metode: <span style="font-weight:600;" x-text="getPaymentMethodLabel(selectedOrder.payment_method)"></span>
-                                        </div>
-                                    </div>
-                                    <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800;color:#B8862E;" x-text="formatMoney(selectedOrder.total_price)"></div>
-                                </div>
-                            </div>
+                <!-- 2. Hero Header Card -->
+                <div class="order-hero-card">
+                    <div class="order-hero-left">
+                        <div class="order-hero-icon-box">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                         </div>
-
-                        <!-- Card: Riwayat Status & Timeline (NO SCROLLBAR, FULL HEIGHT) -->
-                        <div class="order-detail-card">
-                            <div class="order-detail-card-title">
-                                <span>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                    Riwayat Status & Aktivitas Pesanan
-                                </span>
-                                <span style="font-size:12px;font-weight:600;color:#777A82;" x-text="(selectedOrder.status_logs?.length || 0) + ' Tahap Tercatat'"></span>
+                        <div>
+                            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                                <h1 class="order-hero-id" x-text="'Pesanan #' + String(selectedOrder.id || '').padStart(7, '0')"></h1>
+                                <span x-html="getStatusBadge(selectedOrder.status)"></span>
                             </div>
-
-                            <div class="order-full-timeline">
-                                <template x-for="(log, idx) in (selectedOrder.status_logs || [])" :key="log.id || idx">
-                                    <div class="order-timeline-step">
-                                        <div class="order-timeline-marker" :class="{
-                                            'completed': (log.to_status || log.from_status) === 'completed',
-                                            'canceled': (log.to_status || log.from_status) === 'canceled'
-                                        }"></div>
-                                        <div>
-                                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                                                <span x-html="getStatusBadge(log.to_status || log.from_status)"></span>
-                                                <span style="font-size:14px;font-weight:700;color:#1A1A1D;" x-text="getStatusDescription(log.to_status || log.from_status)"></span>
-                                                <span style="font-size:12px;color:#8A8D95;" x-text="formatDate(log.created_at)"></span>
-                                            </div>
-                                            <template x-if="log.note">
-                                                <div style="font-size:13px;color:#55575D;margin-top:6px;background:#F9F9FB;padding:8px 12px;border-radius:8px;border-left:3px solid #D1D2D5;" x-text="log.note"></div>
-                                            </template>
-                                        </div>
-                                    </div>
-                                </template>
-                                <template x-if="!selectedOrder.status_logs || selectedOrder.status_logs.length === 0">
-                                    <div style="font-size:13px;color:#9A9CA3;padding:12px 0;">Belum ada riwayat status tercatat.</div>
-                                </template>
+                            <div class="order-hero-meta">
+                                <span>Waktu Pemesanan: <strong style="color:#111827;" x-text="formatDate(selectedOrder.created_at)"></strong></span>
+                                <span class="order-hero-meta-dot"></span>
+                                <span>Layanan: <strong style="color:#111827;" x-text="(selectedOrder.items || []).map(i => i.service_name).join(', ') || 'Cukur Panggilan'"></strong></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- RIGHT COLUMN (Pelanggan, Barber, Alamat) -->
                     <div>
-                        <!-- Card: Informasi Pelanggan -->
-                        <div class="order-detail-card">
-                            <div class="order-detail-card-title">
-                                <span>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                    Data Pelanggan
-                                </span>
-                            </div>
+                        <div style="font-size:12px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;text-align:right;">Total Transaksi</div>
+                        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:#B8862E;text-align:right;margin-top:2px;" x-text="formatMoney(selectedOrder.total_price)"></div>
+                    </div>
+                </div>
 
-                            <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
-                                <div class="orders-customer-avatar" style="width:48px;height:48px;font-size:16px;">
-                                    <template x-if="selectedOrder.customer?.photo_url">
-                                        <img :src="selectedOrder.customer.photo_url" :alt="selectedOrder.customer?.name">
-                                    </template>
-                                    <template x-if="!selectedOrder.customer?.photo_url">
-                                        <span x-text="getInitials(selectedOrder.customer?.name)"></span>
-                                    </template>
-                                </div>
-                                <div style="flex:1;min-width:0;">
-                                    <div style="font-size:15px;font-weight:700;color:#1A1A1D;" x-text="selectedOrder.customer?.name || '-'"></div>
-                                    <div style="font-size:13px;color:#6B6E76;margin-top:2px;" x-text="formatPhone(selectedOrder.customer?.phone)"></div>
+                <!-- 3. Top Executive Metric Ribbon -->
+                <div class="order-metric-ribbon">
+                    <div class="order-metric-chip">
+                        <div class="order-metric-chip-label">Metode Pembayaran</div>
+                        <div class="order-metric-chip-value" x-text="getPaymentMethodLabel(selectedOrder.payment_method)"></div>
+                        <div class="order-metric-chip-sub" x-text="selectedOrder.status === 'completed' ? '✓ Kas Tunai Lunas' : 'Menunggu Penyelesaian'"></div>
+                    </div>
+                    <div class="order-metric-chip">
+                        <div class="order-metric-chip-label">Pelanggan Pemesan</div>
+                        <div class="order-metric-chip-value" x-text="selectedOrder.customer?.name || '-'"></div>
+                        <div class="order-metric-chip-sub" x-text="formatPhone(selectedOrder.customer?.phone)"></div>
+                    </div>
+                    <div class="order-metric-chip">
+                        <div class="order-metric-chip-label">Mitra Barber Lapangan</div>
+                        <div class="order-metric-chip-value" x-text="selectedOrder.barber?.name || 'Belum Ditugaskan'"></div>
+                        <div class="order-metric-chip-sub" x-text="selectedOrder.barber ? formatPhone(selectedOrder.barber.phone) : 'Perlu Penugasan Admin'"></div>
+                    </div>
+                    <div class="order-metric-chip">
+                        <div class="order-metric-chip-label">Status Terkini</div>
+                        <div class="order-metric-chip-value" style="color:#059669;" x-text="getStatusDescription(selectedOrder.status)"></div>
+                        <div class="order-metric-chip-sub" x-text="(selectedOrder.status_logs?.length || 0) + ' Riwayat Aktivitas'"></div>
+                    </div>
+                </div>
+
+                <!-- 4. Main 2-Column Balanced Grid -->
+                <div class="order-content-grid">
+                    <!-- LEFT COLUMN (Invoice & Full Timeline) -->
+                    <div>
+                        <!-- Card 1: Rincian Layanan & Produk (Invoice Breakdown) -->
+                        <div class="order-panel-card">
+                            <div class="order-panel-header">
+                                <div class="order-panel-title">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                                    <span>Rincian Layanan & Produk Dipesan</span>
                                 </div>
                             </div>
+                            
+                            <table class="order-invoice-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item Layanan</th>
+                                        <th style="text-align:right;">Harga Satuan</th>
+                                        <th style="text-align:right;">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="item in (selectedOrder.items || [])" :key="item.id">
+                                        <tr>
+                                            <td>
+                                                <div class="order-invoice-item-name" x-text="item.service_name || 'Layanan Cukur'"></div>
+                                                <div style="font-size:11.5px;color:#9CA3AF;margin-top:2px;">Kategori: Perawatan Rambut Panggilan</div>
+                                            </td>
+                                            <td style="text-align:right;color:#6B7280;font-family:'Plus Jakarta Sans',sans-serif;" x-text="formatMoney(item.price_at_order)"></td>
+                                            <td style="text-align:right;font-weight:700;color:#111827;font-family:'Plus Jakarta Sans',sans-serif;" x-text="formatMoney(item.price_at_order)"></td>
+                                        </tr>
+                                    </template>
+                                    <template x-if="!selectedOrder.items || selectedOrder.items.length === 0">
+                                        <tr>
+                                            <td colspan="3" style="text-align:center;padding:20px;color:#9CA3AF;">Tidak ada rincian item layanan.</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
 
-                            <template x-if="selectedOrder.customer?.phone">
-                                <a :href="'https://wa.me/' + cleanPhoneForWa(selectedOrder.customer.phone)" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-chat" style="width:100%;justify-content:center;margin-top:4px;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                                    Hubungi WhatsApp Pelanggan
-                                </a>
-                            </template>
+                            <!-- Integrated Subtotal & Total Breakdown -->
+                            <div class="order-invoice-summary">
+                                <div class="order-invoice-row">
+                                    <span>Subtotal Layanan</span>
+                                    <span style="font-weight:600;color:#111827;font-family:'Plus Jakarta Sans',sans-serif;" x-text="formatMoney(selectedOrder.service_price_subtotal)"></span>
+                                </div>
+                                <div class="order-invoice-row">
+                                    <span>Biaya Perjalanan / Transport (Ongkir)</span>
+                                    <span style="font-weight:600;color:#111827;font-family:'Plus Jakarta Sans',sans-serif;" x-text="formatMoney(selectedOrder.travel_fee)"></span>
+                                </div>
+                                <div class="order-invoice-row total-row">
+                                    <div>
+                                        <div style="font-size:14px;font-weight:800;color:#111827;">Total Pembayaran</div>
+                                        <div style="font-size:12px;color:#6B7280;margin-top:2px;">
+                                            Metode: <strong x-text="getPaymentMethodLabel(selectedOrder.payment_method)"></strong>
+                                        </div>
+                                    </div>
+                                    <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:#B8862E;" x-text="formatMoney(selectedOrder.total_price)"></div>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Card: Pegawai Barber yang Ditugaskan -->
-                        <div class="order-detail-card">
-                            <div class="order-detail-card-title">
-                                <span>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                                    Pegawai Barber
-                                </span>
+                        <!-- Card 2: Kronologi Aktivitas & Status Pesanan (Intelligent Stepper Timeline) -->
+                        <div class="order-panel-card">
+                            <div class="order-panel-header">
+                                <div class="order-panel-title">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                    <span>Kronologi & Log Aktivitas Pesanan</span>
+                                </div>
+                                <span style="font-size:12px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:4px 10px;border-radius:999px;" x-text="(selectedOrder.status_logs?.length || 0) + ' Tahap Tercatat'"></span>
                             </div>
 
-                            <template x-if="selectedOrder.barber">
-                                <div>
-                                    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
-                                        <div class="orders-barber-avatar" style="width:48px;height:48px;font-size:16px;">
-                                            <template x-if="selectedOrder.barber?.photo_url">
-                                                <img :src="selectedOrder.barber.photo_url" :alt="selectedOrder.barber?.name">
+                            <div class="order-panel-body">
+                                <div class="order-stepper">
+                                    <template x-for="(log, idx) in (selectedOrder.status_logs || [])" :key="log.id || idx">
+                                        <div class="order-stepper-item">
+                                            <!-- Intelligent Stepper Icon Node -->
+                                            <div class="order-stepper-icon-node" :class="{
+                                                'node-green': (log.to_status || log.from_status) === 'completed',
+                                                'node-red': (log.to_status || log.from_status) === 'canceled' || (log.note && log.note.toLowerCase().includes('ditolak')),
+                                                'node-gold': ['on_the_way', 'arrived', 'in_progress', 'accepted'].includes(log.to_status || log.from_status)
+                                            }">
+                                                <template x-if="(log.to_status || log.from_status) === 'completed'">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                                </template>
+                                                <template x-if="(log.note && log.note.toLowerCase().includes('ditolak')) || (log.to_status || log.from_status) === 'canceled'">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                                </template>
+                                                <template x-if="!(log.note && log.note.toLowerCase().includes('ditolak')) && (log.to_status || log.from_status) !== 'completed' && (log.to_status || log.from_status) !== 'canceled'">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                                </template>
+                                            </div>
+
+                                            <!-- Stepper Card -->
+                                            <div class="order-stepper-card">
+                                                <div class="order-stepper-title-row">
+                                                    <div class="order-stepper-title">
+                                                        <span x-html="getStatusBadge(log.to_status || log.from_status)"></span>
+                                                        <span x-text="getStatusDescription(log.to_status || log.from_status)"></span>
+                                                    </div>
+                                                    <div class="order-stepper-time" x-text="formatDate(log.created_at)"></div>
+                                                </div>
+                                                <template x-if="log.note">
+                                                    <div class="order-stepper-note" :class="{'note-alert': log.note.toLowerCase().includes('ditolak')}" x-text="log.note"></div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template x-if="!selectedOrder.status_logs || selectedOrder.status_logs.length === 0">
+                                        <div style="text-align:center;padding:24px;color:#9CA3AF;font-size:13px;">Belum ada riwayat aktivitas tercatat.</div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN (Sticky Sidebar: Customer, Barber, Address) -->
+                    <div>
+                        <div class="order-sticky-sidebar">
+                            <!-- Card 3: Profil Pelanggan -->
+                            <div class="order-panel-card">
+                                <div class="order-panel-header">
+                                    <div class="order-panel-title">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                        <span>Data Pelanggan</span>
+                                    </div>
+                                </div>
+                                <div class="order-panel-body">
+                                    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+                                        <div class="orders-customer-avatar" style="width:48px;height:48px;font-size:16px;border-radius:12px;">
+                                            <template x-if="selectedOrder.customer?.photo_url">
+                                                <img :src="selectedOrder.customer.photo_url" :alt="selectedOrder.customer?.name">
                                             </template>
-                                            <template x-if="!selectedOrder.barber?.photo_url">
-                                                <span x-text="getInitials(selectedOrder.barber?.name)"></span>
+                                            <template x-if="!selectedOrder.customer?.photo_url">
+                                                <span x-text="getInitials(selectedOrder.customer?.name)"></span>
                                             </template>
                                         </div>
                                         <div style="flex:1;min-width:0;">
-                                            <div style="font-size:15px;font-weight:700;color:#1A1A1D;" x-text="selectedOrder.barber?.name"></div>
-                                            <div style="font-size:13px;color:#6B6E76;margin-top:2px;" x-text="formatPhone(selectedOrder.barber?.phone)"></div>
+                                            <div style="font-size:15px;font-weight:700;color:#111827;" x-text="selectedOrder.customer?.name || '-'"></div>
+                                            <div style="font-size:13px;color:#6B7280;margin-top:2px;" x-text="formatPhone(selectedOrder.customer?.phone)"></div>
                                         </div>
                                     </div>
 
-                                    <template x-if="selectedOrder.barber?.phone">
-                                        <a :href="'https://wa.me/' + cleanPhoneForWa(selectedOrder.barber.phone)" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-chat" style="width:100%;justify-content:center;margin-top:4px;">
+                                    <template x-if="selectedOrder.customer?.phone">
+                                        <a :href="'https://wa.me/' + cleanPhoneForWa(selectedOrder.customer.phone)" target="_blank" rel="noopener noreferrer" class="btn-action-wa">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                                            Hubungi WhatsApp Barber
+                                            <span>Chat WhatsApp Pelanggan</span>
                                         </a>
                                     </template>
                                 </div>
-                            </template>
-
-                            <template x-if="!selectedOrder.barber">
-                                <div style="text-align:center;padding:20px 12px;background:#F9F9FB;border:1px dashed #D1D2D5;border-radius:10px;">
-                                    <div style="font-size:13px;color:#777A82;margin-bottom:12px;">Belum ada pegawai barber yang ditugaskan untuk pesanan ini.</div>
-                                    <template x-if="selectedOrder.status === 'searching'">
-                                        <button type="button" class="btn btn-primary" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;" @click="openReassignModal(selectedOrder.id)">
-                                            Tugaskan Barber Sekarang
-                                        </button>
-                                    </template>
-                                </div>
-                            </template>
-                        </div>
-
-                        <!-- Card: Alamat Lokasi Pelanggan -->
-                        <div class="order-detail-card">
-                            <div class="order-detail-card-title">
-                                <span>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8862E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                                    Alamat & Lokasi Penjemputan
-                                </span>
                             </div>
 
-                            <div style="font-size:13px;line-height:1.6;color:#2D2F33;margin-bottom:14px;white-space:pre-line;" x-text="selectedOrder.address_detail || 'Tidak ada detail alamat.'"></div>
+                            <!-- Card 4: Mitra Barber Lapangan -->
+                            <div class="order-panel-card">
+                                <div class="order-panel-header">
+                                    <div class="order-panel-title">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                        <span>Mitra Barber Bertugas</span>
+                                    </div>
+                                </div>
+                                <div class="order-panel-body">
+                                    <template x-if="selectedOrder.barber">
+                                        <div>
+                                            <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+                                                <div class="orders-barber-avatar" style="width:48px;height:48px;font-size:16px;border-radius:12px;">
+                                                    <template x-if="selectedOrder.barber?.photo_url">
+                                                        <img :src="selectedOrder.barber.photo_url" :alt="selectedOrder.barber?.name">
+                                                    </template>
+                                                    <template x-if="!selectedOrder.barber?.photo_url">
+                                                        <span x-text="getInitials(selectedOrder.barber?.name)"></span>
+                                                    </template>
+                                                </div>
+                                                <div style="flex:1;min-width:0;">
+                                                    <div style="display:flex;align-items:center;gap:6px;">
+                                                        <div style="font-size:15px;font-weight:700;color:#111827;" x-text="selectedOrder.barber?.name"></div>
+                                                        <span style="width:8px;height:8px;border-radius:50%;background:#10B981;" title="Mitra Aktif"></span>
+                                                    </div>
+                                                    <div style="font-size:13px;color:#6B7280;margin-top:2px;" x-text="formatPhone(selectedOrder.barber?.phone)"></div>
+                                                </div>
+                                            </div>
 
-                            <template x-if="selectedOrder.address_lat && selectedOrder.address_lng">
-                                <a :href="'https://www.google.com/maps/search/?api=1&query=' + selectedOrder.address_lat + ',' + selectedOrder.address_lng" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#2563EB;text-decoration:none;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-                                    Lihat di Google Maps
-                                </a>
-                            </template>
+                                            <template x-if="selectedOrder.barber?.phone">
+                                                <a :href="'https://wa.me/' + cleanPhoneForWa(selectedOrder.barber.phone)" target="_blank" rel="noopener noreferrer" class="btn-action-wa">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                                    <span>Chat WhatsApp Barber</span>
+                                                </a>
+                                            </template>
+                                        </div>
+                                    </template>
+
+                                    <template x-if="!selectedOrder.barber">
+                                        <div style="text-align:center;padding:24px 16px;background:#F9FAFB;border:1px dashed #D1D5DB;border-radius:12px;">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 10px auto;display:block;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                            <div style="font-size:13.5px;font-weight:700;color:#374151;">Belum Ada Barber Ditugaskan</div>
+                                            <div style="font-size:12px;color:#6B7280;margin:4px 0 14px 0;">Pesanan ini masih menunggu penugasan kapster dari kantor.</div>
+                                            <template x-if="selectedOrder.status === 'searching'">
+                                                <button type="button" class="btn btn-primary" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;padding:8px 18px;border-radius:9px;font-size:12.5px;font-weight:700;width:100%;" @click="openReassignModal(selectedOrder.id)">
+                                                    Tugaskan Barber Sekarang
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Card 5: Lokasi & Alamat Penjemputan -->
+                            <div class="order-panel-card">
+                                <div class="order-panel-header">
+                                    <div class="order-panel-title">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                        <span>Alamat Penjemputan</span>
+                                    </div>
+                                </div>
+                                <div class="order-panel-body">
+                                    <div style="font-size:13px;line-height:1.6;color:#374151;margin-bottom:16px;white-space:pre-line;" x-text="selectedOrder.address_detail || 'Tidak ada catatan alamat khusus.'"></div>
+
+                                    <template x-if="selectedOrder.address_lat && selectedOrder.address_lng">
+                                        <a :href="'https://www.google.com/maps/search/?api=1&query=' + selectedOrder.address_lat + ',' + selectedOrder.address_lng" target="_blank" rel="noopener noreferrer" class="btn-action-maps">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                                            <span>Buka Navigasi di Google Maps</span>
+                                        </a>
+                                    </template>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -837,18 +1154,18 @@
 
     <!-- Reassign Modal (Used in both List & Detail views) -->
     <div x-show="reassignModal.show" class="cukon-modal-backdrop" style="display:none;" @click.self="closeReassignModal()">
-        <div class="cukon-modal-card" style="padding:24px;width:420px;max-width:90vw;" @click.stop>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:#1A1A1D;">Tugaskan Pegawai Barber</h3>
-                <button @click="closeReassignModal()" style="background:none;border:none;cursor:pointer;color:#9A9CA3;display:flex;align-items:center;justify-content:center;padding:4px;">
+        <div class="cukon-modal-card" style="padding:26px;width:420px;max-width:92vw;" @click.stop>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;color:#111827;">Tugaskan Mitra Barber</h3>
+                <button @click="closeReassignModal()" style="background:none;border:none;cursor:pointer;color:#9CA3AF;display:flex;align-items:center;justify-content:center;padding:4px;border-radius:6px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
             <form @submit.prevent="submitReassign">
-                <div class="form-group" style="margin-bottom:18px;">
-                    <label class="form-label" style="font-size:13px;font-weight:600;margin-bottom:6px;display:block;">Pilih Pegawai Barber</label>
-                    <select class="form-select" x-model="reassignForm.barber_id" required style="width:100%;border-radius:8px;">
-                        <option value="">-- Pilih Barber --</option>
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label class="form-label" style="font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;display:block;">Pilih Kapster Bertugas</label>
+                    <select class="form-select filter-select" x-model="reassignForm.barber_id" required style="width:100%;">
+                        <option value="">-- Pilih Barber Tersedia --</option>
                         <template x-for="b in barbers" :key="b.id">
                             <option
                                 :value="b.id"
@@ -858,9 +1175,9 @@
                         </template>
                     </select>
                 </div>
-                <div style="display:flex;gap:8px;justify-content:flex-end;">
-                    <button type="button" class="btn btn-secondary" @click="closeReassignModal()" style="padding:8px 16px;border-radius:8px;font-size:13px;">Batal</button>
-                    <button type="submit" class="btn btn-primary" :disabled="loadingReassign" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;">Tugaskan</button>
+                <div style="display:flex;gap:10px;justify-content:flex-end;">
+                    <button type="button" class="btn btn-secondary" @click="closeReassignModal()" style="padding:8px 16px;border-radius:9px;font-size:13px;font-weight:600;">Batal</button>
+                    <button type="submit" class="btn btn-primary" :disabled="loadingReassign" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;padding:8px 18px;border-radius:9px;font-size:13px;font-weight:700;">Tugaskan</button>
                 </div>
             </form>
         </div>
@@ -915,8 +1232,16 @@ document.addEventListener('alpine:init', () => {
 
             // Handle browser Back / Forward buttons
             window.addEventListener('popstate', (e) => {
-                const params = new URLSearchParams(window.location.search);
-                const orderId = params.get('id') || params.get('order') || params.get('detail');
+                const parts = window.location.pathname.split('/').filter(Boolean);
+                const idx = parts.indexOf('orders');
+                let orderId = null;
+                if (idx !== -1 && parts[idx + 1] && !isNaN(parts[idx + 1])) {
+                    orderId = parts[idx + 1];
+                } else {
+                    const params = new URLSearchParams(window.location.search);
+                    orderId = params.get('id') || params.get('order') || params.get('detail');
+                }
+
                 if (orderId) {
                     this.viewOrder(orderId, false);
                 } else {
@@ -1073,14 +1398,14 @@ document.addEventListener('alpine:init', () => {
 
         getStatusBadge(status) {
             const map = {
-                'created': '<span class="badge badge-neutral">Dibuat</span>',
-                'searching': '<span class="badge badge-warning">Mencari</span>',
-                'accepted': '<span class="badge badge-progress">Diterima</span>',
-                'on_the_way': '<span class="badge badge-progress">Menuju</span>',
-                'arrived': '<span class="badge badge-progress">Tiba</span>',
-                'in_progress': '<span class="badge badge-progress">Cukur</span>',
-                'completed': '<span class="badge badge-success">Selesai</span>',
-                'canceled': '<span class="badge badge-danger">Dibatalkan</span>',
+                'created': '<span class="badge badge-neutral" style="background:#F3F4F6;color:#374151;border:1px solid #E5E7EB;">Dibuat</span>',
+                'searching': '<span class="badge badge-warning" style="background:#FFFBEB;color:#D97706;border:1px solid #FDE68A;">Mencari</span>',
+                'accepted': '<span class="badge badge-progress" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;">Diterima</span>',
+                'on_the_way': '<span class="badge badge-progress" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;">Menuju</span>',
+                'arrived': '<span class="badge badge-progress" style="background:#FDF8ED;color:#B8862E;border:1px solid #F1DEC0;">Tiba di Lokasi</span>',
+                'in_progress': '<span class="badge badge-progress" style="background:#FDF8ED;color:#B8862E;border:1px solid #F1DEC0;">Sedang Cukur</span>',
+                'completed': '<span class="badge badge-success" style="background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;">✓ Selesai</span>',
+                'canceled': '<span class="badge badge-danger" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;">Dibatalkan</span>',
             };
             return map[status] || '<span class="badge badge-neutral">' + status + '</span>';
         },
