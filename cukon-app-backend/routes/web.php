@@ -403,6 +403,10 @@ Route::prefix('admin')->name('admin.')->middleware('admin.token')->group(functio
         return view('admin.orders');
     })->name('orders');
 
+    Route::get('/orders/{id}', function () {
+        return view('admin.orders');
+    })->name('orders.detail')->whereNumber('id');
+
     Route::get('/fees', function () {
         return view('admin.fees');
     })->name('fees');
