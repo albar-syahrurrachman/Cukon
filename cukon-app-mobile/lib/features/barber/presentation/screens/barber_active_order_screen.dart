@@ -67,13 +67,41 @@ class _BarberActiveOrderScreenState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final orderBarberLoc = _parseOrderBarberLocation(_orderData);
+    if (orderBarberLoc != null && _barberLocation == _cukonPhysicalShopLocation) {
+      _barberLocation = orderBarberLoc;
+    }
     _checkAndFetchRoute();
+  }
+
+  LatLng? _parseOrderBarberLocation(Map<String, dynamic> data) {
+    final bLat = data['barber_lat'];
+    final bLng = data['barber_lng'];
+    final lat = bLat is num ? bLat.toDouble() : double.tryParse(bLat?.toString() ?? '');
+    final lng = bLng is num ? bLng.toDouble() : double.tryParse(bLng?.toString() ?? '');
+    if (lat != null && lng != null && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+      return LatLng(lat, lng);
+    }
+    final barberObj = data['barber'];
+    if (barberObj is Map) {
+      final pLat = barberObj['last_lat'];
+      final pLng = barberObj['last_lng'];
+      final platNum = pLat is num ? pLat.toDouble() : double.tryParse(pLat?.toString() ?? '');
+      final plngNum = pLng is num ? pLng.toDouble() : double.tryParse(pLng?.toString() ?? '');
+      if (platNum != null && plngNum != null && platNum >= -90 && platNum <= 90 && plngNum >= -180 && plngNum <= 180) {
+        return LatLng(platNum, plngNum);
+      }
+    }
+    return null;
   }
 
   Future<void> _startLiveLocationTracking() async {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) return;
+      if (!serviceEnabled) {
+        _sendLocationToServer(_barberLocation);
+        return;
+      }
 
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
@@ -81,7 +109,32 @@ class _BarberActiveOrderScreenState
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
+        _sendLocationToServer(_barberLocation);
         return;
+      }
+
+      // Ambil posisi live barber segera agar posisi awal sinkron dengan Customer App
+      try {
+        final currentPos = await Geolocator.getLastKnownPosition() ??
+            await Geolocator.getCurrentPosition(
+              timeLimit: const Duration(seconds: 4),
+            );
+        if (mounted) {
+          final livePos = LatLng(currentPos.latitude, currentPos.longitude);
+          setState(() {
+            _barberLocation = livePos;
+          });
+          _sendLocationToServer(livePos);
+          final customer = _customerLocation;
+          if (customer != null) {
+            _fetchRoadRoute(livePos, customer);
+          }
+        } else {
+          _sendLocationToServer(_barberLocation);
+        }
+      } catch (e) {
+        debugPrint('Error getting initial GPS position: $e');
+        _sendLocationToServer(_barberLocation);
       }
 
       _positionSubscription = Geolocator.getPositionStream(
@@ -90,8 +143,7 @@ class _BarberActiveOrderScreenState
           distanceFilter: 10,
         ),
       ).listen((Position position) {
-        // Hanya kirim GPS jika tidak sedang dalam mode simulasi dan status 'on_the_way'
-        if (!_isSimulating && _status == 'on_the_way') {
+        if (!_isSimulating) {
           _onBarberMoved(LatLng(position.latitude, position.longitude));
         }
       });
@@ -101,7 +153,7 @@ class _BarberActiveOrderScreenState
   }
 
   void _onBarberMoved(LatLng newLocation) {
-    if (!mounted || _status != 'on_the_way') return;
+    if (!mounted || _isSimulating) return;
 
     final dist = const Distance().as(
       LengthUnit.Meter,
@@ -208,19 +260,22 @@ class _BarberActiveOrderScreenState
 
   void _resetSimulation() {
     _simulationTimer?.cancel();
+    final startLoc = _fullRouteCoordinates.isNotEmpty
+        ? _fullRouteCoordinates.first
+        : _cukonPhysicalShopLocation;
     setState(() {
       _isSimulating = false;
       _simulationIndex = 0;
-      _barberLocation = _cukonPhysicalShopLocation;
+      _barberLocation = startLoc;
       if (_fullRouteCoordinates.isNotEmpty) {
         _routePoints = List<LatLng>.from(_fullRouteCoordinates);
       }
     });
     _fitCameraBounds(force: true);
-    _sendLocationToServer(_cukonPhysicalShopLocation);
+    _sendLocationToServer(startLoc);
     CukonNotification.showSuccess(
       context,
-      message: 'Simulasi di-reset ke Ruko CUKON Panjalu.',
+      message: 'Simulasi rute berhasil di-reset ke titik awal.',
     );
   }
 

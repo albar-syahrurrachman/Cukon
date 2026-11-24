@@ -45,7 +45,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   bool _pollError = false;
   bool _isFetchingOrder = false;
   bool _hasLoadedOrder = false;
-  LatLng _customerLocation = const LatLng(-7.327, 108.353);
+  LatLng _customerLocation = _cukonPhysicalShopLocation;
   LatLng? _barberLocation;
   List<LatLng> _routePoints = [];
   bool _isFetchingRoute = false;
@@ -115,8 +115,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
         order['address_lng'],
       );
       LatLng? barberLocation =
-          _parseLocation(barber?['last_lat'], barber?['last_lng']) ??
-          _parseLocation(order['barber_lat'], order['barber_lng']);
+          _parseLocation(order['barber_lat'], order['barber_lng']) ??
+          _parseLocation(barber?['last_lat'], barber?['last_lng']);
       final nextStatus = order['status'] as String?;
       final nextBarberName = barber?['name'] as String?;
       final nextBarberPhone = barber?['phone'] as String?;
