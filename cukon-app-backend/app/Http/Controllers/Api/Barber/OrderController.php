@@ -95,7 +95,7 @@ class OrderController extends Controller
     public function updateStatus(int $orderId, Request $request): JsonResponse
     {
         $rules = [
-            'status' => 'required|in:on_the_way,in_progress,completed',
+            'status' => 'required|in:on_the_way,arrived,in_progress,completed',
         ];
 
         if ($request->input('status') === 'on_the_way') {
@@ -108,6 +108,16 @@ class OrderController extends Controller
         ];
 
         $request->validate($rules, $messages);
+
+        try {
+            static $orderStatusColumnEnsured = false;
+            if (!$orderStatusColumnEnsured) {
+                \Illuminate\Support\Facades\DB::statement("ALTER TABLE orders MODIFY COLUMN status VARCHAR(32) NOT NULL DEFAULT 'created'");
+                $orderStatusColumnEnsured = true;
+            }
+        } catch (\Throwable) {
+            $orderStatusColumnEnsured = true;
+        }
 
         $order = Order::with(['items', 'barber', 'barber.barberProfile'])->findOrFail($orderId);
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -682,7 +683,14 @@ class _BarberActiveOrderScreenState
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _error = e.toString());
+        String msg = e.toString();
+        if (e is DioException) {
+          final resData = e.response?.data;
+          if (resData is Map && resData['message'] != null) {
+            msg = resData['message'].toString();
+          }
+        }
+        setState(() => _error = msg);
         CukonNotification.showError(context, message: _error);
       }
     } finally {

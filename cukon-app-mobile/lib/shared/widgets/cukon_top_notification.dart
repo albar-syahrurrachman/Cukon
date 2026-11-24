@@ -49,7 +49,7 @@ class CukonNotification {
 
     final normalizedMessage = trimmedMessage.toLowerCase();
     final isConnectionError = RegExp(
-      r'dioexception|socketexception|failed host lookup|'
+      r'dioexception\s*\[connection|socketexception|failed host lookup|'
       r'network|connection (?:error|failed|timed out|refused|reset)|'
       r'timed out|timeout|no internet|internet connection',
     ).hasMatch(normalizedMessage);
