@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -446,6 +447,11 @@ class _CustomerOrderHistoryScreenState
     final barberInitial = hasAssignedBarber
         ? barberName.trim().substring(0, 1).toUpperCase()
         : '';
+    final barberPhoto = (barber is Map)
+        ? (barber['photo_url']?.toString() ??
+            barber['profile_photo_url']?.toString() ??
+            barber['avatar_url']?.toString())
+        : null;
 
     return InkWell(
       onTap: () => Navigator.pushNamed(
@@ -559,12 +565,45 @@ class _CustomerOrderHistoryScreenState
                               size: 16,
                               color: AppColors.gray500,
                             )
-                          : Text(
-                              barberInitial,
-                              style: const TextStyle(
-                                color: AppColors.gold700,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
+                          : ClipOval(
+                              child: SizedBox(
+                                width: 38,
+                                height: 38,
+                                child: (barberPhoto != null && barberPhoto.trim().isNotEmpty)
+                                    ? CachedNetworkImage(
+                                        imageUrl: barberPhoto.trim(),
+                                        fit: BoxFit.cover,
+                                        placeholder: (_, _) => Center(
+                                          child: Text(
+                                            barberInitial,
+                                            style: const TextStyle(
+                                              color: AppColors.gold700,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                        errorWidget: (_, _, _) => Center(
+                                          child: Text(
+                                            barberInitial,
+                                            style: const TextStyle(
+                                              color: AppColors.gold700,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    : Center(
+                                        child: Text(
+                                          barberInitial,
+                                          style: const TextStyle(
+                                            color: AppColors.gold700,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
                               ),
                             ),
                     ),

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,10 @@ class BarberAccountInfoScreen extends ConsumerWidget {
         ? '-'
         : '#${id.padLeft(7, '0')}';
     final registeredAt = _formatRegistrationDate(user?['created_at']);
+    final photoUrl = user?['photo_url']?.toString() ??
+        user?['profile_photo_url']?.toString() ??
+        user?['avatar_url']?.toString() ??
+        '';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -60,7 +65,7 @@ class BarberAccountInfoScreen extends ConsumerWidget {
             _AccountCard(
               child: Row(
                 children: [
-                  _BarberAvatar(name: displayName, size: 52),
+                  _BarberAvatar(name: displayName, size: 52, photoUrl: photoUrl),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -208,10 +213,15 @@ class _AccountCard extends StatelessWidget {
 }
 
 class _BarberAvatar extends StatelessWidget {
-  const _BarberAvatar({required this.name, required this.size});
+  const _BarberAvatar({
+    required this.name,
+    required this.size,
+    this.photoUrl,
+  });
 
   final String name;
   final double size;
+  final String? photoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +229,14 @@ class _BarberAvatar extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: _initialsAvatar(name),
+        child: (photoUrl != null && photoUrl!.trim().isNotEmpty)
+            ? CachedNetworkImage(
+                imageUrl: photoUrl!,
+                fit: BoxFit.cover,
+                placeholder: (_, _) => _initialsAvatar(name),
+                errorWidget: (_, _, _) => _initialsAvatar(name),
+              )
+            : _initialsAvatar(name),
       ),
     );
   }

@@ -194,4 +194,32 @@ class BarberRepository {
       message: data['message'] ?? 'Gagal mengambil ulasan barber.',
     );
   }
+
+  Future<Map<String, dynamic>> updateProfilePhoto({
+    required String photoPath,
+  }) async {
+    final filename = photoPath.split(RegExp(r'[/\\]')).last;
+    final formData = FormData.fromMap({
+      'photo': await MultipartFile.fromFile(photoPath, filename: filename),
+    });
+
+    final response = await _client.dio.post(
+      ApiEndpoints.barberProfilePhoto,
+      data: formData,
+      options: Options(contentType: Headers.multipartFormDataContentType),
+    );
+
+    final responseData = response.data;
+    if (responseData is! Map || responseData['success'] != true) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        message: responseData is Map
+            ? responseData['message']?.toString() ??
+                'Gagal mengunggah foto profil.'
+            : 'Respons server tidak valid.',
+      );
+    }
+
+    return Map<String, dynamic>.from(responseData);
+  }
 }

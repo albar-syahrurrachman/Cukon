@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -37,6 +38,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
   String _status = 'searching';
   String? _barberName;
   String? _barberPhone;
+  String? _barberPhoto;
   String? _serviceName;
   int? _estimatedArrivalMinutes;
   String? _customerAddress;
@@ -120,6 +122,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
       final nextStatus = order['status'] as String?;
       final nextBarberName = barber?['name'] as String?;
       final nextBarberPhone = barber?['phone'] as String?;
+      final nextBarberPhoto = barber?['photo_url']?.toString() ??
+          barber?['profile_photo_url']?.toString() ??
+          barber?['avatar_url']?.toString();
       final nextAddress = order['address_detail'] as String?;
 
       String? nextServiceName;
@@ -177,6 +182,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
           }
           if (nextBarberPhone != null && nextBarberPhone.isNotEmpty) {
             _barberPhone = nextBarberPhone;
+        _barberPhoto = nextBarberPhoto;
           }
           if (nextServiceName != null && nextServiceName.isNotEmpty) {
             _serviceName = nextServiceName;
@@ -649,10 +655,19 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
-                                    LucideIcons.user,
-                                    size: 16,
-                                    color: AppColors.gold500,
+                                  ClipOval(
+                                    child: SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: (_barberPhoto != null && _barberPhoto!.trim().isNotEmpty)
+                                          ? CachedNetworkImage(
+                                              imageUrl: _barberPhoto!.trim(),
+                                              fit: BoxFit.cover,
+                                              placeholder: (_, _) => _barberInitialWidget(_barberName),
+                                              errorWidget: (_, _, _) => _barberInitialWidget(_barberName),
+                                            )
+                                          : _barberInitialWidget(_barberName),
+                                    ),
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
@@ -1381,4 +1396,22 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
     );
   }
 
+
+  Widget _barberInitialWidget(String? name) {
+    final initial = (name != null && name.trim().isNotEmpty)
+        ? name.trim().substring(0, 1).toUpperCase()
+        : 'B';
+    return Container(
+      color: AppColors.gold200,
+      alignment: Alignment.center,
+      child: Text(
+        initial,
+        style: TextStyle(
+          color: AppColors.gold700,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
 }

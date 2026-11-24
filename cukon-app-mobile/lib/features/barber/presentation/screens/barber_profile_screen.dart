@@ -1,10 +1,16 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/cukon_top_notification.dart';
 import '../../../auth/domain/auth_state.dart';
 import '../../../auth/presentation/auth_provider.dart';
 import '../../../auth/presentation/screens/terms_conditions_screen.dart';
@@ -14,14 +20,206 @@ import '../barber_dispatch_provider.dart';
 import 'barber_account_info_screen.dart';
 import 'barber_support_screen.dart';
 
-class BarberProfileScreen extends ConsumerWidget {
+class BarberProfileScreen extends ConsumerStatefulWidget {
   const BarberProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BarberProfileScreen> createState() =>
+      _BarberProfileScreenState();
+}
+
+class _BarberProfileScreenState extends ConsumerState<BarberProfileScreen> {
+  bool _isUploadingPhoto = false;
+  int _photoCacheBuster = DateTime.now().millisecondsSinceEpoch;
+  Map<String, dynamic> _profileOverrides = const {};
+
+  void _advancePhotoCacheBuster() {
+    setState(() {
+      _photoCacheBuster = DateTime.now().millisecondsSinceEpoch;
+    });
+  }
+
+  void _showPhotoMessage(String message, {bool isError = false}) {
+    if (!mounted) return;
+    if (isError) {
+      CukonNotification.showError(context, message: message);
+    } else {
+      CukonNotification.showSuccess(context, message: message);
+    }
+  }
+
+  Future<void> _pickAndUploadPhoto(
+    Map<String, dynamic>? user, {
+    required ImageSource source,
+  }) async {
+    if (_isUploadingPhoto) return;
+
+    String? croppedImagePath;
+    String? compressedImagePath;
+
+    try {
+      final image = await ImagePicker().pickImage(source: source);
+      if (image == null || !mounted) return;
+
+      final croppedImage = await ImageCropper().cropImage(
+        sourcePath: image.path,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Sesuaikan Foto Barber',
+            toolbarColor: AppColors.gold500,
+            toolbarWidgetColor: AppColors.white,
+            lockAspectRatio: true,
+            aspectRatioPresets: [CropAspectRatioPreset.square],
+          ),
+        ],
+      );
+      if (croppedImage == null || !mounted) return;
+
+      croppedImagePath = croppedImage.path;
+      compressedImagePath = '${croppedImage.path}_compressed.jpg';
+      final compressedImage = await FlutterImageCompress.compressAndGetFile(
+        croppedImage.path,
+        compressedImagePath,
+        minWidth: 1024,
+        minHeight: 1024,
+        quality: 80,
+        format: CompressFormat.jpeg,
+      );
+      if (compressedImage == null) {
+        throw StateError('Gagal mengompres foto profil.');
+      }
+      compressedImagePath = compressedImage.path;
+
+      setState(() => _isUploadingPhoto = true);
+      final response = await ref
+          .read(barberRepositoryProvider)
+          .updateProfilePhoto(photoPath: compressedImage.path);
+      if (!mounted) return;
+
+      setState(() => _isUploadingPhoto = false);
+      if (response['success'] != true) {
+        _showPhotoMessage(
+          response['message']?.toString() ?? 'Gagal mengunggah foto profil.',
+          isError: true,
+        );
+        return;
+      }
+
+      final updatedData = Map<String, dynamic>.from(response['data'] as Map);
+      final photoUrl = updatedData['photo_url'] ?? response['photo_url'];
+      if (photoUrl == null || photoUrl.toString().trim().isEmpty) {
+        _showPhotoMessage('Foto terunggah namun URL foto tidak valid.');
+        return;
+      }
+
+      final updatedUser = {
+        ...?user,
+        ...updatedData,
+        'photo_url': photoUrl.toString(),
+      };
+      await ref.read(authProvider.notifier).updateUser(updatedUser);
+      await CachedNetworkImage.evictFromCache(photoUrl.toString());
+      PaintingBinding.instance.imageCache.clear();
+      if (!mounted) return;
+      setState(() {
+        _profileOverrides = {..._profileOverrides, ...updatedUser};
+        _advancePhotoCacheBuster();
+      });
+      _showPhotoMessage('Foto profil barber berhasil diperbarui.');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isUploadingPhoto = false);
+      _showPhotoMessage(
+        'Gagal memilih atau mengunggah foto: $error',
+        isError: true,
+      );
+    } finally {
+      for (final path in [croppedImagePath, compressedImagePath]) {
+        if (path == null) continue;
+        try {
+          final file = File(path);
+          if (file.existsSync()) file.deleteSync();
+        } catch (_) {}
+      }
+    }
+  }
+
+  void _showPhotoSourcePicker(Map<String, dynamic>? user) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (bottomSheetContext) => Container(
+        decoration: const BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 20),
+                decoration: BoxDecoration(
+                  color: AppColors.gray200,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const Text(
+              'Foto Profil Barber',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.gray900,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Gunakan foto resmi & rapi agar pelanggan dan admin dapat mengenali Anda.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.gray500,
+              ),
+            ),
+            const SizedBox(height: 24),
+            _PhotoOptionTile(
+              icon: LucideIcons.camera,
+              title: 'Ambil Foto dari Kamera',
+              subtitle: 'Buka kamera langsung untuk foto selfie baru',
+              onTap: () {
+                Navigator.of(bottomSheetContext).pop();
+                _pickAndUploadPhoto(user, source: ImageSource.camera);
+              },
+            ),
+            const SizedBox(height: 12),
+            _PhotoOptionTile(
+              icon: LucideIcons.image,
+              title: 'Pilih dari Galeri',
+              subtitle: 'Pilih file foto yang sudah tersimpan di perangkat',
+              onTap: () {
+                Navigator.of(bottomSheetContext).pop();
+                _pickAndUploadPhoto(user, source: ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final isOnline = ref.watch(barberDispatchProvider).isOnline;
-    final user = authState is AuthSuccess ? authState.user : null;
+    final rawUser = authState is AuthSuccess ? authState.user : null;
+    final user = rawUser != null ? {...rawUser, ..._profileOverrides} : null;
     final name = user?['name'] as String? ?? 'Pegawai Barber';
     final phone = user?['phone'] as String? ?? '';
     final displayPhone = phone.startsWith('+62')
@@ -30,6 +228,7 @@ class BarberProfileScreen extends ConsumerWidget {
         ? '0${phone.substring(2)}'
         : phone;
     final photoUrl =
+        user?['photo_url']?.toString() ??
         user?['profile_photo_url']?.toString() ??
         user?['avatar_url']?.toString() ??
         '';
@@ -105,18 +304,91 @@ class BarberProfileScreen extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          ClipOval(
-                            child: SizedBox(
-                              width: 60,
-                              height: 60,
-                              child: photoUrl.isNotEmpty
-                                  ? Image.network(
-                                      photoUrl,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) =>
-                                          _profileInitial(name, fontSize: 24),
-                                    )
-                                  : _profileInitial(name, fontSize: 24),
+                          GestureDetector(
+                            onTap: _isUploadingPhoto
+                                ? null
+                                : () => _showPhotoSourcePicker(user),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  width: 64,
+                                  height: 64,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.gold300,
+                                      width: 2,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.charcoal950.withValues(
+                                          alpha: 0.1,
+                                        ),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: ClipOval(
+                                    child: photoUrl.isNotEmpty
+                                        ? CachedNetworkImage(
+                                            imageUrl: photoUrl,
+                                            cacheKey:
+                                                '$photoUrl-$_photoCacheBuster',
+                                            fit: BoxFit.cover,
+                                            placeholder: (_, _) =>
+                                                _profileInitial(name, fontSize: 22),
+                                            errorWidget: (_, _, _) =>
+                                                _profileInitial(name, fontSize: 22),
+                                          )
+                                        : _profileInitial(name, fontSize: 22),
+                                  ),
+                                ),
+                                Positioned(
+                                  right: -2,
+                                  bottom: -2,
+                                  child: Container(
+                                    width: 26,
+                                    height: 26,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.white,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: AppColors.gold300,
+                                        width: 1.5,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.15,
+                                          ),
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: _isUploadingPhoto
+                                        ? const SizedBox(
+                                            width: 14,
+                                            height: 14,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                AppColors.gold500,
+                                              ),
+                                            ),
+                                          )
+                                        : const Icon(
+                                            LucideIcons.camera,
+                                            size: 13,
+                                            color: AppColors.gold700,
+                                          ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -510,7 +782,7 @@ class BarberProfileScreen extends ConsumerWidget {
                       child: SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed: () => _confirmLogout(context, ref),
+                          onPressed: () => _confirmLogout(context),
                           icon: const Icon(LucideIcons.logOut, size: 16),
                           label: const Text('Keluar'),
                           style: OutlinedButton.styleFrom(
@@ -554,7 +826,7 @@ class BarberProfileScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmLogout(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -582,5 +854,79 @@ class BarberProfileScreen extends ConsumerWidget {
     if (confirmed == true) {
       await ref.read(authProvider.notifier).logout();
     }
+  }
+}
+
+
+class _PhotoOptionTile extends StatelessWidget {
+  const _PhotoOptionTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.gray50,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.gold100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: AppColors.gold700, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.gray900,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.gray500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                LucideIcons.chevronRight,
+                size: 18,
+                color: AppColors.gray400,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -33,6 +33,7 @@ class ApiEndpoints {
   static const String barberUpdateStatus = '/barber/orders';
   static const String barberAvailability = '/barber/availability';
   static const String barberProfile = '/barber/profile';
+  static const String barberProfilePhoto = '/barber/profile/photo';
   static const String cancelCustomerOrder = '/customer/orders';
   static const String cancelBarberOrder = '/barber/orders';
   static const String customerProfile = '/customer/profile';

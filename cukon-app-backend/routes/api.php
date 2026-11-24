@@ -146,6 +146,9 @@ Route::prefix('v1')->group(function () {
 
         Route::get('wallet', [WalletController::class, 'show']);
         Route::get('profile', [BarberProfileController::class, 'show']);
+        Route::post('profile/photo', [BarberProfileController::class, 'updatePhoto']);
+        Route::post('profile', [BarberProfileController::class, 'update']);
+        Route::put('profile', [BarberProfileController::class, 'update']);
     });
 
     // ── Admin ─────────────────────────────────────────────

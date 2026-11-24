@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,20 +11,22 @@ import 'cukon_top_notification.dart';
 class ReviewBottomSheet extends ConsumerStatefulWidget {
   final int orderId;
   final String? barberName;
+  final String? barberPhoto;
 
-  const ReviewBottomSheet({super.key, required this.orderId, this.barberName});
+  const ReviewBottomSheet({super.key, required this.orderId, this.barberName, this.barberPhoto});
 
   static Future<bool?> show(
     BuildContext context, {
     required int orderId,
     String? barberName,
+    String? barberPhoto,
   }) {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) =>
-          ReviewBottomSheet(orderId: orderId, barberName: barberName),
+          ReviewBottomSheet(orderId: orderId, barberName: barberName, barberPhoto: barberPhoto),
     );
   }
 
@@ -106,6 +109,34 @@ class _ReviewBottomSheetState extends ConsumerState<ReviewBottomSheet> {
               ),
             ),
             const SizedBox(height: 20),
+            if (widget.barberName != null && widget.barberName!.isNotEmpty) ...[
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.gold300, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.charcoal950.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: ClipOval(
+                  child: (widget.barberPhoto != null && widget.barberPhoto!.trim().isNotEmpty)
+                      ? CachedNetworkImage(
+                          imageUrl: widget.barberPhoto!.trim(),
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => _buildInitials(widget.barberName!),
+                          errorWidget: (_, _, _) => _buildInitials(widget.barberName!),
+                        )
+                      : _buildInitials(widget.barberName!),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             const Text(
               'Beri Ulasan Layanan',
               style: TextStyle(
@@ -218,5 +249,23 @@ class _ReviewBottomSheetState extends ConsumerState<ReviewBottomSheet> {
       1 => 'Kecewa',
       _ => '',
     };
+  }
+
+  Widget _buildInitials(String name) {
+    final initials = name.trim().isNotEmpty
+        ? name.trim().split(RegExp(r'\s+')).take(2).map((p) => p[0].toUpperCase()).join()
+        : 'B';
+    return Container(
+      color: AppColors.gold100,
+      alignment: Alignment.center,
+      child: Text(
+        initials,
+        style: const TextStyle(
+          color: AppColors.gold700,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
   }
 }

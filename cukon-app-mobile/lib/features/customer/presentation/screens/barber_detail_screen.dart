@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -45,18 +46,53 @@ class BarberDetailScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 36,
-                    backgroundColor: AppColors.gold50,
-                    child: Text(
-                      barberProfile.name.isNotEmpty
-                          ? barberProfile.name[0].toUpperCase()
-                          : 'B',
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.gold700,
-                      ),
+                  ClipOval(
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      color: AppColors.gold50,
+                      child: (barberProfile.avatarUrl != null &&
+                              barberProfile.avatarUrl!.trim().isNotEmpty)
+                          ? CachedNetworkImage(
+                              imageUrl: barberProfile.avatarUrl!.trim(),
+                              fit: BoxFit.cover,
+                              placeholder: (_, _) => Center(
+                                child: Text(
+                                  barberProfile.name.isNotEmpty
+                                      ? barberProfile.name[0].toUpperCase()
+                                      : 'B',
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.gold700,
+                                  ),
+                                ),
+                              ),
+                              errorWidget: (_, _, _) => Center(
+                                child: Text(
+                                  barberProfile.name.isNotEmpty
+                                      ? barberProfile.name[0].toUpperCase()
+                                      : 'B',
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.gold700,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Center(
+                              child: Text(
+                                barberProfile.name.isNotEmpty
+                                    ? barberProfile.name[0].toUpperCase()
+                                    : 'B',
+                                style: const TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.gold700,
+                                ),
+                              ),
+                            ),
                     ),
                   ),
                   const SizedBox(height: 12),

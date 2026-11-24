@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -448,7 +449,7 @@ class _CustomerOrderDetailScreenState
     }
   }
 
-  Future<void> _showReview(String barberName) async {
+  Future<void> _showReview(String barberName, {String? barberPhoto}) async {
     final orderId = int.tryParse(
       (_order['id'] ?? _order['order_id']).toString(),
     );
@@ -533,6 +534,10 @@ class _CustomerOrderDetailScreenState
     final initial = barberName.trim().isNotEmpty
         ? barberName.trim().substring(0, 1).toUpperCase()
         : 'B';
+    final photoUrl = barber['photo_url']?.toString() ??
+        barber['profile_photo_url']?.toString() ??
+        barber['avatar_url']?.toString() ??
+        '';
 
     return _sectionCard(
       child: Row(
@@ -542,12 +547,45 @@ class _CustomerOrderDetailScreenState
             radius: 24,
             backgroundColor: hasBarber ? AppColors.gold100 : AppColors.gray100,
             child: hasBarber
-                ? Text(
-                    initial,
-                    style: const TextStyle(
-                      color: AppColors.gold700,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                ? ClipOval(
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: photoUrl.trim().isNotEmpty
+                          ? CachedNetworkImage(
+                              imageUrl: photoUrl.trim(),
+                              fit: BoxFit.cover,
+                              placeholder: (_, _) => Center(
+                                child: Text(
+                                  initial,
+                                  style: const TextStyle(
+                                    color: AppColors.gold700,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              errorWidget: (_, _, _) => Center(
+                                child: Text(
+                                  initial,
+                                  style: const TextStyle(
+                                    color: AppColors.gold700,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Center(
+                              child: Text(
+                                initial,
+                                style: const TextStyle(
+                                  color: AppColors.gold700,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
                     ),
                   )
                 : Icon(
@@ -971,7 +1009,7 @@ class _CustomerOrderDetailScreenState
                 const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => _showReview(barberName),
+                    onPressed: () => _showReview(barberName, barberPhoto: barber['photo_url']?.toString() ?? barber['profile_photo_url']?.toString() ?? barber['avatar_url']?.toString()),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.gold700,
                       side: const BorderSide(color: AppColors.gold300),
