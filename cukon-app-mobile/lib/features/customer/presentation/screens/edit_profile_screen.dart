@@ -1,6 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../barber/presentation/barber_dispatch_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -29,7 +35,213 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   String? _maritalStatus;
   bool _isLoadingProfile = true;
   bool _isSavingProfile = false;
+  bool _isUploadingPhoto = false;
   bool _readyToPop = false;
+  int _photoCacheBuster = DateTime.now().millisecondsSinceEpoch;
+
+  void _advancePhotoCacheBuster() {
+    setState(() {
+      _photoCacheBuster = DateTime.now().millisecondsSinceEpoch;
+    });
+  }
+
+  Future<void> _pickAndUploadPhoto(ImageSource source) async {
+    if (_isUploadingPhoto) return;
+
+    String? croppedImagePath;
+    String? compressedImagePath;
+
+    try {
+      final image = await ImagePicker().pickImage(source: source);
+      if (image == null || !mounted) return;
+
+      final isBarber = (_user['role']?.toString().toLowerCase() == 'barber');
+
+      final croppedImage = await ImageCropper().cropImage(
+        sourcePath: image.path,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: isBarber ? 'Sesuaikan Foto Barber' : 'Sesuaikan Foto Profil',
+            toolbarColor: AppColors.gold500,
+            toolbarWidgetColor: AppColors.white,
+            lockAspectRatio: true,
+            aspectRatioPresets: [CropAspectRatioPreset.square],
+          ),
+        ],
+      );
+      if (croppedImage == null || !mounted) return;
+
+      croppedImagePath = croppedImage.path;
+      compressedImagePath = '${croppedImage.path}_compressed.jpg';
+      final compressedImage = await FlutterImageCompress.compressAndGetFile(
+        croppedImage.path,
+        compressedImagePath,
+        minWidth: 1024,
+        minHeight: 1024,
+        quality: 80,
+        format: CompressFormat.jpeg,
+      );
+      if (compressedImage == null) {
+        throw StateError('Gagal mengompres foto profil.');
+      }
+      compressedImagePath = compressedImage.path;
+
+      setState(() => _isUploadingPhoto = true);
+
+      Map<String, dynamic> response;
+      if (isBarber) {
+        response = await ref.read(barberRepositoryProvider).updateProfilePhoto(
+              photoPath: compressedImage.path,
+            );
+      } else {
+        response = await _profileService.updateProfilePhoto(
+          photoPath: compressedImage.path,
+        );
+      }
+
+      if (!mounted) return;
+      setState(() => _isUploadingPhoto = false);
+
+      if (response['success'] != true) {
+        _showMessage(
+          response['message']?.toString() ?? 'Gagal mengunggah foto profil.',
+          isError: true,
+        );
+        return;
+      }
+
+      final dataMap = response['data'] is Map ? Map<String, dynamic>.from(response['data'] as Map) : <String, dynamic>{};
+      final photoUrl = dataMap['photo_url'] ?? response['photo_url'] ?? dataMap['avatar'];
+      if (photoUrl == null || photoUrl.toString().trim().isEmpty) {
+        _showMessage('Foto terunggah namun URL foto tidak valid.', isError: true);
+        return;
+      }
+
+      final updatedUser = {
+        ..._user,
+        ...dataMap,
+        'photo_url': photoUrl.toString(),
+      };
+
+      await ref.read(authProvider.notifier).updateUser(updatedUser);
+      await CachedNetworkImage.evictFromCache(photoUrl.toString());
+      PaintingBinding.instance.imageCache.clear();
+
+      if (!mounted) return;
+      setState(() {
+        _user = updatedUser;
+        _advancePhotoCacheBuster();
+      });
+
+      _showMessage('Foto profil berhasil diperbarui.');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isUploadingPhoto = false);
+      _showMessage('Gagal memilih atau mengunggah foto: $error', isError: true);
+    } finally {
+      for (final path in [croppedImagePath, compressedImagePath]) {
+        if (path == null) continue;
+        try {
+          final file = File(path);
+          if (file.existsSync()) file.deleteSync();
+        } catch (_) {}
+      }
+    }
+  }
+
+  void _showPhotoSourcePicker() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (bottomSheetContext) => Container(
+        decoration: const BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 20),
+                decoration: BoxDecoration(
+                  color: AppColors.gray200,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const Text(
+              'Ubah Foto Profil',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.gray900,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Pilih sumber foto untuk memperbarui foto profil akun Anda.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.gray500,
+              ),
+            ),
+            const SizedBox(height: 24),
+            _PhotoOptionTile(
+              icon: LucideIcons.camera,
+              title: 'Ambil Foto dari Kamera',
+              subtitle: 'Buka kamera langsung untuk foto selfie baru',
+              onTap: () {
+                Navigator.of(bottomSheetContext).pop();
+                _pickAndUploadPhoto(ImageSource.camera);
+              },
+            ),
+            const SizedBox(height: 12),
+            _PhotoOptionTile(
+              icon: LucideIcons.image,
+              title: 'Pilih dari Galeri',
+              subtitle: 'Pilih file foto yang sudah tersimpan di perangkat',
+              onTap: () {
+                Navigator.of(bottomSheetContext).pop();
+                _pickAndUploadPhoto(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _avatarInitials(String name) {
+    final initials = name.trim().isNotEmpty
+        ? name
+            .trim()
+            .split(RegExp(r'\s+'))
+            .where((part) => part.isNotEmpty)
+            .take(2)
+            .map((part) => part[0].toUpperCase())
+            .join()
+        : 'U';
+    return Container(
+      color: AppColors.gold100,
+      alignment: Alignment.center,
+      child: Text(
+        initials,
+        style: const TextStyle(
+          color: AppColors.gold700,
+          fontSize: 28,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
 
   ProfileService get _profileService =>
       ProfileService(ref.read(dioClientProvider));
@@ -482,6 +694,111 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Avatar & Change Photo Section
+            Center(
+              child: Column(
+                children: [
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: _isUploadingPhoto ? null : _showPhotoSourcePicker,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 88,
+                          height: 88,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.gold300,
+                              width: 2.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.charcoal950.withValues(alpha: 0.1),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ClipOval(
+                            child: (currentUser['photo_url']?.toString().isNotEmpty == true ||
+                                    currentUser['profile_photo_url']?.toString().isNotEmpty == true ||
+                                    currentUser['avatar_url']?.toString().isNotEmpty == true)
+                                ? CachedNetworkImage(
+                                    imageUrl: (currentUser['photo_url'] ??
+                                            currentUser['profile_photo_url'] ??
+                                            currentUser['avatar_url'])
+                                        .toString(),
+                                    cacheKey: '${currentUser['photo_url'] ?? currentUser['profile_photo_url'] ?? currentUser['avatar_url']}-$_photoCacheBuster',
+                                    fit: BoxFit.cover,
+                                    placeholder: (_, _) => _avatarInitials(_nameController.text),
+                                    errorWidget: (_, _, _) => _avatarInitials(_nameController.text),
+                                  )
+                                : _avatarInitials(_nameController.text),
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: AppColors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.gold300,
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.15),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: _isUploadingPhoto
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.gold500,
+                                      ),
+                                    ),
+                                  )
+                                : const Icon(
+                                    LucideIcons.camera,
+                                    size: 14,
+                                    color: AppColors.gold700,
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    onPressed: _isUploadingPhoto ? null : _showPhotoSourcePicker,
+                    icon: const Icon(LucideIcons.camera, size: 14),
+                    label: const Text('Ubah Foto Profil'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.gold700,
+                      visualDensity: VisualDensity.compact,
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+              ),
+            ),
             _groupedCard(
               title: 'Data Pribadi',
               children: [
@@ -908,6 +1225,80 @@ class _ContactChangeDialogContentState
           ),
         ),
       ],
+    );
+  }
+}
+
+
+class _PhotoOptionTile extends StatelessWidget {
+  const _PhotoOptionTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.gray50,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.gold100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: AppColors.gold700, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.gray900,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.gray500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                LucideIcons.chevronRight,
+                size: 18,
+                color: AppColors.gray400,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

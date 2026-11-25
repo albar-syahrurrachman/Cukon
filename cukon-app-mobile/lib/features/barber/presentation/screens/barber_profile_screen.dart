@@ -445,12 +445,18 @@ class _BarberProfileScreenState extends ConsumerState<BarberProfileScreen> {
                           const SizedBox(width: 8),
                           TextButton.icon(
                             onPressed: () => Navigator.of(context)
-                                .push<void>(
-                                  MaterialPageRoute<void>(
+                                .push<dynamic>(
+                                  MaterialPageRoute<dynamic>(
                                     builder: (_) => const EditProfileScreen(),
                                   ),
                                 )
-                                .then((_) {
+                                .then((result) {
+                                  if (result is Map<String, dynamic> && mounted) {
+                                    setState(() {
+                                      _profileOverrides = {..._profileOverrides, ...result};
+                                      _advancePhotoCacheBuster();
+                                    });
+                                  }
                                   ref
                                       .read(authProvider.notifier)
                                       .refreshProfile();

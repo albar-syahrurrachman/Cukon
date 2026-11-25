@@ -57,8 +57,17 @@ class User extends Authenticatable
                 if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
                     return $value;
                 }
+                if (str_starts_with($value, 'uploads/')) {
+                    return url($value);
+                }
 
-                return asset('storage/' . ltrim($value, '/'));
+                $clean = ltrim($value, '/');
+                $basename = basename($clean);
+                if (file_exists(public_path('uploads/profile-photos/' . $basename))) {
+                    return url('uploads/profile-photos/' . $basename);
+                }
+
+                return asset('storage/' . $clean);
             },
         );
     }

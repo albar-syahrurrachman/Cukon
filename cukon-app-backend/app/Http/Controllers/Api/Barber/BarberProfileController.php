@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 class BarberProfileController extends Controller
 {
     public function __construct(
-        private readonly ?HubAuthService $hubAuthService = null,
+        private readonly HubAuthService $hubAuthService,
     ) {}
 
     public function show(Request $request): JsonResponse
@@ -38,45 +38,55 @@ class BarberProfileController extends Controller
         ]);
 
         $user = $request->user();
+        $photoUrl = null;
 
         // 1. Sync to Hub Auth if user has centralized uuid
-        $hubAuthSuccess = false;
-        if (!empty($user->uuid) && $this->hubAuthService !== null) {
+        if (!empty($user->uuid)) {
             try {
-                $result = $this->hubAuthService->updateAvatarInternally($user->uuid, $request->file('photo'));
-                if ($result['success'] && !empty($result['data']['avatar'])) {
-                    $user->photo_url = $result['data']['avatar'];
-                    $user->save();
-                    $hubAuthSuccess = true;
+                $result = $this->hubAuthService->updateAvatar($user->uuid, $request->file('photo'));
+                if (($result['success'] ?? false) && !empty($result['data'])) {
+                    $data = $result['data'];
+                    $photoUrl = $data['avatar']
+                        ?? $data['profile_photo_url']
+                        ?? $data['avatar_url']
+                        ?? $data['photo_url']
+                        ?? null;
                 }
             } catch (\Throwable $e) {
                 Log::warning('HubAuth barber avatar sync failed: ' . $e->getMessage());
             }
         }
 
-        // 2. Fallback to local storage (or if HubAuth is offline/not used)
-        if (!$hubAuthSuccess) {
-            $path = $request->file('photo')->store('profile-photos', 'public');
+        // 2. Direct web upload fallback (guaranteed direct HTTP access without symlinks)
+        if (empty($photoUrl)) {
+            $file = $request->file('photo');
+            $extension = $file->getClientOriginalExtension() ?: 'jpg';
+            $fileName = 'barber_' . $user->id . '_' . time() . '.' . $extension;
+            $uploadDir = public_path('uploads/profile-photos');
+            if (!file_exists($uploadDir)) {
+                @mkdir($uploadDir, 0755, true);
+            }
+            $file->move($uploadDir, $fileName);
+            $photoUrl = url('uploads/profile-photos/' . $fileName);
 
-            // Ensure direct file availability in public/storage for Hostinger shared hosting
             try {
-                $destination = public_path('storage/profile-photos/' . basename($path));
-                if (!file_exists(dirname($destination))) {
-                    @mkdir(dirname($destination), 0755, true);
+                $storageDir = storage_path('app/public/profile-photos');
+                if (!file_exists($storageDir)) {
+                    @mkdir($storageDir, 0755, true);
                 }
-                @copy(storage_path('app/public/' . $path), $destination);
+                @copy($uploadDir . '/' . $fileName, $storageDir . '/' . $fileName);
             } catch (\Throwable) {}
-
-            $user->photo_url = $path;
-            $user->save();
         }
+
+        $user->photo_url = $photoUrl;
+        $user->save();
 
         $freshUser = $user->fresh(['barberProfile']);
 
         return response()->json([
             'success' => true,
             'data' => new UserResource($freshUser),
-            'photo_url' => $freshUser->photo_url,
+            'photo_url' => $photoUrl,
             'message' => 'Foto profil berhasil diperbarui.',
         ]);
     }
