@@ -84,6 +84,12 @@ class _CukonAppState extends ConsumerState<CukonApp>
       );
       unawaited(ref.read(notificationProvider.notifier).fetchNotifications(silent: true));
     };
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (FcmService.hasPendingNotification) {
+        FcmService.triggerPendingNavigation();
+      }
+    });
   }
 
   @override

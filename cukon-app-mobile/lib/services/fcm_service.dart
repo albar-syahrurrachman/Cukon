@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -36,32 +37,60 @@ class FcmService {
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
-  static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
+  static final Int64List _vibrationPattern =
+      Int64List.fromList([0, 300, 200, 300]);
+
+  static final AndroidNotificationChannel _channel = AndroidNotificationChannel(
     'cukon_notifications',
     'Notifikasi CUKON',
     description: 'Pusat notifikasi resmi aplikasi CUKON',
     importance: Importance.max,
     playSound: true,
+    enableVibration: true,
+    vibrationPattern: _vibrationPattern,
+    showBadge: true,
   );
 
   static bool hasPendingNotification = false;
+  static bool _isNavigating = false;
   static void Function(RemoteMessage message)? onForegroundMessage;
 
   static void navigateToNotifications() {
-    final nav = CukonApp.navigatorKey.currentState;
-    if (nav != null && nav.mounted) {
-      nav.pushNamed('/notifications');
-    } else {
-      hasPendingNotification = true;
-    }
+    hasPendingNotification = true;
+    _attemptPendingNavigation();
   }
 
   static void triggerPendingNavigation() {
-    if (!hasPendingNotification) return;
+    _attemptPendingNavigation();
+  }
+
+  static void _attemptPendingNavigation({int attempt = 0}) {
+    if (!hasPendingNotification || _isNavigating) return;
+
     final nav = CukonApp.navigatorKey.currentState;
     if (nav != null && nav.mounted) {
+      _isNavigating = true;
       hasPendingNotification = false;
-      nav.pushNamed('/notifications');
+
+      // Navigasi ke /notifications dengan menjaga root route agar tombol kembali tetap utuh
+      try {
+        nav.pushNamedAndRemoveUntil(
+          '/notifications',
+          (route) => route.isFirst,
+        );
+      } catch (e) {
+        debugPrint('Error navigating to /notifications: $e');
+        nav.pushNamed('/notifications');
+      } finally {
+        Future.delayed(const Duration(milliseconds: 600), () {
+          _isNavigating = false;
+        });
+      }
+    } else if (attempt < 15) {
+      // Retry setiap 200ms hingga 3 detik agar menangkap cold-boot / splash screen lifecycle
+      Future.delayed(const Duration(milliseconds: 200), () {
+        _attemptPendingNavigation(attempt: attempt + 1);
+      });
     }
   }
 
@@ -103,7 +132,7 @@ class FcmService {
         announcement: false,
         badge: true,
         carPlay: false,
-        criticalAlert: false,
+        criticalAlert: true,
         provisional: false,
         sound: true,
       );
@@ -113,7 +142,11 @@ class FcmService {
       // Setup Local Notifications for foreground heads-up display
       const initializationSettingsAndroid =
           AndroidInitializationSettings('@mipmap/ic_launcher');
-      const initializationSettingsDarwin = DarwinInitializationSettings();
+      const initializationSettingsDarwin = DarwinInitializationSettings(
+        requestAlertPermission: true,
+        requestBadgePermission: true,
+        requestSoundPermission: true,
+      );
       const initializationSettings = InitializationSettings(
         android: initializationSettingsAndroid,
         iOS: initializationSettingsDarwin,
@@ -127,11 +160,14 @@ class FcmService {
         },
       );
 
-      // Create Android Notification Channel
-      await _localNotifications
+      // Create Android Notification Channel and request Android 13+ permission
+      final androidImplementation = _localNotifications
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
-          ?.createNotificationChannel(_channel);
+              AndroidFlutterLocalNotificationsPlugin>();
+      if (androidImplementation != null) {
+        await androidImplementation.requestNotificationsPermission();
+        await androidImplementation.createNotificationChannel(_channel);
+      }
 
       // Enable foreground notification presentation options for iOS
       await _messaging.setForegroundNotificationPresentationOptions(
@@ -179,12 +215,23 @@ class FcmService {
                 _channel.name,
                 channelDescription: _channel.description,
                 importance: Importance.max,
-                priority: Priority.high,
+                priority: Priority.max,
                 icon: '@mipmap/ic_launcher',
                 styleInformation: bigTextStyle,
                 tag: notifTag,
+                enableVibration: true,
+                vibrationPattern: _vibrationPattern,
+                playSound: true,
+                channelShowBadge: true,
+                category: AndroidNotificationCategory.message,
+                visibility: NotificationVisibility.public,
+                audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
               ),
-              iOS: const DarwinNotificationDetails(),
+              iOS: const DarwinNotificationDetails(
+                presentAlert: true,
+                presentBadge: true,
+                presentSound: true,
+              ),
             ),
             payload: jsonEncode(message.data),
           );
@@ -201,14 +248,14 @@ class FcmService {
       final initialMessage = await _messaging.getInitialMessage();
       if (initialMessage != null) {
         debugPrint('FCM getInitialMessage: ${initialMessage.messageId}');
-        hasPendingNotification = true;
+        navigateToNotifications();
       }
 
       final localLaunchDetails =
           await _localNotifications.getNotificationAppLaunchDetails();
       if (localLaunchDetails?.didNotificationLaunchApp ?? false) {
         debugPrint('LocalNotification didNotificationLaunchApp: true');
-        hasPendingNotification = true;
+        navigateToNotifications();
       }
 
       // Get FCM Token and sync with backend
