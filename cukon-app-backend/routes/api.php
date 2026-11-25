@@ -58,6 +58,9 @@ Route::prefix('v1')->group(function () {
     // ── Universal FCM Token Registration (Any Authenticated User) ──
     Route::middleware('auth:sanctum')->post('fcm-token', function (\Illuminate\Http\Request $request) {
         $request->validate(['fcm_token' => 'required|string']);
+        \App\Models\User::where('fcm_token', $request->fcm_token)
+            ->where('id', '!=', auth()->id())
+            ->update(['fcm_token' => null]);
         \App\Models\User::where('id', auth()->id())->update(['fcm_token' => $request->fcm_token]);
         \Illuminate\Support\Facades\Log::info("FCM token registered for User #" . auth()->id() . " (" . (auth()->user()?->role ?? 'unknown') . ")");
         return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);
@@ -112,6 +115,9 @@ Route::prefix('v1')->group(function () {
         Route::post('profile/phone/confirm', [ProfileController::class, 'confirmPhoneChange']);
         Route::post('fcm-token', function (\Illuminate\Http\Request $request) {
             $request->validate(['fcm_token' => 'required|string']);
+            \App\Models\User::where('fcm_token', $request->fcm_token)
+                ->where('id', '!=', auth()->id())
+                ->update(['fcm_token' => null]);
             \App\Models\User::where('id', auth()->id())->update(['fcm_token' => $request->fcm_token]);
             \Illuminate\Support\Facades\Log::info("FCM token registered for Customer #" . auth()->id());
             return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);
@@ -125,6 +131,9 @@ Route::prefix('v1')->group(function () {
     Route::prefix('barber')->middleware(['auth:sanctum', 'role:barber'])->group(function () {
         Route::post('fcm-token', function (\Illuminate\Http\Request $request) {
             $request->validate(['fcm_token' => 'required|string']);
+            \App\Models\User::where('fcm_token', $request->fcm_token)
+                ->where('id', '!=', auth()->id())
+                ->update(['fcm_token' => null]);
             \App\Models\User::where('id', auth()->id())->update(['fcm_token' => $request->fcm_token]);
             \Illuminate\Support\Facades\Log::info("FCM token registered for Barber #" . auth()->id());
             return response()->json(['success' => true, 'message' => 'FCM token berhasil diperbarui']);

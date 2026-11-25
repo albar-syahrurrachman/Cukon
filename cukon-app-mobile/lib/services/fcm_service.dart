@@ -189,12 +189,25 @@ class FcmService {
           final titleText = notification.title ?? 'CUKON';
           final bodyText = notification.body ?? '';
 
-          // Ekstrak order ID untuk replacement tag agar notifikasi tidak menumpuk di status bar
+          // Ekstrak order_id atau notification_id untuk replacement tag agar notifikasi tidak dobel/menumpuk
           final orderMatch = RegExp(r'#(\d+)').firstMatch('$titleText $bodyText');
           final orderIdStr = message.data['order_id']?.toString() ?? orderMatch?.group(1);
           final orderIdInt = orderIdStr != null ? int.tryParse(orderIdStr) : null;
-          final notifId = orderIdInt != null ? (orderIdInt % 100000) : notification.hashCode;
-          final notifTag = orderIdInt != null ? 'order_$orderIdInt' : null;
+          final broadcastIdStr = message.data['notification_id']?.toString();
+          final broadcastIdInt = broadcastIdStr != null ? int.tryParse(broadcastIdStr) : null;
+
+          final int notifId;
+          final String? notifTag;
+          if (orderIdInt != null) {
+            notifId = orderIdInt % 100000;
+            notifTag = 'order_$orderIdInt';
+          } else if (broadcastIdInt != null) {
+            notifId = 100000 + (broadcastIdInt % 100000);
+            notifTag = 'notif_$broadcastIdInt';
+          } else {
+            notifId = (titleText.hashCode ^ bodyText.hashCode) & 0x7FFFFFFF;
+            notifTag = 'msg_$notifId';
+          }
 
           final bigTextStyle = BigTextStyleInformation(
             bodyText,

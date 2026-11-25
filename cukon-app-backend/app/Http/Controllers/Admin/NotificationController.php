@@ -104,7 +104,8 @@ class NotificationController extends Controller
         $fcmUsers = (clone $usersQuery)
             ->whereNotNull('fcm_token')
             ->where('fcm_token', '!=', '')
-            ->get();
+            ->get()
+            ->unique('fcm_token');
 
         $notification = PushNotification::create([
             'title' => $validated['title'],

@@ -125,6 +125,7 @@ class FirebaseService
         if (!$orderId && preg_match('/#(\d+)/', $title . ' ' . $body, $m)) {
             $orderId = (int) $m[1];
         }
+        $notifId = $data['notification_id'] ?? null;
 
         $androidNotification = [
             'channel_id' => 'cukon_notifications',
@@ -136,6 +137,9 @@ class FirebaseService
         if ($orderId) {
             $normalizedOrderId = (int) $orderId;
             $androidNotification['tag'] = "order_{$normalizedOrderId}";
+        } elseif ($notifId) {
+            $normalizedNotifId = (int) $notifId;
+            $androidNotification['tag'] = "notif_{$normalizedNotifId}";
         }
 
         try {
