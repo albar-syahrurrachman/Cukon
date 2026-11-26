@@ -38,6 +38,10 @@ class User extends Authenticatable
         'otp_verified_at',
     ];
 
+    protected $appends = [
+        'photo_url',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -69,6 +73,7 @@ class User extends Authenticatable
 
                 return asset('storage/' . $clean);
             },
+            set: fn ($value) => $value,
         );
     }
 

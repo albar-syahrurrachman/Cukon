@@ -152,8 +152,9 @@ class HubAuthService
             $attributes[$field] = $value;
         }
 
+        // Never overwrite a barber's locally uploaded photo from Hub Auth sync
         $avatar = $payload['avatar'] ?? null;
-        if (is_string($avatar) && trim($avatar) !== '' && mb_strlen(trim($avatar)) <= 255) {
+        if ($user->role !== 'barber' && is_string($avatar) && trim($avatar) !== '' && mb_strlen(trim($avatar)) <= 255) {
             $attributes['photo_url'] = trim($avatar);
         }
 

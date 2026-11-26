@@ -33,6 +33,14 @@ class _BarberProfileScreenState extends ConsumerState<BarberProfileScreen> {
   int _photoCacheBuster = DateTime.now().millisecondsSinceEpoch;
   Map<String, dynamic> _profileOverrides = const {};
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(authProvider.notifier).fetchProfile();
+    });
+  }
+
   void _advancePhotoCacheBuster() {
     setState(() {
       _photoCacheBuster = DateTime.now().millisecondsSinceEpoch;

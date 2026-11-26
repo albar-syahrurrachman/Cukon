@@ -105,11 +105,16 @@ class AuthNotifier extends Notifier<AuthState> {
     final currentState = state;
     if (currentState is! AuthSuccess) return false;
 
+    final role = currentState.user['role']?.toString().toLowerCase();
+    if (role == 'barber') {
+      return masterRefreshed;
+    }
+
     try {
       final profileService = ProfileService(_dioClient);
       final updatedUser = Map<String, dynamic>.from(currentState.user);
 
-      final cukonResponse = await profileService.getCukonProfile();
+      final cukonResponse = await profileService.getCukonProfile(role: role);
       if (state is! AuthSuccess) return false;
       final cukonData = cukonResponse['data'];
       if (cukonResponse['success'] == true && cukonData is Map) {
@@ -141,7 +146,8 @@ class AuthNotifier extends Notifier<AuthState> {
     if (currentState is! AuthSuccess) return false;
 
     try {
-      final response = await ProfileService(_dioClient).getProfile();
+      final role = currentState.user['role']?.toString().toLowerCase();
+      final response = await ProfileService(_dioClient).getProfile(role: role);
       final latestState = state;
       if (latestState is! AuthSuccess ||
           latestState.token != currentState.token ||
@@ -153,9 +159,20 @@ class AuthNotifier extends Notifier<AuthState> {
       if (data is! Map) return false;
 
       final profile = _flattenProfileData(Map<String, dynamic>.from(data));
+      final canonicalFields = _canonicalMasterFields(profile);
+
+      // Preserve existing photo_url if the incoming profile photo is null, empty or missing
+      final existingPhoto = currentState.user['photo_url']?.toString();
+      final incomingPhoto = canonicalFields['photo_url']?.toString() ?? profile['photo_url']?.toString();
+      if ((incomingPhoto == null || incomingPhoto.trim().isEmpty || incomingPhoto == 'null') &&
+          (existingPhoto != null && existingPhoto.trim().isNotEmpty && existingPhoto != 'null')) {
+        canonicalFields['photo_url'] = existingPhoto;
+        profile['photo_url'] = existingPhoto;
+      }
+
       final updatedUser = Map<String, dynamic>.from(currentState.user)
         ..addAll(profile)
-        ..addAll(_canonicalMasterFields(profile));
+        ..addAll(canonicalFields);
 
       await _dioClient.saveUserData(updatedUser);
       final stateAfterSave = state;

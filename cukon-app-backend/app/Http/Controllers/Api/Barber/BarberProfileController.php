@@ -38,48 +38,46 @@ class BarberProfileController extends Controller
         ]);
 
         $user = $request->user();
-        $photoUrl = null;
 
-        // 1. Sync to Hub Auth if user has centralized uuid
+        // 1. Always save directly to public web directory (guaranteed permanent HTTP access & zero symlink dependency)
+        $file = $request->file('photo');
+        $extension = $file->getClientOriginalExtension() ?: 'jpg';
+        $fileName = 'barber_' . $user->id . '_' . time() . '.' . $extension;
+        $uploadDir = public_path('uploads/profile-photos');
+        if (!file_exists($uploadDir)) {
+            @mkdir($uploadDir, 0755, true);
+        }
+        $file->move($uploadDir, $fileName);
+        $photoUrl = url('uploads/profile-photos/' . $fileName);
+
+        // Also mirror to storage for redundancy
+        try {
+            $storageDir = storage_path('app/public/profile-photos');
+            if (!file_exists($storageDir)) {
+                @mkdir($storageDir, 0755, true);
+            }
+            @copy($uploadDir . '/' . $fileName, $storageDir . '/' . $fileName);
+        } catch (\Throwable) {}
+
+        // Persist immediately to Cukon database
+        $user->photo_url = $photoUrl;
+        $user->save();
+
+        // 2. Secondary background sync to Hub Auth if user has centralized uuid
         if (!empty($user->uuid)) {
             try {
-                $result = $this->hubAuthService->updateAvatar($user->uuid, $request->file('photo'));
-                if (($result['success'] ?? false) && !empty($result['data'])) {
-                    $data = $result['data'];
-                    $photoUrl = $data['avatar']
-                        ?? $data['profile_photo_url']
-                        ?? $data['avatar_url']
-                        ?? $data['photo_url']
-                        ?? null;
-                }
+                $savedFileForHub = new \Illuminate\Http\UploadedFile(
+                    $uploadDir . '/' . $fileName,
+                    $fileName,
+                    mime_content_type($uploadDir . '/' . $fileName) ?: 'image/jpeg',
+                    null,
+                    true
+                );
+                $this->hubAuthService->updateAvatar($user->uuid, $savedFileForHub);
             } catch (\Throwable $e) {
                 Log::warning('HubAuth barber avatar sync failed: ' . $e->getMessage());
             }
         }
-
-        // 2. Direct web upload fallback (guaranteed direct HTTP access without symlinks)
-        if (empty($photoUrl)) {
-            $file = $request->file('photo');
-            $extension = $file->getClientOriginalExtension() ?: 'jpg';
-            $fileName = 'barber_' . $user->id . '_' . time() . '.' . $extension;
-            $uploadDir = public_path('uploads/profile-photos');
-            if (!file_exists($uploadDir)) {
-                @mkdir($uploadDir, 0755, true);
-            }
-            $file->move($uploadDir, $fileName);
-            $photoUrl = url('uploads/profile-photos/' . $fileName);
-
-            try {
-                $storageDir = storage_path('app/public/profile-photos');
-                if (!file_exists($storageDir)) {
-                    @mkdir($storageDir, 0755, true);
-                }
-                @copy($uploadDir . '/' . $fileName, $storageDir . '/' . $fileName);
-            } catch (\Throwable) {}
-        }
-
-        $user->photo_url = $photoUrl;
-        $user->save();
 
         $freshUser = $user->fresh(['barberProfile']);
 

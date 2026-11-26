@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\WhatsAppProviderInterface;
+use App\Http\Resources\UserResource;
 use App\Models\CustomerProfile;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
@@ -153,7 +154,7 @@ class AuthService
                 if (! empty($hubUser['name'])) {
                     $user->name = $hubUser['name'];
                 }
-                if (! empty($hubUser['avatar'])) {
+                if (! empty($hubUser['avatar']) && $user->role !== 'barber') {
                     $user->photo_url = $hubUser['avatar'];
                 }
 
@@ -240,7 +241,7 @@ class AuthService
             if (! empty($hubUser['phone'])) {
                 $user->phone = $hubUser['phone'];
             }
-            if (! empty($hubUser['avatar'])) {
+            if (! empty($hubUser['avatar']) && $user->role !== 'barber') {
                 $user->photo_url = $hubUser['avatar'];
             }
             $user->save();
@@ -356,9 +357,11 @@ class AuthService
 
         $token = $user->createToken($tokenName)->plainTextToken;
 
+        $freshUser = $user->fresh(['customerProfile', 'barberProfile']);
+
         return [
             'token' => $token,
-            'user' => $user->fresh(['customerProfile', 'barberProfile']),
+            'user' => (new UserResource($freshUser))->resolve(),
         ];
     }
 }

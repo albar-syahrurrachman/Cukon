@@ -11,19 +11,31 @@ class ProfileService {
 
   ProfileService(this._client);
 
-  Future<Map<String, dynamic>> getProfile() {
-    return _send(getProfileResponse);
+  Future<Map<String, dynamic>> getProfile({String? role}) {
+    return _send(() => getProfileResponse(role: role));
   }
 
-  Future<Response<dynamic>> getProfileResponse() {
+  Future<Response<dynamic>> getProfileResponse({String? role}) async {
+    final effectiveRole =
+        role ?? (await _client.getUserData())?['role']?.toString();
+    final endpoint = effectiveRole == 'barber'
+        ? ApiEndpoints.barberProfile
+        : ApiEndpoints.customerProfile;
     return _client.dio.get(
-      ApiEndpoints.customerProfile,
+      endpoint,
       options: Options(extra: {'invalidateSessionOn401': true}),
     );
   }
 
-  Future<Map<String, dynamic>> getCukonProfile() {
-    return _send(() => _client.dio.get(ApiEndpoints.customerProfile));
+  Future<Map<String, dynamic>> getCukonProfile({String? role}) {
+    return _send(() async {
+      final effectiveRole =
+          role ?? (await _client.getUserData())?['role']?.toString();
+      final endpoint = effectiveRole == 'barber'
+          ? ApiEndpoints.barberProfile
+          : ApiEndpoints.customerProfile;
+      return _client.dio.get(endpoint);
+    });
   }
 
   Future<Map<String, dynamic>> getConnectedDevices() {
