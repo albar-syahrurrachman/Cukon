@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Jobs\SendPushNotificationJob;
 use App\Models\BarberProfile;
 use App\Models\BarberReview;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 class ReviewService
@@ -30,7 +32,7 @@ class ReviewService
             throw new RuntimeException('Order ini sudah pernah diulas.', 422);
         }
 
-        return DB::transaction(function () use ($customer, $order, $rating, $comment) {
+        $review = DB::transaction(function () use ($customer, $order, $rating, $comment) {
             $review = BarberReview::create([
                 'order_id' => $order->id,
                 'customer_id' => $customer->id,
@@ -53,6 +55,39 @@ class ReviewService
 
             return $review;
         });
+
+        // Push notification & In-App notification to Barber
+        try {
+            $barber = User::find($order->barber_id);
+            if ($barber) {
+                $orderNum = '#' . str_pad($order->id, 7, '0', STR_PAD_LEFT);
+                $custName = $customer->name ?? 'Pelanggan';
+                $stars = str_repeat('⭐', max(1, min(5, $rating)));
+                $title = "Penilaian Pelanggan Baru ({$stars} {$rating}.0)";
+
+                if (!empty($comment)) {
+                    $body = "{$custName} memberikan rating {$rating} bintang pada pesanan {$orderNum}: \"{$comment}\".";
+                } else {
+                    $body = "{$custName} memberikan rating {$rating} bintang pada pesanan {$orderNum}. Terus pertahankan pelayanan terbaik Anda!";
+                }
+
+                SendPushNotificationJob::dispatch(
+                    $barber,
+                    $title,
+                    $body,
+                    [
+                        'order_id' => (string) $order->id,
+                        'type' => 'order_review',
+                        'category' => 'order',
+                        'rating' => (string) $rating,
+                    ]
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Push notification review to barber failed: ' . $e->getMessage());
+        }
+
+        return $review;
     }
 
     public function getBarberReviews(User $barber, int $perPage = 15): LengthAwarePaginator
