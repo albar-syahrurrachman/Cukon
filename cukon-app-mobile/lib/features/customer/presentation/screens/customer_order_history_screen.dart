@@ -777,6 +777,7 @@ class _CustomerOrderHistoryScreenState
               _buildOrderActions(
                 orderId: orderId,
                 barberName: barberName,
+                barberPhoto: barberPhoto,
                 isCompleted: isCompleted,
                 isCancelled: isCancelled,
                 isReviewed: isReviewed,
@@ -792,6 +793,7 @@ class _CustomerOrderHistoryScreenState
   Widget _buildOrderActions({
     required dynamic orderId,
     required String barberName,
+    String? barberPhoto,
     required bool isCompleted,
     required bool isCancelled,
     required bool isReviewed,
@@ -820,6 +822,7 @@ class _CustomerOrderHistoryScreenState
                 context,
                 orderId: asInt(orderId),
                 barberName: barberName,
+                barberPhoto: barberPhoto,
               );
               if (result == true) {
                 ref.invalidate(customerOrderHistoryProvider);

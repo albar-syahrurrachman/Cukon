@@ -886,6 +886,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen>
                                     context,
                                     orderId: orderId,
                                     barberName: _barberName,
+                                    barberPhoto: _barberPhoto,
                                   );
                                   if (res == true && mounted) {
                                     setState(() => _isReviewed = true);

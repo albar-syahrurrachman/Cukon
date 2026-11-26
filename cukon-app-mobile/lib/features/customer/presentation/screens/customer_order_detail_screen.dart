@@ -458,6 +458,7 @@ class _CustomerOrderDetailScreenState
       context,
       orderId: orderId,
       barberName: barberName,
+      barberPhoto: barberPhoto,
     );
     if (result == true && mounted) {
       setState(() => _order['is_reviewed'] = true);
