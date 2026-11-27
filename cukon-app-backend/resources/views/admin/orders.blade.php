@@ -287,8 +287,12 @@
         background: #FFFFFF;
         border: 1px solid #E5E7EB;
         border-radius: 12px;
-        padding: 14px 18px;
+        padding: 12px 16px;
         box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 84px;
     }
     .order-metric-chip-label {
         font-size: 11px;
@@ -300,17 +304,16 @@
     }
     .order-metric-chip-value {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 17px;
+        font-size: 15px;
         font-weight: 700;
         color: #111827;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        line-height: 1.3;
+        word-break: break-word;
     }
     .order-metric-chip-sub {
         font-size: 11.5px;
         color: #9CA3AF;
-        margin-top: 2px;
+        margin-top: 4px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1101,8 +1104,9 @@
                                             <div style="font-size:13.5px;font-weight:700;color:#374151;">Belum Ada Barber Ditugaskan</div>
                                             <div style="font-size:12px;color:#6B7280;margin:4px 0 14px 0;">Pesanan ini masih menunggu penugasan kapster dari kantor.</div>
                                             <template x-if="selectedOrder.status === 'searching'">
-                                                <button type="button" class="btn btn-primary" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;padding:8px 18px;border-radius:9px;font-size:12.5px;font-weight:700;width:100%;" @click="openReassignModal(selectedOrder.id)">
-                                                    Tugaskan Barber Sekarang
+                                                <button type="button" class="btn btn-primary" style="background:#B8862E;border-color:#B8862E;color:#FFFFFF;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;box-shadow:0 2px 6px rgba(184,134,46,0.22);transition:all 0.2s;" @click="openReassignModal(selectedOrder.id)">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                                                    <span>Tugaskan Barber Sekarang</span>
                                                 </button>
                                             </template>
                                         </div>

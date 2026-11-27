@@ -1,6 +1,7 @@
 class IncomingOrder {
   final int orderId;
   final String customerName;
+  final String? customerPhotoUrl;
   final String address;
   final double totalPrice;
   final List<Map<String, dynamic>> items;
@@ -13,6 +14,7 @@ class IncomingOrder {
   const IncomingOrder({
     required this.orderId,
     this.customerName = 'Pelanggan Cukon',
+    this.customerPhotoUrl,
     required this.address,
     required this.totalPrice,
     required this.items,
@@ -35,6 +37,21 @@ class IncomingOrder {
     final customerName = rawCustomerName == null || rawCustomerName.isEmpty
         ? 'Pelanggan Cukon'
         : rawCustomerName;
+    final rawCustomerPhoto = customerData is Map
+        ? (customerData['photo_url'] ??
+            customerData['photo'] ??
+            customerData['avatar'] ??
+            customerData['avatar_url'] ??
+            customerData['profile_photo_url'])
+        : (data['customer_photo_url'] ??
+            data['customer_photo'] ??
+            data['customer_avatar']);
+    final rawCustomerPhotoStr = rawCustomerPhoto?.toString().trim();
+    final customerPhotoUrl = (rawCustomerPhotoStr == null ||
+            rawCustomerPhotoStr.isEmpty ||
+            rawCustomerPhotoStr == 'null')
+        ? null
+        : rawCustomerPhotoStr;
     final itemsRaw = data['items'] as List?;
     final itemsList =
         itemsRaw?.map((item) {
@@ -65,6 +82,7 @@ class IncomingOrder {
           ? rawOrderId.toInt()
           : int.tryParse(rawOrderId?.toString() ?? '') ?? 0,
       customerName: customerName,
+      customerPhotoUrl: customerPhotoUrl,
       address: rawAddress?.toString() ?? 'Alamat tidak tersedia',
       totalPrice:
           (rawTotalPrice is num

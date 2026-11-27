@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -1295,27 +1296,63 @@ class _BarberDispatchScreenState extends ConsumerState<BarberDispatchScreen> {
                                         const SizedBox(height: 12),
                                         Row(
                                           children: [
-                                            Container(
-                                              width: 38,
-                                              height: 38,
-                                              decoration: BoxDecoration(
-                                                color: AppColors.gold100,
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: AppColors.gold300,
+                                            ClipOval(
+                                              child: Container(
+                                                width: 38,
+                                                height: 38,
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.gold100,
+                                                  shape: BoxShape.circle,
+                                                  border: Border.all(
+                                                    color: AppColors.gold300,
+                                                  ),
                                                 ),
-                                              ),
-                                              alignment: Alignment.center,
-                                              child: Text(
-                                                customerName.isNotEmpty
-                                                    ? customerName[0]
-                                                          .toUpperCase()
-                                                    : 'P',
-                                                style: const TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: AppColors.gold600,
-                                                ),
+                                                alignment: Alignment.center,
+                                                child: (order.customerPhotoUrl != null &&
+                                                        order.customerPhotoUrl!.trim().isNotEmpty)
+                                                    ? CachedNetworkImage(
+                                                        imageUrl: order.customerPhotoUrl!.trim(),
+                                                        width: 38,
+                                                        height: 38,
+                                                        fit: BoxFit.cover,
+                                                        placeholder: (_, _) => Center(
+                                                          child: Text(
+                                                            customerName.isNotEmpty
+                                                                ? customerName[0]
+                                                                      .toUpperCase()
+                                                                : 'P',
+                                                            style: const TextStyle(
+                                                              fontSize: 16,
+                                                              fontWeight: FontWeight.w700,
+                                                              color: AppColors.gold600,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        errorWidget: (_, _, _) => Center(
+                                                          child: Text(
+                                                            customerName.isNotEmpty
+                                                                ? customerName[0]
+                                                                      .toUpperCase()
+                                                                : 'P',
+                                                            style: const TextStyle(
+                                                              fontSize: 16,
+                                                              fontWeight: FontWeight.w700,
+                                                              color: AppColors.gold600,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      )
+                                                    : Text(
+                                                        customerName.isNotEmpty
+                                                            ? customerName[0]
+                                                                  .toUpperCase()
+                                                            : 'P',
+                                                        style: const TextStyle(
+                                                          fontSize: 16,
+                                                          fontWeight: FontWeight.w700,
+                                                          color: AppColors.gold600,
+                                                        ),
+                                                      ),
                                               ),
                                             ),
                                             const SizedBox(width: 10),

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -571,6 +572,19 @@ class _BarberOrderDetailScreenState
     final customerName = customer['name']?.toString().trim().isNotEmpty == true
         ? customer['name'].toString().trim()
         : 'Pelanggan';
+    final customerInitial = customerName.substring(0, 1).toUpperCase();
+    final rawCustomerPhoto = (customer['photo_url'] ??
+            customer['photo'] ??
+            customer['avatar'] ??
+            customer['avatar_url'] ??
+            customer['profile_photo_url'])
+        ?.toString()
+        .trim();
+    final customerPhoto = (rawCustomerPhoto == null ||
+            rawCustomerPhoto.isEmpty ||
+            rawCustomerPhoto == 'null')
+        ? null
+        : rawCustomerPhoto;
     final phone = _phone(customer['phone']);
     final items = _items();
     final serviceSubtotal =
@@ -651,16 +665,54 @@ class _BarberOrderDetailScreenState
                 children: [
                   Row(
                     children: [
-                      CircleAvatar(
-                        radius: 25,
-                        backgroundColor: AppColors.gold100,
-                        child: Text(
-                          customerName.substring(0, 1).toUpperCase(),
-                          style: const TextStyle(
-                            color: AppColors.gold700,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                      ClipOval(
+                        child: Container(
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: AppColors.gold100,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.gold300,
+                              width: 1.0,
+                            ),
                           ),
+                          alignment: Alignment.center,
+                          child: (customerPhoto != null && customerPhoto.isNotEmpty)
+                              ? CachedNetworkImage(
+                                  imageUrl: customerPhoto,
+                                  width: 50,
+                                  height: 50,
+                                  fit: BoxFit.cover,
+                                  placeholder: (_, _) => Center(
+                                    child: Text(
+                                      customerInitial,
+                                      style: const TextStyle(
+                                        color: AppColors.gold700,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                  errorWidget: (_, _, _) => Center(
+                                    child: Text(
+                                      customerInitial,
+                                      style: const TextStyle(
+                                        color: AppColors.gold700,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : Text(
+                                  customerInitial,
+                                  style: const TextStyle(
+                                    color: AppColors.gold700,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                         ),
                       ),
                       const SizedBox(width: 12),
