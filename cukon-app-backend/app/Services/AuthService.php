@@ -361,7 +361,7 @@ class AuthService
 
         return [
             'token' => $token,
-            'user' => (new UserResource($freshUser))->resolve(),
+            'user' => $freshUser,
         ];
     }
 }
