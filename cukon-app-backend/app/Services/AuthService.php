@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Contracts\WhatsAppProviderInterface;
-use App\Http\Resources\UserResource;
 use App\Models\CustomerProfile;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
