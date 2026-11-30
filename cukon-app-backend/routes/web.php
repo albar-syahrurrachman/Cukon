@@ -123,9 +123,26 @@ Route::get('/', function () {
         ],
     ];
 
-    $cmsSettings = \App\Models\CmsSetting::pluck('value', 'key');
+    $cmsSettings = \App\Models\CmsSetting::pluck('value', 'key')->toArray();
     if (!empty($cmsSettings['gallery_items'])) {
         $galleryItems = json_decode($cmsSettings['gallery_items'], true);
+        if (is_array($galleryItems)) {
+            foreach ($galleryItems as $gIdx => &$gItem) {
+                $img = $gItem['image'] ?? '';
+                if (!empty($img) && str_starts_with($img, '/storage/')) {
+                    $rel = str_replace('/storage/', '', $img);
+                    $exists = file_exists(public_path('uploads/' . $rel))
+                        || file_exists(public_path('uploads/cms/' . basename($rel)))
+                        || file_exists(public_path('storage/' . $rel))
+                        || file_exists(storage_path('app/public/' . $rel));
+                    if (!$exists) {
+                        $slot = ($gIdx % 4) + 1;
+                        $gItem['image'] = $galleryDefaults[$slot]['image'];
+                    }
+                }
+            }
+            unset($gItem);
+        }
     } else {
         $galleryItems = [];
         for ($g = 1; $g <= 4; $g++) {
@@ -135,6 +152,20 @@ Route::get('/', function () {
                 'title' => !empty($cmsSettings["gallery_title_$g"]) ? $cmsSettings["gallery_title_$g"] : $galleryDefaults[$g]['title'],
                 'tag' => !empty($cmsSettings["gallery_tag_$g"]) ? $cmsSettings["gallery_tag_$g"] : $galleryDefaults[$g]['tag'],
             ];
+        }
+    }
+
+    // Periksa juga popup_image dan about_image di $cmsSettings
+    foreach (['popup_image', 'about_image'] as $cmsKey) {
+        if (!empty($cmsSettings[$cmsKey]) && str_starts_with($cmsSettings[$cmsKey], '/storage/')) {
+            $rel = str_replace('/storage/', '', $cmsSettings[$cmsKey]);
+            $exists = file_exists(public_path('uploads/' . $rel))
+                || file_exists(public_path('uploads/cms/' . basename($rel)))
+                || file_exists(public_path('storage/' . $rel))
+                || file_exists(storage_path('app/public/' . $rel));
+            if (!$exists) {
+                $cmsSettings[$cmsKey] = 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';
+            }
         }
     }
 

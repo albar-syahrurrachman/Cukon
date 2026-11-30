@@ -273,7 +273,11 @@
 
                             <!-- 16:9 Image Preview Frame -->
                             <div class="group/image relative aspect-video w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-900 shadow-inner">
-                                <img src="{{ $imageSrc }}" alt="Preview Slide {{ $slideNumber }}" class="preview-img h-full w-full object-cover transition duration-300 group-hover/image:scale-105" data-initial="{{ $imageSrc }}">
+                                <img src="{{ $imageSrc }}" 
+                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=1920&auto=format&fit=crop';"
+                                     alt="Preview Slide {{ $slideNumber }}" 
+                                     class="preview-img h-full w-full object-cover transition duration-300 group-hover/image:scale-105" 
+                                     data-initial="{{ $imageSrc }}">
 
                                 <div class="disabled-overlay absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center {{ $isActive ? 'hidden' : '' }}">
                                     <span class="rounded-lg bg-gray-900/90 border border-gray-700 px-3 py-1.5 text-xs font-semibold text-gray-300 shadow">
@@ -607,7 +611,11 @@
 
                             <!-- Image Preview Frame (Portrait 4:5) -->
                             <div class="group/img relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-900 shadow-inner">
-                                <img src="{{ $imgSrc }}" alt="Preview Portofolio {{ $slotNum }}" class="gallery-preview-img h-full w-full object-cover transition duration-300 group-hover/img:scale-105" data-initial="{{ $imgSrc }}">
+                                <img src="{{ $imgSrc }}" 
+                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=800&auto=format&fit=crop';"
+                                     alt="Preview Portofolio {{ $slotNum }}" 
+                                     class="gallery-preview-img h-full w-full object-cover transition duration-300 group-hover/img:scale-105" 
+                                     data-initial="{{ $imgSrc }}">
 
                                 <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-3">
                                     <span class="gallery-preview-tag inline-block text-[9.5px] uppercase tracking-wider font-bold text-amber-300 drop-shadow">

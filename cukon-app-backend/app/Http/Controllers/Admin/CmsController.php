@@ -16,59 +16,88 @@ class CmsController extends Controller
         $allSettings = \App\Models\CmsSetting::all()->keyBy('key');
 
         // 1. Slider Slides
+        $sliderDefaults = [
+            1 => [
+                'id' => 1,
+                'image' => 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=1920&auto=format&fit=crop',
+                'text' => $allSettings->get('slider_text_1')?->value ?: 'Layanan Grooming Panggilan Kelas Eksekutif — Langsung ke Lokasi Anda',
+                'is_active' => $allSettings->get('slider_active_1')?->value !== '0',
+            ],
+            2 => [
+                'id' => 2,
+                'image' => 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=1920&auto=format&fit=crop',
+                'text' => $allSettings->get('slider_text_2')?->value ?: 'Barber Berpengalaman dengan Standar Sterilisasi Peralatan Medis',
+                'is_active' => $allSettings->get('slider_active_2')?->value !== '0',
+            ],
+            3 => [
+                'id' => 3,
+                'image' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=1920&auto=format&fit=crop',
+                'text' => $allSettings->get('slider_text_3')?->value ?: 'Ritual Cukur dan Perawatan Lengkap untuk Pria Modern',
+                'is_active' => $allSettings->get('slider_active_3')?->value !== '0',
+            ],
+        ];
+
         $sliderSlidesSetting = $allSettings->get('slider_slides');
         if ($sliderSlidesSetting && !empty($sliderSlidesSetting->value)) {
             $slides = json_decode($sliderSlidesSetting->value, true);
         } else {
-            $sliderDefaults = [
-                1 => [
-                    'id' => 1,
-                    'image' => $allSettings->get('slider_image_1')?->value ?: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=1920&auto=format&fit=crop',
-                    'text' => $allSettings->get('slider_text_1')?->value ?: 'Layanan Grooming Panggilan Kelas Eksekutif — Langsung ke Lokasi Anda',
-                    'is_active' => $allSettings->get('slider_active_1')?->value !== '0',
-                ],
-                2 => [
-                    'id' => 2,
-                    'image' => $allSettings->get('slider_image_2')?->value ?: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=1920&auto=format&fit=crop',
-                    'text' => $allSettings->get('slider_text_2')?->value ?: 'Barber Berpengalaman dengan Standar Sterilisasi Peralatan Medis',
-                    'is_active' => $allSettings->get('slider_active_2')?->value !== '0',
-                ],
-                3 => [
-                    'id' => 3,
-                    'image' => $allSettings->get('slider_image_3')?->value ?: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=1920&auto=format&fit=crop',
-                    'text' => $allSettings->get('slider_text_3')?->value ?: 'Ritual Cukur dan Perawatan Lengkap untuk Pria Modern',
-                    'is_active' => $allSettings->get('slider_active_3')?->value !== '0',
-                ],
-            ];
             $slides = array_values($sliderDefaults);
         }
 
+        if (is_array($slides)) {
+            foreach ($slides as $sIdx => &$slide) {
+                $img = $slide['image'] ?? '';
+                if (!empty($img) && str_starts_with($img, '/storage/')) {
+                    $rel = str_replace('/storage/', '', $img);
+                    $exists = file_exists(public_path('uploads/' . $rel))
+                        || file_exists(public_path('uploads/cms/' . basename($rel)))
+                        || file_exists(public_path('storage/' . $rel))
+                        || file_exists(storage_path('app/public/' . $rel));
+                    if (!$exists) {
+                        $fallbackKey = ($sIdx % 3) + 1;
+                        $slide['image'] = $sliderDefaults[$fallbackKey]['image'];
+                    }
+                }
+            }
+            unset($slide);
+        }
+
         // 2. About Image
-        $aboutImage = $allSettings->get('about_image')?->value ?: null;
+        $aboutImage = $allSettings->get('about_image')?->value ?: 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';
+        if (!empty($aboutImage) && str_starts_with($aboutImage, '/storage/')) {
+            $rel = str_replace('/storage/', '', $aboutImage);
+            $exists = file_exists(public_path('uploads/' . $rel))
+                || file_exists(public_path('uploads/cms/' . basename($rel)))
+                || file_exists(public_path('storage/' . $rel))
+                || file_exists(storage_path('app/public/' . $rel));
+            if (!$exists) {
+                $aboutImage = 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';
+            }
+        }
 
         // 3. Gallery Items
         $galleryDefaults = [
             1 => [
                 'id' => 1,
-                'image' => $allSettings->get('gallery_image_1')?->value ?: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=800&auto=format&fit=crop',
+                'image' => 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=800&auto=format&fit=crop',
                 'title' => $allSettings->get('gallery_title_1')?->value ?: 'Classic Taper Fade',
                 'tag' => $allSettings->get('gallery_tag_1')?->value ?: 'Potong Rambut',
             ],
             2 => [
                 'id' => 2,
-                'image' => $allSettings->get('gallery_image_2')?->value ?: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=800&auto=format&fit=crop',
+                'image' => 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=800&auto=format&fit=crop',
                 'title' => $allSettings->get('gallery_title_2')?->value ?: 'Modern Textured Crop',
                 'tag' => $allSettings->get('gallery_tag_2')?->value ?: 'Gaya Rambut Kasual',
             ],
             3 => [
                 'id' => 3,
-                'image' => $allSettings->get('gallery_image_3')?->value ?: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop',
+                'image' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop',
                 'title' => $allSettings->get('gallery_title_3')?->value ?: 'Side Part Pompadour',
                 'tag' => $allSettings->get('gallery_tag_3')?->value ?: 'Penataan Rambut',
             ],
             4 => [
                 'id' => 4,
-                'image' => $allSettings->get('gallery_image_4')?->value ?: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=800&auto=format&fit=crop',
+                'image' => 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=800&auto=format&fit=crop',
                 'title' => $allSettings->get('gallery_title_4')?->value ?: 'Cukur Jenggot & Kumis',
                 'tag' => $allSettings->get('gallery_tag_4')?->value ?: 'Perapian Kumis & Jenggot',
             ],
@@ -81,8 +110,36 @@ class CmsController extends Controller
             $galleryItems = array_values($galleryDefaults);
         }
 
-                // 4. Popup Promo Settings
+        if (is_array($galleryItems)) {
+            foreach ($galleryItems as $gIdx => &$gItem) {
+                $img = $gItem['image'] ?? '';
+                if (!empty($img) && str_starts_with($img, '/storage/')) {
+                    $rel = str_replace('/storage/', '', $img);
+                    $exists = file_exists(public_path('uploads/' . $rel))
+                        || file_exists(public_path('uploads/cms/' . basename($rel)))
+                        || file_exists(public_path('storage/' . $rel))
+                        || file_exists(storage_path('app/public/' . $rel));
+                    if (!$exists) {
+                        $slot = ($gIdx % 4) + 1;
+                        $gItem['image'] = $galleryDefaults[$slot]['image'];
+                    }
+                }
+            }
+            unset($gItem);
+        }
+
+        // 4. Popup Promo Settings
         $popupImage = $allSettings->get('popup_image')?->value ?: 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop';
+        if (!empty($popupImage) && str_starts_with($popupImage, '/storage/')) {
+            $rel = str_replace('/storage/', '', $popupImage);
+            $exists = file_exists(public_path('uploads/' . $rel))
+                || file_exists(public_path('uploads/cms/' . basename($rel)))
+                || file_exists(public_path('storage/' . $rel))
+                || file_exists(storage_path('app/public/' . $rel));
+            if (!$exists) {
+                $popupImage = 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop';
+            }
+        }
         $popupActive = ($allSettings->get('popup_active')?->value ?? '0') === '1';
         $popupUrl = $allSettings->get('popup_url')?->value ?: '';
         $popupTitle = $allSettings->get('popup_title')?->value ?: 'Pengumuman & Promo';
