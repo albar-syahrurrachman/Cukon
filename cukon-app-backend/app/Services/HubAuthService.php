@@ -1308,4 +1308,96 @@ class HubAuthService
 
         return $this->register($data);
     }
+
+    public function getUserAddresses(string $uuid): array
+    {
+        $secret = config('services.hub_auth.internal_secret');
+        if (! is_string($secret) || trim($secret) === '') {
+            return ['success' => false, 'message' => 'Internal secret missing', 'data' => []];
+        }
+
+        try {
+            $response = Http::timeout(5)
+                ->withHeaders(['X-Internal-Secret' => $secret])
+                ->get($this->endpoint('/api/v1/internal/users/' . rawurlencode($uuid) . '/addresses'));
+
+            if ($response->successful()) {
+                return [
+                    'success' => true,
+                    'data' => $response->json('data') ?? [],
+                ];
+            }
+
+            return [
+                'success' => false,
+                'status' => $response->status(),
+                'message' => $response->json('message') ?? 'Failed to fetch addresses from Hub Auth',
+                'data' => [],
+            ];
+        } catch (Throwable $e) {
+            Log::warning('HubAuth getUserAddresses exception: ' . $e->getMessage());
+            return ['success' => false, 'message' => $e->getMessage(), 'data' => []];
+        }
+    }
+
+    public function syncUserAddress(string $uuid, array $addressData): array
+    {
+        $secret = config('services.hub_auth.internal_secret');
+        if (! is_string($secret) || trim($secret) === '') {
+            return ['success' => false, 'message' => 'Internal secret missing'];
+        }
+
+        try {
+            $payload = array_merge($addressData, [
+                'source_app' => 'cukon',
+            ]);
+
+            $response = Http::timeout(5)
+                ->withHeaders(['X-Internal-Secret' => $secret])
+                ->post($this->endpoint('/api/v1/internal/users/' . rawurlencode($uuid) . '/addresses'), $payload);
+
+            if ($response->successful()) {
+                return [
+                    'success' => true,
+                    'data' => $response->json('data') ?? [],
+                ];
+            }
+
+            return [
+                'success' => false,
+                'status' => $response->status(),
+                'message' => $response->json('message') ?? 'Failed to sync address to Hub Auth',
+            ];
+        } catch (Throwable $e) {
+            Log::warning('HubAuth syncUserAddress exception: ' . $e->getMessage());
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    public function deleteUserAddress(string $uuid, int $hubAddressId): array
+    {
+        $secret = config('services.hub_auth.internal_secret');
+        if (! is_string($secret) || trim($secret) === '') {
+            return ['success' => false, 'message' => 'Internal secret missing'];
+        }
+
+        try {
+            $response = Http::timeout(5)
+                ->withHeaders(['X-Internal-Secret' => $secret])
+                ->delete($this->endpoint('/api/v1/internal/users/' . rawurlencode($uuid) . '/addresses/' . $hubAddressId));
+
+            if ($response->successful()) {
+                return ['success' => true];
+            }
+
+            return [
+                'success' => false,
+                'status' => $response->status(),
+                'message' => $response->json('message') ?? 'Failed to delete address from Hub Auth',
+            ];
+        } catch (Throwable $e) {
+            Log::warning('HubAuth deleteUserAddress exception: ' . $e->getMessage());
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
 }

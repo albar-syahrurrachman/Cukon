@@ -9,10 +9,13 @@ class Address extends Model
 {
     protected $fillable = [
         'customer_id',
+        'hub_address_id',
         'label',
         'lat',
         'lng',
         'detail',
+        'benchmark',
+        'is_primary',
     ];
 
     protected function casts(): array
@@ -20,6 +23,7 @@ class Address extends Model
         return [
             'lat' => 'decimal:7',
             'lng' => 'decimal:7',
+            'is_primary' => 'boolean',
         ];
     }
 
