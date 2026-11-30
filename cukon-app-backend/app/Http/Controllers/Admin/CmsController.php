@@ -111,11 +111,10 @@ class CmsController extends Controller
                 'about_image_file.image' => 'File harus berupa gambar dengan format valid (JPG, PNG, WebP).',
             ]);
 
-            $uploaded = $request->file('about_image_file')->store('cms', 'public');
-            $this->syncToPublicStorage($uploaded);
+            $uploaded = $this->saveCmsImage($request->file('about_image_file'));
             \App\Models\CmsSetting::updateOrCreate(
                 ['key' => 'about_image'],
-                ['value' => '/storage/' . $uploaded, 'type' => 'image', 'group' => 'about']
+                ['value' => $uploaded, 'type' => 'image', 'group' => 'about']
             );
 
             return redirect()->route('admin.cms', ['tab' => 'about'])->with('success', 'Foto Keunggulan berhasil diperbarui dan langsung tayang di website.');
@@ -140,9 +139,7 @@ class CmsController extends Controller
                 $imagePath = $itemData['existing_image'] ?? '';
 
                 if ($request->hasFile("gallery.$index.image_file")) {
-                    $uploaded = $request->file("gallery.$index.image_file")->store('cms', 'public');
-                    $this->syncToPublicStorage($uploaded);
-                    $imagePath = '/storage/' . $uploaded;
+                    $imagePath = $this->saveCmsImage($request->file("gallery.$index.image_file"));
                 }
 
                 $title = trim($itemData['title'] ?? '') ?: 'Model Rambut';
@@ -220,11 +217,10 @@ class CmsController extends Controller
             }
 
             if ($request->hasFile('popup_image_file')) {
-                $uploaded = $request->file('popup_image_file')->store('cms', 'public');
-                $this->syncToPublicStorage($uploaded);
+                $uploaded = $this->saveCmsImage($request->file('popup_image_file'));
                 \App\Models\CmsSetting::updateOrCreate(
                     ['key' => 'popup_image'],
-                    ['value' => '/storage/' . $uploaded, 'type' => 'image', 'group' => 'popup']
+                    ['value' => $uploaded, 'type' => 'image', 'group' => 'popup']
                 );
             }
 
@@ -249,9 +245,7 @@ class CmsController extends Controller
             $imagePath = $slideData['existing_image'] ?? '';
 
             if ($request->hasFile("slides.$index.image_file")) {
-                $uploaded = $request->file("slides.$index.image_file")->store('cms', 'public');
-                $this->syncToPublicStorage($uploaded);
-                $imagePath = '/storage/' . $uploaded;
+                $imagePath = $this->saveCmsImage($request->file("slides.$index.image_file"));
             }
 
             $isActive = !empty($slideData['is_active']);
@@ -300,24 +294,33 @@ class CmsController extends Controller
 
         return redirect()->route('admin.cms', ['tab' => 'slider'])->with('success', 'Banner promo website berhasil diperbarui.');
     }
-    private function syncToPublicStorage(string $uploadedPath): void
+    private function saveCmsImage(\Illuminate\Http\UploadedFile $file): string
     {
-        try {
-            $pubStorage = public_path('storage');
-            if (is_file($pubStorage) && !is_link($pubStorage)) {
-                @unlink($pubStorage);
-            }
-            $targetDir = public_path('storage/' . dirname($uploadedPath));
-            if (!is_dir($targetDir)) {
-                @mkdir($targetDir, 0755, true);
-            }
-            $sourceFile = storage_path('app/public/' . $uploadedPath);
-            $targetFile = public_path('storage/' . $uploadedPath);
-            if (file_exists($sourceFile) && !file_exists($targetFile)) {
-                @copy($sourceFile, $targetFile);
-            }
-        } catch (\Throwable $e) {
-            // Silently fail if permissions deny, Laravel storage route will still handle it
+        $ext = $file->getClientOriginalExtension() ?: 'jpg';
+        $filename = 'cms_' . time() . '_' . \Illuminate\Support\Str::random(12) . '.' . $ext;
+
+        // 1. Simpan fisik langsung ke public/uploads/cms (dijamin 100% aman dan langsung disajikan web server tanpa ketergantungan symlink)
+        $publicDir = public_path('uploads/cms');
+        if (! is_dir($publicDir)) {
+            @mkdir($publicDir, 0755, true);
         }
+        $file->move($publicDir, $filename);
+
+        // 2. Duplikasi ke public/storage/cms dan storage/app/public/cms untuk kompatibilitas ganda
+        try {
+            $pubStorageDir = public_path('storage/cms');
+            if (! is_dir($pubStorageDir)) {
+                @mkdir($pubStorageDir, 0755, true);
+            }
+            @copy($publicDir . '/' . $filename, $pubStorageDir . '/' . $filename);
+
+            $storageAppDir = storage_path('app/public/cms');
+            if (! is_dir($storageAppDir)) {
+                @mkdir($storageAppDir, 0755, true);
+            }
+            @copy($publicDir . '/' . $filename, $storageAppDir . '/' . $filename);
+        } catch (\Throwable $e) {}
+
+        return '/uploads/cms/' . $filename;
     }
 }

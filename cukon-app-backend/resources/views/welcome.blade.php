@@ -156,15 +156,19 @@
             <!-- Poster Image (Direct Fit, Edge-to-Edge) -->
             @php
                 $popupTargetUrl = (!empty($cms['popup_url']) && $cms['popup_url'] !== '#') ? $cms['popup_url'] : null;
+                $defaultPopupImg = 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';
+                $popupImgSrc = !empty($cms['popup_image']) ? $cms['popup_image'] : $defaultPopupImg;
             @endphp
             @if($popupTargetUrl)
             <a href="{{ $popupTargetUrl }}" target="_blank" rel="noopener noreferrer" class="block cursor-pointer group">
-                <img src="{{ $cms['popup_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" 
+                <img src="{{ $popupImgSrc }}" 
+                     onerror="this.onerror=null; this.src='{{ $defaultPopupImg }}';"
                      class="block w-auto h-auto max-w-[92vw] sm:max-w-[460px] max-h-[72vh] object-contain transition-transform duration-500 group-hover:scale-[1.01]" 
                      alt="Promo CUKON">
             </a>
             @else
-            <img src="{{ $cms['popup_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" 
+            <img src="{{ $popupImgSrc }}" 
+                 onerror="this.onerror=null; this.src='{{ $defaultPopupImg }}';"
                  class="block w-auto h-auto max-w-[92vw] sm:max-w-[460px] max-h-[72vh] object-contain" 
                  alt="Promo CUKON">
             @endif
@@ -410,7 +414,10 @@
                 <div class="swiper-wrapper">
                     @foreach($sliderSlides as $idx => $slide)
                         <div class="swiper-slide relative bg-dark">
-                            <img src="{{ $slide['image'] }}" class="absolute inset-0 h-full w-full object-cover opacity-75" alt="Banner CUKON {{ $idx + 1 }}">
+                            <img src="{{ $slide['image'] }}" 
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=2070&auto=format&fit=crop';"
+                                 class="absolute inset-0 h-full w-full object-cover opacity-75" 
+                                 alt="Banner CUKON {{ $idx + 1 }}">
                             <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent"></div>
                             <div class="absolute inset-x-0 bottom-0 z-10 p-7 sm:p-10 lg:p-16">
                                 <span class="mb-3 block text-[10px] font-bold uppercase tracking-[0.25em] text-gold-500 sm:text-xs">CUKON Executive Grooming</span>
@@ -1285,7 +1292,8 @@
                     <div class="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-gold-500/20 via-gold-500/5 to-transparent blur-xl"></div>
                     
                     <div class="relative rounded-3xl overflow-hidden border border-gold-500/30 bg-[#121216] shadow-[0_20px_50px_rgba(0,0,0,0.8)] group">
-                        <img src="{{ $cms['about_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5' }}" 
+                        <img src="{{ $cms['about_image'] ?? 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop' }}" 
+                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';"
                              alt="Pengalaman CUKON" 
                              class="w-full h-[460px] sm:h-[540px] lg:h-[580px] object-cover transition-transform duration-700 ease-out group-hover:scale-105">
                         
@@ -1582,6 +1590,7 @@
                     <article class="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-[#141418] shadow-lg transition-all duration-500 hover:-translate-y-1.5 hover:border-gold-500/60 hover:shadow-[0_20px_45px_rgba(200,166,90,0.18)]">
                         <!-- Image with zoom on hover -->
                         <img src="{{ $item['image'] }}" 
+                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=800&auto=format&fit=crop';"
                              alt="{{ $item['title'] }}" 
                              class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110">
 

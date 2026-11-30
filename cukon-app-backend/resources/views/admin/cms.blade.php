@@ -399,6 +399,7 @@
                     <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden border border-gray-900 bg-gray-950 shadow-xl group">
                         <img id="about-live-preview-img" 
                              src="{{ $currentAboutImage }}" 
+                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';"
                              alt="Preview Keunggulan" 
                              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                              data-initial="{{ $currentAboutImage }}">
@@ -764,6 +765,7 @@
                         <div class="relative w-full max-w-sm mx-auto aspect-[3/4] sm:aspect-[4/5] rounded-2xl overflow-hidden border-2 border-dashed border-gray-300 bg-gray-900 flex items-center justify-center group shadow-md">
                             <img id="popup-live-preview-img" 
                                  src="{{ $popupImage }}" 
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';"
                                  alt="Poster Pop-up" 
                                  class="h-full w-full object-contain bg-black/40 transition-transform duration-300 group-hover:scale-105">
                             

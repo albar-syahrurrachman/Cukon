@@ -226,11 +226,25 @@ Route::get('/clear-view-cache', function () {
 });
 
 Route::get('/storage/{path}', function ($path) {
-    $filePath = storage_path('app/public/' . $path);
-    if (!file_exists($filePath)) {
-        abort(404, 'File storage tidak ditemukan.');
+    $candidates = [
+        public_path('uploads/' . $path),
+        public_path('uploads/cms/' . basename($path)),
+        public_path('storage/' . $path),
+        storage_path('app/public/' . $path),
+    ];
+
+    foreach ($candidates as $filePath) {
+        if (file_exists($filePath) && ! is_dir($filePath)) {
+            return response()->file($filePath);
+        }
     }
-    return response()->file($filePath);
+
+    // Jika file CMS / gambar promo tidak ditemukan di disk, sajikan fallback HD luxury barbershop image
+    if (str_contains($path, 'cms') || str_contains($path, 'popup') || str_contains($path, 'slide') || str_contains($path, 'gallery')) {
+        return redirect('https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop');
+    }
+
+    abort(404, 'File storage tidak ditemukan.');
 })->where('path', '.*')->name('storage.file');
 
 Route::get('/assets/{path}', function ($path) {
