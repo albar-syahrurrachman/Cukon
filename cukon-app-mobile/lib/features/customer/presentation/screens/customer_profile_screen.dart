@@ -477,7 +477,15 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen>
     final name = user?['name'] as String? ?? 'Pelanggan';
     final email = user?['email'] as String? ?? '';
     final phone = user?['phone'] as String? ?? '';
-    final photoUrl = user?['photo_url']?.toString().trim() ?? '';
+    final photoUrl = (user?['photo_url']?.toString().trim().isNotEmpty == true
+            ? user!['photo_url'].toString().trim()
+            : (user?['profile_photo_url']?.toString().trim().isNotEmpty == true
+                ? user!['profile_photo_url'].toString().trim()
+                : (user?['avatar_url']?.toString().trim().isNotEmpty == true
+                    ? user!['avatar_url'].toString().trim()
+                    : (user?['avatar']?.toString().trim().isNotEmpty == true
+                        ? user!['avatar'].toString().trim()
+                        : ''))));
     final myMembershipState = ref.watch(myMembershipProvider);
     final isVipActive = myMembershipState.isActive;
 

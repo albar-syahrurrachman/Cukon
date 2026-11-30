@@ -30,7 +30,7 @@ class BarberProfileScreen extends ConsumerStatefulWidget {
 
 class _BarberProfileScreenState extends ConsumerState<BarberProfileScreen> {
   bool _isUploadingPhoto = false;
-  int _photoCacheBuster = DateTime.now().millisecondsSinceEpoch;
+  int? _photoCacheBuster;
   Map<String, dynamic> _profileOverrides = const {};
 
   @override
@@ -239,6 +239,7 @@ class _BarberProfileScreenState extends ConsumerState<BarberProfileScreen> {
         user?['photo_url']?.toString() ??
         user?['profile_photo_url']?.toString() ??
         user?['avatar_url']?.toString() ??
+        user?['avatar']?.toString() ??
         '';
 
     final barberProfileMap = user?['barber_profile'] as Map<String, dynamic>?;
@@ -342,8 +343,9 @@ class _BarberProfileScreenState extends ConsumerState<BarberProfileScreen> {
                                     child: photoUrl.isNotEmpty
                                         ? CachedNetworkImage(
                                             imageUrl: photoUrl,
-                                            cacheKey:
-                                                '$photoUrl-$_photoCacheBuster',
+                                            cacheKey: _photoCacheBuster != null
+                                                ? '$photoUrl-$_photoCacheBuster'
+                                                : photoUrl,
                                             fit: BoxFit.cover,
                                             placeholder: (_, _) =>
                                                 _profileInitial(name, fontSize: 22),

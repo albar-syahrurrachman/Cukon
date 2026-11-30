@@ -93,6 +93,8 @@ class AuthRepositoryImpl implements AuthRepository {
         await _client.saveToken(token);
         if (user['role']?.toString().toLowerCase() == 'customer') {
           await _enrichCustomerProfile(user);
+        } else if (user['role']?.toString().toLowerCase() == 'barber') {
+          await _enrichBarberProfile(user);
         }
         await _client.saveUserData(user);
         return (
@@ -219,6 +221,43 @@ class AuthRepositoryImpl implements AuthRepository {
       debugPrint('Optional CUKON profile fetch after login failed: $error');
     } on FormatException catch (error) {
       debugPrint('Optional CUKON profile response was invalid: $error');
+    }
+  }
+
+  Future<void> _enrichBarberProfile(Map<String, dynamic> user) async {
+    try {
+      final response = await _client.dio.get(ApiEndpoints.barberProfile);
+      dynamic responseData = response.data;
+      if (responseData is String) {
+        responseData = jsonDecode(responseData);
+      }
+      if (responseData is! Map ||
+          responseData['success'] != true ||
+          responseData['data'] is! Map) {
+        return;
+      }
+
+      final profile = Map<String, dynamic>.from(responseData['data'] as Map);
+      user.addAll(profile);
+
+      final photoUrl = profile['photo_url'] ??
+          responseData['photo_url'] ??
+          profile['avatar'] ??
+          profile['avatar_url'] ??
+          profile['profile_photo_url'];
+      if (photoUrl != null && photoUrl.toString().trim().isNotEmpty) {
+        final cleanPhoto = photoUrl.toString().trim();
+        user['photo_url'] = cleanPhoto;
+        user['profile_photo_url'] = cleanPhoto;
+        user['avatar'] = cleanPhoto;
+        user['avatar_url'] = cleanPhoto;
+      }
+    } on DioException catch (error) {
+      debugPrint('Optional CUKON barber profile fetch after login failed: $error');
+    } on FormatException catch (error) {
+      debugPrint('Optional CUKON barber profile response was invalid: $error');
+    } catch (error) {
+      debugPrint('Optional CUKON barber profile enrichment failed: $error');
     }
   }
 
@@ -501,6 +540,8 @@ class AuthRepositoryImpl implements AuthRepository {
         await _client.saveToken(token);
         if (user['role']?.toString().toLowerCase() == 'customer') {
           await _enrichCustomerProfile(user);
+        } else if (user['role']?.toString().toLowerCase() == 'barber') {
+          await _enrichBarberProfile(user);
         }
         await _client.saveUserData(user);
         return;

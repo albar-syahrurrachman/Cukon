@@ -21,7 +21,8 @@ class BarberProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => new UserResource($user),
+            'data' => (new UserResource($user))->toArray($request),
+            'photo_url' => $user->photo_url,
             'message' => 'Profil barber.',
         ]);
     }

@@ -162,11 +162,17 @@ class AuthNotifier extends Notifier<AuthState> {
       final canonicalFields = _canonicalMasterFields(profile);
 
       // Preserve existing photo_url if the incoming profile photo is null, empty or missing
-      final existingPhoto = currentState.user['photo_url']?.toString();
+      final existingPhoto = currentState.user['photo_url']?.toString() ??
+          currentState.user['profile_photo_url']?.toString() ??
+          currentState.user['avatar_url']?.toString() ??
+          currentState.user['avatar']?.toString();
       final incomingPhoto = canonicalFields['photo_url']?.toString() ?? profile['photo_url']?.toString();
       if ((incomingPhoto == null || incomingPhoto.trim().isEmpty || incomingPhoto == 'null') &&
           (existingPhoto != null && existingPhoto.trim().isNotEmpty && existingPhoto != 'null')) {
         canonicalFields['photo_url'] = existingPhoto;
+        canonicalFields['profile_photo_url'] = existingPhoto;
+        canonicalFields['avatar'] = existingPhoto;
+        canonicalFields['avatar_url'] = existingPhoto;
         profile['photo_url'] = existingPhoto;
       }
 
@@ -247,9 +253,16 @@ class AuthNotifier extends Notifier<AuthState> {
     ];
     for (final key in photoKeys) {
       if (!profile.containsKey(key)) continue;
-      fields['photo_url'] = _normalizePhotoUrl(profile[key]);
-      if (fields['photo_url'] != null) break;
+      final normalized = _normalizePhotoUrl(profile[key]);
+      if (normalized != null && normalized.isNotEmpty) {
+        fields['photo_url'] = normalized;
+        fields['profile_photo_url'] = normalized;
+        fields['avatar'] = normalized;
+        fields['avatar_url'] = normalized;
+        break;
+      }
     }
+    fields.removeWhere((key, value) => value == null);
     return fields;
   }
 
