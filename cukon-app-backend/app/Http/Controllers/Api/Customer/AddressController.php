@@ -18,9 +18,35 @@ class AddressController extends Controller
     {
         $user = $request->user();
 
-        // Ecosystem sync: jika user terhubung ke Hub Auth, tarik alamat ekosistem (misal dari Trolia)
+        // Ecosystem sync: jika user terhubung ke Hub Auth, sinkronisasi 2 arah otomatis
         if (! empty($user->uuid)) {
             try {
+                // 1. Dorong alamat lokal Cukon yang belum memiliki hub_address_id ke Hub Auth
+                $unSynced = $user->addresses()->whereNull('hub_address_id')->get();
+                foreach ($unSynced as $localAddr) {
+                    $pushRes = $this->hubAuth->syncUserAddress($user->uuid, [
+                        'label'          => $localAddr->label,
+                        'detail'         => $localAddr->detail,
+                        'address_text'   => $localAddr->detail,
+                        'full_address'   => $localAddr->detail,
+                        'alamat_lengkap' => $localAddr->detail,
+                        'lat'            => $localAddr->lat,
+                        'latitude'       => $localAddr->lat,
+                        'lng'            => $localAddr->lng,
+                        'longitude'      => $localAddr->lng,
+                        'benchmark'      => $localAddr->benchmark,
+                        'patokan'        => $localAddr->benchmark,
+                        'landmark'       => $localAddr->benchmark,
+                        'is_primary'     => (bool) $localAddr->is_primary,
+                        'is_utama'       => (bool) $localAddr->is_primary,
+                    ]);
+
+                    if (($pushRes['success'] ?? false) && isset($pushRes['data']['id'])) {
+                        $localAddr->update(['hub_address_id' => $pushRes['data']['id']]);
+                    }
+                }
+
+                // 2. Tarik alamat dari Hub Auth (misal yang baru ditambahkan dari Trolia)
                 $hubResult = $this->hubAuth->getUserAddresses($user->uuid);
                 if (($hubResult['success'] ?? false) && is_array($hubResult['data'] ?? null)) {
                     foreach ($hubResult['data'] as $hubAddr) {
@@ -30,30 +56,34 @@ class AddressController extends Controller
                         }
 
                         $existing = $user->addresses()->where('hub_address_id', $hubId)->first();
-                        $detail = $hubAddr['detail'] ?? ($hubAddr['full_address'] ?? ($hubAddr['alamat_lengkap'] ?? ''));
+                        $detail = $hubAddr['detail'] ?? ($hubAddr['full_address'] ?? ($hubAddr['alamat_lengkap'] ?? ($hubAddr['address_text'] ?? '')));
+                        if (trim((string) $detail) === '') {
+                            $detail = ($hubAddr['label'] ?? 'Alamat') . ' (Ekosistem)';
+                        }
+
                         $lat = $hubAddr['lat'] ?? ($hubAddr['latitude'] ?? null);
                         $lng = $hubAddr['lng'] ?? ($hubAddr['longitude'] ?? null);
-                        $benchmark = $hubAddr['benchmark'] ?? ($hubAddr['patokan'] ?? null);
+                        $benchmark = $hubAddr['benchmark'] ?? ($hubAddr['patokan'] ?? ($hubAddr['landmark'] ?? null));
                         $isPrimary = (bool) ($hubAddr['is_primary'] ?? ($hubAddr['is_utama'] ?? false));
 
                         if ($existing) {
                             $existing->update([
-                                'label' => $hubAddr['label'] ?? $existing->label,
-                                'detail' => $detail ?: $existing->detail,
-                                'lat' => $lat ?? $existing->lat,
-                                'lng' => $lng ?? $existing->lng,
-                                'benchmark' => $benchmark ?? $existing->benchmark,
+                                'label'      => $hubAddr['label'] ?? $existing->label,
+                                'detail'     => $detail,
+                                'lat'        => $lat ?? $existing->lat,
+                                'lng'        => $lng ?? $existing->lng,
+                                'benchmark'  => $benchmark ?? $existing->benchmark,
                                 'is_primary' => $isPrimary,
                             ]);
                         } else {
                             $user->addresses()->create([
                                 'hub_address_id' => $hubId,
-                                'label' => $hubAddr['label'] ?? 'Alamat Tersimpan',
-                                'detail' => $detail,
-                                'lat' => $lat,
-                                'lng' => $lng,
-                                'benchmark' => $benchmark,
-                                'is_primary' => $isPrimary,
+                                'label'          => $hubAddr['label'] ?? 'Alamat Tersimpan',
+                                'detail'         => $detail,
+                                'lat'            => $lat,
+                                'lng'            => $lng,
+                                'benchmark'      => $benchmark,
+                                'is_primary'     => $isPrimary,
                             ]);
                         }
                     }
@@ -68,9 +98,16 @@ class AddressController extends Controller
             ->orderBy('id', 'asc')
             ->get();
 
+        // Format data agar ramah bagi aplikasi mobile (landmark alias)
+        $mapped = $addresses->map(function ($addr) {
+            $arr = $addr->toArray();
+            $arr['landmark'] = $addr->benchmark ?? '';
+            return $arr;
+        });
+
         return response()->json([
             'success' => true,
-            'data' => $addresses,
+            'data' => $mapped,
             'message' => 'Daftar alamat berhasil dimuat.',
         ]);
     }
@@ -78,12 +115,12 @@ class AddressController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'label' => ['required', 'string', 'max:100'],
-            'detail' => ['required', 'string'],
-            'lat' => ['nullable', 'numeric'],
-            'lng' => ['nullable', 'numeric'],
-            'landmark' => ['nullable', 'string', 'max:255'],
-            'benchmark' => ['nullable', 'string', 'max:255'],
+            'label'      => ['required', 'string', 'max:100'],
+            'detail'     => ['required', 'string'],
+            'lat'        => ['nullable', 'numeric'],
+            'lng'        => ['nullable', 'numeric'],
+            'landmark'   => ['nullable', 'string', 'max:255'],
+            'benchmark'  => ['nullable', 'string', 'max:255'],
             'is_primary' => ['nullable', 'boolean'],
         ]);
 
@@ -101,11 +138,11 @@ class AddressController extends Controller
         }
 
         $address = $user->addresses()->create([
-            'label' => $validated['label'],
-            'detail' => $detail,
-            'lat' => $validated['lat'] ?? null,
-            'lng' => $validated['lng'] ?? null,
-            'benchmark' => $benchmark ?: null,
+            'label'      => $validated['label'],
+            'detail'     => $detail,
+            'lat'        => $validated['lat'] ?? null,
+            'lng'        => $validated['lng'] ?? null,
+            'benchmark'  => $benchmark ?: null,
             'is_primary' => $isPrimary,
         ]);
 
@@ -113,13 +150,20 @@ class AddressController extends Controller
         if (! empty($user->uuid)) {
             try {
                 $hubRes = $this->hubAuth->syncUserAddress($user->uuid, [
-                    'label' => $validated['label'],
-                    'detail' => $detail,
-                    'full_address' => $detail,
-                    'lat' => $validated['lat'] ?? null,
-                    'lng' => $validated['lng'] ?? null,
-                    'benchmark' => $benchmark ?: null,
-                    'is_primary' => $isPrimary,
+                    'label'          => $validated['label'],
+                    'detail'         => $detail,
+                    'address_text'   => $detail,
+                    'full_address'   => $detail,
+                    'alamat_lengkap' => $detail,
+                    'lat'            => $validated['lat'] ?? null,
+                    'latitude'       => $validated['lat'] ?? null,
+                    'lng'            => $validated['lng'] ?? null,
+                    'longitude'      => $validated['lng'] ?? null,
+                    'benchmark'      => $benchmark ?: null,
+                    'patokan'        => $benchmark ?: null,
+                    'landmark'       => $benchmark ?: null,
+                    'is_primary'     => $isPrimary,
+                    'is_utama'       => $isPrimary,
                 ]);
 
                 if (($hubRes['success'] ?? false) && isset($hubRes['data']['id'])) {
@@ -130,9 +174,12 @@ class AddressController extends Controller
             }
         }
 
+        $resData = $address->fresh()->toArray();
+        $resData['landmark'] = $address->benchmark ?? '';
+
         return response()->json([
             'success' => true,
-            'data' => $address->fresh(),
+            'data' => $resData,
             'message' => 'Alamat berhasil disimpan.',
         ], 201);
     }
