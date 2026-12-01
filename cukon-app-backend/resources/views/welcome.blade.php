@@ -1007,56 +1007,93 @@
                         </div>
                     </div>
 
-                    <!-- KANAN: MOCKUP KARTU VIRTUAL VIP MEMBER (LUXURY 3D CARD) -->
+                    <!-- KANAN: PANEL RINGKASAN KEANGGOTAAN DIGITAL (FORMAL & PROFESIONAL) -->
                     <div class="lg:col-span-5 flex justify-center lg:justify-end">
-                        <div class="relative w-full max-w-[370px] aspect-[1.586/1] rounded-2xl bg-gradient-to-tr from-[#0a0a0d] via-[#1a1712] to-[#2b2416] border border-gold-500/40 p-6 shadow-[0_25px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(200,166,90,0.18)] flex flex-col justify-between overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:border-gold-400 group">
-                            <!-- Background card watermark & radial sheen -->
-                            <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-gold-500/10 blur-2xl group-hover:bg-gold-500/20 transition-all"></div>
-                            <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-black/40"></div>
-                            
-                            <!-- Card Header: Chip & Badge -->
-                            <div class="relative z-10 flex items-center justify-between">
+                        <div class="relative w-full max-w-[420px] rounded-2xl border border-gold-500/35 bg-gradient-to-b from-[#17140f] via-[#111115] to-[#0b0b0e] p-6 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.8),0_0_35px_rgba(200,166,90,0.12)] overflow-hidden">
+                            <!-- Ambient subtle glow -->
+                            <div class="pointer-events-none absolute -right-14 -top-14 w-44 h-44 rounded-full bg-gold-500/10 blur-2xl"></div>
+
+                            <!-- Panel Header -->
+                            <div class="relative z-10 flex items-start justify-between gap-3 pb-5 border-b border-white/10">
                                 <div class="flex items-center gap-3">
-                                    <!-- EMV Chip Simulation -->
-                                    <div class="w-11 h-8 rounded-md bg-gradient-to-br from-[#ebd38d] via-[#b8862e] to-[#785412] p-[1px] shadow-sm">
-                                        <div class="w-full h-full rounded-[5px] bg-gradient-to-tr from-[#c8a65a] to-[#dfc480] grid grid-cols-3 grid-rows-2 gap-[2px] p-1 border border-yellow-200/40">
-                                            <div class="border border-black/20 rounded-[1px]"></div>
-                                            <div class="border border-black/20 rounded-[1px]"></div>
-                                            <div class="border border-black/20 rounded-[1px]"></div>
-                                            <div class="border border-black/20 rounded-[1px]"></div>
-                                            <div class="border border-black/20 rounded-[1px]"></div>
-                                            <div class="border border-black/20 rounded-[1px]"></div>
-                                        </div>
+                                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 text-gold-400 flex items-center justify-center shrink-0 text-xl">
+                                        <iconify-icon icon="solar:shield-star-bold"></iconify-icon>
                                     </div>
-                                    <!-- Contactless NFC Icon -->
-                                    <iconify-icon icon="solar:wifi-router-minimalistic-bold" class="text-gold-400/70 text-lg rotate-90"></iconify-icon>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">
+                                            <span x-show="currentLang === 'id'" x-cloak>Ringkasan Hak Istimewa</span>
+                                            <span x-show="currentLang === 'en'" x-cloak>Priority Privileges Summary</span>
+                                        </h4>
+                                        <p class="text-[11px] text-white/55 mt-0.5">
+                                            <span x-show="currentLang === 'id'" x-cloak>Terintegrasi otomatis di akun aplikasi</span>
+                                            <span x-show="currentLang === 'en'" x-cloak>Automatically linked to your app account</span>
+                                        </p>
+                                    </div>
                                 </div>
-                                <div class="text-right">
-                                    <span class="block text-[11px] font-bold tracking-[0.2em] uppercase text-gold-400">CUKON PRIORITAS</span>
-                                    <span class="block text-[9px] font-mono tracking-wider text-white/40">KARTU PRIORITAS</span>
+                                <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-300">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                    <span x-show="currentLang === 'id'" x-cloak>Digital</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>In-App</span>
+                                </span>
+                            </div>
+
+                            <!-- Structured Privilege Rows -->
+                            <div class="relative z-10 py-4 space-y-3">
+                                <div class="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] border border-white/5 px-3.5 py-2.5">
+                                    <div class="flex items-center gap-2.5 text-xs text-white/75">
+                                        <iconify-icon icon="solar:scooter-bold" class="text-gold-400 text-base shrink-0"></iconify-icon>
+                                        <span x-show="currentLang === 'id'" x-cloak>Biaya Transport Barber</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Barber Transport Fee</span>
+                                    </div>
+                                    <span class="text-xs font-bold text-emerald-400 shrink-0">
+                                        <span x-show="currentLang === 'id'" x-cloak>Rp 0 (Gratis)</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Rp 0 (Free)</span>
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] border border-white/5 px-3.5 py-2.5">
+                                    <div class="flex items-center gap-2.5 text-xs text-white/75">
+                                        <iconify-icon icon="solar:tag-price-bold" class="text-gold-400 text-base shrink-0"></iconify-icon>
+                                        <span x-show="currentLang === 'id'" x-cloak>Potongan Harga Layanan</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Service Discount</span>
+                                    </div>
+                                    <span class="text-xs font-bold text-gold-400 shrink-0">
+                                        <span x-show="currentLang === 'id'" x-cloak>10% Otomatis</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>10% Auto</span>
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] border border-white/5 px-3.5 py-2.5">
+                                    <div class="flex items-center gap-2.5 text-xs text-white/75">
+                                        <iconify-icon icon="solar:clock-circle-bold" class="text-gold-400 text-base shrink-0"></iconify-icon>
+                                        <span x-show="currentLang === 'id'" x-cloak>Alokasi Penjadwalan</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Booking Allocation</span>
+                                    </div>
+                                    <span class="text-xs font-bold text-white shrink-0">
+                                        <span x-show="currentLang === 'id'" x-cloak>Jalur Prioritas</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Priority Queue</span>
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] border border-white/5 px-3.5 py-2.5">
+                                    <div class="flex items-center gap-2.5 text-xs text-white/75">
+                                        <iconify-icon icon="solar:smartphone-2-bold" class="text-gold-400 text-base shrink-0"></iconify-icon>
+                                        <span x-show="currentLang === 'id'" x-cloak>Aktivasi Keanggotaan</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Membership Access</span>
+                                    </div>
+                                    <span class="text-xs font-semibold text-white/90 shrink-0">
+                                        <span x-show="currentLang === 'id'" x-cloak>Langsung di Aplikasi</span>
+                                        <span x-show="currentLang === 'en'" x-cloak>Via CUKON App</span>
+                                    </span>
                                 </div>
                             </div>
 
-                            <!-- Card Middle: Embossed Member ID -->
-                            <div class="relative z-10 my-auto py-2">
-                                <div class="font-mono text-[17px] tracking-[0.22em] text-white/90 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] font-medium">
-                                    •••• •••• •••• 2026
-                                </div>
-                                <div class="text-[9.5px] uppercase tracking-widest text-gold-400/80 mt-1 font-semibold flex items-center gap-1.5">
-                                    <span>EXECUTIVE LOYALTY ACCESS</span>
-                                    <span class="inline-block w-1 h-1 rounded-full bg-emerald-400"></span>
-                                </div>
-                            </div>
-
-                            <!-- Card Footer: Member Name & Logo -->
-                            <div class="relative z-10 flex items-end justify-between pt-2 border-t border-white/10">
-                                <div>
-                                    <span class="block text-[8px] uppercase tracking-widest text-white/40">Cardholder</span>
-                                    <span class="block text-[12px] font-semibold text-white tracking-wider">PRIORITY MEMBER</span>
-                                </div>
-                                <div class="flex items-center gap-1.5 opacity-90">
-                                    <span class="font-serif text-lg font-bold tracking-tight text-white">CUKON</span>
-                                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                            <!-- Panel Footer -->
+                            <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-3 text-[11px] text-white/50">
+                                <div class="flex items-center gap-2">
+                                    <iconify-icon icon="solar:verified-check-bold" class="text-gold-400 text-sm shrink-0"></iconify-icon>
+                                    <span x-show="currentLang === 'id'" x-cloak>Tanpa kartu fisik • Aktif otomatis saat memesan</span>
+                                    <span x-show="currentLang === 'en'" x-cloak>No physical card • Auto-applied at checkout</span>
                                 </div>
                             </div>
                         </div>
