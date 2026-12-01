@@ -124,7 +124,7 @@
     <!-- Top Navigation Header: Modern Tabs & External Preview -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-gray-200 pb-4">
         <!-- Navigation Tabs -->
-        <div class="inline-flex rounded-xl bg-gray-100 p-1.5 border border-gray-200/80">
+        <div class="flex flex-wrap sm:inline-flex max-w-full gap-1 rounded-xl bg-gray-100 p-1.5 border border-gray-200/80">
             <button type="button" onclick="switchTab('slider')" id="btn-tab-slider" 
                     class="cms-tab-btn inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium text-gray-600 {{ $activeTab === 'slider' ? 'active' : '' }}">
                 <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

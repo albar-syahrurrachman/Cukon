@@ -47,6 +47,10 @@
     </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
         body {
             font-family: 'Manrope', sans-serif;
             background: #F7F7F8;
@@ -286,7 +290,10 @@
         .main-content {
             margin-left: 240px;
             flex: 1;
+            min-width: 0;
+            max-width: 100%;
             min-height: 100vh;
+            overflow-x: hidden;
             transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .main-content.collapsed, html.sidebar-collapsed .main-content {

@@ -33,6 +33,7 @@
         }
     </script>
     <style>
+        html, body { overflow-x: hidden; max-width: 100%; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0B0B0B; color: #ffffff; }
         [x-cloak] { display: none !important; }
         .wave-top, .wave-bottom {
@@ -210,9 +211,9 @@
             <!-- Left: Logo -->
             <a href="javascript:void(0)" class="flex items-center shrink-0 z-10 py-1 cursor-default select-none">
                 @if(!empty($cms['logo']))
-                <img src="{{ $cms['logo'] }}" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300" :class="scrolled ? 'h-[65px] sm:h-[72px] scale-110 origin-left' : 'h-[90px] sm:h-[100px] scale-110 origin-left'">
+                <img src="{{ $cms['logo'] }}" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300 origin-left" :class="scrolled ? 'h-[48px] sm:h-[64px] lg:h-[72px] scale-105 sm:scale-110' : 'h-[56px] sm:h-[78px] lg:h-[96px] scale-105 sm:scale-110'">
                 @else
-                <img src="/assets/logo_cukon.png" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300" :class="scrolled ? 'h-[65px] sm:h-[72px] scale-110 origin-left' : 'h-[90px] sm:h-[100px] scale-110 origin-left'">
+                <img src="/assets/logo_cukon.png" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300 origin-left" :class="scrolled ? 'h-[48px] sm:h-[64px] lg:h-[72px] scale-105 sm:scale-110' : 'h-[56px] sm:h-[78px] lg:h-[96px] scale-105 sm:scale-110'">
                 @endif
             </a>
             
@@ -328,43 +329,43 @@
          x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
          class="lg:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"></div>
 
-    <!-- Hero Section (Very tight padding to touch the navbar) -->
-    <section class="relative pt-[100px] lg:pt-[100px] pb-16 bg-dark overflow-hidden border-b border-border">
-        <div class="max-w-[1400px] mx-auto px-6 lg:px-10 w-full relative z-10">
-            <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-16 w-full">
+    <!-- Hero Section (Fluid across Mobile, Laptop 13-15", and Desktop/Ultrawide) -->
+    <section class="relative pt-[84px] sm:pt-[96px] lg:pt-[104px] pb-12 sm:pb-16 bg-dark overflow-hidden border-b border-border lg:min-h-[min(92vh,860px)] lg:flex lg:items-center">
+        <div class="max-w-[1400px] 2xl:max-w-[1520px] mx-auto px-5 sm:px-6 lg:px-10 w-full relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-12 xl:gap-16 w-full">
                 
                 <!-- KIRI: Teks -->
-                <div class="w-full lg:w-1/2 text-center lg:text-left order-2 lg:order-1 pt-0">
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-panel border border-border text-[12px] font-bold text-white/70 mb-6 uppercase tracking-[0.15em] mx-auto lg:mx-0 mt-4 lg:mt-0">
+                <div class="w-full lg:w-1/2 text-center lg:text-left order-2 lg:order-1 pt-0 min-w-0">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-panel border border-border text-[11px] sm:text-[12px] font-bold text-white/70 mb-4 sm:mb-6 uppercase tracking-[0.15em] mx-auto lg:mx-0 mt-2 lg:mt-0">
                         <span class="w-1.5 h-1.5 rounded-full bg-gold-500 shadow-[0_0_8px_rgba(200,166,90,0.8)]"></span> EXECUTIVE BARBER
                     </div>
-                    <h1 class="font-serif text-5xl sm:text-6xl lg:text-[72px] font-bold tracking-tight text-white leading-[1.05] mb-6">
+                    <h1 class="font-serif text-[clamp(2.15rem,5.2vw,4.5rem)] font-bold tracking-tight text-white leading-[1.06] mb-4 sm:mb-6">
                         <span x-show="currentLang === 'id'" x-cloak>Potong Rambut<br>Kelas Eksekutif,<br><span class="text-gold-500 italic">Di Manapun.</span></span>
                         <span x-show="currentLang === 'en'" x-cloak>Executive Class Haircuts,<br><span class="text-gold-500 italic">Anywhere.</span></span>
                     </h1>
-                    <p class="text-[16px] lg:text-[18px] text-white/60 font-light max-w-[500px] leading-[1.7] mb-10 mx-auto lg:mx-0">
+                    <p class="text-[clamp(0.9375rem,1.25vw,1.125rem)] text-white/60 font-light max-w-[520px] leading-[1.7] mb-7 sm:mb-10 mx-auto lg:mx-0">
                         <span x-show="currentLang === 'id'" x-cloak>{{ $cms['hero_description'] ?? 'CUKON membawa pengalaman barbershop premium langsung ke rumah, kantor, atau apartemen Anda. Pesan barber profesional kami hanya dengan beberapa ketukan.' }}</span>
                         <span x-show="currentLang === 'en'" x-cloak>CUKON brings a premium barbershop experience to your home, office, or apartment. Book a professional barber in just a few taps.</span>
                     </p>
-                    <div class="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start">
-                        <a href="#layanan" class="w-full sm:w-auto px-8 py-[18px] bg-[#C8A65A] text-black text-[15px] font-bold rounded-2xl hover:bg-white transition-all flex items-center justify-center gap-2 shadow-lg shadow-gold-500/10 hover:-translate-y-0.5">
+                    <div class="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 justify-center lg:justify-start">
+                        <a href="#layanan" class="w-full sm:w-auto px-7 sm:px-8 py-4 sm:py-[18px] bg-[#C8A65A] text-black text-[14px] sm:text-[15px] font-bold rounded-2xl hover:bg-white transition-all flex items-center justify-center gap-2 shadow-lg shadow-gold-500/10 hover:-translate-y-0.5">
                             <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang</span><span x-show="currentLang === 'en'" x-cloak>Book Now</span>
                             <iconify-icon icon="solar:arrow-right-linear" class="text-xl"></iconify-icon>
                         </a>
-                        <a href="#cara-kerja" class="w-full sm:w-auto px-8 py-[18px] bg-transparent border border-border text-white text-[15px] font-medium rounded-2xl hover:border-gold-500 hover:text-gold-500 transition-all flex items-center justify-center gap-2 group">
+                        <a href="#cara-kerja" class="w-full sm:w-auto px-7 sm:px-8 py-4 sm:py-[18px] bg-transparent border border-border text-white text-[14px] sm:text-[15px] font-medium rounded-2xl hover:border-gold-500 hover:text-gold-500 transition-all flex items-center justify-center gap-2 group">
                             <iconify-icon icon="solar:play-circle-linear" class="text-xl text-gold-500 group-hover:scale-110 transition-transform"></iconify-icon>
                             <span x-show="currentLang === 'id'" x-cloak>Lihat Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- KANAN: Mockup aplikasi CUKON Asli (Clean Mockup tanpa background card) -->
-                <div class="w-full lg:w-1/2 order-1 lg:order-2 flex justify-center lg:justify-end mt-0 py-4 lg:py-8">
-                    <div class="relative isolate w-full max-w-[360px] sm:max-w-[400px] flex justify-center items-center">
+                <!-- KANAN: Mockup aplikasi CUKON Asli (Auto-scaled per viewport) -->
+                <div class="w-full lg:w-1/2 order-1 lg:order-2 flex justify-center lg:justify-end mt-0 py-2 sm:py-4 lg:py-6">
+                    <div class="relative isolate w-full max-w-[260px] sm:max-w-[320px] md:max-w-[350px] lg:max-w-[340px] xl:max-w-[390px] 2xl:max-w-[420px] flex justify-center items-center">
                         <div class="mockup-ambient-glow"></div>
                         <div class="mockup-floor-shadow animate-shadow-pulse"></div>
                         <div class="relative z-10 w-full animate-float-mockup">
-                            <img src="{{ asset('assets/cukon_mobile_mockup.jpg') }}" alt="Aplikasi CUKON Mobile" class="w-full h-auto object-contain transition-transform duration-500 hover:scale-[1.02]">
+                            <img src="{{ asset('assets/cukon_mobile_mockup.jpg') }}" alt="Aplikasi CUKON Mobile" class="w-full h-auto max-h-[62vh] lg:max-h-[70vh] object-contain transition-transform duration-500 hover:scale-[1.02]">
                         </div>
                     </div>
                 </div>
@@ -1974,9 +1975,9 @@
 
     <a href="https://wa.me/628976385872?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20pemesanan%20barber%20ke%20lokasi%20saya"
        target="_blank" rel="noopener noreferrer" aria-label="Bantuan CS CUKON"
-       class="group fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-300/40 bg-emerald-600 text-white shadow-[0_8px_30px_rgba(16,185,129,0.35)] transition-all duration-300 hover:scale-105 hover:bg-gold-500 hover:text-black">
+       class="group fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-emerald-300/40 bg-emerald-600 text-white shadow-[0_8px_30px_rgba(16,185,129,0.35)] transition-all duration-300 hover:scale-105 hover:bg-gold-500 hover:text-black">
         <span class="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping"></span>
-        <iconify-icon icon="bxl:whatsapp" class="relative z-10 text-3xl"></iconify-icon>
+        <iconify-icon icon="bxl:whatsapp" class="relative z-10 text-2xl sm:text-3xl"></iconify-icon>
         <span class="pointer-events-none absolute bottom-full right-0 mb-3 w-max rounded-lg border border-border bg-panel px-3 py-2 text-xs font-medium text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
             <span x-show="currentLang === 'id'" x-cloak>Bantuan CS CUKON</span><span x-show="currentLang === 'en'" x-cloak>CUKON CS Support</span>
         </span>
