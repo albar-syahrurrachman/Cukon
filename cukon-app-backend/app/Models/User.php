@@ -54,20 +54,55 @@ class User extends Authenticatable
         return Attribute::make(
             get: function ($value) {
                 if (empty($value)) return null;
-                if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
-                    return $value;
-                }
-                if (str_starts_with($value, 'uploads/')) {
-                    return url($value);
+
+                $val = trim((string) $value);
+                $forceHttps = str_starts_with((string) config('app.url'), 'https://');
+
+                // Jika URL eksternal penuh (mis. Hub Auth) atau URL lokal penuh
+                if (str_starts_with($val, 'http://') || str_starts_with($val, 'https://')) {
+                    $parsedPath = parse_url($val, PHP_URL_PATH) ?: '';
+                    $basename = basename($parsedPath);
+
+                    // Self-healing: jika merujuk ke /uploads/profile-photos/ atau /storage/profile-photos/
+                    if ($basename !== '' && (str_contains($parsedPath, '/uploads/profile-photos/') || str_contains($parsedPath, '/storage/profile-photos/'))) {
+                        $publicFile = public_path('uploads/profile-photos/' . $basename);
+                        $storageFile = storage_path('app/public/profile-photos/' . $basename);
+
+                        if (!file_exists($publicFile) && file_exists($storageFile)) {
+                            @mkdir(dirname($publicFile), 0755, true);
+                            @copy($storageFile, $publicFile);
+                        }
+                    }
+
+                    if ($forceHttps && str_starts_with($val, 'http://')) {
+                        return 'https://' . substr($val, 7);
+                    }
+                    return $val;
                 }
 
-                $clean = ltrim($value, '/');
+                $clean = ltrim($val, '/');
                 $basename = basename($clean);
-                if (file_exists(public_path('uploads/profile-photos/' . $basename))) {
-                    return url('uploads/profile-photos/' . $basename);
+                $publicFile = public_path('uploads/profile-photos/' . $basename);
+                $storageFile = storage_path('app/public/profile-photos/' . $basename);
+
+                if (!file_exists($publicFile) && file_exists($storageFile)) {
+                    @mkdir(dirname($publicFile), 0755, true);
+                    @copy($storageFile, $publicFile);
                 }
 
-                return asset('storage/' . $clean);
+                if (str_starts_with($clean, 'uploads/')) {
+                    $resolved = url($clean);
+                } elseif (file_exists($publicFile)) {
+                    $resolved = url('uploads/profile-photos/' . $basename);
+                } else {
+                    $resolved = asset('storage/' . $clean);
+                }
+
+                if ($forceHttps && str_starts_with($resolved, 'http://')) {
+                    return 'https://' . substr($resolved, 7);
+                }
+
+                return $resolved;
             },
             set: fn ($value) => $value,
         );

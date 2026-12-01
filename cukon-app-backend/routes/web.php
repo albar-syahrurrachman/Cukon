@@ -278,6 +278,24 @@ Route::get('/storage/{path}', function ($path) {
     abort(404, 'File storage tidak ditemukan.');
 })->where('path', '.*')->name('storage.file');
 
+Route::get('/uploads/{path}', function ($path) {
+    $candidates = [
+        public_path('uploads/' . $path),
+        storage_path('app/public/' . $path),
+        public_path('storage/' . $path),
+        public_path('uploads/profile-photos/' . basename($path)),
+        storage_path('app/public/profile-photos/' . basename($path)),
+    ];
+
+    foreach ($candidates as $filePath) {
+        if (file_exists($filePath) && ! is_dir($filePath)) {
+            return response()->file($filePath);
+        }
+    }
+
+    abort(404, 'File upload tidak ditemukan.');
+})->where('path', '.*')->name('uploads.file');
+
 Route::get('/assets/{path}', function ($path) {
     $candidates = [
         public_path('assets/' . $path),

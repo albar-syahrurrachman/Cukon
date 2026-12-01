@@ -50,14 +50,23 @@ class BarberProfileController extends Controller
         }
         $file->move($uploadDir, $fileName);
         $photoUrl = url('uploads/profile-photos/' . $fileName);
+        if (str_starts_with((string) config('app.url'), 'https://') && str_starts_with($photoUrl, 'http://')) {
+            $photoUrl = 'https://' . substr($photoUrl, 7);
+        }
 
-        // Also mirror to storage for redundancy
+        // Also mirror to storage & public/storage for redundancy
         try {
             $storageDir = storage_path('app/public/profile-photos');
             if (!file_exists($storageDir)) {
                 @mkdir($storageDir, 0755, true);
             }
             @copy($uploadDir . '/' . $fileName, $storageDir . '/' . $fileName);
+
+            $pubStorageDir = public_path('storage/profile-photos');
+            if (!file_exists($pubStorageDir)) {
+                @mkdir($pubStorageDir, 0755, true);
+            }
+            @copy($uploadDir . '/' . $fileName, $pubStorageDir . '/' . $fileName);
         } catch (\Throwable) {}
 
         // Persist immediately to Cukon database
