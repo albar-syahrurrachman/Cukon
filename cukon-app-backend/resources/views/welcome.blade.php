@@ -426,9 +426,11 @@
                         </div>
                     @endforeach
                 </div>
+                @if(count($sliderSlides) > 1)
                 <div class="swiper-pagination"></div>
                 <div class="swiper-button-next hidden md:flex" style="color: #C8A65A; background: rgba(17,17,17,0.9); border: 1px solid #2F2F2F; width: 48px; height: 48px; border-radius: 50%; backdrop-filter: blur(8px);"></div>
                 <div class="swiper-button-prev hidden md:flex" style="color: #C8A65A; background: rgba(17,17,17,0.9); border: 1px solid #2F2F2F; width: 48px; height: 48px; border-radius: 50%; backdrop-filter: blur(8px);"></div>
+                @endif
             </div>
         </div>
         
@@ -445,10 +447,13 @@
     </section>
 
     <script>
+      const sliderCount = {{ count($sliderSlides) }};
       var swiper = new Swiper(".mySwiper", {
-        loop: true, autoplay: { delay: 5000, disableOnInteraction: false },
-        pagination: { el: ".swiper-pagination", clickable: true },
-        navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+        loop: sliderCount > 1,
+        autoplay: sliderCount > 1 ? { delay: 5000, disableOnInteraction: false } : false,
+        allowTouchMove: sliderCount > 1,
+        pagination: sliderCount > 1 ? { el: ".swiper-pagination", clickable: true } : false,
+        navigation: sliderCount > 1 ? { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" } : false,
       });
     </script>
 
@@ -568,8 +573,6 @@
 
                 </div>
             </div>
-        </div>
-    </section>
         </div>
     </section>
 
@@ -1061,9 +1064,6 @@
 
                 </div>
             </div>
-        </div>
-    </section>
-
         </div>
     </section>
 

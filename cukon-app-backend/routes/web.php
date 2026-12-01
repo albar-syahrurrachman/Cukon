@@ -129,8 +129,8 @@ Route::get('/', function () {
         if (is_array($galleryItems)) {
             foreach ($galleryItems as $gIdx => &$gItem) {
                 $img = $gItem['image'] ?? '';
-                if (!empty($img) && str_starts_with($img, '/storage/')) {
-                    $rel = str_replace('/storage/', '', $img);
+                if (!empty($img) && (str_starts_with($img, '/storage/') || str_starts_with($img, '/uploads/'))) {
+                    $rel = preg_replace('#^/(storage|uploads)/#', '', $img);
                     $exists = file_exists(public_path('uploads/' . $rel))
                         || file_exists(public_path('uploads/cms/' . basename($rel)))
                         || file_exists(public_path('storage/' . $rel))
@@ -157,8 +157,8 @@ Route::get('/', function () {
 
     // Periksa juga popup_image dan about_image di $cmsSettings
     foreach (['popup_image', 'about_image'] as $cmsKey) {
-        if (!empty($cmsSettings[$cmsKey]) && str_starts_with($cmsSettings[$cmsKey], '/storage/')) {
-            $rel = str_replace('/storage/', '', $cmsSettings[$cmsKey]);
+        if (!empty($cmsSettings[$cmsKey]) && (str_starts_with($cmsSettings[$cmsKey], '/storage/') || str_starts_with($cmsSettings[$cmsKey], '/uploads/'))) {
+            $rel = preg_replace('#^/(storage|uploads)/#', '', $cmsSettings[$cmsKey]);
             $exists = file_exists(public_path('uploads/' . $rel))
                 || file_exists(public_path('uploads/cms/' . basename($rel)))
                 || file_exists(public_path('storage/' . $rel))

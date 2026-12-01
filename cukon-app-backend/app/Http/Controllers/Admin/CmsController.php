@@ -46,34 +46,21 @@ class CmsController extends Controller
 
         if (is_array($slides)) {
             foreach ($slides as $sIdx => &$slide) {
-                $img = $slide['image'] ?? '';
-                if (!empty($img) && str_starts_with($img, '/storage/')) {
-                    $rel = str_replace('/storage/', '', $img);
-                    $exists = file_exists(public_path('uploads/' . $rel))
-                        || file_exists(public_path('uploads/cms/' . basename($rel)))
-                        || file_exists(public_path('storage/' . $rel))
-                        || file_exists(storage_path('app/public/' . $rel));
-                    if (!$exists) {
-                        $fallbackKey = ($sIdx % 3) + 1;
-                        $slide['image'] = $sliderDefaults[$fallbackKey]['image'];
-                    }
-                }
+                $fallbackKey = ($sIdx % 3) + 1;
+                $slide['image'] = $this->resolveExistingCmsImage(
+                    $slide['image'] ?? '',
+                    $sliderDefaults[$fallbackKey]['image']
+                );
             }
             unset($slide);
         }
 
         // 2. About Image
-        $aboutImage = $allSettings->get('about_image')?->value ?: 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';
-        if (!empty($aboutImage) && str_starts_with($aboutImage, '/storage/')) {
-            $rel = str_replace('/storage/', '', $aboutImage);
-            $exists = file_exists(public_path('uploads/' . $rel))
-                || file_exists(public_path('uploads/cms/' . basename($rel)))
-                || file_exists(public_path('storage/' . $rel))
-                || file_exists(storage_path('app/public/' . $rel));
-            if (!$exists) {
-                $aboutImage = 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';
-            }
-        }
+        $aboutFallback = 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=1200&auto=format&fit=crop';
+        $aboutImage = $this->resolveExistingCmsImage(
+            $allSettings->get('about_image')?->value ?: $aboutFallback,
+            $aboutFallback
+        );
 
         // 3. Gallery Items
         $galleryDefaults = [
@@ -112,34 +99,21 @@ class CmsController extends Controller
 
         if (is_array($galleryItems)) {
             foreach ($galleryItems as $gIdx => &$gItem) {
-                $img = $gItem['image'] ?? '';
-                if (!empty($img) && str_starts_with($img, '/storage/')) {
-                    $rel = str_replace('/storage/', '', $img);
-                    $exists = file_exists(public_path('uploads/' . $rel))
-                        || file_exists(public_path('uploads/cms/' . basename($rel)))
-                        || file_exists(public_path('storage/' . $rel))
-                        || file_exists(storage_path('app/public/' . $rel));
-                    if (!$exists) {
-                        $slot = ($gIdx % 4) + 1;
-                        $gItem['image'] = $galleryDefaults[$slot]['image'];
-                    }
-                }
+                $slot = ($gIdx % 4) + 1;
+                $gItem['image'] = $this->resolveExistingCmsImage(
+                    $gItem['image'] ?? '',
+                    $galleryDefaults[$slot]['image']
+                );
             }
             unset($gItem);
         }
 
         // 4. Popup Promo Settings
-        $popupImage = $allSettings->get('popup_image')?->value ?: 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop';
-        if (!empty($popupImage) && str_starts_with($popupImage, '/storage/')) {
-            $rel = str_replace('/storage/', '', $popupImage);
-            $exists = file_exists(public_path('uploads/' . $rel))
-                || file_exists(public_path('uploads/cms/' . basename($rel)))
-                || file_exists(public_path('storage/' . $rel))
-                || file_exists(storage_path('app/public/' . $rel));
-            if (!$exists) {
-                $popupImage = 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop';
-            }
-        }
+        $popupFallback = 'https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070&auto=format&fit=crop';
+        $popupImage = $this->resolveExistingCmsImage(
+            $allSettings->get('popup_image')?->value ?: $popupFallback,
+            $popupFallback
+        );
         $popupActive = ($allSettings->get('popup_active')?->value ?? '0') === '1';
         $popupUrl = $allSettings->get('popup_url')?->value ?: '';
         $popupTitle = $allSettings->get('popup_title')?->value ?: 'Pengumuman & Promo';
@@ -519,5 +493,28 @@ class CmsController extends Controller
         } catch (\Throwable $e) {}
 
         return '/uploads/cms/' . $filename;
+    }
+
+    /**
+     * Resolve local CMS image path if it exists on disk, or return the fallback URL.
+     */
+    private function resolveExistingCmsImage(string $path, string $fallback): string
+    {
+        if (empty($path)) {
+            return $fallback;
+        }
+
+        if (str_starts_with($path, '/storage/') || str_starts_with($path, '/uploads/')) {
+            $rel = preg_replace('#^/(storage|uploads)/#', '', $path);
+            $exists = file_exists(public_path('uploads/' . $rel))
+                || file_exists(public_path('uploads/cms/' . basename($rel)))
+                || file_exists(public_path('storage/' . $rel))
+                || file_exists(storage_path('app/public/' . $rel));
+            if (!$exists) {
+                return $fallback;
+            }
+        }
+
+        return $path;
     }
 }
