@@ -17,7 +17,8 @@ class ConnectedDevicesScreen extends ConsumerStatefulWidget {
 }
 
 class _ConnectedDevicesScreenState
-    extends ConsumerState<ConnectedDevicesScreen> {
+    extends ConsumerState<ConnectedDevicesScreen>
+    with WidgetsBindingObserver {
   String _deviceName = 'Perangkat ini';
   String _operatingSystem = 'Memeriksa sistem operasi...';
   bool _isLoadingDevices = true;
@@ -28,8 +29,22 @@ class _ConnectedDevicesScreenState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadDeviceInfo();
     _loadConnectedDevices();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _loadConnectedDevices(silent: true);
+    }
   }
 
   ProfileService get _profileService =>
@@ -45,17 +60,20 @@ class _ConnectedDevicesScreenState
   List<Map<String, dynamic>> get _otherDevices =>
       _devices.where((device) => device['is_current'] != true).toList();
 
-  Future<void> _loadConnectedDevices() async {
-    setState(() {
-      _isLoadingDevices = true;
-      _devicesError = null;
-    });
+  Future<void> _loadConnectedDevices({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _isLoadingDevices = true;
+        _devicesError = null;
+      });
+    }
 
     final response = await _profileService.getConnectedDevices();
     if (!mounted) return;
 
     final rawDevices = response['data'];
     if (response['success'] != true || rawDevices is! List) {
+      if (silent && _devices.isNotEmpty) return;
       setState(() {
         _isLoadingDevices = false;
         _devicesError =
@@ -71,6 +89,7 @@ class _ConnectedDevicesScreenState
           .map((device) => Map<String, dynamic>.from(device))
           .toList();
       _isLoadingDevices = false;
+      _devicesError = null;
     });
   }
 
@@ -228,8 +247,12 @@ class _ConnectedDevicesScreenState
         iconTheme: const IconThemeData(color: AppColors.white),
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+        child: RefreshIndicator(
+          color: AppColors.gold500,
+          onRefresh: () => _loadConnectedDevices(silent: true),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
           children: [
             _DeviceCard(
               icon: LucideIcons.smartphone,
@@ -367,6 +390,7 @@ class _ConnectedDevicesScreenState
               ),
             ),
           ],
+          ),
         ),
       ),
     );

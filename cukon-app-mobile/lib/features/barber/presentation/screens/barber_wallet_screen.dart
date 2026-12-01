@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,13 +15,35 @@ class BarberWalletScreen extends ConsumerStatefulWidget {
   ConsumerState<BarberWalletScreen> createState() => _BarberWalletScreenState();
 }
 
-class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen> {
+class _BarberWalletScreenState extends ConsumerState<BarberWalletScreen>
+    with WidgetsBindingObserver {
+  Timer? _silentSyncTimer;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Future.microtask(() {
       ref.read(walletProvider.notifier).fetchWallet();
     });
+    _silentSyncTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (!mounted) return;
+      ref.read(walletProvider.notifier).fetchWallet(silent: true);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      ref.read(walletProvider.notifier).fetchWallet(silent: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _silentSyncTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   String _formatPrice(dynamic priceVal) {

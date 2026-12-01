@@ -30,7 +30,8 @@ class CustomerAddressListScreen extends ConsumerStatefulWidget {
 }
 
 class _CustomerAddressListScreenState
-    extends ConsumerState<CustomerAddressListScreen> {
+    extends ConsumerState<CustomerAddressListScreen>
+    with WidgetsBindingObserver {
   static const _storageKey = 'customer_saved_addresses';
 
   List<_SavedAddress> _addresses = [];
@@ -40,10 +41,24 @@ class _CustomerAddressListScreenState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadAddresses();
   }
 
-  Future<void> _loadAddresses() async {
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _loadAddresses(silent: true);
+    }
+  }
+
+  Future<void> _loadAddresses({bool silent = false}) async {
     late final List<_SavedAddress> addresses;
     try {
       final response = await ref
@@ -66,6 +81,7 @@ class _CustomerAddressListScreenState
     } catch (error, stackTrace) {
       debugPrint('Unable to load addresses from server: $error');
       debugPrintStack(stackTrace: stackTrace);
+      if (silent) return;
       try {
         final addresses = await _readCachedAddresses();
         if (!mounted) return;
@@ -96,7 +112,7 @@ class _CustomerAddressListScreenState
     } catch (error, stackTrace) {
       debugPrint('Unable to cache addresses: $error');
       debugPrintStack(stackTrace: stackTrace);
-      if (mounted) {
+      if (mounted && !silent) {
         _showMessage('Alamat dimuat, tetapi cadangan offline gagal disimpan.');
       }
     }
@@ -298,8 +314,12 @@ class _CustomerAddressListScreenState
           ? const Center(
               child: CircularProgressIndicator(color: AppColors.gold500),
             )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          : RefreshIndicator(
+              color: AppColors.gold500,
+              onRefresh: () => _loadAddresses(silent: true),
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               itemCount: _addresses.isEmpty ? 2 : _addresses.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
@@ -341,6 +361,7 @@ class _CustomerAddressListScreenState
                 );
               },
             ),
+          ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(

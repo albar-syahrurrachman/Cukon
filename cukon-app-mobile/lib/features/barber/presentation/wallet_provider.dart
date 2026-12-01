@@ -29,17 +29,22 @@ class WalletNotifier extends Notifier<WalletState> {
     return const WalletInitial();
   }
 
-  Future<void> fetchWallet() async {
-    state = const WalletState(isLoading: true);
+  Future<void> fetchWallet({bool silent = false}) async {
+    final hasExistingData = state.walletData != null;
+    if (!silent && !hasExistingData) {
+      state = const WalletState(isLoading: true);
+    }
     try {
       final data = await _repository.getWallet();
       state = WalletState(walletData: data);
     } on DioException catch (e) {
+      if (silent && hasExistingData) return;
       final msg = e.response?.data is Map
           ? (e.response!.data as Map)['message']?.toString()
           : null;
       state = WalletState(error: msg ?? e.message ?? 'Gagal memuat dompet.');
     } catch (e) {
+      if (silent && hasExistingData) return;
       state = WalletState(error: e.toString());
     }
   }

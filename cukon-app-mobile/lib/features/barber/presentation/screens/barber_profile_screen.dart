@@ -265,9 +265,19 @@ class _BarberProfileScreenState extends ConsumerState<BarberProfileScreen> {
       ),
       child: Scaffold(
         backgroundColor: AppColors.gray50,
-        body: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
+        body: RefreshIndicator(
+          color: AppColors.gold500,
+          onRefresh: () async {
+            await ref.read(authProvider.notifier).fetchProfile();
+            if (!mounted) return;
+            setState(() {
+              _profileOverrides = const {};
+              _advancePhotoCacheBuster();
+            });
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
           children: [
             Container(
               decoration: const BoxDecoration(
@@ -822,6 +832,7 @@ class _BarberProfileScreenState extends ConsumerState<BarberProfileScreen> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

@@ -59,8 +59,12 @@ class BarberAccountInfoScreen extends ConsumerWidget {
             icon: const Icon(LucideIcons.arrowLeft, color: AppColors.white),
           ),
         ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
+        body: RefreshIndicator(
+          color: AppColors.gold500,
+          onRefresh: () => ref.read(authProvider.notifier).fetchProfile(),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
           children: [
             _AccountCard(
               child: Row(
@@ -168,6 +172,7 @@ class BarberAccountInfoScreen extends ConsumerWidget {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

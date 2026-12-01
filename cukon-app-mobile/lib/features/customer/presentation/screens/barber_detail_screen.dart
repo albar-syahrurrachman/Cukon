@@ -36,8 +36,12 @@ class BarberDetailScreen extends ConsumerWidget {
         backgroundColor: AppColors.white,
         elevation: 0,
       ),
-      body: SingleChildScrollView(
-        child: Column(
+      body: RefreshIndicator(
+        color: AppColors.gold500,
+        onRefresh: () => ref.refresh(barberReviewsProvider(barberProfile.id).future),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
           children: [
             // Barber Header Profile Card
             Container(
@@ -241,6 +245,7 @@ class BarberDetailScreen extends ConsumerWidget {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

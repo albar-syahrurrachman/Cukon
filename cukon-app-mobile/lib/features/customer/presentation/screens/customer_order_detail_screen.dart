@@ -20,7 +20,8 @@ class CustomerOrderDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _CustomerOrderDetailScreenState
-    extends ConsumerState<CustomerOrderDetailScreen> {
+    extends ConsumerState<CustomerOrderDetailScreen>
+    with WidgetsBindingObserver {
   late Map<String, dynamic> _order;
   bool _isLoading = false;
   String? _error;
@@ -28,10 +29,27 @@ class _CustomerOrderDetailScreenState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _order = Map<String, dynamic>.from(widget.order);
     final orderId = _order['id'] ?? _order['order_id'];
     if (orderId != null) {
       _loadOrder(orderId, showLoading: !_hasInitialOrderData);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      final orderId = _order['id'] ?? _order['order_id'];
+      if (orderId != null) {
+        _loadOrder(orderId, showLoading: false);
+      }
     }
   }
 
@@ -943,8 +961,16 @@ class _CustomerOrderDetailScreenState
                 ),
               ),
             )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+          : RefreshIndicator(
+              color: AppColors.gold500,
+              onRefresh: () async {
+                if (orderId.toString().isNotEmpty) {
+                  await _loadOrder(orderId, showLoading: false);
+                }
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
               children: [
                 _buildHeroCard(orderId, status),
                 const SizedBox(height: 12),
@@ -969,6 +995,7 @@ class _CustomerOrderDetailScreenState
                 _buildLocationCard(address),
                 const SizedBox(height: 12),
               ],
+              ),
             ),
       bottomNavigationBar: Container(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
