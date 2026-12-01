@@ -344,6 +344,11 @@ Route::get('/privacy-policy', function () {
     return view('privacy-policy');
 })->name('privacy-policy');
 
+Route::get('/google6c013d9685b701c4.html', function () {
+    return response("google-site-verification: google6c013d9685b701c4.html\n", 200)
+        ->header('Content-Type', 'text/html; charset=utf-8');
+});
+
 Route::get('/sitemap.xml', function () {
     $baseUrl = rtrim(url('/'), '/');
     $lastmod = now()->toAtomString();
