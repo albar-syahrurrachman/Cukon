@@ -462,6 +462,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.token')->group(functio
 
     Route::get('/cms', [\App\Http\Controllers\Admin\CmsController::class, 'index'])->name('cms');
     Route::post('/cms', [\App\Http\Controllers\Admin\CmsController::class, 'update'])->name('cms.update');
+    Route::post('/cms/delete-slide', [\App\Http\Controllers\Admin\CmsController::class, 'deleteSlide'])->name('cms.delete_slide');
 
     // Notifications Management
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');

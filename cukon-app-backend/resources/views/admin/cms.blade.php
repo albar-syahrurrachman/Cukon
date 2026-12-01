@@ -132,7 +132,7 @@
                     <path d="M3 9h18"/>
                 </svg>
                 <span>Banner Slider Beranda</span>
-                <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">{{ count($slides) }}</span>
+                <span id="slider-tab-count" class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">{{ count($slides) }}</span>
             </button>
 
             <button type="button" onclick="switchTab('about')" id="btn-tab-about" 
@@ -1029,20 +1029,20 @@
             </div>
             <div>
                 <h3 class="text-base font-bold text-gray-900">Hapus Slide Banner?</h3>
-                <p class="text-xs text-gray-500 mt-0.5" id="delete-modal-subtitle">Slide ini akan dihapus dari konfigurasi.</p>
+                <p class="text-xs text-gray-500 mt-0.5" id="delete-modal-subtitle">Slide ini akan dihapus permanen dari sistem.</p>
             </div>
         </div>
 
         <p class="text-xs text-gray-600 leading-relaxed">
-            Banner ini tidak akan ditampilkan lagi di website setelah Anda menekan tombol Simpan Perubahan. Pastikan Anda sudah yakin.
+            Banner ini akan langsung dihapus dari database server dan tidak akan ditampilkan lagi di carousel beranda website. Tindakan ini permanen.
         </p>
 
         <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
             <button type="button" onclick="closeDeleteModal()" class="rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">
                 Batal
             </button>
-            <button type="button" onclick="confirmDeleteSlide()" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 transition">
-                Ya, Hapus Slide
+            <button type="button" id="btn-confirm-delete" onclick="confirmDeleteSlide()" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 transition">
+                <span>Ya, Hapus Slide</span>
             </button>
         </div>
     </div>
@@ -1350,13 +1350,104 @@
         document.getElementById('deleteModal').classList.remove('show');
     }
 
-    function confirmDeleteSlide() {
+    function showToastNotification(message, isError = false) {
+        let existing = document.getElementById('toastNotification');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.id = 'toastNotification';
+        toast.className = `toast-banner ${isError ? 'toast-error' : 'toast-success'} toast-visible`;
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+
+        const iconSvg = isError
+            ? `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
+            : `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+        toast.innerHTML = `${iconSvg}<span>${message}</span>`;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.classList.remove('toast-visible');
+            toast.classList.add('toast-hidden');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    async function confirmDeleteSlide() {
         if (!cardToDelete) return;
-        isFormDirty = true;
-        cardToDelete.remove();
-        closeDeleteModal();
-        reindexSlides();
-        updateSaveStatus();
+
+        const confirmBtn = document.getElementById('btn-confirm-delete');
+        const originalText = confirmBtn ? confirmBtn.innerHTML : 'Ya, Hapus Slide';
+        if (confirmBtn) {
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-1.5 h-3.5 w-3.5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                Menghapus...
+            `;
+        }
+
+        const targetCard = cardToDelete;
+        targetCard.style.transition = 'all 0.25s ease';
+        targetCard.style.opacity = '0';
+        targetCard.style.transform = 'scale(0.95)';
+
+        setTimeout(async () => {
+            targetCard.remove();
+            cardToDelete = null;
+            reindexSlides();
+
+            // Kumpulkan data slide tersisa yang ada di DOM
+            const remainingCards = document.querySelectorAll('#banners-container .slide-card');
+            const slidesData = [];
+            remainingCards.forEach((card, idx) => {
+                const existingImg = card.querySelector('.existing-image-input')?.value || '';
+                const text = card.querySelector('.headline-input')?.value || '';
+                const isActive = card.querySelector('.status-toggle')?.checked ? 1 : 0;
+                slidesData.push({
+                    id: idx + 1,
+                    existing_image: existingImg,
+                    text: text,
+                    is_active: isActive
+                });
+            });
+
+            try {
+                const response = await fetch("{{ route('admin.cms.delete_slide') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ slides: slidesData })
+                });
+
+                const resData = await response.json();
+                closeDeleteModal();
+
+                if (response.ok && resData.success) {
+                    isFormDirty = false;
+                    updateSaveStatus();
+                    showToastNotification('Slide banner berhasil dihapus permanen dari sistem & website!');
+                } else {
+                    alert(resData.message || 'Gagal menghapus slide dari server.');
+                    window.location.reload();
+                }
+            } catch (err) {
+                console.error('Delete error:', err);
+                closeDeleteModal();
+                window.location.reload();
+            } finally {
+                if (confirmBtn) {
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = originalText;
+                }
+            }
+        }, 200);
     }
 
     function addNewSlide() {
@@ -1420,13 +1511,24 @@
 
     function updateSaveStatus() {
         const container = document.getElementById('banners-container');
+        if (!container) return;
         const totalCards = container.querySelectorAll('.slide-card').length;
         const activeCards = container.querySelectorAll('.status-toggle:checked').length;
         const inactiveCards = totalCards - activeCards;
 
+        // Update badge pada tab
+        const tabCountEl = document.getElementById('slider-tab-count');
+        if (tabCountEl) {
+            tabCountEl.textContent = totalCards;
+        }
+
         const statusEl = document.getElementById('save-status-text');
-        if (statusEl && !isFormDirty) {
-            statusEl.textContent = `${activeCards} Banner Aktif (${inactiveCards} disembunyikan). Klik simpan untuk menerapkan ke website.`;
+        if (statusEl) {
+            if (isFormDirty) {
+                statusEl.innerHTML = `<span class="inline-flex items-center gap-1.5 text-amber-800 font-semibold text-xs sm:text-sm"><span class="h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse"></span> Ada perubahan teks/banner yang belum disimpan.</span> <span class="text-gray-500 text-xs hidden sm:inline">Klik 'Simpan Perubahan Banner' untuk menerapkan.</span>`;
+            } else {
+                statusEl.innerHTML = `<span class="text-emerald-700 font-semibold text-xs sm:text-sm">✓ ${activeCards} Banner Aktif (${inactiveCards} disembunyikan).</span> <span class="text-gray-500 text-xs hidden sm:inline">Semua perubahan telah tersimpan ke database & beranda website.</span>`;
+            }
         }
     }
 

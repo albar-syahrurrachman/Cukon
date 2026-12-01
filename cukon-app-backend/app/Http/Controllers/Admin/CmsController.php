@@ -351,6 +351,146 @@ class CmsController extends Controller
 
         return redirect()->route('admin.cms', ['tab' => 'slider'])->with('success', 'Banner promo website berhasil diperbarui.');
     }
+
+    public function deleteSlide(Request $request)
+    {
+        $allSettings = \App\Models\CmsSetting::all()->keyBy('key');
+
+        $sliderDefaults = [
+            1 => [
+                'id' => 1,
+                'image' => 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=1920&auto=format&fit=crop',
+                'text' => $allSettings->get('slider_text_1')?->value ?: 'Layanan Grooming Panggilan Kelas Eksekutif — Langsung ke Lokasi Anda',
+                'is_active' => $allSettings->get('slider_active_1')?->value !== '0',
+            ],
+            2 => [
+                'id' => 2,
+                'image' => 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=1920&auto=format&fit=crop',
+                'text' => $allSettings->get('slider_text_2')?->value ?: 'Barber Berpengalaman dengan Standar Sterilisasi Peralatan Medis',
+                'is_active' => $allSettings->get('slider_active_2')?->value !== '0',
+            ],
+            3 => [
+                'id' => 3,
+                'image' => 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=1920&auto=format&fit=crop',
+                'text' => $allSettings->get('slider_text_3')?->value ?: 'Ritual Cukur dan Perawatan Lengkap untuk Pria Modern',
+                'is_active' => $allSettings->get('slider_active_3')?->value !== '0',
+            ],
+        ];
+
+        // Format 1: Payload sends remaining slides directly
+        if ($request->has('slides') && is_array($request->input('slides'))) {
+            $rawSlides = $request->input('slides');
+            if (count($rawSlides) < 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Minimal harus menyisakan 1 banner slider untuk beranda website.',
+                ], 422);
+            }
+
+            $processedSlides = [];
+            foreach ($rawSlides as $index => $slideData) {
+                $imagePath = $slideData['existing_image'] ?? ($slideData['image'] ?? '');
+                $isActive = !empty($slideData['is_active']);
+
+                $processedSlides[] = [
+                    'id' => $index + 1,
+                    'image' => $imagePath,
+                    'text' => $slideData['text'] ?? '',
+                    'is_active' => $isActive,
+                ];
+
+                $i = $index + 1;
+                if (!empty($imagePath)) {
+                    \App\Models\CmsSetting::updateOrCreate(
+                        ['key' => "slider_image_$i"],
+                        ['value' => $imagePath, 'type' => 'image', 'group' => 'slider']
+                    );
+                }
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => "slider_text_$i"],
+                    ['value' => $slideData['text'] ?? '', 'type' => 'text', 'group' => 'slider']
+                );
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => "slider_active_$i"],
+                    ['value' => $isActive ? '1' : '0', 'type' => 'text', 'group' => 'slider']
+                );
+            }
+        } else {
+            // Format 2: Payload sends single index to delete
+            $deleteIndex = (int) $request->input('index', 0);
+            $sliderSlidesSetting = $allSettings->get('slider_slides');
+            if ($sliderSlidesSetting && !empty($sliderSlidesSetting->value)) {
+                $slides = json_decode($sliderSlidesSetting->value, true);
+            } else {
+                $slides = array_values($sliderDefaults);
+            }
+
+            if (!is_array($slides) || count($slides) <= 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Minimal harus menyisakan 1 banner slider untuk beranda website.',
+                ], 422);
+            }
+
+            if (!isset($slides[$deleteIndex])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Slide tidak ditemukan atau sudah terhapus.',
+                ], 404);
+            }
+
+            array_splice($slides, $deleteIndex, 1);
+
+            $processedSlides = [];
+            foreach ($slides as $idx => $s) {
+                $processedSlides[] = [
+                    'id' => $idx + 1,
+                    'image' => $s['image'] ?? '',
+                    'text' => $s['text'] ?? '',
+                    'is_active' => !empty($s['is_active']),
+                ];
+
+                $k = $idx + 1;
+                if (!empty($s['image'])) {
+                    \App\Models\CmsSetting::updateOrCreate(
+                        ['key' => "slider_image_$k"],
+                        ['value' => $s['image'], 'type' => 'image', 'group' => 'slider']
+                    );
+                }
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => "slider_text_$k"],
+                    ['value' => $s['text'] ?? '', 'type' => 'text', 'group' => 'slider']
+                );
+                \App\Models\CmsSetting::updateOrCreate(
+                    ['key' => "slider_active_$k"],
+                    ['value' => !empty($s['is_active']) ? '1' : '0', 'type' => 'text', 'group' => 'slider']
+                );
+            }
+        }
+
+        // Simpan konfigurasi JSON terpadu ke database
+        \App\Models\CmsSetting::updateOrCreate(
+            ['key' => 'slider_slides'],
+            ['value' => json_encode($processedSlides), 'type' => 'json', 'group' => 'slider']
+        );
+
+        // Bersihkan seluruh legacy keys yang sudah tidak dipakai agar sinkron
+        $newCount = count($processedSlides);
+        \App\Models\CmsSetting::where('group', 'slider')
+            ->where(function ($query) use ($newCount) {
+                for ($k = $newCount + 1; $k <= 30; $k++) {
+                    $query->orWhere('key', "slider_image_$k")
+                          ->orWhere('key', "slider_text_$k")
+                          ->orWhere('key', "slider_active_$k");
+                }
+            })->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Slide banner berhasil dihapus permanen dari database dan website.',
+            'remaining_count' => $newCount,
+        ]);
+    }
     private function saveCmsImage(\Illuminate\Http\UploadedFile $file): string
     {
         $ext = $file->getClientOriginalExtension() ?: 'jpg';
