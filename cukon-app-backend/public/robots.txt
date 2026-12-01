@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /clear-cache
+
+Sitemap: https://cukon.cgn.my.id/sitemap.xml

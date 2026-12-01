@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Kebijakan CUKON tentang hak dan prosedur penghapusan akun serta data pribadi.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ rtrim(url('/'), '/') }}/delete-account">
     <title>Penghapusan Akun — CUKON</title>
     <link rel="icon" href="/favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>

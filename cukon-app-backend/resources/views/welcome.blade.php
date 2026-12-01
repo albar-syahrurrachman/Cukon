@@ -3,7 +3,84 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $cms['meta_title'] ?? 'CUKON - Executive Barbershop on Demand' }}</title>
+    @php
+        $seoTitle = $cms['meta_title'] ?? 'CUKON (Cukur Online) — Jasa Barber & Potong Rambut Panggilan Eksekutif';
+        $seoDesc = $cms['meta_description'] ?? 'CUKON (Cukur Online) adalah layanan barber dan potong rambut panggilan kelas eksekutif langsung ke rumah, kantor, apartemen, atau hotel Anda. Melayani Panjalu, Ciamis, Tasikmalaya, dan sekitarnya.';
+        $seoUrl = rtrim(url('/'), '/');
+        $seoImage = asset('assets/cukon_mobile_mockup.jpg');
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
+    <meta name="keywords" content="cukon, cukur online, cukon cgn, barber panggilan, potong rambut panggilan, pangkas rambut online, barbershop panggilan, cukur panggilan panjalu, cukur panggilan ciamis, cukur panggilan tasikmalaya">
+    <meta name="author" content="CUKON - Cukur Online">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="{{ $seoUrl }}/">
+
+    <!-- Open Graph / WhatsApp / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="CUKON (Cukur Online)">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    <meta property="og:url" content="{{ $seoUrl }}/">
+    <meta property="og:image" content="{{ $seoImage }}">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
+
+    <!-- JSON-LD Structured Data (Schema.org) -->
+    <script type="application/ld+json">
+    {
+      "@@context": "https://schema.org",
+      "@@graph": [
+        {
+          "@@type": "WebSite",
+          "@@id": "{{ $seoUrl }}/#website",
+          "url": "{{ $seoUrl }}/",
+          "name": "CUKON — Cukur Online",
+          "alternateName": ["CUKON", "Cukur Online"],
+          "inLanguage": "id-ID"
+        },
+        {
+          "@@type": "HairSalon",
+          "@@id": "{{ $seoUrl }}/#organization",
+          "name": "CUKON (Cukur Online)",
+          "alternateName": "Cukur Online",
+          "url": "{{ $seoUrl }}/",
+          "logo": "{{ asset('assets/logo_cukon.png') }}",
+          "image": "{{ $seoImage }}",
+          "description": "{{ $seoDesc }}",
+          "telephone": "+628976385872",
+          "priceRange": "Rp",
+          "address": {
+            "@@type": "PostalAddress",
+            "streetAddress": "Dusun Simpar, RT.064/RW.028, Panjalu",
+            "addressLocality": "Ciamis",
+            "addressRegion": "Jawa Barat",
+            "postalCode": "46264",
+            "addressCountry": "ID"
+          },
+          "areaServed": [
+            { "@@type": "City", "name": "Panjalu" },
+            { "@@type": "City", "name": "Ciamis" },
+            { "@@type": "City", "name": "Tasikmalaya" }
+          ],
+          "openingHoursSpecification": [
+            {
+              "@@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+              "opens": "08:00",
+              "closes": "22:00"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
     <link rel="icon" href="/favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
