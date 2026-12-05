@@ -11,7 +11,7 @@ import '../core/constants/api_endpoints.dart';
 
 const FirebaseOptions cukonFirebaseOptions = FirebaseOptions(
   apiKey: 'AIzaSyALt5ZzbmSzOnZxM9FQ94YyKsqD9w5ZamA',
-  appId: '1:905166713578:android:c035c944c156ec14fc9d93',
+  appId: '1:905166713578:android:c3af20c624817235fc9d93',
   messagingSenderId: '905166713578',
   projectId: 'cukon-b3d18',
   storageBucket: 'cukon-b3d18.firebasestorage.app',

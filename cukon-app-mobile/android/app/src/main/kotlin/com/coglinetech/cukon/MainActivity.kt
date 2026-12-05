@@ -1,4 +1,4 @@
-package com.pastelindo.cukon
+package com.coglinetech.cukon
 
 import io.flutter.embedding.android.FlutterActivity
 
