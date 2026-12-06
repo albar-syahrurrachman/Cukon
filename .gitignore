@@ -1,1 +1,18 @@
 *.zip
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+**/key.properties
+**/storage/*.key
+cukon-app-backend/storage/firebase-service-account.json
+
+# Build & dependencies
+**/build/
+**/.dart_tool/
+vendor/
+node_modules/
+*.log
