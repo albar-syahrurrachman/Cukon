@@ -1,143 +1,70 @@
-<p align="center">
-  <img src="cukon-app-backend/public/assets/logo_cukon.png" width="130" alt="Cukon Logo">
+# CUKON
+
+On-demand barbershop booking platform with a Laravel backend API/admin portal and a Flutter mobile application for customers and barbers.
+
+<p>
+  <img src="https://img.shields.io/badge/Flutter-Dart_3.9-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" />
+  <img src="https://img.shields.io/badge/Laravel-13.x-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel" />
+  <img src="https://img.shields.io/badge/PHP-8.3+-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP" />
+  <img src="https://img.shields.io/badge/Firebase-FCM-FFCA28?style=flat-square&logo=firebase&logoColor=black" alt="Firebase" />
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Platform-Flutter%20%7C%20Laravel%2011-blue?style=flat-square" alt="Platform">
-  <img src="https://img.shields.io/badge/Realtime-Laravel%20Reverb%20%26%20Redis-red?style=flat-square" alt="Realtime Engine">
-  <img src="https://img.shields.io/badge/Architecture-On--Demand%20Dispatch%20Engine-amber?style=flat-square" alt="Architecture">
-  <img src="https://img.shields.io/badge/Security-Sanctum%20%26%20SSO%20Integrated-green?style=flat-square" alt="Security">
-</p>
+## Key Features
 
-# Cukon (Cukur Online)
+- **Service & Barber Booking (`cukon-app-backend`):** Manage barbershop services, barber profiles, customer profiles, orders, order items, and status logs.
+- **Products, Loyalty & Memberships:** Support for product orders, membership tiers (`Membership`, `UserMembership`), loyalty transactions, and reviews (`BarberReview`).
+- **Wallet & Fee Settlement:** Built-in `Wallet`, `Transaction`, `PlatformFee`, `FeeSettlement`, `Dispute`, and `CancellationDebt` tracking plus PDF receipts (`barryvdh/laravel-dompdf`).
+- **Real-Time & Push Notifications:** Laravel Reverb WebSocket support and Firebase Cloud Messaging (`firebase_messaging`) push notifications.
+- **Mobile App (`cukon-app-mobile`):** Cross-platform Flutter app (`com.coglinetech.cukon`) integrated with centralized Hub Auth / SSO and TROLIA cross-app linking.
 
-**Cukon** adalah platform enterprise penyedia layanan pangkas rambut panggilan (*on-demand mobile barber service*) dan sistem manajemen operasional barbershop terpadu. Sistem ini dirancang untuk model bisnis tunggal (*single-business entity*) yang menghubungkan pelanggan langsung dengan tenaga barber profesional terlatih (*invite-only mitra*), dikontrol secara menyeluruh melalui Web Dashboard Manajemen Kantor secara real-time.
+## Tech Stack
 
----
+- **Backend:** PHP `^8.3`, Laravel `^13.8`, Laravel Sanctum, Laravel Reverb, Predis, DomPDF
+- **Mobile:** Flutter, Dart `^3.9.0`, `firebase_core`, `firebase_messaging`, `flutter_local_notifications`, `dio`
 
-## Model Bisnis & Peran Stakeholder
+## Screenshots
 
-1. **Admin Kantor (Web Operations)**:
-   - Memantau pergerakan order dan barber secara langsung melalui peta interaktif (*Live Maps*).
-   - Mengelola katalog layanan cukur, produk grooming, dan penetapan tarif transport per KM.
-   - Mengontrol batas limit kas tunai yang dipegang barber dan memverifikasi setoran kas kantor.
-   - Menganalisis laporan keuangan, pendapatan platform fee (komisi 20%), dan ekspor laporan transaksi resmi (PDF/Excel).
-2. **Mitra Barber (Mobile Barber)**:
-   - Menerima penugasan pesanan cukur yang masuk dalam radius jangkauan kerja.
-   - Mengakses panduan navigasi lokasi pelanggan, status pengerjaan, dan pencatatan pembayaran tunai.
-   - Memantau saldo kas kantor yang dipegang dan riwayat setoran kas ke admin kantor.
-3. **Pelanggan (Mobile Customer)**:
-   - Melakukan reservasi layanan cukur dan perawatan rambut langsung ke alamat/rumah pemesan.
-   - Memantau status pencarian barber dan estimasi kedatangan barber secara real-time.
-   - Mengelola profil dan riwayat pemesanan dengan autentikasi Single Sign-On (SSO).
+![CUKON Web & Mobile Preview](docs/screenshots/web-landing.jpg)
 
----
+## Installation & Running
 
-## Kapabilitas Sistem & Fitur Utama
+### Backend (`cukon-app-backend`)
+1. Clone the repository and enter the backend directory:
+   ```bash
+   git clone https://github.com/albar-syahrurrachman/Cukon.git
+   cd Cukon/cukon-app-backend
+   ```
+2. Install dependencies and configure environment variables:
+   ```bash
+   composer install
+   cp .env.example .env
+   php artisan key:generate
+   ```
+3. Run migrations and start the server:
+   ```bash
+   php artisan migrate
+   php artisan serve
+   ```
 
-- **Smart Dispatch Engine & State Machine**:
-  Alur status pesanan dikelola secara terstruktur melalui mesin status:
-  `created` → `searching` → `accepted` → `on_the_way` → `in_progress` → `completed`.
-- **Redis Distributed Locking (Anti Race-Condition)**:
-  Mencegah perebutan order secara simultan oleh beberapa barber melalui mekanisme penguncian terdistribusi pada memori Redis.
-- **Real-Time Geolocation & WebSocket Tracking**:
-  Didukung oleh **Laravel Reverb** untuk siaran lokasi GPS barber dan status order tanpa jeda, dipadukan dengan **Leaflet Maps** pada dashboard manajemen.
-- **Financial Control & Cash-in-Hand Safeguard**:
-  Sistem pembukuan kas otomatis untuk mencatat komisi perusahaan (20% Platform Fee). Dilengkapi proteksi limit kas operasional (contoh: Rp 1.000.000) yang secara otomatis menonaktifkan status online barber apabila kas tunai belum disetorkan ke kantor.
-- **Executive Reporting & Official Export**:
-  Penyusunan rekapitulasi data keuangan harian, mingguan, dan bulanan dengan format cetak PDF resmi untuk kebutuhan audit internal kantor.
-- **Integrasi SSO Gateway**:
-  Terhubung langsung dengan Hub Auth API untuk sentralisasi akun pelanggan dan otentikasi aman multi-perangkat.
+### Mobile (`cukon-app-mobile`)
+1. Enter the mobile directory and place your `google-services.json` in `android/app/`:
+   ```bash
+   cd Cukon/cukon-app-mobile
+   flutter pub get
+   flutter run
+   ```
 
----
-
-## Arsitektur Sistem
+## Project Structure
 
 ```text
-Cukon/
-├── cukon-app-backend/     # Backend API, WebSocket Server (Reverb), & Dashboard Admin (Laravel 11, Blade, Tailwind)
-├── cukon-app-mobile/      # Aplikasi mobile Flutter (Interface Pelanggan & Mitra Barber Lapangan)
-├── structure/             # Blueprint arsitektur teknis, diagram alur sistem, dan spesifikasi API
-└── README.md
+cukon/
+├── cukon-app-backend/   # Laravel API, admin web & Reverb backend
+├── cukon-app-mobile/    # Flutter mobile application (com.coglinetech.cukon)
+├── assets/              # Shared visual assets
+└── .gitignore
 ```
 
-- **Backend Service:** Laravel 11 dengan arsitektur RESTful API, Laravel Sanctum, dan event broadcasting via Laravel Reverb.
-- **Mobile Client:** Flutter SDK yang dioptimalkan untuk responsivitas tinggi pada perangkat Android/iOS, integrasi geolokasi latar belakang, dan koneksi WebSocket.
-- **Database & Cache:** MySQL untuk persistensi transaksi utama dan Redis untuk caching berkecepatan tinggi serta antrean distributed locks.
+## License
 
----
-
-## Panduan Instalasi & Pengembangan Lokal
-
-### Prasyarat Sistem
-
-- PHP >= 8.2 dan Composer.
-- Node.js >= 18.x dan npm.
-- Flutter SDK >= 3.x dan Android Studio / SDK Build Tools.
-- MySQL Server dan Redis Server.
-
-### 1. Menjalankan Backend & Web Admin
-
-```bash
-cd cukon-app-backend
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-npm install
-npm run build
-php artisan serve
-```
-
-Untuk mengaktifkan listener WebSocket real-time dan antrean background worker di server pengujian:
-
-```bash
-php artisan reverb:start
-php artisan queue:work
-```
-
-### 2. Menjalankan Aplikasi Mobile
-
-```bash
-cd cukon-app-mobile
-flutter pub get
-flutter run
-```
-
----
-
-## Standardisasi Build Aplikasi Mobile
-
-Untuk membangun paket instalasi produksi bagi armada barber atau pengguna Android:
-
-```bash
-cd cukon-app-mobile
-flutter build apk --split-per-abi --release
-```
-
-Hasil kompilasi APK arsitektur arm64 siap didistribusikan melalui server rilis internal perusahaan di:
-`cukon-app-mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`
-
----
-
-## Kebijakan Keamanan & Data Perusahaan
-
-1. **Kerahasiaan Kredensial**: File `.env`, server keys, database passwords, dan token API dilarang keras untuk dimasukkan ke repositori Git. Seluruh konfigurasi sensitif harus diinjeksikan melalui pipeline CI/CD atau environment server yang aman.
-2. **Otorisasi Ketat (RBAC)**: Pemisahan hak akses antara Administrator Operasional, Mitra Barber, dan Pelanggan dijaga secara ketat melalui middleware otentikasi.
-3. **Audit Transaksi**: Seluruh perubahan status pesanan, mutasi kas tunai, dan penyesuaian tarif tercatat dalam log aktivitas sistem untuk akuntabilitas operasional.
-
----
-
-## Dukungan Operasional & Tim Pengembang
-
-Untuk kebutuhan integrasi sistem, pelaporan kendala teknis, atau deployment infrastruktur kantor:
-
-- **Tim Operasional IT**: [admincukon@gmail.com](mailto:admincukon@gmail.com)
-- **Koordinator Teknis / Dev Lead**: [albars2020@gmail.com](mailto:albars2020@gmail.com) | [+62 897-6385-872](https://wa.me/628976385872)
-
----
-
-## Hak Cipta & Kepemilikan
-
-© 2026 Cukon. All Rights Reserved.  
-Seluruh kode sumber, desain antarmuka, dan dokumentasi ini merupakan aset milik perusahaan dan dilindungi oleh undang-undang hak cipta.
+**TODO:** `cukon-app-backend/composer.json` specifies `MIT`, but a `LICENSE` file has not been added to the repository root yet.
