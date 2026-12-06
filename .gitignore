@@ -6,13 +6,18 @@
 !.env.example
 *.jks
 *.keystore
+*.pem
+*.p12
 **/key.properties
 **/storage/*.key
 cukon-app-backend/storage/firebase-service-account.json
 
-# Build & dependencies
+# Build, dependencies & IDE
 **/build/
 **/.dart_tool/
 vendor/
 node_modules/
+.idea/
+.vscode/
+*.iml
 *.log
