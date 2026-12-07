@@ -2022,20 +2022,7 @@
                     </ul>
                 </div>
 
-                <!-- KOLOM 4: DIDUKUNG OLEH (3 COLS) - CLEAN STYLE -->
-                <div class="md:col-span-12 lg:col-span-3">
-                    <h4 class="text-[12px] font-bold text-white uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37] inline-block shrink-0"></span>
-                        <span x-show="currentLang === 'id'" x-cloak>DIDUKUNG OLEH</span>
-                        <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
-                    </h4>
-
-                    <a href="javascript:void(0)" 
-                       class="inline-block rounded-2xl bg-white px-5 py-3 shadow-md cursor-default select-none transition-all"
-                       title="COGLINE - Line of Future">
-                        <img src="/assets/logo-cogline.png" alt="COGLINE - Line of Future" class="h-7 sm:h-8 w-auto object-contain">
-                    </a>
-                </div>
+@include('partials.footer-supported-by')
 
             </div>
             
