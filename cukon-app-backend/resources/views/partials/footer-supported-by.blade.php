@@ -16,19 +16,9 @@
                         <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon"
                            target="_blank"
                            rel="noopener noreferrer"
-                           aria-label="Download CUKON di Google Play Store"
-                           class="group inline-flex items-center gap-3 rounded-2xl bg-[#141414] hover:bg-[#1C1C1C] border border-white/15 hover:border-[#D4AF37]/60 px-4 py-2.5 shadow-md transition-all duration-200">
-                            <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                                <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.34V3.154c0-.52.23-1.01.61-1.34z"/>
-                                <path fill="#34A853" d="M17.163 8.63L13.793 12l3.37 3.37 3.803-2.164a1.39 1.39 0 0 0 0-2.412L17.163 8.63z"/>
-                                <path fill="#FBBC05" d="M3.61 22.186L13.793 12l3.37 3.37-11.9 6.774c-.57.324-1.23.302-1.653.042z"/>
-                                <path fill="#EA4335" d="M17.163 8.63L5.263 1.856c-.423-.26-1.083-.282-1.653.042L13.793 12l3.37-3.37z"/>
-                            </svg>
-                            <div class="flex flex-col leading-tight text-left">
-                                <span x-show="currentLang === 'id'" x-cloak class="text-[9.5px] uppercase tracking-[0.14em] text-white/60 font-medium">Tersedia di</span>
-                                <span x-show="currentLang === 'en'" x-cloak class="text-[9.5px] uppercase tracking-[0.14em] text-white/60 font-medium">Get it on</span>
-                                <span class="text-[14.5px] font-semibold text-white group-hover:text-[#D4AF37] transition-colors">Google Play</span>
-                            </div>
+                           aria-label="Temukan CUKON di Google Play"
+                           class="inline-block rounded-2xl overflow-hidden border border-white/15 hover:border-[#D4AF37]/70 shadow-md transition-all duration-200 hover:scale-[1.02]">
+                            <img src="/assets/google-play-badge.png" alt="Temukan di Google Play" class="h-12 sm:h-[52px] w-auto object-contain block">
                         </a>
                     </div>
                 </div>
