@@ -113,6 +113,13 @@
         html, body { overflow-x: hidden; max-width: 100%; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0B0B0B; color: #ffffff; }
         [x-cloak] { display: none !important; }
+        .site-header-logo.is-scrolled { height: 48px; }
+        @media (min-width: 640px) {
+            .site-header-logo.is-scrolled { height: 64px; }
+        }
+        @media (min-width: 1024px) {
+            .site-header-logo.is-scrolled { height: 72px; }
+        }
         .wave-top, .wave-bottom {
             position: absolute; left: 0; width: 100%; overflow: hidden; line-height: 0; z-index: 10; pointer-events: none;
         }
@@ -193,6 +200,7 @@
           }
       }"
       x-init="
+          scrolled = window.pageYOffset > 50;
           if (window.location.hash) {
               const hashId = window.location.hash.replace('#', '');
               if (['cara-kerja', 'layanan', 'keunggulan', 'galeri', 'faq'].includes(hashId)) {
@@ -202,6 +210,7 @@
               updateActiveSection();
           }
       "
+      @pageshow.window="scrolled = window.pageYOffset > 50"
       @hashchange.window="
           if (window.location.hash) {
               const hashId = window.location.hash.replace('#', '');
@@ -289,9 +298,9 @@
             <!-- Left: Logo -->
             <a href="javascript:void(0)" class="flex items-center shrink-0 z-10 py-1 cursor-default select-none">
                 @if(!empty($cms['logo']))
-                <img src="{{ $cms['logo'] }}" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300 origin-left" :class="scrolled ? 'h-[48px] sm:h-[64px] lg:h-[72px] scale-105 sm:scale-110' : 'h-[56px] sm:h-[78px] lg:h-[96px] scale-105 sm:scale-110'">
+                <img src="{{ $cms['logo'] }}" alt="CUKON" class="site-header-logo h-[56px] sm:h-[78px] lg:h-[96px] w-auto object-contain brightness-0 invert transition-all duration-300 origin-left scale-105 sm:scale-110" :class="scrolled ? 'is-scrolled' : ''">
                 @else
-                <img src="/assets/logo_cukon.png" alt="CUKON" class="w-auto object-contain brightness-0 invert transition-all duration-300 origin-left" :class="scrolled ? 'h-[48px] sm:h-[64px] lg:h-[72px] scale-105 sm:scale-110' : 'h-[56px] sm:h-[78px] lg:h-[96px] scale-105 sm:scale-110'">
+                <img src="/assets/logo_cukon.png" alt="CUKON" class="site-header-logo h-[56px] sm:h-[78px] lg:h-[96px] w-auto object-contain brightness-0 invert transition-all duration-300 origin-left scale-105 sm:scale-110" :class="scrolled ? 'is-scrolled' : ''">
                 @endif
             </a>
             

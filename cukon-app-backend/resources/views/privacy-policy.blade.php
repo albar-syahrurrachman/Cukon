@@ -48,6 +48,10 @@
             color: #ffffff;
         }
         [x-cloak] { display: none !important; }
+        .site-header-logo.is-scrolled { height: 65px; }
+        @media (min-width: 640px) {
+            .site-header-logo.is-scrolled { height: 72px; }
+        }
         .policy-card {
             scroll-margin-top: 130px;
         }
@@ -64,6 +68,8 @@
               localStorage.setItem('cukon_lang', lang);
           }
       }"
+      x-init="scrolled = window.pageYOffset > 50"
+      @pageshow.window="scrolled = window.pageYOffset > 50"
       @scroll.window="scrolled = (window.pageYOffset > 50)">
 
     <!-- ================= DYNAMIC NAVBAR (PERSIS 100% SEPERTI FOTO 1 & FOTO 2) ================= -->
@@ -78,8 +84,8 @@
             <!-- Left: Logo (Ukuran Identik dengan Foto 1 & Foto 2) -->
             <a href="/" class="flex items-center shrink-0 z-10 py-1" aria-label="CUKON">
                 <img src="/assets/logo_cukon.png" alt="CUKON" 
-                     class="w-auto object-contain brightness-0 invert transition-all duration-300 origin-left"
-                     :class="scrolled ? 'h-[65px] sm:h-[72px] scale-110' : 'h-[90px] sm:h-[100px] scale-110'">
+                     class="site-header-logo h-[90px] sm:h-[100px] w-auto object-contain brightness-0 invert transition-all duration-300 origin-left scale-110"
+                     :class="scrolled ? 'is-scrolled' : ''">
             </a>
             
             <!-- Center: Links (Sesuai Foto 1 & Foto 2) -->
