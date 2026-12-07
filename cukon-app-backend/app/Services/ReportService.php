@@ -6,6 +6,8 @@ use App\Models\FeeSettlement;
 use App\Models\Order;
 use App\Models\PlatformFee;
 use Carbon\Carbon;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 class ReportService
 {
@@ -15,8 +17,7 @@ class ReportService
         bool $includeOrders = false,
     ): array
     {
-        $start = $startDate ? Carbon::parse($startDate)->startOfDay() : Carbon::now()->startOfMonth();
-        $end = $endDate ? Carbon::parse($endDate)->endOfDay() : Carbon::now()->endOfDay();
+        [$start, $end] = $this->dateRange($startDate, $endDate);
 
         $orders = Order::whereBetween('created_at', [$start, $end]);
         $completedOrders = (clone $orders)->where('status', 'completed');
@@ -56,17 +57,43 @@ class ReportService
         ];
 
         if ($includeOrders) {
-            $report['orders'] = (clone $orders)
-                ->with([
-                    'customer:id,name',
-                    'barber:id,name',
-                    'items.service:id,name',
-                    'products.product:id,name',
-                ])
-                ->latest()
-                ->get();
+            $report['orders'] = $this->ordersWithin($start, $end)->get();
         }
 
         return $report;
+    }
+
+    public function transactionOrders(
+        ?string $startDate = null,
+        ?string $endDate = null,
+        int $page = 1,
+    ): LengthAwarePaginator {
+        [$start, $end] = $this->dateRange($startDate, $endDate);
+
+        return $this->ordersWithin($start, $end)
+            ->paginate(10, ['*'], 'orders_page', $page);
+    }
+
+    /**
+     * @return array{Carbon, Carbon}
+     */
+    private function dateRange(?string $startDate, ?string $endDate): array
+    {
+        return [
+            $startDate ? Carbon::parse($startDate)->startOfDay() : Carbon::now()->startOfMonth(),
+            $endDate ? Carbon::parse($endDate)->endOfDay() : Carbon::now()->endOfDay(),
+        ];
+    }
+
+    private function ordersWithin(Carbon $start, Carbon $end): Builder
+    {
+        return Order::whereBetween('created_at', [$start, $end])
+            ->with([
+                'customer:id,name',
+                'barber:id,name',
+                'items.service:id,name',
+                'products.product:id,name',
+            ])
+            ->latest();
     }
 }

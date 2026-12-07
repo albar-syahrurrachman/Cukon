@@ -16,6 +16,7 @@ class TransactionReportRequest extends FormRequest
         return [
             'start_date' => ['nullable', 'date', 'before_or_equal:end_date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'orders_page' => ['nullable', 'integer', 'min:1'],
         ];
     }
 }

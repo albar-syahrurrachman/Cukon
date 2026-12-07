@@ -16,10 +16,23 @@ class ReportController extends Controller
 
     public function transactions(TransactionReportRequest $request): JsonResponse
     {
+        $filters = $request->validated();
         $report = $this->reportService->transactionReport(
-            $request->validated()['start_date'] ?? null,
-            $request->validated()['end_date'] ?? null,
+            $filters['start_date'] ?? null,
+            $filters['end_date'] ?? null,
         );
+        $orders = $this->reportService->transactionOrders(
+            $filters['start_date'] ?? null,
+            $filters['end_date'] ?? null,
+            (int) ($filters['orders_page'] ?? 1),
+        );
+        $report['orders'] = $orders->items();
+        $report['orders_pagination'] = [
+            'current_page' => $orders->currentPage(),
+            'last_page' => $orders->lastPage(),
+            'per_page' => $orders->perPage(),
+            'total' => $orders->total(),
+        ];
 
         return response()->json([
             'success' => true,

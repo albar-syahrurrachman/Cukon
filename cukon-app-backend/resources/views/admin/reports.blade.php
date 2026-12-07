@@ -113,56 +113,101 @@
         letter-spacing: 0.5px;
         text-transform: uppercase;
     }
-    .report-detail-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: stretch;
-        gap: 16px;
+    .report-orders-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #E5E5E7;
+        border-radius: 16px;
+        background: #FFFFFF;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
-    .report-card { display: flex; flex-direction: column; border-radius: 16px; }
-    .report-card-header { padding: 18px 20px; border-bottom: 1px solid #F0F0F2; }
-    .report-card-header h3 {
+    .report-orders-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 20px;
+        border-bottom: 1px solid #F0F0F2;
+    }
+    .report-orders-header h3 {
         color: #1A1A1D;
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-size: 16px;
         font-weight: 700;
     }
-    .report-status-list { flex: 1; padding: 6px 20px; }
-    .report-status-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 11px 0;
-        border-bottom: 1px solid #F0F0F2;
+    .report-orders-count { color: #777A82; font-size: 12px; font-weight: 600; }
+    .report-orders-scroll { overflow-x: auto; }
+    .report-orders-table {
+        width: 100%;
+        min-width: 860px;
+        border-collapse: collapse;
+        table-layout: fixed;
+        text-align: left;
     }
-    .report-status-row:last-child { border-bottom: 0; }
-    .report-status-pill {
-        min-width: 34px;
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: #F3F4F6;
-        color: #3F4148;
-        font-size: 12px;
+    .report-orders-table th {
+        padding: 12px 14px;
+        border-bottom: 1px solid #E5E5E7;
+        background: #F9FAFB;
+        color: #666971;
+        font-size: 11px;
         font-weight: 700;
-        text-align: center;
+        white-space: nowrap;
     }
-    .report-status-empty { padding: 28px 16px; color: #8A8D95; font-size: 13px; text-align: center; }
-    .report-summary-list { flex: 1; padding: 10px 20px; }
-    .report-summary-row {
+    .report-orders-table td {
+        padding: 13px 14px;
+        border-bottom: 1px solid #F0F0F2;
+        color: #555860;
+        font-size: 12px;
+        line-height: 1.5;
+        vertical-align: middle;
+    }
+    .report-orders-table tbody tr:last-child td { border-bottom: 0; }
+    .report-orders-table tbody tr:hover { background: #FCFCFD; }
+    .report-order-id { color: #8C5E14 !important; font-weight: 700; white-space: nowrap; }
+    .report-order-time { color: #6B6E76 !important; white-space: nowrap; }
+    .report-order-person { color: #30323A !important; font-weight: 600; overflow-wrap: anywhere; }
+    .report-order-items { overflow-wrap: anywhere; }
+    .report-order-amount { color: #1A1A1D !important; font-weight: 700; white-space: nowrap; }
+    .report-order-status {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        padding: 5px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    .report-order-status--success { background: #E8F7EF; color: #18804B; }
+    .report-order-status--danger { background: #FDECEC; color: #C73535; }
+    .report-order-status--progress { background: #EEF4FF; color: #3766B0; }
+    .report-order-status--warning { background: #FFF4E5; color: #B86B17; }
+    .report-order-status--neutral { background: #F1F2F4; color: #656872; }
+    .report-orders-empty { padding: 36px 20px !important; color: #8A8D95 !important; text-align: center; }
+    .report-orders-footer {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 14px;
-        padding: 13px 0;
-        border-bottom: 1px solid #F0F0F2;
-        color: #6B6E76;
-        font-size: 13px;
+        padding: 13px 20px;
+        border-top: 1px solid #F0F0F2;
+        color: #777A82;
+        font-size: 12px;
     }
-    .report-summary-row:last-child { border-bottom: 0; }
-    .report-summary-value { color: #1A1A1D; font-weight: 700; white-space: nowrap; }
-    .report-summary-positive { color: #10B981; }
-    .report-summary-negative { color: #EF4444; }
+    .report-pagination { display: flex; align-items: center; gap: 10px; }
+    .report-pagination button {
+        min-height: 34px;
+        padding: 6px 11px;
+        border: 1px solid #E0E1E4;
+        border-radius: 8px;
+        background: #FFFFFF;
+        color: #555860;
+        font: 600 12px 'Manrope', sans-serif;
+        cursor: pointer;
+    }
+    .report-pagination button:hover:not(:disabled) { border-color: #B8862E; color: #8C5E14; }
+    .report-pagination button:disabled { opacity: 0.45; cursor: not-allowed; }
     .report-loading {
         display: grid;
         justify-items: center;
@@ -175,13 +220,14 @@
         .report-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 720px) {
-        .report-detail-grid { grid-template-columns: minmax(0, 1fr); }
         .report-filter-actions { width: 100%; }
         .report-filter-actions button { flex: 1; }
+        .report-orders-header, .report-orders-footer { padding-right: 16px; padding-left: 16px; }
     }
     @media (max-width: 480px) {
         .report-stat-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
         .report-filter-body { padding: 16px; }
+        .report-orders-footer { align-items: flex-start; flex-direction: column; }
     }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 </style>
@@ -199,14 +245,14 @@
                 Menampilkan data dari <strong x-text="formatPeriodDate(filters.start_date)"></strong>
                 s/d <strong x-text="formatPeriodDate(filters.end_date)"></strong>
             </p>
-            <form class="report-filter-form" @submit.prevent="fetchReport()">
+            <form class="report-filter-form" @submit.prevent="ordersPage = 1; fetchReport()">
                 <div class="report-date-field">
                     <label class="report-date-label" for="report-start-date">Tanggal Mulai</label>
-                    <input id="report-start-date" type="date" class="report-date-input" x-model="filters.start_date" @change="activePreset = ''" required>
+                    <input id="report-start-date" type="date" class="report-date-input" x-model="filters.start_date" @change="activePreset = ''; ordersPage = 1" required>
                 </div>
                 <div class="report-date-field">
                     <label class="report-date-label" for="report-end-date">Tanggal Akhir</label>
-                    <input id="report-end-date" type="date" class="report-date-input" x-model="filters.end_date" @change="activePreset = ''" required>
+                    <input id="report-end-date" type="date" class="report-date-input" x-model="filters.end_date" @change="activePreset = ''; ordersPage = 1" required>
                 </div>
                 <div class="report-filter-actions">
                     <button type="submit" class="btn btn-primary" :disabled="loading" x-text="loading ? 'Memuat...' : 'Tampilkan'"></button>
@@ -255,43 +301,52 @@
                 </article>
             </section>
 
-            <section class="report-detail-grid">
-                <article class="report-card">
-                    <header class="report-card-header"><h3>Pesanan Berdasarkan Status</h3></header>
-                    <div class="report-status-list">
-                        <template x-for="(count, status) in reportData.orders_by_status" :key="status">
-                            <div class="report-status-row">
-                                <span x-html="getStatusBadge(status)"></span>
-                                <span class="report-status-pill" x-text="count"></span>
-                            </div>
-                        </template>
-                        <template x-if="Object.keys(reportData.orders_by_status || {}).length === 0">
-                            <div class="report-status-empty">Tidak ada data</div>
-                        </template>
+            <section class="report-orders-card" aria-labelledby="report-orders-title">
+                <header class="report-orders-header">
+                    <h3 id="report-orders-title">Rincian Transaksi Pesanan</h3>
+                    <span class="report-orders-count" x-text="formatOrderCount()"></span>
+                </header>
+                <div class="report-orders-scroll">
+                    <table class="report-orders-table">
+                        <thead>
+                            <tr>
+                                <th style="width:8%;">No. Order</th>
+                                <th style="width:14%;">Waktu</th>
+                                <th style="width:13%;">Pelanggan</th>
+                                <th style="width:13%;">Barber</th>
+                                <th style="width:24%;">Layanan &amp; Produk</th>
+                                <th style="width:14%; text-align:right;">Nominal</th>
+                                <th style="width:14%;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="order in reportData.orders || []" :key="order.id">
+                                <tr>
+                                    <td class="report-order-id" x-text="'#' + order.id"></td>
+                                    <td class="report-order-time" x-text="formatOrderDate(order.created_at)"></td>
+                                    <td class="report-order-person" x-text="order.customer?.name || '—'"></td>
+                                    <td class="report-order-person" x-text="order.barber?.name || '—'"></td>
+                                    <td class="report-order-items" x-text="formatOrderItems(order)"></td>
+                                    <td class="report-order-amount" style="text-align:right;" x-text="formatMoney(order.total_price)"></td>
+                                    <td>
+                                        <span class="report-order-status" :class="'report-order-status--' + getOrderStatusTone(order.status)" x-text="getOrderStatusLabel(order.status)"></span>
+                                    </td>
+                                </tr>
+                            </template>
+                            <template x-if="(reportData.orders || []).length === 0">
+                                <tr><td class="report-orders-empty" colspan="7">Tidak ada transaksi pesanan pada periode ini.</td></tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+                <footer class="report-orders-footer">
+                    <span x-text="ordersRangeLabel()"></span>
+                    <div class="report-pagination">
+                        <button type="button" aria-label="Halaman sebelumnya" @click="loadOrdersPage(reportData.orders_pagination.current_page - 1)" :disabled="loading || reportData.orders_pagination.current_page <= 1">Sebelumnya</button>
+                        <span x-text="'Halaman ' + reportData.orders_pagination.current_page + ' dari ' + reportData.orders_pagination.last_page"></span>
+                        <button type="button" aria-label="Halaman berikutnya" @click="loadOrdersPage(reportData.orders_pagination.current_page + 1)" :disabled="loading || reportData.orders_pagination.current_page >= reportData.orders_pagination.last_page">Berikutnya</button>
                     </div>
-                </article>
-
-                <article class="report-card">
-                    <header class="report-card-header"><h3>Ringkasan Transaksi</h3></header>
-                    <div class="report-summary-list">
-                        <div class="report-summary-row">
-                            <span>Subtotal Layanan &amp; Produk</span>
-                            <strong class="report-summary-value" x-text="formatMoney(reportData.total_service_revenue)"></strong>
-                        </div>
-                        <div class="report-summary-row">
-                            <span>Biaya Transportasi / Perjalanan</span>
-                            <strong class="report-summary-value" x-text="formatMoney(reportData.total_travel_fee)"></strong>
-                        </div>
-                        <div class="report-summary-row">
-                            <span>Kas Disetor (Terkonfirmasi)</span>
-                            <strong class="report-summary-value report-summary-positive" x-text="formatMoney(reportData.total_settled)"></strong>
-                        </div>
-                        <div class="report-summary-row">
-                            <span>Sisa Kas Belum Disetor</span>
-                            <strong class="report-summary-value report-summary-negative" x-text="formatMoney(reportData.total_outstanding)"></strong>
-                        </div>
-                    </div>
-                </article>
+                </footer>
             </section>
         </div>
     </template>
@@ -307,6 +362,7 @@ document.addEventListener('alpine:init', () => {
         loading: false,
         reportData: null,
         activePreset: 'month',
+        ordersPage: 1,
 
         init() {
             this.setPreset('month', false);
@@ -325,6 +381,7 @@ document.addEventListener('alpine:init', () => {
             const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
             const start = new Date(end);
             this.activePreset = preset;
+            this.ordersPage = 1;
 
             if (preset === 'last7') {
                 start.setDate(start.getDate() - 6);
@@ -362,18 +419,27 @@ document.addEventListener('alpine:init', () => {
             }
 
             try {
-                const q = new URLSearchParams(this.filters).toString();
+                const q = new URLSearchParams({
+                    ...this.filters,
+                    orders_page: String(this.ordersPage),
+                }).toString();
                 const res = await fetch('/api/v1/admin/reports/transactions?' + q, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.status === 401) { window.location.href = '/admin/login'; return; }
                 const data = await res.json();
                 if (data.success) this.reportData = data.data;
+                else alert(data.message || 'Gagal memuat laporan');
             } catch (e) {
                 alert('Gagal memuat laporan');
             } finally {
                 this.loading = false;
             }
+        },
+
+        loadOrdersPage(page) {
+            this.ordersPage = page;
+            this.fetchReport();
         },
 
         async exportPdf() {
@@ -411,17 +477,77 @@ document.addEventListener('alpine:init', () => {
             return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
         },
 
-        getStatusBadge(status) {
-            const map = {
-                'searching': '<span class="badge badge-warning">Mencari</span>',
-                'accepted': '<span class="badge badge-progress">Diterima</span>',
-                'on_the_way': '<span class="badge badge-progress">Menuju</span>',
-                'in_progress': '<span class="badge badge-progress">Cukur</span>',
-                'completed': '<span class="badge badge-success">Selesai</span>',
-                'canceled': '<span class="badge badge-danger">Dibatalkan</span>',
-                'expired': '<span class="badge badge-neutral">Kedaluwarsa</span>',
+        formatOrderDate(value) {
+            if (!value) return '—';
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '—';
+
+            const parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Jakarta',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23',
+            }).formatToParts(date);
+            const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+
+            return `${values.day}/${values.month}/${values.year} ${values.hour}:${values.minute}`;
+        },
+
+        formatOrderItems(order) {
+            const services = (order.items || [])
+                .map(item => item.service?.name)
+                .filter(Boolean);
+            const products = (order.products || [])
+                .filter(item => item.product?.name)
+                .map(item => `${item.product.name} x${item.qty || 1}`);
+
+            return [...services, ...products].join(', ') || '—';
+        },
+
+        getOrderStatusLabel(status) {
+            const labels = {
+                created: 'Menunggu',
+                searching: 'Mencari Barber',
+                accepted: 'Diterima',
+                on_the_way: 'Menuju Lokasi',
+                in_progress: 'Sedang Dikerjakan',
+                completed: 'Selesai',
+                canceled: 'Dibatalkan',
+                expired: 'Kedaluwarsa',
             };
-            return map[status] || '<span class="badge badge-neutral">' + status + '</span>';
+
+            return labels[status] || String(status || 'Status lainnya').replaceAll('_', ' ');
+        },
+
+        getOrderStatusTone(status) {
+            const tones = {
+                searching: 'warning',
+                accepted: 'progress',
+                on_the_way: 'progress',
+                in_progress: 'progress',
+                completed: 'success',
+                canceled: 'danger',
+            };
+
+            return tones[status] || 'neutral';
+        },
+
+        formatOrderCount() {
+            const total = this.reportData?.orders_pagination?.total || 0;
+            return `${total.toLocaleString('id-ID')} pesanan`;
+        },
+
+        ordersRangeLabel() {
+            const pagination = this.reportData?.orders_pagination;
+            if (!pagination || pagination.total === 0) return 'Menampilkan 0 pesanan';
+
+            const first = (pagination.current_page - 1) * pagination.per_page + 1;
+            const last = Math.min(pagination.current_page * pagination.per_page, pagination.total);
+            return `Menampilkan ${first}–${last} dari ${pagination.total} pesanan`;
         }
     }));
 });
