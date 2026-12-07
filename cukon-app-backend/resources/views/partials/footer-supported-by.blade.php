@@ -6,9 +6,9 @@
                         <span x-show="currentLang === 'en'" x-cloak>SUPPORTED BY</span>
                     </h4>
 
-                    <div class="flex flex-col items-start gap-3">
+                    <div class="inline-flex flex-col items-stretch gap-3 w-[176px] sm:w-[188px]">
                         <a href="javascript:void(0)" 
-                           class="inline-block rounded-2xl bg-white px-5 py-3 shadow-md cursor-default select-none transition-all"
+                           class="flex items-center justify-center w-full rounded-2xl bg-white px-5 py-3 shadow-md cursor-default select-none transition-all"
                            title="COGLINE - Line of Future">
                             <img src="/assets/logo-cogline.png" alt="COGLINE - Line of Future" class="h-7 sm:h-8 w-auto object-contain">
                         </a>
@@ -17,8 +17,8 @@
                            target="_blank"
                            rel="noopener noreferrer"
                            aria-label="Temukan CUKON di Google Play"
-                           class="inline-block rounded-2xl overflow-hidden border border-white/15 hover:border-[#D4AF37]/70 shadow-md transition-all duration-200 hover:scale-[1.02]">
-                            <img src="/assets/google-play-badge.png" alt="Temukan di Google Play" class="h-12 sm:h-[52px] w-auto object-contain block">
+                           class="block w-full transition-transform duration-200 hover:scale-[1.02]">
+                            <img src="/assets/google-play-badge.png" alt="Temukan di Google Play" class="w-full h-auto block">
                         </a>
                     </div>
                 </div>
