@@ -72,7 +72,6 @@ class AuthNotifier extends Notifier<AuthState> {
 
       if (token != null && user != null) {
         state = AuthSuccess(token: token, user: user);
-      unawaited(FcmService.instance.initialize());
         unawaited(refreshProfile());
         unawaited(FcmService.instance.initialize());
       } else {
@@ -360,6 +359,7 @@ class AuthNotifier extends Notifier<AuthState> {
       final updatedUser = {...result.user, ...user, 'email': email};
       await _dioClient.saveUserData(updatedUser);
       state = AuthSuccess(token: result.token, user: updatedUser);
+      unawaited(FcmService.instance.syncCurrentToken());
       return true;
     } catch (error, stackTrace) {
       debugPrint('Session refresh after email change failed: $error');

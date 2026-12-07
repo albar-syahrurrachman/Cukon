@@ -185,12 +185,18 @@ class FcmService {
           debugPrint('Error invoking onForegroundMessage callback: $e');
         }
         final notification = message.notification;
-        if (notification != null) {
-          final titleText = notification.title ?? 'CUKON';
-          final bodyText = notification.body ?? '';
+        final titleText =
+            notification?.title ?? message.data['title']?.toString();
+        final bodyText =
+            notification?.body ??
+            message.data['body']?.toString() ??
+            message.data['message']?.toString();
+        if (titleText != null || bodyText != null) {
+          final safeTitle = titleText ?? 'CUKON';
+          final safeBody = bodyText ?? '';
 
           // Ekstrak order_id atau notification_id untuk replacement tag agar notifikasi tidak dobel/menumpuk
-          final orderMatch = RegExp(r'#(\d+)').firstMatch('$titleText $bodyText');
+          final orderMatch = RegExp(r'#(\d+)').firstMatch('$safeTitle $safeBody');
           final orderIdStr = message.data['order_id']?.toString() ?? orderMatch?.group(1);
           final orderIdInt = orderIdStr != null ? int.tryParse(orderIdStr) : null;
           final broadcastIdStr = message.data['notification_id']?.toString();
@@ -205,14 +211,14 @@ class FcmService {
             notifId = 100000 + (broadcastIdInt % 100000);
             notifTag = 'notif_$broadcastIdInt';
           } else {
-            notifId = (titleText.hashCode ^ bodyText.hashCode) & 0x7FFFFFFF;
+            notifId = (safeTitle.hashCode ^ safeBody.hashCode) & 0x7FFFFFFF;
             notifTag = 'msg_$notifId';
           }
 
           final bigTextStyle = BigTextStyleInformation(
-            bodyText,
+            safeBody,
             htmlFormatBigText: true,
-            contentTitle: titleText,
+            contentTitle: safeTitle,
             htmlFormatContentTitle: true,
             summaryText: 'CUKON',
             htmlFormatSummaryText: true,
@@ -220,8 +226,8 @@ class FcmService {
 
           _localNotifications.show(
             id: notifId,
-            title: titleText,
-            body: bodyText,
+            title: safeTitle,
+            body: safeBody,
             notificationDetails: NotificationDetails(
               android: AndroidNotificationDetails(
                 _channel.id,

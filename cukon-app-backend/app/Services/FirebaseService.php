@@ -30,6 +30,12 @@ class FirebaseService
 
     protected static ?string $cachedToken = null;
     protected static int $tokenExpiresAt = 0;
+    protected ?string $lastError = null;
+
+    public function getLastError(): ?string
+    {
+        return $this->lastError;
+    }
 
     public function isConfigured(): bool
     {
@@ -38,7 +44,9 @@ class FirebaseService
 
     public function getAccessToken(): ?string
     {
+        $this->lastError = null;
         if (!$this->isConfigured()) {
+            $this->lastError = 'File firebase-service-account.json tidak ditemukan atau private_key kosong.';
             Log::warning("FCM serviceAccount not configured or missing private_key");
             return null;
         }
@@ -96,9 +104,11 @@ class FirebaseService
                 return $token;
             }
 
+            $this->lastError = 'FCM OAuth2 Error: ' . $response->body();
             Log::error("FCM OAuth2 Token Error: " . $response->body());
             return null;
         } catch (\Throwable $e) {
+            $this->lastError = 'FCM OAuth2 Exception: ' . $e->getMessage();
             Log::error("FCM OAuth2 Exception: " . $e->getMessage());
             return null;
         }
@@ -165,6 +175,7 @@ class FirebaseService
                 return true;
             } else {
                 $bodyStr = $response->body();
+                $this->lastError = "FCM v1 HTTP {$response->status()}: {$bodyStr}";
                 Log::warning("FCM v1 push failed [{$response->status()}]: " . $bodyStr);
                 if ($response->status() === 404 || str_contains($bodyStr, 'UNREGISTERED')) {
                     // Clean up stale token so database stays accurate
@@ -174,6 +185,7 @@ class FirebaseService
                 return false;
             }
         } catch (\Throwable $e) {
+            $this->lastError = "FCM v1 Exception: " . $e->getMessage();
             Log::error("FCM v1 Exception: " . $e->getMessage());
             return false;
         }

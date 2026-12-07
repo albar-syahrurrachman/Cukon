@@ -159,10 +159,15 @@ class NotificationController extends Controller
 
         if ($sentCount > 0) {
             $message = "Notifikasi berhasil disiarkan ke {$targetLabel} ({$sentCount} perangkat FCM menerima siaran).";
-        } else {
-            $message = "Notifikasi berhasil disimpan ke riwayat. Belum ada perangkat {$targetLabel} dengan token FCM valid yang terhubung (0 perangkat terkirim). Pastikan pengguna sudah membuka aplikasi versi terbaru dan login.";
+            return back()->with('success', $message);
         }
 
+        if ($fcmUsers->isNotEmpty()) {
+            $errDetail = $firebaseService->getLastError() ?: 'Periksa storage/firebase-service-account.json atau log server.';
+            return back()->with('error', "Notifikasi tersimpan di riwayat, tetapi pengiriman FCM ke {$fcmUsers->count()} perangkat gagal: {$errDetail}");
+        }
+
+        $message = "Notifikasi berhasil disimpan ke riwayat. Belum ada perangkat {$targetLabel} dengan token FCM valid yang terhubung (0 perangkat terkirim). Pastikan pengguna sudah membuka aplikasi versi terbaru dan login.";
         return back()->with('success', $message);
     }
 
