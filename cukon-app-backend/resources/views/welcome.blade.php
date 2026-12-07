@@ -217,8 +217,7 @@
     <div x-show="popupOpen" 
          x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
          x-transition:leave="transition ease-in duration-250" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
-         class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6"
-         x-cloak>
+         class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6">
         
         <!-- Luxury Modal Card (Snug Fit: Auto Fits Photo Dimensions with Zero Black Bars) -->
         <div class="relative inline-flex flex-col w-fit max-w-[92vw] mx-auto rounded-2xl overflow-hidden border border-gold-500/40 bg-[#141414] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95),0_0_40px_rgba(212,175,55,0.2)] transition-all"
@@ -241,12 +240,14 @@
             <a href="{{ $popupTargetUrl }}" target="_blank" rel="noopener noreferrer" class="block cursor-pointer group">
                 <img src="{{ $popupImgSrc }}" 
                      onerror="this.onerror=null; this.src='{{ $defaultPopupImg }}';"
+                     fetchpriority="high"
                      class="block w-auto h-auto max-w-[92vw] sm:max-w-[460px] max-h-[72vh] object-contain transition-transform duration-500 group-hover:scale-[1.01]" 
                      alt="Promo CUKON">
             </a>
             @else
             <img src="{{ $popupImgSrc }}" 
                  onerror="this.onerror=null; this.src='{{ $defaultPopupImg }}';"
+                 fetchpriority="high"
                  class="block w-auto h-auto max-w-[92vw] sm:max-w-[460px] max-h-[72vh] object-contain" 
                  alt="Promo CUKON">
             @endif
@@ -297,10 +298,10 @@
             <!-- Center: Links -->
             <div class="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-10 font-medium transition-colors duration-300 z-10"
                  :class="scrolled ? 'text-[14px] text-white/70' : 'text-[15px] text-white/90'">
-                <a href="#layanan" @click="activeSection = 'layanan'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Layanan</span><span x-show="currentLang === 'en'" x-cloak>Services</span></a>
-                <a href="#cara-kerja" @click="activeSection = 'cara-kerja'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span></a>
-                <a href="#keunggulan" @click="activeSection = 'keunggulan'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Keunggulan</span><span x-show="currentLang === 'en'" x-cloak>Why Us</span></a>
-                <a href="#galeri" @click="activeSection = 'galeri'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'" x-cloak>Galeri</span><span x-show="currentLang === 'en'" x-cloak>Gallery</span></a>
+                <a href="#layanan" @click="activeSection = 'layanan'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'layanan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'">Layanan</span><span x-show="currentLang === 'en'" x-cloak>Services</span></a>
+                <a href="#cara-kerja" @click="activeSection = 'cara-kerja'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'cara-kerja' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'">Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span></a>
+                <a href="#keunggulan" @click="activeSection = 'keunggulan'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'keunggulan' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'">Keunggulan</span><span x-show="currentLang === 'en'" x-cloak>Why Us</span></a>
+                <a href="#galeri" @click="activeSection = 'galeri'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'galeri' ? 'text-gold-500 font-semibold' : ''"><span x-show="currentLang === 'id'">Galeri</span><span x-show="currentLang === 'en'" x-cloak>Gallery</span></a>
                 <a href="#faq" @click="activeSection = 'faq'" class="hover:text-gold-500 transition-colors" :class="activeSection === 'faq' ? 'text-gold-500 font-semibold' : ''">FAQ</a>
             </div>
             
@@ -332,14 +333,14 @@
                 <div class="w-[1px] bg-white/20 transition-all duration-500" :class="scrolled ? 'h-4' : 'h-5'"></div>
                 <a href="{{ route('download.apk') }}" download="Cukon.apk" class="bg-white text-black font-bold flex items-center justify-center transition-all hover:bg-gray-200 shadow-sm hover:shadow-md"
                    :class="scrolled ? 'px-6 py-2.5 text-[14px] rounded-full' : 'px-7 py-3 text-[15px] rounded-2xl'">
-                    <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
+                    <span x-show="currentLang === 'id'">Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                 </a>
             </div>
 
             <!-- Mobile Actions -->
             <div class="flex lg:hidden items-center gap-2 shrink-0">
                 <a href="{{ route('download.apk') }}" download="Cukon.apk" class="bg-white text-black font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-full whitespace-nowrap hover:bg-gray-200 transition-all">
-                    <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
+                    <span x-show="currentLang === 'id'">Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                 </a>
                 <button @click="mobileMenu = !mobileMenu" class="text-white p-2" aria-label="Buka menu">
                     <iconify-icon icon="solar:hamburger-menu-linear" class="text-3xl"></iconify-icon>
@@ -349,6 +350,7 @@
 
         <!-- Mobile Menu Panel -->
         <div x-show="mobileMenu"
+             x-cloak
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 -translate-y-2"
              x-transition:enter-end="opacity-100 translate-y-0"
@@ -401,7 +403,7 @@
     </div>
 
     <!-- Mobile Menu Backdrop -->
-    <div x-show="mobileMenu" @click="mobileMenu = false"
+    <div x-show="mobileMenu" x-cloak @click="mobileMenu = false"
          x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
          class="lg:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"></div>
@@ -417,21 +419,21 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-gold-500 shadow-[0_0_8px_rgba(200,166,90,0.8)]"></span> EXECUTIVE BARBER
                     </div>
                     <h1 class="font-serif text-[clamp(2.15rem,5.2vw,4.5rem)] font-bold tracking-tight text-white leading-[1.06] mb-4 sm:mb-6">
-                        <span x-show="currentLang === 'id'" x-cloak>Potong Rambut<br>Kelas Eksekutif,<br><span class="text-gold-500 italic">Di Manapun.</span></span>
+                        <span x-show="currentLang === 'id'">Potong Rambut<br>Kelas Eksekutif,<br><span class="text-gold-500 italic">Di Manapun.</span></span>
                         <span x-show="currentLang === 'en'" x-cloak>Executive Class Haircuts,<br><span class="text-gold-500 italic">Anywhere.</span></span>
                     </h1>
                     <p class="text-[clamp(0.9375rem,1.25vw,1.125rem)] text-white/60 font-light max-w-[520px] leading-[1.7] mb-7 sm:mb-10 mx-auto lg:mx-0">
-                        <span x-show="currentLang === 'id'" x-cloak>{{ $cms['hero_description'] ?? 'CUKON membawa pengalaman barbershop premium langsung ke rumah, kantor, atau apartemen Anda. Pesan barber profesional kami hanya dengan beberapa ketukan.' }}</span>
+                        <span x-show="currentLang === 'id'">{{ $cms['hero_description'] ?? 'CUKON membawa pengalaman barbershop premium langsung ke rumah, kantor, atau apartemen Anda. Pesan barber profesional kami hanya dengan beberapa ketukan.' }}</span>
                         <span x-show="currentLang === 'en'" x-cloak>CUKON brings a premium barbershop experience to your home, office, or apartment. Book a professional barber in just a few taps.</span>
                     </p>
                     <div class="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 justify-center lg:justify-start">
                         <a href="#layanan" class="w-full sm:w-auto px-7 sm:px-8 py-4 sm:py-[18px] bg-[#C8A65A] text-black text-[14px] sm:text-[15px] font-bold rounded-2xl hover:bg-white transition-all flex items-center justify-center gap-2 shadow-lg shadow-gold-500/10 hover:-translate-y-0.5">
-                            <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang</span><span x-show="currentLang === 'en'" x-cloak>Book Now</span>
+                            <span x-show="currentLang === 'id'">Pesan Sekarang</span><span x-show="currentLang === 'en'" x-cloak>Book Now</span>
                             <iconify-icon icon="solar:arrow-right-linear" class="text-xl"></iconify-icon>
                         </a>
                         <a href="#cara-kerja" class="w-full sm:w-auto px-7 sm:px-8 py-4 sm:py-[18px] bg-transparent border border-border text-white text-[14px] sm:text-[15px] font-medium rounded-2xl hover:border-gold-500 hover:text-gold-500 transition-all flex items-center justify-center gap-2 group">
                             <iconify-icon icon="solar:play-circle-linear" class="text-xl text-gold-500 group-hover:scale-110 transition-transform"></iconify-icon>
-                            <span x-show="currentLang === 'id'" x-cloak>Lihat Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span>
+                            <span x-show="currentLang === 'id'">Lihat Cara Kerja</span><span x-show="currentLang === 'en'" x-cloak>How It Works</span>
                         </a>
                     </div>
                 </div>
