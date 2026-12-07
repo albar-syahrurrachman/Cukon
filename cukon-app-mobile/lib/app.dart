@@ -144,6 +144,18 @@ class _CukonAppState extends ConsumerState<CukonApp>
       navigatorKey: _navKey,
       title: 'CUKON',
       debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        final mediaQuery = MediaQuery.of(context);
+        return MediaQuery(
+          data: mediaQuery.copyWith(
+            textScaler: mediaQuery.textScaler.clamp(
+              minScaleFactor: 0.85,
+              maxScaleFactor: 1.25,
+            ),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       theme: AppTheme.light,
       home: _buildHome(authState, ref),
       routes: {

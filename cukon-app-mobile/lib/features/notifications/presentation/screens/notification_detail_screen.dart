@@ -107,9 +107,10 @@ class _NotificationDetailScreenState extends ConsumerState<NotificationDetailScr
         }
       }
     } catch (e) {
+      debugPrint('Gagal membuka tautan: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal membuka tautan: $e')),
+          const SnackBar(content: Text('Tidak dapat membuka tautan saat ini.')),
         );
       }
     }
