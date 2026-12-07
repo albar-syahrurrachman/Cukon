@@ -30,7 +30,7 @@ class ExampleTest extends TestCase
         $response->assertSee('id="layanan"', false);
         $response->assertSee('id="keunggulan"', false);
         $response->assertSee('id="galeri"', false);
-        $response->assertSee('href="#download"', false);
+        $response->assertSee('href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon"', false);
 
         // Check translated headings & content
         $response->assertSee('Pilihan Layanan');
@@ -53,5 +53,11 @@ class ExampleTest extends TestCase
         $response->assertDontSee('Preguntas Frecuentes');
         $response->assertDontSee('Contacto');
         $response->assertDontSee('abre muchas puertas');
+    }
+
+    public function test_legacy_apk_download_route_redirects_to_google_play(): void
+    {
+        $this->get('/download-apk')
+            ->assertRedirect('https://play.google.com/store/apps/details?id=com.coglinetech.cukon');
     }
 }

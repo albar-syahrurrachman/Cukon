@@ -325,15 +325,7 @@ Route::get('/assets/{path}', function ($path) {
 })->where('path', '.*');
 
 Route::get('/download-apk', function () {
-    $filePath = public_path('downloads/Cukon.apk');
-    if (!file_exists($filePath)) {
-        abort(404, 'File APK CUKON belum tersedia.');
-    }
-
-    return response()->download($filePath, 'Cukon.apk', [
-        'Content-Type' => 'application/vnd.android.package-archive',
-        'Content-Disposition' => 'attachment; filename="Cukon.apk"',
-    ]);
+    return redirect()->away('https://play.google.com/store/apps/details?id=com.coglinetech.cukon');
 })->name('download.apk');
 
 Route::get('/delete-account', function () {

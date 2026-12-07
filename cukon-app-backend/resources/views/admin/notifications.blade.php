@@ -413,7 +413,7 @@
                         Tautan / URL Tindakan <span class="text-gray-400 font-normal">(Opsional)</span>
                     </label>
                     <input type="text" id="inputActionUrl" name="action_url" maxlength="255"
-                        placeholder="https://cukon.cgn.my.id/download-apk atau deep-link aplikasi"
+                        placeholder="https://play.google.com/store/apps/details?id=com.coglinetech.cukon"
                         class="cukon-input w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-300 rounded-xl text-gray-900 placeholder-gray-400 focus:bg-white transition">
                     <p class="text-[11px] text-gray-400 mt-1">Jika diisi, user akan diarahkan ke tautan ini saat mengetuk notifikasi.</p>
                 </div>

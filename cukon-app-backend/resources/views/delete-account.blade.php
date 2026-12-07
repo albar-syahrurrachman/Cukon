@@ -125,7 +125,7 @@
 
                 <div class="w-[1px] bg-white/20 transition-all duration-500" :class="scrolled ? 'h-4' : 'h-5'"></div>
 
-                <a href="/#download" class="bg-white text-black font-bold flex items-center justify-center transition-all hover:bg-gray-200 shadow-sm hover:shadow-md"
+                <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" class="bg-white text-black font-bold flex items-center justify-center transition-all hover:bg-gray-200 shadow-sm hover:shadow-md"
                    :class="scrolled ? 'px-6 py-2.5 text-[14px] rounded-full' : 'px-7 py-3 text-[15px] rounded-2xl'">
                     <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                 </a>
@@ -133,7 +133,7 @@
 
             <!-- Mobile Actions -->
             <div class="flex lg:hidden items-center gap-2 shrink-0">
-                <a href="/#download" class="bg-white text-black font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-full whitespace-nowrap hover:bg-gray-200 transition-all">
+                <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" class="bg-white text-black font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-full whitespace-nowrap hover:bg-gray-200 transition-all">
                     <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                 </a>
                 <button @click="mobileMenu = !mobileMenu" class="text-white p-2" aria-label="Buka menu">

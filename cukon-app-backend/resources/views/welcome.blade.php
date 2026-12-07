@@ -331,7 +331,7 @@
                     </div>
                 </div>
                 <div class="w-[1px] bg-white/20 transition-all duration-500" :class="scrolled ? 'h-4' : 'h-5'"></div>
-                <a href="{{ route('download.apk') }}" download="Cukon.apk" class="bg-white text-black font-bold flex items-center justify-center transition-all hover:bg-gray-200 shadow-sm hover:shadow-md"
+                <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" class="bg-white text-black font-bold flex items-center justify-center transition-all hover:bg-gray-200 shadow-sm hover:shadow-md"
                    :class="scrolled ? 'px-6 py-2.5 text-[14px] rounded-full' : 'px-7 py-3 text-[15px] rounded-2xl'">
                     <span x-show="currentLang === 'id'">Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                 </a>
@@ -339,7 +339,7 @@
 
             <!-- Mobile Actions -->
             <div class="flex lg:hidden items-center gap-2 shrink-0">
-                <a href="{{ route('download.apk') }}" download="Cukon.apk" class="bg-white text-black font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-full whitespace-nowrap hover:bg-gray-200 transition-all">
+                <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" class="bg-white text-black font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-full whitespace-nowrap hover:bg-gray-200 transition-all">
                     <span x-show="currentLang === 'id'">Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                 </a>
                 <button @click="mobileMenu = !mobileMenu" class="text-white p-2" aria-label="Buka menu">
@@ -390,7 +390,7 @@
                             </button>
                         </div>
                     </div>
-                    <a href="{{ route('download.apk') }}" download="Cukon.apk" @click="mobileMenu = false" class="flex items-center justify-center rounded-2xl bg-white px-7 py-3 text-center text-[15px] font-semibold text-black transition-colors hover:bg-gold-500">
+                    <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" @click="mobileMenu = false" class="flex items-center justify-center rounded-2xl bg-white px-7 py-3 text-center text-[15px] font-semibold text-black transition-colors hover:bg-gold-500">
                         <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi</span><span x-show="currentLang === 'en'" x-cloak>Download App</span>
                     </a>
                     <a href="https://wa.me/628976385872?text=Halo%20CS%20CUKON%2C%20saya%20ingin%20konsultasi%20mengenai%20pemesanan%20barber%20ke%20lokasi%20saya" @click="mobileMenu = false" class="flex items-center justify-center gap-2 border border-gold-500/40 text-gold-500 text-[15px] font-semibold px-7 py-3 rounded-2xl text-center hover:bg-gold-500 hover:text-black transition-all">
@@ -843,7 +843,7 @@
                                             @endforeach
                                         </ul>
                                     </div>
-                                    <a href="{{ route('download.apk') }}" class="w-full py-3.5 {{ $isPopular ? 'bg-gold-500 text-dark font-semibold hover:bg-white shadow-md' : 'border border-white/20 text-white font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500' }} text-center text-sm transition-all rounded-xl">
+                                    <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 {{ $isPopular ? 'bg-gold-500 text-dark font-semibold hover:bg-white shadow-md' : 'border border-white/20 text-white font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500' }} text-center text-sm transition-all rounded-xl">
                                         <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
                                         <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
                                     </a>
@@ -932,7 +932,7 @@
                                                 @endforeach
                                             </ul>
                                         </div>
-                                        <a href="{{ route('download.apk') }}" class="w-full py-3.5 border border-white/20 text-white font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500 text-center text-sm transition-all rounded-xl">
+                                        <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 border border-white/20 text-white font-medium hover:bg-gold-500 hover:text-dark hover:border-gold-500 text-center text-sm transition-all rounded-xl">
                                             <span x-show="currentLang === 'id'" x-cloak>Pesan Sekarang di Aplikasi</span>
                                             <span x-show="currentLang === 'en'" x-cloak>Book in Mobile App</span>
                                         </a>
@@ -984,7 +984,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <a href="{{ route('download.apk') }}" class="w-full py-3 bg-white/10 hover:bg-gold-500 hover:text-dark text-white text-center text-sm font-semibold transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2">
+                                <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" class="w-full py-3 bg-white/10 hover:bg-gold-500 hover:text-dark text-white text-center text-sm font-semibold transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2">
                                     <iconify-icon icon="solar:bag-3-bold" class="text-base"></iconify-icon>
                                     <span>Pesan di Aplikasi CUKON</span>
                                 </a>
@@ -1074,7 +1074,7 @@
 
                         <!-- Catatan Profesional Transparan & CTA -->
                         <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-6 border-t border-white/10">
-                            <a href="{{ route('download.apk') }}" download="Cukon.apk" class="inline-flex items-center justify-center gap-2.5 rounded-xl bg-gold-500 px-6 py-3.5 text-center text-sm font-bold text-black transition-all hover:bg-white shadow-[0_10px_25px_rgba(200,166,90,0.25)] hover:shadow-[0_10px_30px_rgba(255,255,255,0.3)]">
+                            <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 rounded-xl bg-gold-500 px-6 py-3.5 text-center text-sm font-bold text-black transition-all hover:bg-white shadow-[0_10px_25px_rgba(200,166,90,0.25)] hover:shadow-[0_10px_30px_rgba(255,255,255,0.3)]">
                                 <iconify-icon icon="solar:bell-bold" class="text-base"></iconify-icon>
                                 <span x-show="currentLang === 'id'" x-cloak>Nantikan di Aplikasi CUKON</span>
                                 <span x-show="currentLang === 'en'" x-cloak>Stay Tuned in CUKON App</span>
@@ -1561,14 +1561,14 @@
 
                     <!-- Bottom Action Link -->
                     <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-4">
-                        <a href="{{ route('download.apk') }}" download="Cukon.apk" class="inline-flex items-center gap-2 rounded-xl bg-gold-500 px-6 py-3 text-xs font-bold text-black transition-all hover:bg-white shadow-[0_4px_20px_rgba(200,166,90,0.25)]">
-                            <iconify-icon icon="solar:download-bold" class="text-sm"></iconify-icon>
+                        <a href="https://play.google.com/store/apps/details?id=com.coglinetech.cukon" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-gold-500 px-6 py-3 text-xs font-bold text-black transition-all hover:bg-white shadow-[0_4px_20px_rgba(200,166,90,0.25)]">
+                            <iconify-icon icon="solar:arrow-up-right-linear" class="text-sm"></iconify-icon>
                             <span x-show="currentLang === 'id'" x-cloak>Unduh Aplikasi CUKON</span>
                             <span x-show="currentLang === 'en'" x-cloak>Download CUKON App</span>
                         </a>
                         <span class="text-xs text-white/40 font-light">
-                            <span x-show="currentLang === 'id'" x-cloak>Tersedia langsung untuk Android APK</span>
-                            <span x-show="currentLang === 'en'" x-cloak>Available directly for Android APK</span>
+                            <span x-show="currentLang === 'id'" x-cloak>Tersedia di Google Play</span>
+                            <span x-show="currentLang === 'en'" x-cloak>Available on Google Play</span>
                         </span>
                     </div>
 
