@@ -466,7 +466,7 @@
                     <label class="form-label">Password Awal <span style="font-weight:400;color:#9A9CA3;">(opsional)</span></label>
                     <div style="display:flex;gap:8px;">
                         <div style="position:relative;flex:1;">
-                            <input :type="showInvitePassword ? 'text' : 'password'" class="form-input" x-model="inviteForm.password" minlength="6" placeholder="Kosongkan untuk dibuat otomatis" autocomplete="new-password" style="padding-right:42px;">
+                            <input :type="showInvitePassword ? 'text' : 'password'" class="form-input" x-model="inviteForm.password" minlength="8" placeholder="Kosongkan untuk dibuat otomatis" autocomplete="new-password" style="padding-right:42px;">
                             <button type="button" @click="showInvitePassword = !showInvitePassword" :aria-label="showInvitePassword ? 'Sembunyikan password' : 'Tampilkan password'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#6B6E76;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;">
                                 <template x-if="!showInvitePassword">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -548,8 +548,8 @@
                         <input :type="showAccountPassword ? 'text' : 'password'" 
                                class="form-input" 
                                x-model="accountForm.new_password" 
-                               minlength="6"
-                               placeholder="Kosongkan jika tidak diubah (min 6 karakter)" 
+                               minlength="8"
+                               placeholder="Kosongkan jika tidak diubah (min 8 karakter)"
                                autocomplete="new-password" 
                                style="padding-right:42px;">
                         <button type="button" 

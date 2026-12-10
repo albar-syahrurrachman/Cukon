@@ -561,8 +561,8 @@
                         <input :type="showEditPassword ? 'text' : 'password'" 
                                class="form-input" 
                                x-model="editForm.new_password" 
-                               minlength="6"
-                               placeholder="Kosongkan jika tidak ingin ganti password (min 6 karakter)" 
+                               minlength="8"
+                               placeholder="Kosongkan jika tidak ingin ganti password (min 8 karakter)"
                                autocomplete="new-password" 
                                style="padding-right:42px;">
                         <button type="button" 
@@ -628,8 +628,8 @@
                             <input :type="showCreatePassword ? 'text' : 'password'" 
                                    class="form-input" 
                                    x-model="createForm.password" 
-                                   minlength="6" 
-                                   placeholder="Minimal 6 karakter" 
+                                   minlength="8"
+                                   placeholder="Minimal 8 karakter"
                                    autocomplete="new-password" 
                                    style="padding-right:42px;"
                                    required>

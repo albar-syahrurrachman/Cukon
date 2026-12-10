@@ -134,4 +134,29 @@ class BarberInviteAndEnforcePasswordTest extends TestCase
         $legacyPhoneResponse->assertCreated()
             ->assertJsonPath('data.phone', '628123999887');
     }
+
+    public function test_invite_rejects_custom_password_shorter_than_eight_characters(): void
+    {
+        $adminToken = $this->admin->createToken('admin-token')->plainTextToken;
+
+        $this->withHeader('Authorization', 'Bearer '.$adminToken)
+            ->postJson('/api/v1/admin/barbers/invite', [
+                'name' => 'Barber Short Password',
+                'phone' => '628123999886',
+                'password' => '1234567',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('password');
+    }
+
+    public function test_enforced_password_change_rejects_password_shorter_than_eight_characters(): void
+    {
+        $this->postJson('/api/v1/auth/enforce-change-password', [
+            'current_password' => 'temporary',
+            'password' => '1234567',
+            'password_confirmation' => '1234567',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('password');
+    }
 }

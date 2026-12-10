@@ -130,7 +130,7 @@ class BarbersController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email,'.$id],
             'phone' => ['required', 'string', 'max:50', 'unique:users,phone,'.$id],
-            'new_password' => ['nullable', 'string', 'min:6'],
+            'new_password' => ['nullable', 'string', 'min:8'],
         ]);
 
         $userData = [

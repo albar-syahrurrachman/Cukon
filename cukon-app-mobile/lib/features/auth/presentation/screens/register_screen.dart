@@ -313,7 +313,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               const SizedBox(height: 12),
                               CukonTextField(
                                 controller: _passwordController,
-                                hintText: 'Password (min. 6 karakter)',
+                                hintText: 'Password (min. 8 karakter)',
                                 prefixIcon: Icon(
                                   Icons.lock_outline_rounded,
                                   size: fieldIconSize,
@@ -345,8 +345,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   },
                                 ),
                                 validator: (value) {
-                                  if (value == null || value.length < 6) {
-                                    return 'Password minimal 6 karakter';
+                                  if (value == null || value.length < 8) {
+                                    return 'Password minimal 8 karakter';
                                   }
                                   return null;
                                 },

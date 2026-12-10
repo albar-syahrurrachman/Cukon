@@ -155,7 +155,7 @@ class CustomersController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:50', 'unique:users,phone'],
-            'password' => ['required', 'string', 'min:6'],
+            'password' => ['required', 'string', 'min:8'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
@@ -164,7 +164,7 @@ class CustomersController extends Controller
             'phone.required' => 'Nomor HP wajib diisi.',
             'phone.unique' => 'Nomor HP tersebut sudah terdaftar di Cukon.',
             'password.required' => 'Password akun wajib diisi.',
-            'password.min' => 'Password minimal 6 karakter.',
+            'password.min' => 'Password minimal 8 karakter.',
         ]);
 
         // 1. Daftarkan / hubungkan ke Hub Auth API
@@ -240,7 +240,7 @@ class CustomersController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$id],
             'phone' => ['required', 'string', 'max:50', 'unique:users,phone,'.$id],
-            'new_password' => ['nullable', 'string', 'min:6'],
+            'new_password' => ['nullable', 'string', 'min:8'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
@@ -248,7 +248,7 @@ class CustomersController extends Controller
             'email.unique' => 'Email tersebut sudah digunakan oleh pelanggan lain.',
             'phone.required' => 'Nomor HP wajib diisi.',
             'phone.unique' => 'Nomor HP tersebut sudah digunakan oleh pelanggan lain.',
-            'new_password.min' => 'Password minimal 6 karakter.',
+            'new_password.min' => 'Password minimal 8 karakter.',
         ]);
 
         $userData = [

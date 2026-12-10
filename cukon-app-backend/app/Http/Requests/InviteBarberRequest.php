@@ -35,7 +35,7 @@ class InviteBarberRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'regex:/^628\d{8,12}$/', 'unique:users,phone'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['nullable', 'string', 'min:6'],
+            'password' => ['nullable', 'string', 'min:8'],
             'platform_fee_rate' => ['nullable', 'numeric', 'min:0', 'max:1'],
             'must_change_password' => ['nullable', 'boolean'],
         ];
@@ -49,7 +49,7 @@ class InviteBarberRequest extends FormRequest
             'phone.regex' => 'Format nomor HP tidak valid. Gunakan format 628xxx.',
             'phone.unique' => 'Nomor HP sudah terdaftar. Silakan gunakan nomor lain.',
             'email.unique' => 'Email sudah terdaftar. Silakan gunakan email lain.',
-            'password.min' => 'Password awal minimal 6 karakter.',
+            'password.min' => 'Password awal minimal 8 karakter.',
         ];
     }
 }

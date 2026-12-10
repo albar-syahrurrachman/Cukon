@@ -536,12 +536,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin.token')->group(functio
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,'.$user->id,
             'phone' => 'required|string|max:20|unique:users,phone,'.$user->id,
-            'password' => 'nullable|string|min:6|confirmed',
+            'password' => 'nullable|string|min:8|confirmed',
         ], [
             'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
             'phone.unique' => 'Nomor HP ini sudah digunakan oleh akun lain.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
-            'password.min' => 'Password minimal 6 karakter.',
+            'password.min' => 'Password minimal 8 karakter.',
         ]);
 
         $data = [
